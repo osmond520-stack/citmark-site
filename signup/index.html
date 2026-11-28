@@ -610,7 +610,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
   window.__citmarkTier = null;
   try {
     var q = new URLSearchParams(window.location.search).get("tier");
-    if (q && ["starter", "growth", "pro"].indexOf(q.toLowerCase()) >= 0) {
+    if (q && ["monitoring", "growth", "growth-90", "team"].indexOf(q.toLowerCase()) >= 0) {
       window.__citmarkTier = q.toLowerCase();
       sessionStorage.setItem("citmark_pending_tier", window.__citmarkTier);
     } else {
