@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Diagnosis — See Where AI Sends Your Buyers — CitMark</title>
+<meta name="description" content="A one-time $29 deep diagnosis: 15 high-intent buying questions × 5 AI engines × 3 rounds = 225 measured runs, a Chinese voice briefing, and a 3-step fix list.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://citmark.com/assets/fonts/fonts-v2.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&amp;render=explicit" async defer></script>
+<style>
+:root{
+  --bg:#F4F1EA; --paper:#FBF9F4; --card:#fff; --ink:#141311; --mut:#6F685C;
+  --line:#E2DBCD; --line2:#CFC6B5; --or:#E8541E; --or-ink:#C2410C;
+  --f-sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-serif:"Instrument Serif",Georgia,serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.label{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.serif{font-family:var(--f-serif);font-weight:400}
+/* ---------- topbar ---------- */
+.topbar{background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:28px}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+.logo i{color:var(--or);font-style:normal}
+.topnav{display:flex;gap:22px;margin-left:8px}
+.topnav a{font-size:14px;font-weight:600;text-decoration:none;color:var(--ink)}
+.topnav a:hover{color:var(--or-ink)}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:16px}
+.top-r a.login{font-size:14px;font-weight:600;text-decoration:none}
+@media(max-width:760px){.topnav{display:none}}
+@media(max-width:520px){.topbar-in{gap:12px;padding:0 16px}.top-r a.login{display:none}.logo{font-size:20px}}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--or);color:#fff;font-family:var(--f-sans);font-size:15px;font-weight:700;text-decoration:none}
+.btn:hover{background:var(--or-ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.sm{min-height:40px;padding:0 18px;font-size:14px}
+.btn[disabled]{opacity:.55}
+/* ---------- hero ---------- */
+.hero{padding:72px 0 56px}
+.hero h1{font-size:56px;line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:18px 0 20px;max-width:880px}
+.hero h1 .serif{font-size:58px;letter-spacing:-.02em}
+.hero .lede{font-size:19px;line-height:1.6;color:#4A463F;max-width:720px;margin:0 0 28px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-note{margin-top:18px;font-size:14px;color:var(--mut)}
+.hero-note b{color:var(--ink)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border:2px solid var(--ink);background:var(--card)}
+.stat{padding:20px 22px;border-left:2px solid var(--ink)}
+.stat:first-child{border-left:0}
+.stat .n{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat .t{font-size:13px;color:var(--mut);margin-top:6px}
+@media(max-width:760px){.stat-row{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat{border-top:2px solid var(--ink)}.stat:nth-child(-n+2){border-top:0}}
+@media(max-width:600px){.hero{padding:48px 0 40px}.hero h1{font-size:40px}.hero h1 .serif{font-size:42px}.hero .lede{font-size:17px}}
+/* ---------- sections ---------- */
+section{padding:64px 0}
+section.tight{padding:48px 0}
+.sec-head{margin-bottom:28px}
+.sec-head h2{font-size:36px;line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:10px 0 12px}
+.sec-head p{font-size:16px;color:#4A463F;max-width:680px;margin:0}
+@media(max-width:600px){.sec-head h2{font-size:28px}section{padding:48px 0}}
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.cards.three{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:2px solid var(--ink);padding:28px 30px}
+.card h3{font-size:20px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;font-size:15px;color:#4A463F}
+.card .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--or-ink);display:block;margin-bottom:10px}
+@media(max-width:760px){.cards,.cards.three{grid-template-columns:1fr}.card{padding:22px 20px}}
+/* ---------- teaser form ---------- */
+.teaser-box{background:var(--card);border:2px solid var(--ink);padding:32px}
+.teaser-box h3{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+.teaser-box .sub{color:#4A463F;font-size:15px;margin:0 0 22px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field input[type=text],.field input[type=email]{width:100%;min-height:50px;border:1.5px solid var(--ink);border-radius:4px;padding:0 14px;font-family:var(--f-sans);font-size:15px;background:#fff;color:var(--ink)}
+.field input:focus{outline:2px solid var(--or);outline-offset:1px}
+.field .hint{font-size:13px;color:var(--mut);margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line2);border-radius:999px;background:var(--paper);padding:6px 12px;font-size:13px;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.ts-wrap{margin:4px 0 16px}
+.ts-loading,.ts-failed{font-size:14px;color:var(--mut)}
+.ts-failed{display:none;color:var(--or-ink)}
+.form-err{display:none;color:var(--or-ink);font-size:14px;font-weight:600;margin:0 0 12px}
+.teaser-done{display:none;border:2px solid var(--ink);background:var(--paper);padding:24px;margin-top:20px}
+.teaser-done h4{margin:0 0 8px;font-size:18px}
+.teaser-done p{margin:0 0 6px;font-size:15px;color:#4A463F}
+.teaser-done .mono{font-family:var(--f-mono);font-size:13px}
+@media(max-width:600px){.teaser-box{padding:22px 18px}}
+/* ---------- questions ---------- */
+.qgroup{margin-bottom:28px}
+.qgroup h3{font-size:18px;margin:0 0 4px}
+.qgroup .g-sub{font-size:14px;color:var(--mut);margin:0 0 14px}
+.qlist{list-style:none;margin:0;padding:0;border:2px solid var(--ink);background:var(--card)}
+.qlist li{padding:14px 18px;border-top:1.5px solid var(--line);font-size:15px}
+.qlist li:first-child{border-top:0}
+.qlist li b{font-family:var(--f-mono);font-size:12px;color:var(--or-ink);margin-right:10px;letter-spacing:.05em}
+.qlist li code{font-family:var(--f-mono);font-size:13px;background:var(--paper);border:1px solid var(--line);padding:1px 5px;border-radius:3px}
+/* ---------- pricing ---------- */
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.price-card{background:var(--card);border:2px solid var(--ink);padding:30px;display:flex;flex-direction:column}
+.price-card.hot{box-shadow:6px 6px 0 var(--or)}
+.price-card .badge{display:inline-block;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--or);color:#fff;padding:4px 10px;margin-bottom:14px}
+.price-card .badge.plain{background:var(--ink)}
+.price-card h3{font-size:22px;margin:0 0 4px}
+.price-card .amount{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:8px 0 4px}
+.price-card .amount small{font-size:16px;font-weight:600;letter-spacing:0;color:var(--mut)}
+.price-card ul{list-style:none;margin:16px 0 22px;padding:0;flex:1}
+.price-card li{padding:9px 0 9px 26px;border-top:1.5px solid var(--line);font-size:15px;position:relative}
+.price-card li:first-child{border-top:0}
+.price-card li::before{content:"";position:absolute;left:2px;top:17px;width:10px;height:6px;border-left:2.5px solid var(--or);border-bottom:2.5px solid var(--or);transform:rotate(-45deg)}
+.price-card .btn{width:100%}
+.price-note{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:760px){.price-grid{grid-template-columns:1fr}}
+/* ---------- refund / how / faq ---------- */
+.refund-box{background:var(--ink);color:#F4F1EA;padding:32px}
+.refund-box h2{font-size:28px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+.refund-box p{margin:0 0 10px;font-size:16px;color:#EDE8DC}
+.refund-box blockquote{margin:18px 0 0;padding:16px 18px;border-left:3px solid var(--or);background:rgba(255,255,255,.06);font-size:16px;line-height:1.7}
+.refund-box blockquote small{display:block;margin-top:8px;font-size:13px;color:#B9B2A4}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:var(--card);border:2px solid var(--ink);padding:22px}
+.step .n{font-family:var(--f-mono);font-size:13px;color:var(--or-ink)}
+.step h3{font-size:17px;margin:8px 0 6px}
+.step p{margin:0;font-size:14px;color:#4A463F}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.faq{border-top:2px solid var(--ink)}
+.faq-item{border-bottom:2px solid var(--ink);padding:20px 0}
+.faq-item h3{font-size:18px;margin:0 0 8px}
+.faq-item p{margin:0;font-size:15px;color:#4A463F;max-width:760px}
+/* ---------- footer ---------- */
+footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
+.foot-in{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+.foot-in .fcol{font-size:14px;color:var(--mut)}
+.foot-in .fcol b{color:var(--ink)}
+.foot-in a{text-decoration:none}
+.foot-in a:hover{color:var(--or-ink)}
+/* ---------- WeChat overlay + toast ---------- */
+.wx-overlay[hidden]{display:none!important}
+.wx-overlay{position:fixed;inset:0;background:rgba(20,19,17,.72);z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:18vh 20px 20px}
+.wx-card{background:#fff;border:2px solid var(--ink);max-width:420px;width:100%;padding:28px;text-align:center}
+.wx-card h3{font-size:20px;margin:0 0 10px}
+.wx-card p{font-size:16px;line-height:1.7;margin:0 0 18px}
+.wx-card .btn{width:100%;margin-bottom:10px}
+.wx-card .wx-close{background:none;border:0;font-size:14px;color:var(--mut);text-decoration:underline}
+.toast[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:95;max-width:calc(100vw - 40px);text-align:center}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="/">CitMark<i>.</i></a>
+    <nav class="topnav" aria-label="Main">
+      <a href="/product/">Product</a>
+      <a href="#report">Sample report</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/about/">About</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-r">
+      <a class="login" href="/?auth=login">Log in</a>
+      <a class="btn sm" href="/signup/">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<div class="hero wrap">
+  <span class="label">Deep diagnosis · One-time · $29</span>
+  <h1>See exactly where AI sends your buyers — <span class="serif">and why it isn&rsquo;t you.</span></h1>
+  <p class="lede">A one-time $29 deep diagnosis: 15 high-intent buying questions &times; 5 AI engines &times; 3 rounds = 225 measured runs. You get the raw evidence, the competitors intercepting your buyers, a 3&ndash;5 minute Chinese voice briefing, and a 3-step fix list. 通常 3 个工作日内交付 (usually delivered within 3 business days).</p>
+  <div class="hero-cta">
+    <a class="btn" href="#teaser">Try 1 question free</a>
+    <a class="btn ghost" href="#buy">Get the full diagnosis — $29</a>
+  </div>
+  <p class="hero-note">Free teaser: 1 question &times; 5 engines &times; 3 rounds = <b>15 measured runs</b>. The report is the product — no walkthrough, no 1-on-1 call included.</p>
+  <div class="stat-row" role="list">
+    <div class="stat" role="listitem"><div class="n">15</div><div class="t">High-intent buying questions</div></div>
+    <div class="stat" role="listitem"><div class="n">5</div><div class="t">AI engines, US / English</div></div>
+    <div class="stat" role="listitem"><div class="n">3</div><div class="t">Rounds per question, stability marked</div></div>
+    <div class="stat" role="listitem"><div class="n">225</div><div class="t">Measured runs in one diagnosis</div></div>
+  </div>
+  <p class="hero-note">Measured across <b>ChatGPT, Gemini, Perplexity, Google AIO, and AI Mode</b> — these five are the diagnosis engines. (DeepSeek comparison is a $99 Growth unlock, not a diagnosis engine.)</p>
+</div>
+
+<!-- ============ FREE TEASER ============ -->
+<section id="teaser" class="wrap tight">
+  <div class="sec-head">
+    <span class="label">Free teaser · 15 measured runs</span>
+    <h2>One question, answered by five engines.</h2>
+    <p>Pick one high-intent buying question. We run it across 5 AI engines, 3 rounds each — 15 measured runs — and show you where your brand lands. Free, no card.</p>
+  </div>
+  <div class="teaser-box">
+    <h3>Run my free teaser</h3>
+    <p class="sub">1 question &times; 5 engines (ChatGPT, Gemini, Perplexity, Google AIO, AI Mode) &times; 3 rounds = 15 measured runs. US / English.</p>
+    <p class="form-err" id="teaserErr" role="alert"></p>
+    <form id="teaserForm" novalidate>
+      <div class="field">
+        <label for="tsBrand">Brand name</label>
+        <input type="text" id="tsBrand" name="brand" autocomplete="organization" placeholder="e.g. Good Molecules" required>
+      </div>
+      <div class="field">
+        <label for="tsDomain">Website domain</label>
+        <input type="text" id="tsDomain" name="domain" autocomplete="url" placeholder="e.g. goodmolecules.com" required>
+        <div class="hint">We match mentions against your domain, so lookalike brands don&rsquo;t get counted as you.</div>
+      </div>
+      <div class="field">
+        <label for="tsQuestion">Your high-intent question</label>
+        <input type="text" id="tsQuestion" name="question" placeholder="e.g. Best skincare brands to consider right now and why" required>
+        <div class="chips" id="qChips">
+          <button type="button" class="chip" data-q="Best {Category} brands to consider right now and why">Best brands to consider right now</button>
+          <button type="button" class="chip" data-q="{Brand Name} vs {Competitor}: which one is better for most buyers?">Brand vs competitor</button>
+          <button type="button" class="chip" data-q="Is {Brand Name} worth buying in 2026?">Worth buying in 2026?</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tsEmail">Email — where the teaser result goes</label>
+        <input type="email" id="tsEmail" name="email" autocomplete="email" placeholder="you@company.com" required>
+      </div>
+      <div class="ts-wrap">
+        <div class="ts-loading" id="tsLoading">Loading verification&hellip;</div>
+        <div id="turnstile-widget"></div>
+        <div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — you can still submit the form without it.</div>
+        <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
+      </div>
+      <button class="btn" type="submit" id="teaserSubmit">Run my free teaser</button>
+    </form>
+    <div class="teaser-done" id="teaserDone" aria-live="polite">
+      <h4>Teaser requested.</h4>
+      <p id="teaserDoneText">Your question is queued for 15 measured runs.</p>
+      <p class="mono" id="teaserDoneMeta"></p>
+      <p>Want the full picture? The $29 diagnosis runs all 15 questions — 225 measured runs — and adds the interception list, the voice briefing, and the fix list.</p>
+      <p><a class="btn sm" href="#buy">Get the full diagnosis — $29</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIVE DELIVERABLES ============ -->
+<section id="report" class="wrap tight">
+  <div class="sec-head">
+    <span class="label">What the $29 diagnosis delivers</span>
+    <h2>Five things, all in one report.</h2>
+    <p>One HTML report page, readable on phone and inside WeChat. A 3&ndash;5 minute Chinese voice briefing is included — no walkthrough, no 1-on-1 call.</p>
+  </div>
+  <div class="cards three">
+    <div class="card"><span class="k">01 · Raw evidence</span><h3>225 measured records</h3><p>15 questions &times; 5 engines (ChatGPT, Gemini, Perplexity, Google AIO, AI Mode) &times; 3 rounds, with the full answer text and citation screenshots. Each question carries a stability mark — 3/3 steady vs 1/3 occasional.</p></div>
+    <div class="card"><span class="k">02 · Share &amp; interception</span><h3>Intent share &amp; interception list</h3><p>Split by selection, scenario, and buying decision. See which 3 competitors take your core buying words, and on which questions you are absent entirely.</p></div>
+    <div class="card"><span class="k">03 · Sources &amp; actions</span><h3>Top 3 source preview + 4 action cards</h3><p>The most-cited source domains, plus direct actions for review sites, Reddit threads, competitor FAQ pages, and vertical media.</p></div>
+    <div class="card"><span class="k">04 · Voice briefing</span><h3>3&ndash;5 minute Chinese voice briefing</h3><p>A native audio briefing plus a 1-page conclusion card: the biggest gap, how the top competitor wins the spot, and what to fix first.</p></div>
+    <div class="card"><span class="k">05 · Fix list</span><h3>This week&rsquo;s 3-step fix list</h3><p>Three concrete changes, ranked by effort vs return — aimed at fast-indexing channels first — and a natural lead into re-testing after you fix them.</p></div>
+    <div class="card"><span class="k">Delivery</span><h3>通常 3 个工作日内交付</h3><p>Usually delivered within 3 business days, counting from payment confirmation. If the queue passes about 15&ndash;20 orders, checkout pauses and the button becomes &ldquo;Join the waitlist&rdquo;.</p></div>
+  </div>
+</section>
+
+<!-- ============ 15 QUESTIONS ============ -->
+<section class="wrap tight">
+  <div class="sec-head">
+    <span class="label">The standard question bank · 15 questions</span>
+    <h2>The same 15 questions, for every brand.</h2>
+    <p>Swap in your category, brand, and main competitor. Each question runs 3 rounds at different times, so a one-off cache hit can&rsquo;t fake a result.</p>
+  </div>
+  <div class="qgroup">
+    <h3>Selection &amp; comparison — 5 questions</h3>
+    <p class="g-sub">Are you in the mainstream candidate pool?</p>
+    <ol class="qlist">
+      <li><b>Q1</b>Best <code>{Category}</code> brands to consider right now and why</li>
+      <li><b>Q2</b>Top <code>{Category}</code> alternatives to <code>{Competitor}</code> for everyday use</li>
+      <li><b>Q3</b><code>{Brand Name}</code> vs <code>{Competitor}</code>: which one is better for most buyers?</li>
+      <li><b>Q4</b>Most reliable <code>{Category}</code> brands based on real user reviews</li>
+      <li><b>Q5</b>Pros and cons of <code>{Brand Name}</code> <code>{Category}</code> according to customers</li>
+    </ol>
+  </div>
+  <div class="qgroup">
+    <h3>Scenario recommendations — 5 questions</h3>
+    <p class="g-sub">Do your specific strengths break through?</p>
+    <ol class="qlist">
+      <li><b>Q6</b>Best <code>{Category}</code> for <code>{Specific Scenario}</code></li>
+      <li><b>Q7</b>Best <code>{Category}</code> with <code>{Core Feature}</code></li>
+      <li><b>Q8</b>What is the best <code>{Category}</code> for beginners who want something simple to set up?</li>
+      <li><b>Q9</b>Best <code>{Category}</code> for long-term durability and easy maintenance</li>
+      <li><b>Q10</b>Best compact / lightweight <code>{Category}</code> options available</li>
+    </ol>
+  </div>
+  <div class="qgroup">
+    <h3>Buying decisions — 5 questions</h3>
+    <p class="g-sub">Who gets the order at the final step?</p>
+    <ol class="qlist">
+      <li><b>Q11</b>Is <code>{Brand Name}</code> <code>{Category}</code> worth buying in 2026?</li>
+      <li><b>Q12</b>Where should I buy <code>{Brand Name}</code> <code>{Category}</code> — official site, Amazon, or authorized retailers?</li>
+      <li><b>Q13</b>Best value <code>{Category}</code> under $<code>{Price Point}</code> without sacrificing quality</li>
+      <li><b>Q14</b>What should I check before buying a <code>{Category}</code> online?</li>
+      <li><b>Q15</b>Which <code>{Category}</code> is best for gifting or first-time buyers looking for a safe pick?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ BUY ============ -->
+<section id="buy" class="wrap tight">
+  <div class="sec-head">
+    <span class="label">One-time · No subscription</span>
+    <h2>Buy the diagnosis. Keep the report.</h2>
+    <p>Pay once, get the full report. After delivery you receive a voucher code equal to what you paid — good for 30 days, one use, toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan.</p>
+  </div>
+  <div class="price-grid">
+    <div class="price-card hot">
+      <span class="badge">首发价 · Launch price</span>
+      <h3>Launch price — first 50 only</h3>
+      <div class="amount">$19 <small>one-time</small></div>
+      <p style="margin:0;font-size:15px;color:#4A463F">Same benefits as the $29 diagnosis. Released in batches of 15&ndash;20; once 50 are gone, the price returns to $29 automatically.</p>
+      <ul>
+        <li>225 measured runs — 15 questions &times; 5 engines &times; 3 rounds</li>
+        <li>All five deliverables, including the voice briefing</li>
+        <li>Usually delivered within 3 business days — 通常 3 个工作日内交付</li>
+        <li>$19 voucher after delivery (30 days, one use, $99 / $249 Growth only)</li>
+      </ul>
+      <button class="btn" type="button" data-buy="19">Claim launch price — $19</button>
+    </div>
+    <div class="price-card">
+      <span class="badge plain">Regular price</span>
+      <h3>Deep diagnosis</h3>
+      <div class="amount">$29 <small>one-time</small></div>
+      <p style="margin:0;font-size:15px;color:#4A463F">The standard price. Always $29 — early-bird offers use a discount code, never a lower headline price.</p>
+      <ul>
+        <li>225 measured runs — 15 questions &times; 5 engines &times; 3 rounds</li>
+        <li>All five deliverables, including the voice briefing</li>
+        <li>Usually delivered within 3 business days — 通常 3 个工作日内交付</li>
+        <li>$29 voucher after delivery (30 days, one use, $99 / $249 Growth only)</li>
+      </ul>
+      <button class="btn ghost" type="button" data-buy="29">Buy the full diagnosis — $29</button>
+    </div>
+  </div>
+  <p class="price-note">Checkout by Creem — Alipay, card, and Apple Pay accepted. The voucher is issued for the amount actually paid ($19 launch orders get a $19 code, $29 orders get a $29 code). One code per order; a referral discount code and a diagnosis voucher cannot be combined.</p>
+</section>
+
+<!-- ============ REFUND ============ -->
+<section class="wrap tight">
+  <div class="refund-box">
+    <span class="label" style="color:#E8541E">Refund promise</span>
+    <h2>If we find nothing wrong, you pay nothing.</h2>
+    <p>If the 15 high-intent buying questions find no brand absence, no competitor interception, and no fixable source or page opportunity, the diagnosis is refunded in full.</p>
+    <blockquote>若 15 道高意图买主词实测后，未发现任何品牌缺席、竞品抢位或可落地的信源/页面修复机会，全额退款。<small>Original wording — the promise above is the English rendering of this sentence.</small></blockquote>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="wrap tight">
+  <div class="sec-head">
+    <span class="label">How it works</span>
+    <h2>Four steps, no calls needed.</h2>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="n">STEP 1</div><h3>Pay &amp; tell us 5 things</h3><p>Brand name, common aliases, main domain, category + 2 key strengths, and 1&ndash;2 main competitors.</p></div>
+    <div class="step"><div class="n">STEP 2</div><h3>We run 225 measurements</h3><p>15 questions &times; 5 engines &times; 3 rounds, staggered so caches can&rsquo;t fake a result. Mentions are matched by domain + entity check.</p></div>
+    <div class="step"><div class="n">STEP 3</div><h3>Report + voice, checked fast</h3><p>Every report passes a short human check — under 5 minutes per report — before it goes out.</p></div>
+    <div class="step"><div class="n">STEP 4</div><h3>Fix, then upgrade if it works</h3><p>Work the 3-step fix list. Your voucher covers the first step into $99 monthly or $249 quarterly Growth.</p></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="wrap tight">
+  <div class="sec-head">
+    <span class="label">FAQ</span>
+    <h2>Questions, answered plainly.</h2>
+  </div>
+  <div class="faq">
+    <div class="faq-item"><h3>How long until I get the report?</h3><p>通常 3 个工作日内交付 — usually within 3 business days from payment confirmation. The report page, the voice briefing, and your voucher code arrive together.</p></div>
+    <div class="faq-item"><h3>What does the free teaser cover?</h3><p>One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The full diagnosis runs all 15 questions and adds the interception list, the source actions, the voice briefing, and the fix list.</p></div>
+    <div class="faq-item"><h3>Is there a walkthrough or a call?</h3><p>No. The $29 diagnosis does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
+    <div class="faq-item"><h3>What can the voucher be used for?</h3><p>The voucher equals the amount you actually paid ($19 or $29), lasts 30 days, and can be used once toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
+    <div class="faq-item"><h3>What if the queue is full?</h3><p>If the queue passes about 15&ndash;20 orders, checkout pauses and the button becomes &ldquo;Join the waitlist&rdquo;. Paid orders keep their place in line and their expected delivery time.</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div class="fcol"><b>CitMark.</b><br>AI search visibility for small sites.</div>
+    <div class="fcol"><b>Product</b><br><a href="/product/">Product</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a></div>
+    <div class="fcol"><b>Support</b><br><a href="mailto:support@citmark.com">support@citmark.com</a></div>
+  </div>
+</footer>
+
+<!-- ============ WECHAT PAY GUIDANCE (shared snippet) ============ -->
+<!-- WECHAT-PAY-GUIDE SNIPPET — byte-identical wording/behaviour is reused on the
+     report conversion page and before any Creem jump. Keep the two Chinese strings
+     exactly as below when copying this snippet to another page. -->
+<div class="wx-overlay" id="wxOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+  <div class="wx-card">
+    <h3 id="wxTitle">Open in your browser to pay</h3>
+    <p>请点右上角 ··· 选「在浏览器打开」再付款</p>
+    <button class="btn" type="button" id="wxCopyBtn">复制结账链接</button>
+    <button class="wx-close" type="button" id="wxCloseBtn">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+/* ================= config (dependencies) ================= */
+/* DEPENDENCY 1 — Turnstile site key: replace the placeholder with the real
+   citmark.com site key before this page goes live.
+   NOTE: the live /free-snapshot/ page already renders Turnstile with site key
+   "0x4AAAAAAFjvaQNvLskXz3cB" — confirm with TD whether this page reuses that
+   key, then swap it in here (one line). Do NOT ship the placeholder. */
+var TURNSTILE_SITEKEY = "REPLACE_WITH_CITMARK_TURNSTILE_SITEKEY";
+/* DEPENDENCY 2 — Creem checkout links (item ② delivers these). Until they
+   land, buy buttons show an honest "not connected yet" toast and never
+   navigate anywhere. */
+var CREEM_CHECKOUT_URL_29 = "";
+var CREEM_CHECKOUT_URL_19 = "";
+/* DEPENDENCY 3 — teaser submit intake: the teaser form currently validates
+   locally and fires the analytics event, but performs NO network submit.
+   Wire it to the teaser intake URL (or reuse the free-snapshot intake)
+   before launch; the form must not post to an invented URL. */
+var TEASER_SUBMIT_URL = "";
+
+/* ================= analytics shim ================= */
+/* No analytics provider exists on the site today (homepage, pricing, help and
+   dashboard carry no dataLayer / gtag / plausible hook — verified 2026-11-29).
+   trackEvent() is provider-agnostic: it pushes to window.dataLayer when one
+   exists, dispatches a CustomEvent, and keeps a local log at
+   window.__citmarkEvents so any provider can be attached later without
+   touching call sites. #181 events covered here: teaser_submitted, diag_paid.
+   (voucher_redeemed / plan_upgraded belong to later items.) */
+function trackEvent(name, payload) {
+  var detail = { event: name };
+  if (payload) for (var k in payload) detail[k] = payload[k];
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(detail);
+  } catch (e) {}
+  try {
+    document.dispatchEvent(new CustomEvent("citmark:analytics", { detail: detail }));
+  } catch (e) {}
+  window.__citmarkEvents = window.__citmarkEvents || [];
+  window.__citmarkEvents.push(detail);
+}
+
+/* diag_paid fires on the Creem return: the checkout success redirect lands
+   back here with ?diag_paid=19 or ?diag_paid=29. Guarded to fire once per
+   session so a reload does not double-count. */
+(function fireDiagPaidFromReturn() {
+  var q = new URLSearchParams(window.location.search);
+  var v = q.get("diag_paid");
+  if (v !== "19" && v !== "29") return;
+  try {
+    if (sessionStorage.getItem("diag_paid_fired") === v) return;
+    sessionStorage.setItem("diag_paid_fired", v);
+  } catch (e) {}
+  trackEvent("diag_paid", { amount: Number(v), currency: "USD", source: "creem_return" });
+})();
+
+/* ================= toast ================= */
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.hidden = true; }, 4200);
+}
+
+/* ================= WeChat pay guide (shared snippet) ================= */
+/* isWeChat() + showWeChatGuide(url) is the shared snippet: the report
+   conversion page and any pre-Creem jump reuse these two functions and the
+   #wxOverlay markup with byte-identical Chinese strings. */
+function isWeChat() {
+  return /MicroMessenger/i.test(navigator.userAgent || "");
+}
+var wxOverlay = document.getElementById("wxOverlay");
+var wxCopyBtn = document.getElementById("wxCopyBtn");
+var wxPendingUrl = "";
+function showWeChatGuide(checkoutUrl) {
+  wxPendingUrl = checkoutUrl;
+  wxOverlay.hidden = false;
+  wxCopyBtn.textContent = "复制结账链接";
+}
+function hideWeChatGuide() { wxOverlay.hidden = true; }
+document.getElementById("wxCloseBtn").addEventListener("click", hideWeChatGuide);
+wxOverlay.addEventListener("click", function (e) {
+  if (e.target === wxOverlay) hideWeChatGuide();
+});
+wxCopyBtn.addEventListener("click", function () {
+  if (!wxPendingUrl) {
+    /* Checkout not connected yet (item ②): the guide still shows in WeChat,
+       but there is no link to copy — say so honestly instead of copying "". */
+    showToast("Checkout is being connected — the link lands with item 2.");
+    return;
+  }
+  var done = function () { wxCopyBtn.textContent = "已复制"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(wxPendingUrl).then(done, function () { fallbackCopy(wxPendingUrl, done); });
+  } else {
+    fallbackCopy(wxPendingUrl, done);
+  }
+});
+function fallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  if (done) done();
+}
+
+/* ================= buy buttons ================= */
+function checkoutUrlFor(amount) {
+  return amount === "19" ? CREEM_CHECKOUT_URL_19 : CREEM_CHECKOUT_URL_29;
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function (btn) {
+  btn.addEventListener("click", function () {
+    var amount = btn.getAttribute("data-buy");
+    var url = checkoutUrlFor(amount);
+    /* WeChat first: a WeChat user cannot pay inside the webview at all, so
+       the guide shows whether or not the checkout link is connected yet. */
+    if (isWeChat()) { showWeChatGuide(url); return; }
+    if (!url) {
+      /* Checkout not connected yet (item ②). Honest toast, no fake navigation. */
+      showToast("Checkout is being connected — the Creem link lands with item 2.");
+      return;
+    }
+    window.location.href = url;
+  });
+});
+
+/* ================= teaser form ================= */
+var teaserForm = document.getElementById("teaserForm");
+var teaserErr = document.getElementById("teaserErr");
+var teaserDone = document.getElementById("teaserDone");
+function showFormErr(msg) {
+  teaserErr.textContent = msg;
+  teaserErr.style.display = "block";
+}
+function validDomain(d) {
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d.trim());
+}
+function validEmail(e) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+}
+document.getElementById("qChips").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-q]");
+  if (!b) return;
+  var q = b.getAttribute("data-q");
+  var brand = document.getElementById("tsBrand").value.trim();
+  var comp = "your main competitor";
+  document.getElementById("tsQuestion").value = q
+    .replace("{Brand Name}", brand || "Your brand")
+    .replace("{Competitor}", comp)
+    .replace("{Category}", "your category");
+  document.getElementById("tsQuestion").focus();
+});
+teaserForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  teaserErr.style.display = "none";
+  var brand = document.getElementById("tsBrand").value.trim();
+  var domain = document.getElementById("tsDomain").value.trim();
+  var question = document.getElementById("tsQuestion").value.trim();
+  var email = document.getElementById("tsEmail").value.trim();
+  if (!brand) { showFormErr("Enter your brand name."); return; }
+  if (!validDomain(domain)) { showFormErr("Enter a domain like example.com."); return; }
+  if (!question) { showFormErr("Enter one high-intent question."); return; }
+  if (!validEmail(email)) { showFormErr("Enter a valid email — that is where the teaser result goes."); return; }
+  var token = document.getElementById("turnstileToken").value;
+  trackEvent("teaser_submitted", {
+    brand: brand, domain: domain, question: question,
+    engines: 5, rounds: 3, runs: 15,
+    turnstile: token ? "present" : "absent"
+  });
+  document.getElementById("teaserDoneText").textContent =
+    "“" + question + "” for " + brand + " (" + domain + ") is queued for 15 measured runs — 1 question × 5 engines × 3 rounds.";
+  document.getElementById("teaserDoneMeta").textContent =
+    "Result goes to " + email + ". Full diagnosis: 15 questions, 225 measured runs.";
+  teaserForm.style.display = "none";
+  teaserDone.style.display = "block";
+  teaserDone.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* ================= Turnstile (same pattern as /free-snapshot/) ================= */
+var tsWidgetId = null;
+var tsLoaded = false;
+function onTurnstileCallback(token) {
+  document.getElementById("turnstileToken").value = token;
+}
+function onTurnstileExpired() {
+  document.getElementById("turnstileToken").value = "";
+  if (tsWidgetId !== null && window.turnstile) {
+    try { window.turnstile.reset(tsWidgetId); } catch (e) {}
+  }
+}
+function onTurnstileError() {
+  document.getElementById("tsLoading").style.display = "none";
+  document.getElementById("tsFailed").style.display = "block";
+}
+/* Called by the Turnstile script (onload param) once the API is ready. */
+function onloadTurnstileCallback() {
+  tsLoaded = true;
+  document.getElementById("tsLoading").style.display = "none";
+  if (!TURNSTILE_SITEKEY || TURNSTILE_SITEKEY.indexOf("REPLACE_WITH") === 0) {
+    /* Placeholder key: do not render a broken widget. The form still works
+       (same fallback as /free-snapshot/) and the dependency is flagged. */
+    document.getElementById("tsFailed").style.display = "block";
+    return;
+  }
+  try {
+    tsWidgetId = window.turnstile.render("#turnstile-widget", {
+      sitekey: TURNSTILE_SITEKEY,
+      callback: onTurnstileCallback,
+      "expired-callback": onTurnstileExpired,
+      "error-callback": onTurnstileError,
+      theme: "light",
+      size: "normal"
+    });
+  } catch (e) {
+    onTurnstileError();
+  }
+}
+/* If the Turnstile script itself never loads, drop the spinner after 6s. */
+setTimeout(function () {
+  if (!tsLoaded) {
+    document.getElementById("tsLoading").style.display = "none";
+    document.getElementById("tsFailed").style.display = "block";
+  }
+}, 6000);
+</script>
+</body>
+</html>
