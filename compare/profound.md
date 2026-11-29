@@ -93,7 +93,7 @@ What you hold at 6 pm: the loop, running — started today, self-serve.
 
 ### CitMark — self-serve
 
-Create a free account, run a snapshot, upgrade when the loop earns it. Monitor $49/mo · Growth $99 · Team $299 (by reservation), or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
+Create a free account, run a snapshot, upgrade when the loop earns it. Monitoring $49/mo · Growth $99 · Team $299 (by reservation), or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
 
 ### Profound — enterprise only
 

@@ -68,7 +68,7 @@ If those are your deciding rows, buy Otterly — sincerely.
 
 |  | CitMark | Otterly |
 | --- | --- | --- |
-| Starting price | $49/mo (Monitor) | €29/mo |
+| Starting price | $49/mo (Monitoring) | €29/mo |
 | Mid-tier price | Growth $99/mo | Standard €189/mo |
 | **Their win** — Free tools & audits | Free snapshot | GEO Audit + 14 free tools |
 | **Their win** — Agency workspaces & white-label reports | — | ✓ |
@@ -104,7 +104,7 @@ What you hold at 6 pm: the fix, drafted and reviewed.
 
 ## One brand's 30-question set, checked daily
 
-The workload: one brand's 30-question set, checked every day for a month. Otterly's Lite plan caps at 16 prompts, so a 30-question set does not fit in Lite at all — Standard is the starting tier. On our side, Growth ($99/mo) allows 6,000 runs a month, checked daily.
+The workload: one brand's 30-question set, checked every day for a month. Otterly's Lite plan caps at 16 prompts, so a 30-question set does not fit in Lite at all — Standard is the starting tier. On our side, Growth is $99/mo with 6,000 runs a month; the pricing page publishes each plan's allowance.
 
 ### Otterly Standard — €189/mo
 
@@ -112,7 +112,7 @@ The workload: one brand's 30-question set, checked every day for a month. Otterl
 
 ### CitMark Growth — $99/mo
 
-6,000 runs a month · 5 engines, checked daily. How far a daily 30-question set stretches depends on how many runs each check uses — the pricing page publishes the allowance per plan.
+6,000 runs a month · 5 engines. The pricing page publishes the allowance per plan; this page does not claim how many runs a check uses.
 
 The units differ — prompts × engines × days in credits there, a monthly run allowance here; both are published in full on the pricing pages. At this workload the difference is €189 against $99, and what it buys is engine breadth (conceded above), not the fix.
 
