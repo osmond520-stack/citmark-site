@@ -1627,7 +1627,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
 <div class="tool-row"><div><h3>AI readiness <button type="button" class="tool-info-btn" data-tool-info="readiness" aria-label="About AI readiness">?</button></h3> <p>Can AI read your site? A technical check, plus a one-line brief for your developer.</p> <p class="tk-tier">Included on all plans · full audit on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p3">Open AI readiness</button></div>
 
-<div class="tool-row"><div><h3>llms.txt generator <button type="button" class="tool-info-btn" data-tool-info="llms" aria-label="About llms.txt generator">?</button></h3> <p>A small file that tells AI what your site is about.</p> <p class="tk-tier">All plans · batch generation on Teams</p></div> <button type="button" class="btn ghost" data-go="tools-p5">Open llms.txt generator</button></div>
+<div class="tool-row"><div><h3>llms.txt generator <button type="button" class="tool-info-btn" data-tool-info="llms" aria-label="About llms.txt generator">?</button></h3> <p>A small file that tells AI what your site is about.</p> <p class="tk-tier">All plans · batch generation on Team</p></div> <button type="button" class="btn ghost" data-go="tools-p5">Open llms.txt generator</button></div>
 
 <div class="tool-row"><div><h3>Fix a bad mention <button type="button" class="tool-info-btn" data-tool-info="mention" aria-label="About Fix a bad mention">?</button></h3> <p>Step-by-step when AI gets your facts wrong.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p4">Open Fix a bad mention</button></div>
 
@@ -1638,7 +1638,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
 
 
-<p class="tools-soon">Coming soon: What AI says about you · Question radar · API access (read-only)</p></section>
+</section>
 <section class="view" id="view-tools-p0"><button class="back-btn" type="button" data-go="tools" aria-label="Back to Toolkit">← Back to Toolkit</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card state-card" data-http-slot id="impEmpty"><div class="state-eyebrow">Impact tracker</div><p class="state-title">No fixes to track.</p><p class="state-desc">When you finish a fix, we’ll show how your score changed.</p><div class="state-actions"><button class="btn" type="button" data-state-run>Run snapshot</button><button class="btn ghost" type="button" data-go="tools">Go to Toolkit</button></div></div><div class="card"><h2>Impact tracker</h2><p class="desc">See how your score moved after each fix.</p></div><div class="card" data-live-layer id="impActionsCard" hidden><h3>Fixes</h3><div id="impActions"></div></div>
 <div class="card" data-live-layer id="impSeriesCard" hidden><h3>Score history</h3><div id="impSeries"></div><p class="desc" id="impWithheld" hidden></p></div>
 <div class="card" data-live-layer id="impFeedCard" hidden><h3>This week</h3><div id="impFeed"></div></div>
@@ -1767,18 +1767,19 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div class="card" id="planNoPlanCard" style="display:none"><h3>No active plan</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">Your free snapshot is included.</p><button class="btn small" type="button" id="noPlanCta">Choose a plan</button></div>
 <div id="planMain">
 <div class="card" id="currentPlanCard"><h3 class="current-tier" id="planName"></h3>
-<p class="current-pos" id="planPos">For one brand getting started with AI visibility. Weekly full measurement, plus an alert when AI turns negative.</p>
-<p class="current-price"><b id="planPromoPrice">$25/mo</b> <s id="planStandardPrice">$35/mo</s> <span class="current-price-note" id="planPriceNote">for the first 12 months, then $35/mo</span></p>
-<p class="current-founding" id="planFounding">Founding members: $12.50/mo for the first 12 months.</p> <p class="plan-history" id="planHistoryRow">Last 4 weeks included</p></div>
+<p class="current-pos" id="planPos"></p>
+<p class="current-price"><b id="planPromoPrice"></b> <s id="planStandardPrice"></s> <span class="current-price-note" id="planPriceNote"></span></p>
+<p class="current-founding" id="planFounding"></p> <p class="plan-history" id="planHistoryRow"></p></div>
 <div class="card" id="billingSummaryCard" hidden><h3>Billing summary</h3>
 <div id="billingSummaryRows"></div>
 <p id="billingSummaryErr" hidden>Couldn’t load your billing summary. <button class="btn small ghost" type="button" id="billingSummaryRetry">Retry</button></p>
 </div>
 <div class="card" id="poolCard" data-live-layer hidden><h3>Points</h3><div id="poolLots"></div><p class="pool-note">Points are used only when a snapshot finishes and produces a report.</p><div id="poolTopup"><p class="pool-note">Top up</p><span id="poolTopupBtns"></span><p class="pool-note" id="poolBuyErr" hidden></p></div></div><div class="card" id="upgradeCard"><button class="cp-toggle" type="button" id="changePlanToggle" aria-expanded="false" aria-controls="changePlanBody"><span class="cp-toggle-title">Change plan</span><span class="cp-chevron" aria-hidden="true">▾</span></button><div class="cp-body" id="changePlanBody"><div class="cp-body-inner">
-<button class="drawer-tier-card" type="button" data-tier="starter" data-name="Starter" data-promo="$25/mo" data-standard="$35/mo" data-founding="$12.50/mo" aria-pressed="false"><span class="dtc-tier">Starter</span><span class="dtc-pos">For one brand getting started with AI visibility. Weekly full measurement, plus an alert when AI turns negative.</span><span class="dtc-price"><b>$25/mo</b><s>$35/mo</s></span><span class="dtc-note">for the first 12 months, then $35/mo</span><span class="dtc-founding">Founding members: $12.50/mo for the first 12 months.</span><span class="dtc-meta">1 seat · 3 AI engines · 1 site</span></button>
-<button class="drawer-tier-card" type="button" data-tier="growth" data-name="Growth" data-promo="$49/mo" data-standard="$70/mo" data-founding="$24.50/mo" aria-pressed="false"><span class="dtc-tier">Growth</span><span class="dtc-pos">For growing brands tracking more questions and competitors. Everything in Starter, plus more questions.</span><span class="dtc-price"><b>$49/mo</b><s>$70/mo</s></span><span class="dtc-note">for the first 12 months, then $70/mo</span><span class="dtc-founding">Founding members: $24.50/mo for the first 12 months.</span><span class="dtc-meta">3 seats · 3 AI engines · 3 sites</span></button>
-<button class="drawer-tier-card" type="button" data-tier="pro" data-name="Pro" data-promo="$129/mo" data-standard="$169/mo" data-founding="$64.50/mo" aria-pressed="false"><span class="dtc-tier">Pro</span><span class="dtc-pos">For brands that live on AI answers and need deeper coverage. Everything in Growth, plus more questions, seats and sites.</span><span class="dtc-price"><b>$129/mo</b><s>$169/mo</s></span><span class="dtc-note">for the first 12 months, then $169/mo</span><span class="dtc-founding">Founding members: $64.50/mo for the first 12 months.</span><span class="dtc-meta">10 seats · 4 AI engines (including DeepSeek) · 10 sites</span></button>
-<button class="drawer-tier-card" type="button" data-tier="teams" disabled aria-disabled="true" data-name="Teams" aria-pressed="false"><span class="dtc-tier">Teams</span><span class="dtc-pos">For multi-brand teams and agencies. Everything in Pro, plus the most brands and questions.</span><span class="dtc-founding">Coming soon</span><span class="dtc-meta">20 seats · 6 AI engines (including Grok, DeepSeek, and Mistral) · 10 sites · White-label reports</span></button>
+<p class="drawer-note" style="color:var(--muted);font-size:13px;margin:0 0 12px">Or get a one-off deep diagnosis — $29, 225 runs across five engines. <a href="/diagnosis/">Get diagnosed →</a></p>
+<button class="drawer-tier-card" type="button" data-tier="monitoring" data-name="Monitoring" data-promo="$49/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Monitoring</span><span class="dtc-pos">For brands that want steady weekly monitoring. 3,000 runs a month, with a Top 3 source preview.</span><span class="dtc-price"><b>$49/mo</b></span><span class="dtc-meta">3,000 runs/mo · 5 engines · Weekly checks</span></button>
+<button class="drawer-tier-card" type="button" data-tier="growth" data-name="Growth" data-promo="$99/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth</span><span class="dtc-pos">6,000 runs a month, checked daily — full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.</span><span class="dtc-price"><b>$99/mo</b></span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily checks</span></button>
+<button class="drawer-tier-card" type="button" data-tier="growth-90" data-name="Growth · 90 days" data-promo="$249 / 90 days" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth · 90 days</span><span class="dtc-pos">Everything in Growth, for a full 90 days. $83/mo equivalent.</span><span class="dtc-price"><b>$249</b> / 90 days</span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily checks</span></button>
+<button class="drawer-tier-card" type="button" data-tier="team" data-name="Team" data-promo="$249/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Team</span><span class="dtc-pos">For multi-brand teams: a shared 15,000-run pool across 3–5 brands, with read-only reporting. By reservation.</span><span class="dtc-price"><b>$249/mo</b></span><span class="dtc-meta">15,000 runs/mo · 5 engines · 3–5 brands</span></button>
 <div id="drawerConfirmArea" style="display:none;margin:0 0 12px"><button class="btn small" type="button" id="drawerConfirmBtn">Confirm</button></div></div></div></div>
 <div class="card" id="cancelCard"><h3>Cancel plan</h3><p id="cancelNote" style="color:var(--muted);font-size:13px;margin:0 0 12px">You keep access until the end of your current period. Your plan won’t renew after that.</p><button class="btn small danger" type="button" id="cancelBtn">Cancel plan</button></div>
 <div class="card"><h3>Payment method</h3><p>Pay with card</p></div>
@@ -1786,11 +1787,14 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div>
 </section>
 
-<section class="view" id="view-pricing-cards"><button class="back-btn" type="button" id="pricingBackBtn" aria-label="Back to Change plan">← Back to Change plan</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Pricing</h2><p class="desc">Compare all plans. Prices are promo prices for the first 12 months, then standard prices. No purchase is made from this page.</p></div>
-<div class="card"><h3>Starter</h3><p>$25/mo for the first 12 months, then $35/mo</p><p>Seats: 1</p><p>Engines: 3</p><p>Sites: 1</p><p>Last 4 weeks included</p><p>White-label reports: No</p><p>Alerts when AI turns negative about your brand</p></div>
-<div class="card"><h3>Growth</h3><p>$49/mo for the first 12 months, then $70/mo</p><p>Seats: 3</p><p>Engines: 3</p><p>Sites: 3</p><p>Last 3 months included</p><p>White-label reports: No</p><p>Alerts when your score really moves. Noise doesn’t count.</p></div>
-<div class="card"><h3>Pro</h3><p>$129/mo for the first 12 months, then $169/mo</p><p>Seats: 10</p><p>Engines: 4 (+DeepSeek)</p><p>Sites: 10</p><p>Full history included</p><p>White-label reports: No</p><p>Alerts when a question drops you, or a competitor overtakes you</p></div>
-<div class="card"><h3>Teams</h3><p>Coming soon</p><p>Seats: 20</p><p>Engines: 6 (+Mistral)</p><p>Sites: 10</p><p>Full history included</p><p>White-label reports: Yes</p><p>Every alert, across all your sites, in one roll-up</p></div></section>
+<section class="view" id="view-pricing-cards"><button class="back-btn" type="button" id="pricingBackBtn" aria-label="Back to Change plan">← Back to Change plan</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Pricing</h2><p class="desc">Compare all plans. No purchase is made from this page.</p></div>
+<div class="card"><h3>Monitoring</h3><p>$49/mo</p><p>Runs: 3,000/month</p><p>Engines: 5</p><p>Weekly checks</p><p>Top 3 source preview</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Growth</h3><p>$99/mo</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily checks</p><p>Full source URLs · DeepSeek comparison · Monthly voice · English rewrite drafts</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Growth · 90 days</h3><p>$249 for 90 days ($83/mo equivalent)</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily checks</p><p>Same full benefits as Growth</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Team</h3><p>$249/mo · by reservation</p><p>Runs: 15,000/month</p><p>Engines: 5</p><p>3–5 brand shared pool</p><p>Read-only reporting</p><p>White-label reports: Yes</p></div>
+<div class="card"><h3>Deep diagnosis</h3><p>$29 one-off (first 50: $19)</p><p>15 questions × 5 engines × 3 rounds — 225 runs</p><p>Voice briefing + 3-step fix list</p><p>Delivered usually within 3 business days</p></div>
+<div class="card"><h3>Free teaser</h3><p>$0</p><p>1 question × 5 engines × 3 rounds — 15 runs</p></div>
+</section>
 
 <section class="view" id="view-team"><button class="back-btn" type="button" data-go="settings" aria-label="Back to Settings">← Back to Settings</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
 <div class="card">
@@ -4056,10 +4060,10 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   var cModal = document.getElementById('cancelModal');
   if (cModal) cModal.addEventListener('click', function (e) { if (e.target.closest('.modal-card')) return; cModal.classList.remove('open'); cModal.setAttribute('aria-hidden', 'true'); });
   var SEATS = { starter: '1 seat', growth: '3 seats', pro: '10 seats', teams: '20 seats' };
-  var NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams' };
-  var PRICES = { starter: 'Starter · $25/mo', growth: 'Growth · $49/mo', pro: 'Pro · $129/mo', teams: 'Teams · $199/mo' };
-  var PLAN_PRICES = { starter: '$25/mo for the first 12 months, then $35/mo', growth: '$49/mo for the first 12 months, then $70/mo', pro: '$129/mo for the first 12 months, then $169/mo', teams: '$199/mo for the first 12 months, then $300/mo' };
-  var TIERS = { starter: 0, growth: 1, pro: 2, teams: 3 };
+  var NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
+  var PRICES = { starter: 'Starter · $25/mo', growth: 'Growth · $49/mo', pro: 'Pro · $129/mo', teams: 'Teams · $199/mo', monitoring: 'Monitoring · $49/mo', 'growth-90': 'Growth · 90 days · $249 / 90 days', team: 'Team · $249/mo' };
+  var PLAN_PRICES = { starter: '$25/mo for the first 12 months, then $35/mo', growth: '$49/mo for the first 12 months, then $70/mo', pro: '$129/mo for the first 12 months, then $169/mo', teams: '$199/mo for the first 12 months, then $300/mo', monitoring: '$49/mo', 'growth-90': '$249 for 90 days', team: '$249/mo' };
+  var TIERS = { starter: 0, growth: 1, pro: 2, teams: 3, monitoring: 0, 'growth-90': 2, team: 3 };
   function syncGating(skin) {
     var multi = skin === 'growth' || skin === 'pro' || skin === 'teams';
     var dev = skin === 'pro' || skin === 'teams';
@@ -4086,7 +4090,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     var upEmpty = document.getElementById('upEmpty');
     if (upEmpty) upEmpty.style.display = skin === 'teams' ? '' : 'none';
     var spT = document.getElementById('spTitle'); var spD = document.getElementById('spDesc'); var spM = document.getElementById('spMeter');
-  var SP = { starter: ['Starter', '1 seat \u00b7 3 AI engines \u00b7 1 site', 8], growth: ['Growth', '3 seats \u00b7 3 AI engines \u00b7 3 sites', 30], pro: ['Pro', '10 seats \u00b7 4 AI engines \u00b7 10 sites', 62], teams: ['Teams', '20 seats \u00b7 5 AI engines \u00b7 10 sites', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
+  var SP = { starter: ['Starter', '1 seat \u00b7 3 AI engines \u00b7 1 site', 8], growth: ['Growth', '3 seats \u00b7 3 AI engines \u00b7 3 sites', 30], pro: ['Pro', '10 seats \u00b7 4 AI engines \u00b7 10 sites', 62], teams: ['Teams', '20 seats \u00b7 5 AI engines \u00b7 10 sites', 100], monitoring: ['Monitoring', '3,000 runs/mo \u00b7 5 engines \u00b7 Weekly checks', 8], 'growth-90': ['Growth \u00b7 90 days', '6,000 runs/mo \u00b7 5 engines \u00b7 Daily checks', 62], team: ['Team', '15,000 runs/mo \u00b7 5 engines \u00b7 3–5 brands', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
   var spv = SP[skin] || SP.noplan; if (spT) spT.textContent = spv[0]; if (spD) spD.textContent = spv[1]; if (spM) spM.style.width = spv[2] + '%';
   var wsT = document.getElementById('wsTier');
     var wsS = document.getElementById('wsSeats');
@@ -4099,9 +4103,9 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (tl) tl.textContent = SEATS[skin] || '—';
     if (ts) ts.textContent = SEATS[skin] || '—';
     var pn = document.getElementById('planName');
-    var PLAN_POS = { starter: 'For one brand getting started with AI visibility. Weekly full measurement, plus an alert when AI turns negative.', growth: 'For growing brands tracking more questions and competitors. Everything in Starter, plus more questions.', pro: 'For brands that live on AI answers and need deeper coverage. Everything in Growth, plus more questions, seats and sites.', teams: 'For multi-brand teams and agencies. Everything in Pro, plus the most brands and questions.' };
-    var PLAN_PROMO = { starter: '$25/mo', growth: '$49/mo', pro: '$129/mo', teams: '$199/mo' };
-    var PLAN_STD = { starter: '$35/mo', growth: '$70/mo', pro: '$169/mo', teams: '$300/mo' };
+    var PLAN_POS = { starter: 'For one brand getting started with AI visibility. Weekly full measurement, plus an alert when AI turns negative.', growth: 'For growing brands tracking more questions and competitors. Everything in Starter, plus more questions.', pro: 'For brands that live on AI answers and need deeper coverage. Everything in Growth, plus more questions, seats and sites.', teams: 'For multi-brand teams and agencies. Everything in Pro, plus the most brands and questions.', monitoring: 'For brands that want steady weekly monitoring — 3,000 runs a month, with a Top 3 source preview.', 'growth-90': 'Everything in Growth, for a full 90 days — daily checks, full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', team: 'For multi-brand teams: a shared 15,000-run pool across 3–5 brands, with read-only reporting. By reservation.' };
+    var PLAN_PROMO = { starter: '$25/mo', growth: '$49/mo', pro: '$129/mo', teams: '$199/mo', monitoring: '$49/mo', 'growth-90': '$249 / 90 days', team: '$249/mo' };
+    var PLAN_STD = { starter: '$35/mo', growth: '$70/mo', pro: '$169/mo', teams: '$300/mo', monitoring: '', 'growth-90': '', team: '' };
     var PLAN_FOUND = { starter: '$12.50/mo', growth: '$24.50/mo', pro: '$64.50/mo' };
     if (pn) pn.textContent = NAMES[skin] || 'No plan';
     var ppos = document.getElementById('planPos'); if (ppos) ppos.textContent = PLAN_POS[skin] || '';
@@ -4140,9 +4144,9 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   window.syncGating = syncGating;
 })();
 
-  /* Drawer tier cards 20261026: select card -> confirm button below selected card (Upgrade primary / Downgrade secondary / Current disabled, no modal on Current), tap confirm -> centered modal, modal Confirm -> demo toast (production checkout), two-step not merged. No Upgrade button per card. */
-  var DRAWER_TIERS = { starter: 0, growth: 1, pro: 2, teams: 3, __none__: -1 };
-  var DRAWER_NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams' };
+  /* Drawer tier cards 20261026, neutral confirm 20261129: select card -> confirm button below selected card ("Switch to X", always enabled — no Upgrade/Downgrade/Current during the tier transition), tap confirm -> centered modal, modal routes plan changes via contact support. No Upgrade button per card. */
+  var DRAWER_TIERS = { starter: 0, growth: 1, pro: 2, teams: 3, monitoring: 0, 'growth-90': 2, team: 3, __none__: -1 };
+  var DRAWER_NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
   var drawerCards = document.querySelectorAll('.drawer-tier-card');
   var drawerConfirmArea = document.getElementById('drawerConfirmArea');
   var drawerConfirmBtn = document.getElementById('drawerConfirmBtn');
@@ -4159,25 +4163,23 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (window.__p1 && window.__p1.meLoaded && !window.__p1.tier) return '__none__';
     return 'starter';
   }
+  /* Neutral confirm during the tier transition: old and new tier names collide
+     (old Growth $49 vs new Growth $99), so an Upgrade/Downgrade comparison would
+     mislabel. Plan changes go through support anyway. */
   function drawerUpdateConfirmBtn() {
     if (!selectedCard || !drawerConfirmBtn) return;
-    var selTier = selectedCard.dataset.tier;
     var selName = selectedCard.dataset.name;
-    var curIdx = DRAWER_TIERS[drawerCurrentKey()];
-    var selIdx = DRAWER_TIERS[selTier];
-    if (selIdx > curIdx) { drawerConfirmBtn.textContent = 'Upgrade to ' + selName; drawerConfirmBtn.className = 'btn small'; drawerConfirmBtn.disabled = false; }
-    else if (selIdx < curIdx) { drawerConfirmBtn.textContent = 'Downgrade to ' + selName; drawerConfirmBtn.className = 'btn small ghost'; drawerConfirmBtn.disabled = false; }
-    else { drawerConfirmBtn.textContent = 'Current plan'; drawerConfirmBtn.className = 'btn small'; drawerConfirmBtn.disabled = true; }
+    drawerConfirmBtn.textContent = 'Switch to ' + selName;
+    drawerConfirmBtn.className = 'btn small';
+    drawerConfirmBtn.disabled = false;
   }
   function drawerOpenModal() {
     if (!selectedCard) return;
     var modal = document.getElementById('planChangeModal');
     if (!modal) return;
     var selName = selectedCard.dataset.name;
-    var curIdx = DRAWER_TIERS[drawerCurrentKey()];
-    var selIdx = DRAWER_TIERS[selectedCard.dataset.tier];
     var title = document.getElementById('planChangeModalTitle');
-    if (title) title.textContent = (selIdx > curIdx ? 'Upgrade to ' : (selIdx < curIdx ? 'Downgrade to ' : '')) + selName;
+    if (title) title.textContent = 'Switch to ' + selName;
     var mp = document.getElementById('planChangeModalPromo'); if (mp) mp.textContent = selectedCard.dataset.promo;
     var ms = document.getElementById('planChangeModalStandard'); if (ms) ms.textContent = selectedCard.dataset.standard;
     var mn = document.getElementById('planChangeModalNote'); if (mn) mn.textContent = 'for the first 12 months, then ' + selectedCard.dataset.standard;
@@ -4202,7 +4204,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   function drawerReorderCards() {
     if (!drawerCards.length) return;
     var curKey = drawerCurrentKey();
-    var order = ['starter', 'growth', 'pro', 'teams'];
+    var order = ['monitoring', 'growth', 'growth-90', 'team'];
     var parent = drawerCards[0].parentNode;
     if (!parent) return;
     var byTier = {};
@@ -4693,7 +4695,7 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
    GET /connections -> [{provider,status,account,credential_type,created_at}];
    DELETE /connections/{provider}. 401 anywhere -> in-dashboard sign-in gate. */
 (function () {
-  var NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams' };
+  var NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
   window.__p1 = { meLoaded: false, tier: null, status: null, email: null };
   function $(id) { return document.getElementById(id); }
   function showGate() { var g = $('sessionGate'); if (g) g.style.display = 'flex'; }
