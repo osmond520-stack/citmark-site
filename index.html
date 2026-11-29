@@ -41,6 +41,8 @@
 <link rel="canonical" href="https://citmark.com/" />
 <noscript></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"CitMark","url":"https://citmark.com/","email":"support@citmark.com"},{"@type":"WebSite","name":"CitMark","url":"https://citmark.com/"}]}</script>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-var-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-var-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <link rel="stylesheet" href="/assets/citmark.css">
 <style id="pkg-motion">
@@ -1260,17 +1262,18 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         }
         function fetchText(url, ms) {
           var ctrl = ("AbortController" in window) ? new AbortController() : null;
-          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
-          return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
-            if (timer) { clearTimeout(timer); }
+          var timer;
+          var deadline = new Promise(function (_, reject) {
+            timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } reject(new Error("timeout")); }, ms);
+          });
+          var req = fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
             if (!r.ok) { throw new Error("http " + r.status); }
             return r.text();
-          }, function (e) { if (timer) { clearTimeout(timer); } throw e; });
+          });
+          return Promise.race([req, deadline]).then(function (t) { clearTimeout(timer); return t; }, function (e) { clearTimeout(timer); throw e; });
         }
         function fetchLlms(domain) {
           var target = "https://" + domain + "/llms.txt";
-          var primary = "https://api.allorigins.win/raw?url=" + encodeURIComponent(target);
-          var fallback = "https://r.jina.ai/" + target;
           function usable(t) {
             if (typeof t !== "string") return false;
             var s = t.replace(/^\s+/, "");
@@ -1285,17 +1288,27 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
             }
             return s;
           }
-          return fetchText(primary, 12000).then(function (t) {
+          /* Direct browser request only - no third-party relay. A site that does
+             not send CORS headers cannot be read this way; that case is reported
+             as "blocked" below instead of hanging. */
+          return fetchText(target, 8000).then(function (t) {
             var u = usable(t);
             if (u === false) { throw new Error("unusable"); }
             return u;
-          }).catch(function () {
-            return fetchText(fallback, 12000).then(function (t) {
-              var u = usable(t);
-              if (u === false) { throw new Error("unusable"); }
-              return u;
-            });
           });
+        }
+        function llmsFailMsg(err, domain) {
+          var m = String((err && err.message) || "");
+          if (err && (err.name === "AbortError" || m === "timeout")) {
+            return "The request to " + domain + " timed out after 8 seconds. The site may be slow or unreachable from your network — please try again in a moment.";
+          }
+          if (/^http 404/.test(m) || m === "unusable") {
+            return "We couldn't find a valid llms.txt at " + domain + "/llms.txt — the file may not exist yet.";
+          }
+          if (/^http /.test(m)) {
+            return domain + " answered with an error (" + m.replace("http ", "HTTP ") + "), so we couldn't read its llms.txt.";
+          }
+          return "Your browser couldn't read " + domain + "/llms.txt. The site may block cross-origin checks, you may be offline, or the connection failed. Check your network and the spelling, then try again.";
         }
         function gradeLlms(text) {
           var res = {};
@@ -1603,7 +1616,7 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
               var g2 = gradeLlms(text);
               setCmpBusy(false);
               renderCompare(cmpResult, lastOwn, { domain: cdomain, score: g2.score });
-            }).catch(function () {
+            }).catch(function (err) {
               setCmpBusy(false);
               cmpResult.hidden = false;
               cmpResult.innerHTML = "";
@@ -1613,7 +1626,7 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
               var es = document.createElement("strong");
               es.textContent = "We couldn't check that one. ";
               ep.appendChild(es);
-              ep.appendChild(document.createTextNode("We couldn't fetch " + cdomain + "'s llms.txt — it may not exist, it may block automated checks, or the request timed out. Try another competitor, or check the spelling."));
+              ep.appendChild(document.createTextNode(llmsFailMsg(err, cdomain)));
               box.appendChild(ep);
               cmpResult.appendChild(box);
             });
@@ -1662,8 +1675,7 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
           clearStages();
           if (busy) {
             checkLabel.textContent = "Fetching your llms.txt…";
-            stageTimers.push(setTimeout(function () { checkLabel.textContent = "Checking file format…"; }, 2500));
-            stageTimers.push(setTimeout(function () { checkLabel.textContent = "Scoring…"; }, 6000));
+            stageTimers.push(setTimeout(function () { checkLabel.textContent = "Still trying…"; }, 4000));
           } else {
             checkLabel.textContent = "Check my site";
           }
@@ -1695,9 +1707,9 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
               setCheckBusy(false);
               renderGrade(domain, graded);
             }, 350);
-          }).catch(function () {
+          }).catch(function (err) {
             setCheckBusy(false);
-            showCheckError("We couldn't fetch your llms.txt — it may not exist, it may block automated checks, or the request timed out.");
+            showCheckError(llmsFailMsg(err, domain));
           });
         });
         checkInput.addEventListener("input", function () {
@@ -2310,14 +2322,13 @@ setTimeout(function () { document.body.classList.add("session-ready"); }, 5000);
       s.async = 1;
       d.getElementsByTagName("head")[0].appendChild(s);
     }
-    if (window.matchMedia("(max-width:600px)").matches) {
-      var fired = false;
-      function kick() { if (!fired && window.scrollY > 300) { fired = true; load(); } }
-      window.addEventListener("scroll", kick, {passive: true});
-      setTimeout(function () { if (!fired) { fired = true; load(); } }, 10000);
-    } else {
-      load();
+    var evs = ["pointerdown", "keydown", "scroll", "touchstart"];
+    function arm() {
+      evs.forEach(function (e) { window.addEventListener(e, go, { passive: true, once: true }); });
+      setTimeout(go, 10000);
     }
+    function go() { evs.forEach(function (e) { window.removeEventListener(e, go); }); load(); }
+    if (document.readyState === "complete") arm(); else window.addEventListener("load", arm);
   })();
 </script>
 <script>
