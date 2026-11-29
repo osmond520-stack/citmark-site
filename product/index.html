@@ -1321,6 +1321,9 @@ tr.sr-dots{display:none}
   }
   navToggle.addEventListener("click", function () { setMenu(!mobileMenu.classList.contains("open")); });
   mobileMenu.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { setMenu(false); }); });
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 900 && mobileMenu.classList.contains("open")) setMenu(false);
+  });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mobileMenu.classList.contains("open")) { setMenu(false); navToggle.focus(); } });
   document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest(".topbar")) setMenu(false); });
 
