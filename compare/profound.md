@@ -14,7 +14,7 @@ If your procurement requires SOC 2 and SSO on day one, that requirement decides 
 
 ### More answer engines
 
-Up to 10 answer engines, including Exa Search, Muse Spark and Qwen alongside the familiar names. CitMark sells three — four on Pro.
+Up to 10 answer engines, including Exa Search, Muse Spark and Qwen alongside the familiar names. CitMark measures five.
 
 If you need the widest engine panel an enterprise contract can buy, theirs is wider.
 
@@ -32,7 +32,7 @@ If those are your deciding rows, buy Profound — sincerely.
 
 |  | CitMark | Profound |
 | --- | --- | --- |
-| **Their win** — Answer engines | 3 (Pro: 4, incl. DeepSeek) | Up to 10 |
+| **Their win** — Answer engines | 5 (Growth and above add a DeepSeek comparison view) | Up to 10 |
 | Domains tracked | 1–10 by plan | Unlimited |
 | Seats | By plan | Unlimited |
 
@@ -57,7 +57,7 @@ If those are your deciding rows, buy Profound — sincerely.
 |  | CitMark | Profound |
 | --- | --- | --- |
 | How you buy it | Self-serve — create an account today | Enterprise only — book a demo |
-| Public pricing | Every price and point, on the pricing page | Custom — no public prices |
+| Public pricing | Every price and run count, on the pricing page | Custom — no public prices |
 | **Their win** — Security & SSO | — | SOC 2 · SSO/SAML |
 | **Their win** — Agent automation | — | AI Marketer, on credits |
 
@@ -67,7 +67,7 @@ Facts on this page checked November 21, 2026 against Profound's pricing & featur
 
 They show you the problem. We draft the fix — and show our work.
 
-This is not a capability contest — on depth, the concessions above stand. It is a buying contest. The same loop — Measure. Diagnose. Draft. — either starts with a sales process and a custom contract, or with a free account and a $25 plan whose prices and points are printed on a public page. Profound's own FAQ spends five questions explaining its credits; CitMark's points fit in one line: one point, one question set.
+This is not a capability contest — on depth, the concessions above stand. It is a buying contest. The same loop — Measure. Diagnose. Draft. — either starts with a sales process and a custom contract, or with a free account and a $49/mo plan whose prices and run counts are printed on a public page. Profound's own FAQ spends five questions explaining its credits; CitMark's runs fit in one line: a monthly allowance per plan, printed on the pricing page.
 
 See the product: https://citmark.com/product/
 
@@ -93,7 +93,7 @@ What you hold at 6 pm: the loop, running — started today, self-serve.
 
 ### CitMark — self-serve
 
-Create a free account, run a snapshot, upgrade when the loop earns it. Starter $25/mo · Growth $49 · Pro $129. Every price and point is on the pricing page.
+Create a free account, run a snapshot, upgrade when the loop earns it. Monitoring $49/mo · Growth $99 · Team $299 (by reservation), or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
 
 ### Profound — enterprise only
 
