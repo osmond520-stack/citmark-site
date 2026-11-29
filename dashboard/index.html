@@ -388,6 +388,8 @@ a.wordmark { color: inherit; text-decoration: none; }
 .ico .ring-full { display: none; }
 .active .ico .ring-full { display: block; }
 .active .ico .ring-gap { display: none; }
+.ov-head .btn { border: 1px solid var(--skin-accent); }
+.ov-head .btn:hover { border-color: var(--skin-accent-deep); }
 .ov-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .ov-brand b { font-family: "Bricolage Grotesque", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
 .ov-brand span { color: var(--muted); font-size: 14px; margin-left: 10px; }
@@ -1293,7 +1295,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 @media (max-width:900px){ .ov-head{align-items:stretch} }
 .ov-brand b{max-width:100%}
 </style>
-</head>
+<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
 <body>
 
 <div class="app">
