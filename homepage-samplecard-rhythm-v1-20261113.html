@@ -470,10 +470,6 @@
       .compare-delta { font-weight: 600; font-size: 16.5px; margin: 16px 0 0; }
       .compare-result .checker-cta { margin-top: 16px; }
       @media (max-width: 560px) { .versus-grid { grid-template-columns: 1fr; } }
-
-      /* ---------- founding-member cap note by the pricing toggle ---------- */
-      .price-toggle { flex-wrap: wrap; }
-      .cap-note { font-size: 13.5px; color: var(--muted); }
       @media (prefers-reduced-motion: reduce) {
         .spinner { animation-duration: 2s; }
         .score-ring .ring-fg { transition: none; }
@@ -553,13 +549,6 @@
       @media (max-width: 800px) { .why-grid { grid-template-columns: 1fr; } }
 
       /* ---------- pricing ---------- */
-      .price-toggle { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 28px; font-size: 15.5px; font-weight: 500; }
-      .switch-input { appearance: none; -webkit-appearance: none; width: 52px; height: 28px; flex: none; margin: 0; border: none; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .2s; }
-      .switch-input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg-raise); transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-      .switch-input:checked { background: var(--accent); }
-      .switch-input:checked::after { transform: translateX(24px); }
-      .switch-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .save-tag { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: var(--good); background: var(--good-soft); padding: 3px 9px; border-radius: 999px; }
       .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
       .plan { background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; }
       .plan.featured { border-color: var(--accent); border-width: 2px; padding: 27px; }
@@ -571,7 +560,6 @@
       .price .amt { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -.02em; }
       .price .per { color: var(--muted); font-size: 15px; }
       .price .was { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--muted); text-decoration: line-through; display: none; }
-      .founding-on .price .was { display: inline; }
       .price-note { font-size: 13.5px; color: var(--muted); min-height: 20px; margin: 0 0 20px; }
       .plan ul { list-style: none; margin: 0 0 26px; padding: 0; }
       .plan li { padding: 7px 0 7px 26px; position: relative; font-size: 15.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
@@ -1075,7 +1063,7 @@ html { scrollbar-gutter: stable; }
           <span class="hero-tag"><span class="pulse"></span>Now open for new accounts</span>
           <!-- 原 H1（已上线版本）：When buyers ask AI, does it name you — or your competitors? -->
           <h1>See why AI recommends your <span class="hl">competitors</span> <span class="h1-tail">— not you.</span></h1>
-          <p class="hero-sub">CitMark checks your site in ChatGPT, Perplexity and Gemini. It tells you — in plain English — whether your site gets mentioned, gets cited, or gets skipped. Then it tells you exactly what to fix.</p>
+          <p class="hero-sub">CitMark checks your site in ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode. It tells you — in plain English — whether your site gets mentioned, gets cited, or gets skipped. Then it tells you exactly what to fix.</p>
           <form class="waitlist" data-register data-source="hero" novalidate>
             <label class="mono" style="position:absolute;left:-9999px" for="email-hero">Work email</label>
             <input id="email-hero" type="email" name="email" placeholder="you@yoursite.com" autocomplete="email" required />
@@ -1098,10 +1086,10 @@ html { scrollbar-gutter: stable; }
             
             <p class="hero-mini-note">Sample report — a real CitMark run for Good Molecules on Nov 13, 2026.</p>
           </aside>
-            <p class="hero-mini-caption" style="font-size:11.5px;line-height:1.55;color:var(--muted);margin:10px 4px 0">Engines as run: ChatGPT gpt-6-luna · Perplexity perplexity/sonar · Gemini gemini-3.8-flash. Question set v2 — the same 3 buyer questions as the free check.</p></div>
+            <p class="hero-mini-caption" style="font-size:11.5px;line-height:1.55;color:var(--muted);margin:10px 4px 0">Engines as run: ChatGPT gpt-6-luna · Perplexity perplexity/sonar · Gemini gemini-3.8-flash. Question set v2 — the same 3 buyer questions as the public free snapshot (3 questions × 3 engines).</p></div>
           <div class="hero-chips">
-            <span><b>3</b> AI engines tracked — ChatGPT, Perplexity and Gemini from day one.</span>
-            <span><b>Ongoing</b> checks, not one-off scans</span>
+            <span><b>5</b> AI engines — ChatGPT, Gemini, Perplexity, Google AIO and AI Mode.</span>
+            <span><b>On-demand</b> checks — automatic re-checks coming soon</span>
             <span><b>Mentions</b>, citations &amp; rival tracking</span>
             <span><b>0</b> code to install</span>
           </div>
@@ -1123,7 +1111,7 @@ html { scrollbar-gutter: stable; }
               <span class="live-badge">REAL CHECK — YOUR SITE, LIVE</span>
             </div>
             <div class="checker-body">
-              <p class="checker-intro">If this file is missing or thin, ChatGPT, Perplexity and Gemini may have trouble understanding what you sell — and who to recommend. Let's see how yours looks.</p>
+              <p class="checker-intro">If this file is missing or thin, ChatGPT, Gemini, Perplexity, Google AIO and AI Mode may have trouble understanding what you sell — and who to recommend. Let's see how yours looks.</p>
               <form class="check-form" id="checkForm" novalidate>
                 <label style="position:absolute;left:-9999px" for="checkDomain">Your website domain</label>
                 <input id="checkDomain" type="text" name="domain" placeholder="yoursite.com" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" />
@@ -1137,7 +1125,7 @@ html { scrollbar-gutter: stable; }
           <div class="sec-head reveal" style="margin-top: 40px;">
             <p class="sec-kicker">Sample report</p>
             <h2>…and this is what a full report looks like</h2>
-            <p>We ran CitMark for real on Nov 10, 2026 — all three engines, the same 3 buyer questions as the free check, for one brand: Good Molecules. The table lists every brand the engines named in those 9 answers. Every score below is the actual result, low ones included.</p>
+            <p>We ran CitMark for real on Nov 10, 2026 — all three engines, the same 3 buyer questions as the public free snapshot, for one brand: Good Molecules. The table lists every brand the engines named in those 9 answers. Every score below is the actual result, low ones included.</p>
           </div>
 
           <div class="sample-run" id="sample-table">
@@ -1212,10 +1200,10 @@ html { scrollbar-gutter: stable; }
             <div class="method-grid">
               <div class="method-item">
                 <span class="mono-tag">YOUR TRACKED QUESTIONS</span>
-                <p>We ask <b>your tracked buyer questions</b> — the things your customers type into AI right before they buy — in <b>ChatGPT · Perplexity · Gemini</b>.</p>
+                <p>We ask <b>your tracked buyer questions</b> — the things your customers type into AI right before they buy — in <b>ChatGPT · Gemini · Perplexity · Google AIO · AI Mode</b>.</p>
               </div>
               <div class="method-item">
-                <span class="mono-tag">UP TO 6 ENGINES · EVERY ANSWER LOGGED</span>
+                <span class="mono-tag">5 ENGINES · EVERY ANSWER LOGGED</span>
                 <p>For every answer we record whether your business is <b>mentioned</b>, whether your pages are <b>cited</b> as sources, and which competitors appear instead of you.</p>
               </div>
               <div class="method-item">
@@ -1232,7 +1220,7 @@ html { scrollbar-gutter: stable; }
         <div class="wrap">
           <div class="sec-head reveal">
             <p class="sec-kicker">How it works</p>
-            <h2>Set it up once. Then it just runs.</h2>
+            <h2>Set it up once. Run it whenever you need it.</h2>
           </div>
           <div class="steps">
             <div class="step reveal">
@@ -1243,7 +1231,7 @@ html { scrollbar-gutter: stable; }
             <div class="step reveal">
               <span class="num">STEP 02</span>
               <h3>We ask the engines</h3>
-              <p>We put the same questions to ChatGPT, Perplexity and Gemini — a fixed set, kept consistent, so any change you see is a real change.</p>
+              <p>We put the same questions to ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode — a fixed set, kept consistent, so any change you see is a real change.</p>
             </div>
             <div class="step reveal">
               <span class="num">STEP 03</span>
@@ -1258,13 +1246,13 @@ html { scrollbar-gutter: stable; }
       <section id="features">
         <div class="wrap">
           <div class="sec-head reveal">
-            <p class="sec-kicker">What gets monitored</p>
+            <p class="sec-kicker">What gets measured</p>
             <h2>Everything that decides whether AI recommends you</h2>
           </div>
           <div class="features reveal">
             <div class="feature">
               <h3><span class="mono">01</span>Brand mentions</h3>
-              <p>Does the answer name your business at all? We track mention rate per engine, per question, run over run — the earliest warning sign when you start slipping.</p>
+              <p>Does the answer name your business at all? We track mention rate per engine, per question, run over run — the earliest warning sign when you start slipping, each time you run a check.</p>
             </div>
             <div class="feature">
               <h3><span class="mono">02</span>Citations &amp; source links</h3>
@@ -1272,10 +1260,10 @@ html { scrollbar-gutter: stable; }
             </div>
             <div class="feature">
               <h3><span class="mono">03</span>Competitor share of voice</h3>
-              <p>See your slice of AI answers next to up to five competitors — and get alerted when a rival starts winning questions that used to be yours.</p>
+              <p>See your slice of AI answers next to up to five competitors — and see when a rival starts winning questions that used to be yours.</p>
             </div>
           </div>
-          <p class="feat-note">Plus: llms.txt health monitoring, and a plain-English fix-it brief in every report — the actions, not just the scores.</p>
+          <p class="feat-note">Plus: llms.txt health checks, and a plain-English fix-it brief in every report — the actions, not just the scores.</p>
         </div>
       </section>
 
@@ -1288,14 +1276,14 @@ html { scrollbar-gutter: stable; }
             <p class="lede">Your customers increasingly get recommendations from ChatGPT, Perplexity and Gemini instead of a list of blue links.</p>
             <p class="lede">If AI never mentions you, you don't exist in that conversation — and today, almost no small site can even see whether it's happening.</p>
             <p class="lede">Enterprise brands buy Profound or AthenaHQ. Everyone else gets one-off free checkers that generate a file once and never look again.</p>
-            <p class="lede">CitMark is the missing middle: ongoing monitoring and plain-English fixes at a price a small site can justify.</p>
+            <p class="lede">CitMark is the missing middle: on-demand measurement and plain-English fixes at a price a small site can justify.</p>
           </div>
           <div class="reveal">
             <div class="datastrip">
               <div class="ds-item"><b>SEP 2024</b><span>A standard is proposed: llms.txt — a small file that tells AI what your site is about.</span></div>
               <div class="ds-item"><b>2025–26</b><span>Sites publishing an llms.txt file grew 8.8× in a year — from about 4,000 to over 36,000.</span></div>
               <div class="ds-item"><b>MAY 2026</b><span>Lighthouse, the auditing tool behind PageSpeed, adds llms.txt to its checks.</span></div>
-              <div class="ds-item"><b>TODAY</b><span>The category is forming — and ongoing monitoring at small-site prices is still wide open</span></div>
+              <div class="ds-item"><b>TODAY</b><span>The category is forming — and measurement at small-site prices is still wide open</span></div>
             </div>
             <p class="ds-src">Sources: llmstxt.org · Originality.ai, llms.txt adoption tracking · Gartner, Market Guide for Answer Engine Visibility Tools (Mar 2026)</p>
 
@@ -1331,107 +1319,98 @@ html { scrollbar-gutter: stable; }
           <div class="sec-head reveal">
             <p class="sec-kicker">Pricing</p>
             <h2>Priced for the sites the enterprise tools ignore</h2>
-            <p>Four plans, in USD, cancel anytime. Founding pricing — half price — is limited to the first 50 founding members, and lasts for 12 months, then renews at the standard price.</p>
-          </div>
-          <div class="price-toggle reveal">
-            <input type="checkbox" id="foundingToggle" class="switch-input" checked aria-label="Toggle founding member pricing" />
-            <span>Founding member pricing</span>
-            <span class="save-tag">−50% FOR 12 MONTHS</span>
-            <span class="cap-note">First 50 members only</span>
+            <p>Plans in USD, cancel anytime. Every plan measures the same five engines. Every check is started manually today; automatic re-checks are coming soon.</p>
           </div>
           <div class="plans reveal" id="plans">
             <div class="plan">
-              <p class="pname">Starter</p>
-              <p class="pdesc">You're starting out and need to know where you stand in AI answers.</p>
-              <div class="price"><span class="amt" data-regular="25" data-founding="12.50">$12.50</span><span class="per">/ month</span><span class="was">$25</span></div>
-              <p class="price-note" data-note>Founding price — locked for 12 months.</p>
-              <p class="price-renew">After your first 12 months, this plan renews at the standard $35/mo.</p>
+              <p class="pname">Free teaser</p>
+              <p class="pdesc">Start inside an account and see where you stand — no card.</p>
+              <div class="price"><span class="amt">$0</span><span class="per"></span></div>
+              <p class="price-note">Included with every account.</p>
               <ul>
-                <li><b>1</b> website</li>
-                <li><b>30</b> tracked buyer questions</li>
-                <li>ChatGPT, Perplexity and Gemini</li>
-                <li>Answer history: last 4 weeks</li>
-                <li>On-demand checks — run a fresh snapshot any time</li>
-                <li>Mention &amp; citation tracking</li> <li>Competitor tracking — up to <b>19</b> rivals</li>
-                              <li>Alerts when AI turns negative about your brand</li>
-                <li>All nine tools included · depth grows with your plan</li>
-                <li>1 seat</li>
+                <li><b>1</b> question × <b>5</b> engines × <b>3</b> rounds</li>
+                <li>ChatGPT · Gemini · Perplexity · Google AIO · AI Mode</li>
+                <li>Not the public free snapshot (3 questions × 3 engines, no account)</li>
               </ul>
-              <a class="btn ghost" href="#join" data-tier-cta="starter" data-cta-tier="starter">Choose plan</a>
+              <a class="btn ghost" href="#join">Create free account</a>
+              <p class="plan-micro">No card required</p>
+            </div>
+            <div class="plan">
+              <p class="pname">Deep diagnosis</p>
+              <p class="pdesc">One deep check, delivered as a voice briefing and a fix list.</p>
+              <div class="price"><span class="amt">$29</span><span class="per"> one-off</span></div>
+              <p class="price-note">Refundable before delivery.</p>
+              <ul>
+                <li><b>225</b> runs: 15 buyer questions × 5 engines × 3 rounds</li>
+                <li>3–5 minute voice briefing and a 3-step fix list</li>
+                <li>Competitor share table</li>
+                <li>Usually delivered within 3 business days</li>
+                <li>Voucher equal to the $29 paid, 30 days toward Growth or Growth · 90 days (never Monitoring)</li>
+              </ul>
+              <a class="btn ghost" href="/pricing/">See Deep diagnosis</a>
+            </div>
+            <div class="plan">
+              <p class="pname">Monitoring</p>
+              <p class="pdesc">Keep watching where you stand, on demand.</p>
+              <div class="price"><span class="amt">$49</span><span class="per"> / month</span></div>
+              <p class="price-note">Cancel anytime.</p>
+              <ul>
+                <li><b>3,000</b> runs a month</li>
+                <li>5 engines: ChatGPT · Gemini · Perplexity · Google AIO · AI Mode</li>
+                <li>Top 3 source preview</li>
+                <li>Checks started manually today; weekly automatic re-checks coming soon</li>
+              </ul>
+              <a class="btn ghost" href="#join" data-tier-cta="monitoring" data-cta-tier="monitoring">Choose plan</a>
               <p class="plan-micro">Free account · no card required</p>
             </div>
             <div class="plan featured">
               <span class="pop-badge">Recommended</span>
               <p class="pname">Growth</p>
-              <p class="pdesc">You're actively competing for AI recommendations in your category.</p>
-              <div class="price"><span class="amt" data-regular="49" data-founding="24.50">$24.50</span><span class="per">/ month</span><span class="was">$49</span></div>
-              <p class="price-note" data-note>Founding price — locked for 12 months.</p>
-              <p class="price-renew">After your first 12 months, this plan renews at the standard $70/mo.</p>
+              <p class="pdesc">You are actively competing for AI recommendations in your category.</p>
+              <div class="price"><span class="amt">$99</span><span class="per"> / month</span></div>
+              <p class="price-note">Cancel anytime.</p>
               <ul>
-                <li><b>1</b> website</li>
-                <li><b>100</b> tracked buyer questions</li>
-                <li>Everything in Starter</li>
-                <li><b>4</b> engines — adds Grok</li>
-                <li>Answer history: last 3 months</li>
-                <li>Competitor tracking — up to <b>20</b> rivals</li>
-                <li>Share-of-voice reporting &amp; rival alerts</li>
-                <li>Fix-it briefs ranked by impact</li>
-                              <li>Alerts when your score really moves — noise doesn't count</li>
-                <li>Everything in Starter, with deeper tool coverage</li>
-                <li>3 seats</li>
+                <li><b>6,000</b> runs a month</li>
+                <li>5 engines, plus a DeepSeek comparison view</li>
+                <li>Full source URLs</li>
+                <li>Monthly voice and English rewrite drafts</li>
+                <li>Checks started manually today; daily automatic re-checks coming soon</li>
               </ul>
               <a class="btn" href="#join" data-tier-cta="growth" data-cta-tier="growth">Choose plan</a>
               <p class="plan-micro">Free account · no card required</p>
             </div>
             <div class="plan">
-              <span class="pop-badge">6 AI ENGINES</span>
-              <p class="pname">Pro</p>
-              <p class="pdesc">Your sales live on AI answers — you can't afford to miss a drop, a rival's move, or a negative mention.</p>
-              <div class="price"><span class="amt" data-regular="129" data-founding="64.50">$64.50</span><span class="per">/ month</span><span class="was">$129</span></div>
-              <p class="price-note" data-note>Founding price — locked for 12 months.</p>
-              <p class="price-renew">After your first 12 months, this plan renews at the standard $169/mo.</p>
+              <p class="pname">Growth · 90 days</p>
+              <p class="pdesc">Everything in Growth, for a full 90 days.</p>
+              <div class="price"><span class="amt">$249</span><span class="per"> / 90 days</span></div>
+              <p class="price-note">Paid once per 90 days.</p>
               <ul>
-                <li><b>1</b> website</li>
-                <li><b>300</b> tracked buyer questions</li>
-                <li>Everything in Growth</li>
-                <li><b>5</b> engines — adds DeepSeek</li>
-                <li>Answer history: full history</li>
-                <li>Competitor tracking — up to <b>20</b> rivals</li>
-                <li>Fix-it briefs ranked by impact</li>
-                              <li>Alerts when a question drops you, or a rival overtakes you</li>
-                <li>Everything in Growth, with deeper coverage across all nine tools</li>
-                <li>5 seats</li>
+                <li><b>6,000</b> runs</li>
+                <li>Same benefits as Growth, including the DeepSeek comparison view</li>
+                <li>$83/mo equivalent</li>
+                <li>Daily automatic re-checks coming soon</li>
               </ul>
-              <a class="btn ghost" href="#join" data-tier-cta="pro" data-cta-tier="pro">Choose plan</a>
-              <p class="plan-micro">Free account · no card required</p>
+              <a class="btn ghost" href="/pricing/">See Growth · 90 days</a>
             </div>
             <div class="plan">
-              <span class="pop-badge">ALL 7 ENGINES</span>
-              <p class="pname">Teams</p>
-              <p class="pdesc">You run several brands — or report on them to clients.</p>
-              <div class="price"><span class="amt" data-regular="199">$199</span><span class="per">/ month</span><span class="was">$300</span></div>
-              <p class="price-note">Coming soon</p>
-              <p class="price-renew">After the first 12 months, Teams renews at the standard $300/mo.</p>
+              <p class="pname">Team</p>
+              <p class="pdesc">You run several brands.</p>
+              <div class="price"><span class="amt">$299</span><span class="per"> / month</span></div>
+              <p class="price-note">By reservation.</p>
               <ul>
-                <li><b>10</b> websites</li>
-                <li>Everything in Pro</li>
-                <li><b>6</b> engines — adds Mistral</li>
-                <li>Answer history: full history</li>
-                <li>White-label reports</li>
-                              <li>Every alert, across all your sites, in one roll-up</li>
-                <li>Everything in Pro</li>
-                <li>20 seats — read-only seats don't count toward the limit</li>
+                <li>Shared pool of <b>15,000</b> runs across <b>3–5</b> brands</li>
+                <li>Read-only reporting</li>
+                <li>By reservation</li>
+                <li>Not charged per seat</li>
               </ul>
-              <span class="btn ghost soon-static" aria-disabled="true">Coming soon</span>
+              <a class="btn ghost" href="/pricing/">Reserve</a>
             </div>
           </div>
           <p class="plans-exit reveal"><a href="/pricing/">See the full comparison</a></p>
           <div class="pricing-foot wall-lines reveal">
-<p><b>Launch prices:</b> Starter $25/mo, Growth $49/mo, Pro $129/mo, Teams $199/mo.</p>
-<p><b>Standard prices:</b> Starter $35/mo, Growth $70/mo, Pro $169/mo, Teams $300/mo.</p>
-<p>Founding pricing is limited to the first 50 founding members, applies to the Starter, Growth and Pro plans, and lasts for 12 months, then renews at the standard price.</p>
+<p>Add-on packs, one-off, for subscribers only: 1,000 runs for $19 or 3,000 runs for $55.</p>
+<p>Subscriptions: full refund within 48 hours of first activation if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs; the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel. The $29 diagnosis is refundable before delivery, and within 7 days after delivery only for an objective error such as a mis-identified brand.</p>
 <p>No card required to create an account.</p>
-<p><strong>And if your first report finds nothing useful, we'll refund you — no questions asked.</strong></p>
 </div>
         </div>
       </section>
@@ -1454,11 +1433,11 @@ html { scrollbar-gutter: stable; }
           <div class="faq reveal">
             <div class="faq-item">
               <button class="faq-q" aria-expanded="false">How do the checks actually work?<span class="chev">+</span></button>
-              <div class="faq-a"><p>We put your approved list of buyer questions — the things customers ask before buying — to ChatGPT, Perplexity and Gemini. We record whether your brand is mentioned, whether your pages are cited as sources, and how competitors did on the same questions.</p></div>
+              <div class="faq-a"><p>We put your approved list of buyer questions — the things customers ask before buying — to ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode. We record whether your brand is mentioned, whether your pages are cited as sources, and how competitors did on the same questions.</p></div>
             </div>
             <div class="faq-item">
               <button class="faq-q" aria-expanded="false">Which AI engines are covered?<span class="chev">+</span></button>
-              <div class="faq-a"><p>ChatGPT, Perplexity and Gemini at launch — the engines your buyers are most likely to ask, and the deepest data sources we have.</p></div>
+              <div class="faq-a"><p>Five engines, every plan: ChatGPT, Gemini, Perplexity, Google AIO and AI Mode. Growth and above also add a DeepSeek comparison view, which is not a monitored engine.</p></div>
             </div>
             <div class="faq-item">
               <button class="faq-q" aria-expanded="false">Do I need to install anything or share analytics access?<span class="chev">+</span></button>
@@ -1466,15 +1445,15 @@ html { scrollbar-gutter: stable; }
             </div>
             <div class="faq-item">
               <button class="faq-q" aria-expanded="false">How is this different from Profound or AthenaHQ?<span class="chev">+</span></button>
-              <div class="faq-a"><p>They're built — and priced — for enterprise brand teams. CitMark is built for the long tail they don't serve: small sites, bloggers, indie makers and local businesses, from $25/mo, with fixes written in plain English instead of dashboards built for analysts. Free tools like Yoast's or Firecrawl's generators create an llms.txt once; they don't monitor anything week to week.</p></div>
+              <div class="faq-a"><p>They're built — and priced — for enterprise brand teams. CitMark is built for the long tail they don't serve: small sites, bloggers, indie makers and local businesses, from $49/mo, with fixes written in plain English instead of dashboards built for analysts. Free tools like Yoast's or Firecrawl's generators create an llms.txt once; they don't measure anything over time.</p></div>
             </div>
             <div class="faq-item">
               <button class="faq-q" aria-expanded="false">I already have an SEO tool. Why do I need this?<span class="chev">+</span></button>
-              <div class="faq-a"><p>SEO tools optimise for Google rankings — but AI answers don't show rankings, they cite sources. You can rank #1 and still never be mentioned when a buyer asks ChatGPT. CitMark monitors the thing SEO tools can't see: whether AI actually names and cites you. Same for Google Search Console: it shows how Google sees your site; CitMark shows how AI engines see it.</p></div>
+              <div class="faq-a"><p>SEO tools optimise for Google rankings — but AI answers don't show rankings, they cite sources. You can rank #1 and still never be mentioned when a buyer asks ChatGPT. CitMark measures the thing SEO tools can't see: whether AI actually names and cites you. Same for Google Search Console: it shows how Google sees your site; CitMark shows how AI engines see it.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">What if my first report finds nothing useful?<span class="chev">+</span></button>
-              <div class="faq-a"><p>Then you shouldn't pay for it. If your first report finds nothing useful, we'll refund you — no questions asked. Just email us and it's done.</p></div>
+              <button class="faq-q" aria-expanded="false">Can I get a refund?<span class="chev">+</span></button>
+              <div class="faq-a"><p>You can cancel anytime. A new subscription is fully refundable within 48 hours of first activation if your usage is below 150 runs (Monitoring), 300 (Growth), 300 (Growth · 90 days) or 750 (Team); the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel. The $29 deep diagnosis is fully refundable before delivery, and within 7 days after delivery only for an objective error such as a mis-identified brand; a lower-than-expected mention rate on its own isn't a refund reason. See our Terms for the full policy.</p></div>
             </div>
           </div>
         </div>
@@ -1499,7 +1478,7 @@ html { scrollbar-gutter: stable; }
             <div class="join-steps">
               <div class="jstep"><b>1 · Create your free account</b><span>No card required — an email and a password, or Google.</span></div>
               <div class="jstep"><b>2 · Add your site</b><span>Tell us your site and the questions your buyers ask AI.</span></div>
-              <div class="jstep"><b>3 · We run the checks</b><span>Up to 6 AI engines, the same buyer questions, the same ruler.</span></div>
+              <div class="jstep"><b>3 · We run the checks</b><span>5 AI engines, the same buyer questions, the same ruler.</span></div>
               <div class="jstep"><b>4 · See your score and fixes</b><span>Mentions, citations and plain-English fixes in your dashboard.</span></div>
             </div>
             <p class="form-note">Questions first? Email <strong><a href="/cdn-cgi/l/email-protection#aedddbdedec1dcdaeecdc7dac3cfdcc580cdc1c3"><span class="__cf_email__" data-cfemail="54272124243b262014373d203935263f7a373b39">[email&#160;protected]</span></a></strong>.</p>
@@ -1512,7 +1491,7 @@ html { scrollbar-gutter: stable; }
       <div class="wrap foot-in">
         <div class="foot-brand">
           <a class="wordmark" href="#top">CitMark<span class="dot">.</span></a>
-          <p>AI search visibility monitoring for small sites.</p>
+          <p>AI visibility measurement for small, independent brands.</p>
           <p>Now open for new accounts.</p>
           <p>Contact: <a href="/cdn-cgi/l/email-protection#55262025253a272115363c213834273e7b363a38"><span class="__cf_email__" data-cfemail="9cefe9ececf3eee8dcfff5e8f1fdeef7b2fff3f1">[email&#160;protected]</span></a></p>
           <p>Payments are processed by <strong>Creem</strong>, our merchant of record. We never see, handle, or store your card details.</p>
@@ -1539,7 +1518,7 @@ html { scrollbar-gutter: stable; }
     </footer>
 
     <div class="sticky-cta" id="stickyCta" aria-hidden="true">
-      <p><b>Free snapshot:</b> see how AI describes your brand today.</p>
+      <p><b>Free teaser:</b> see how AI describes your brand today.</p>
       <a class="btn small" href="#join" tabindex="-1"><span class="cta-full">Sign up free</span><span class="cta-short">Sign up free</span></a>
     </div>
 
@@ -1549,7 +1528,7 @@ html { scrollbar-gutter: stable; }
         <h2 id="privacyTitle">Privacy Policy</h2>
         <p class="eff"><strong>Effective date:</strong> October 25, 2026</p>
         <h3>1. Who we are</h3>
-        <p>CitMark ("we", "us") operates citmark.com. For any privacy question or request: <a href="/cdn-cgi/l/email-protection#51222421213e2325113238253c30233a7f323e3c"><span class="__cf_email__" data-cfemail="6d1e181d1d021f192d0e0419000c1f06430e0200">[email&#160;protected]</span></a>.</p>
+        <p>CitMark, operated by Tao Yu ("we", "us"), operates citmark.com. For any privacy question or request: <a href="/cdn-cgi/l/email-protection#51222421213e2325113238253c30233a7f323e3c"><span class="__cf_email__" data-cfemail="6d1e181d1d021f192d0e0419000c1f06430e0200">[email&#160;protected]</span></a>.</p>
         <h3>2. What we collect</h3>
         <p><strong>Account data:</strong> your email, name (if you provide one), and workspace membership. <strong>Brand &amp; measurement setup:</strong> the brands, domains, and questions you ask us to track. <strong>Measurement data:</strong> AI answers we collect when running checks, extracted citations, scores, and reports. <strong>Connection tokens</strong> (only if you connect Google or Shopify): stored encrypted — never in plain text, never in logs. <strong>Usage &amp; security logs:</strong> logins, API calls, admin actions. <strong>What we never collect:</strong> payment card details — payments go through Creem, our merchant of record, and card data never touches our systems.</p>
         <h3>3. Why we use it, and the lawful basis</h3>
@@ -1589,22 +1568,6 @@ html { scrollbar-gutter: stable; }
             btn.setAttribute("aria-expanded", open ? "true" : "false");
           });
         });
-
-        /* ---------- Pricing founding toggle ---------- */
-        var toggle = document.getElementById("foundingToggle");
-        var plans = document.getElementById("plans");
-        function applyPricing() {
-          var founding = toggle.checked;
-          plans.classList.toggle("founding-on", founding);
-          plans.querySelectorAll(".amt").forEach(function (el) {
-            var v = founding ? el.getAttribute("data-founding") : el.getAttribute("data-regular"); if (v !== null) { el.textContent = "$" + v; }
-          });
-          plans.querySelectorAll("[data-note]").forEach(function (el) {
-            el.textContent = founding ? "Founding price — locked for 12 months." : "Launch price — locked for 12 months.";
-          });
-        }
-        toggle.addEventListener("change", applyPricing);
-        applyPricing();
 
         /* ---------- Waitlist forms ----------
            Primary channel: the owner's Google Apps Script endpoint, which
@@ -2985,8 +2948,7 @@ h1, h2 { text-wrap: balance; }
 #pricing .plan.featured .pname { color: var(--accent-deep); }
 </style>
 <style id="tier-badges">
-/* Per-tier badges (finalized 2026-10-30): Growth carries Recommended;
-   Pro and Teams carry the engine ladder (6 / ALL 7); Starter carries none.
+/* Per-tier badges: Growth carries Recommended; no other plan carries a badge.
    Same pill geometry as the existing .pop-badge; tone differs per tier. */
 #pricing .plan { position: relative; }
 #pricing .pop-badge.tb-quiet { background: var(--bg-sink); color: var(--ink-2); }
@@ -3068,8 +3030,8 @@ document.querySelectorAll("[data-tier-cta]").forEach(function (btn) {
    in place (no plan change is claimed); a checkout_url is followed (real
    signing); any failure rolls the button back with a retry line. */
 (function () {
-  var ORDER = { starter: 0, growth: 1, pro: 2 };
-  var NAMES = { starter: "Starter", growth: "Growth", pro: "Pro" };
+  var ORDER = { monitoring: 0, growth: 1 };
+  var NAMES = { monitoring: "Monitoring", growth: "Growth" };
   var resolved = false, signedIn = false;
   function noteFor(el, main, sub, isError) {
     var card = el.closest(".plan"); if (!card) return;
@@ -3103,8 +3065,8 @@ document.querySelectorAll("[data-tier-cta]").forEach(function (btn) {
           document.dispatchEvent(new CustomEvent("citmark:auth-open"));
           return;
         }
-        if (err && err.detail === "coupon_attach_blocked") { noteFor(el, "Your founder discount couldn't be applied, so this checkout can't go ahead. Your discount is safe — our team will be in touch to complete your checkout at your founder price.", "", true); return; }
-        if (err && err.detail === "coupon_probe_unavailable") { noteFor(el, "We couldn't check your founder discount just now, so checkout can't continue yet. Please try again in a few minutes — our team will also be in touch to help complete your checkout.", "", true); return; }
+        if (err && err.detail === "coupon_attach_blocked") { noteFor(el, "Your discount couldn't be applied, so this checkout can't go ahead. Our team will be in touch to complete your checkout.", "", true); return; }
+        if (err && err.detail === "coupon_probe_unavailable") { noteFor(el, "We couldn't check your discount just now, so checkout can't continue yet. Please try again in a few minutes — our team will also be in touch to help complete your checkout.", "", true); return; }
         noteFor(el, "Couldn't record that \u2014 please try again.", "", true);
       });
   }
@@ -3252,12 +3214,6 @@ if(res&&"MutationObserver" in window){
     if(res.hidden) s3Seen=false;
   }).observe(res,{attributes:true,attributeFilter:["hidden"],childList:true,subtree:true});
 }
-/* S8: founding toggle -> price fade-swap (240ms token), never a count. */
-var tog=q("#foundingToggle");
-if(tog){ tog.addEventListener("change",function(){
-  qa("#plans .price").forEach(function(p){ p.classList.add("m-swap"); p.style.opacity="0";
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ p.style.opacity="1"; }); }); });
-}); }
 /* v2: hold pre-play state from init; IO (threshold .15) is the only play path.
    Retrigger (his ruling 2026-10-30): no once-lock - entry plays, exit resets. */
 var PRIME={S1:".hero-mini",S2:".hero-chips > span",S4:".sr-table tbody tr",S5:"#why .ds-item",S6:"#how .step",S7:"#toolkit .tkrow",S8:"#pricing .plan",S9:".pricing-foot",S10:"#join .jstep"};
@@ -3329,8 +3285,8 @@ function mAccent(k){
 <script id="plan-card-click">
 /* Plan-card selection (his ruling 2026-11-01, supersedes 2026-10-30): clicking a
    plan card's body only moves the selected state (.featured: orange frame +
-   solid button). Actions fire ONLY from the card's CTA itself. Teams carries
-   no tier CTA: selection still moves, no intent. */
+   solid button). Actions fire ONLY from the card's CTA itself. Plans without
+   a tier CTA still move the selection, with no intent. */
 document.querySelectorAll("#pricing .plan").forEach(function (card) {
   function selectCard() {
     document.querySelectorAll("#pricing .plan.featured").forEach(function (c) {
