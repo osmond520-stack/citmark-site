@@ -19,6 +19,8 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 @media (max-width:1024px){.nav-links{gap:20px}.nav-r{gap:12px}}
 @media (max-width:360px){.nav-r>a:first-child{display:none}}
 </style>
+<style id="nav-menu-breakpoint">/* The mobile panel exists only while the hamburger is shown (every page folds its header at 900px or below); above that the header is the desktop link row, so a panel left open across a resize must not stay on screen. */
+@media (min-width:901px){.mmenu.open,.mobile-menu.open{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important}}</style>
 </head><body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/" class="on">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Menu"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M0 1h16M0 6h16M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/" class="on">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
@@ -44,4 +46,4 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
   });
   })();</script>
 <script>(function(){var b=document.getElementById("burger"),m=document.getElementById("mmenu");if(!b||!m)return;b.addEventListener("click",function(){var open=m.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false");});m.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){m.classList.remove("open");b.setAttribute("aria-expanded","false");});});})();</script>
-</body></html>
+<script src="/assets/nav-menu.js"></script></body></html>

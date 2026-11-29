@@ -115,6 +115,8 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 @media (max-width:700px){.doc h1{font-size:34px}}
 .doc{font-size:16px;line-height:1.6}
 </style>
+<style id="nav-menu-breakpoint">/* The mobile panel exists only while the hamburger is shown (every page folds its header at 900px or below); above that the header is the desktop link row, so a panel left open across a resize must not stay on screen. */
+@media (min-width:901px){.mmenu.open,.mobile-menu.open{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important}}</style>
 </head>
 <body>
 <header class="topbar">
@@ -197,4 +199,4 @@ burger.addEventListener("click", () => {
   burger.setAttribute("aria-expanded", open);
 });
 </script>
-</body></html>
+<script src="/assets/nav-menu.js"></script></body></html>

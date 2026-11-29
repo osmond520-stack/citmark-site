@@ -1541,6 +1541,8 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 /* · 20: loop diagram scales to its split column (was overflowing it 860-910) */
 @media (max-width:1260px){.split>*{min-width:0}.guide-loop{max-width:100%}}
 </style>
+<style id="nav-menu-breakpoint">/* The mobile panel exists only while the hamburger is shown (every page folds its header at 900px or below); above that the header is the desktop link row, so a panel left open across a resize must not stay on screen. */
+@media (min-width:901px){.mmenu.open,.mobile-menu.open{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important}}</style>
 </head>
 <body class="session-ready">
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -1660,5 +1662,6 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 </style>
 
 <script>(function(){document.querySelectorAll(".guide-article .faq .q").forEach(function(q){q.addEventListener("click",function(){var open=q.classList.toggle("open");var pm=q.querySelector(".pm");if(pm)pm.textContent=open?"\u2013":"+";});});})();</script>
-</body>
+<script>(function(){var b=document.getElementById("navToggle"),m=document.getElementById("mobileMenu");if(!b||!m)return;function s(o){m.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");b.setAttribute("aria-label",o?"Close menu":"Open menu");}b.addEventListener("click",function(){s(!m.classList.contains("open"));});m.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){s(false);});});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("open")){s(false);b.focus();}});document.addEventListener("click",function(e){if(m.classList.contains("open")&&!e.target.closest("header.nav"))s(false);});})();</script>
+<script src="/assets/nav-menu.js"></script></body>
 </html>
