@@ -1,0 +1,10 @@
+/* Shared primary-button standard (follow-up to forms-fix.css / #200).
+   Lives in its own file because assets are served with a 7-day max-age: edits to the already-published
+   citmark.css never reached browsers/CDN, so <button class="btn"> kept the UA default (Arial, 2px outset).
+   A new URL is fetched fresh. Link it last in <head>. */
+
+/* <button class="btn"> = same look as <a class="btn">: site font, no UA bevel */
+button.btn,input.btn{-webkit-appearance:none;appearance:none;border:0;font-family:inherit;cursor:pointer}
+
+/* bottom CTA "hard offset shadow" on a.btn.lg (guides, leaderboard brand pages): the standard .btn has no resting shadow */
+.final .btn.lg{box-shadow:none}
