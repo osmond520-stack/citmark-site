@@ -199,7 +199,9 @@ table.rd-t{border-collapse:collapse;width:100%;min-width:760px}
 .rd-catrow{grid-template-columns:1fr;gap:8px}
 .rd-t{min-width:680px} .rd-qitem{grid-template-columns:48px 1fr}
 }
-</style></head><body>
+</style><style id="nav-menu-breakpoint">/* The mobile panel exists only while the hamburger is shown (every page folds its header at 900px or below); above that the header is the desktop link row, so a panel left open across a resize must not stay on screen. */
+@media (min-width:901px){.mmenu.open,.mobile-menu.open{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important}}</style>
+</head><body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 
@@ -314,4 +316,4 @@ main section.rd-sec.rd-tight{padding-top:96px}
 section.final{margin-top:0;padding-top:96px}
 @media (max-width:600px){main section.rd-sec{padding-top:72px}main section.rd-sec.rd-tight{padding-top:64px}section.final{padding-top:72px}}
 </style>
-<script src="/assets/motion.js"></script></body></html>
+<script src="/assets/motion.js"></script><script src="/assets/nav-menu.js"></script></body></html>

@@ -213,6 +213,8 @@ body{background:var(--bg);color:var(--ink)}
 .errstrip{background:#FDECEA;border:1.5px solid #C62F1D;color:#8F1D10;padding:12px 16px;font-weight:700;font-size:15px;margin-bottom:22px}
 @media(max-width:600px){.claim-s{padding:36px 0 72px}.scard{padding:24px 20px}}
 </style>
+<style id="nav-menu-breakpoint">/* The mobile panel exists only while the hamburger is shown (every page folds its header at 900px or below); above that the header is the desktop link row, so a panel left open across a resize must not stay on screen. */
+@media (min-width:901px){.mmenu.open,.mobile-menu.open{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important}}</style>
 </head>
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -401,5 +403,5 @@ function init() {
 }
 document.addEventListener("DOMContentLoaded", init);
 </script>
-</body>
+<script src="/assets/nav-menu.js"></script></body>
 </html>

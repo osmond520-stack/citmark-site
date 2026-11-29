@@ -167,6 +167,8 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
 .toast[hidden]{display:none!important}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:95;max-width:calc(100vw - 40px);text-align:center}
 </style>
+<style id="nav-menu-breakpoint">/* The mobile panel exists only while the hamburger is shown (every page folds its header at 900px or below); above that the header is the desktop link row, so a panel left open across a resize must not stay on screen. */
+@media (min-width:901px){.mmenu.open,.mobile-menu.open{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important}}</style>
 </head>
 <body>
 
@@ -822,5 +824,5 @@ document.addEventListener("keydown", function (e) {
   }
 });
 </script>
-</body>
+<script src="/assets/nav-menu.js"></script></body>
 </html>

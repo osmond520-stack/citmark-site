@@ -26,6 +26,7 @@ Plain-text Markdown versions of the key pages, for tools that read Markdown dire
 
 - [About](https://citmark.com/about/): Who builds CitMark and why it focuses on small sites that enterprise tools ignore.
 - [Contact](https://citmark.com/contact/): How to reach the CitMark team for support, billing and privacy requests.
+- [Partners](https://citmark.com/partners/): Working with CitMark when you serve several brands — the Team plan with white-label reports, and how to talk to us about a partner arrangement.
 
 ## Trust and legal
 
