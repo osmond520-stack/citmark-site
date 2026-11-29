@@ -6,13 +6,13 @@
 
 - [CitMark home](https://citmark.com/): What CitMark measures, a sample report from real brand data, and how checks work.
 - [Pricing](https://citmark.com/pricing/): Current plans and prices, with what each plan includes.
-- [Public free snapshot](https://citmark.com/free-snapshot/): A public scan — 3 buyer questions × 3 engines (ChatGPT, Perplexity, Gemini), emailed to you; no account needed.
+- [Free public snapshot](https://citmark.com/free-snapshot/): A public scan — 3 buyer questions × 3 engines (ChatGPT, Perplexity, Gemini), emailed to you; no account needed.
 
 ## Plans and prices
 
 Source of truth: the pricing page (https://citmark.com/pricing/).
 
-- Two free checks, not to be confused: the public free snapshot (3 questions × 3 engines, no account) and, inside an account, the free teaser (1 question × 5 engines × 3 rounds, $0, no card to start).
+- Two free checks, not to be confused: the free public snapshot (3 questions × 3 engines, no account) and, inside an account, the free teaser (1 question × 5 engines × 3 rounds, $0, no card to start).
 - Deep diagnosis ($29, one-off): 15 buyer questions × 5 engines × 3 rounds = 225 runs, a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Usually delivered within 3 business days. Includes a voucher equal to the $29 paid, good for 30 days toward Growth monthly or Growth · 90 days; single use, never toward Monitoring, no balance refunded.
 - Monitoring ($49/month): 3,000 runs a month, with a Top 3 source preview.
 - Growth ($99/month): 6,000 runs a month, with full source URLs, the DeepSeek comparison, monthly voice and English rewrite drafts.

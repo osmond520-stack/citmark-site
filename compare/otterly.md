@@ -8,7 +8,7 @@ Facts on this page checked November 21, 2026 against Otterly's public pages.
 
 ### More engines, including Copilot and Claude
 
-Otterly tracks seven AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Microsoft Copilot, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Perplexity, Google AIO and AI Mode — with a DeepSeek comparison view on Growth and above.
+Otterly tracks seven AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Microsoft Copilot, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode — with a DeepSeek comparison view on Growth and above.
 
 If Copilot or Claude coverage decides it, choose Otterly.
 
