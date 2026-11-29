@@ -6,15 +6,15 @@ Facts on this page checked November 21, 2026 against Otterly's public pages.
 
 ## Where Otterly genuinely wins
 
-### More engines, including the big three surfaces
+### More engines, including Copilot and Claude
 
-Otterly tracks seven AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Microsoft Copilot, Gemini and Claude. CitMark sells three today — four on Pro, adding DeepSeek.
+Otterly tracks seven AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Microsoft Copilot, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Perplexity, Google AIO and AI Mode — with a DeepSeek comparison view on Growth and above.
 
-If AI Overviews, AI Mode or Copilot coverage decides it, choose Otterly.
+If Copilot or Claude coverage decides it, choose Otterly.
 
 ### More prompts at the mid tier
 
-Standard (€189/mo) includes 120 prompts — 15,000 credits a month. Our question sets are smaller by design and counted in points, not raw prompts.
+Standard (€189/mo) includes 120 prompts — 15,000 credits a month. Our checks are smaller by design and counted in runs, not raw prompts.
 
 If you track hundreds of prompts every day, their mid tier carries more raw volume.
 
@@ -44,9 +44,9 @@ If those are your deciding rows, buy Otterly — sincerely.
 
 |  | CitMark | Otterly |
 | --- | --- | --- |
-| **Their win** — AI engines | 3 (Pro: 4, incl. DeepSeek) | 7 |
-| **Their win** — Prompts / question sets | 60–400 question sets per rolling 7 days, by plan | 16–403 prompts by plan (2,000–50,000 credits) |
-| How usage is counted | 1 point = 1 question set, the same on every engine | 1 credit = 1 prompt on 1 engine; Claude costs 3 credits |
+| **Their win** — AI engines | 5 (Growth and above add a DeepSeek comparison view) | 7 |
+| **Their win** — Prompts / question sets | 3,000–15,000 runs a month, by plan | 16–403 prompts by plan (2,000–50,000 credits) |
+| How usage is counted | Monthly runs per plan, published on the pricing page | 1 credit = 1 prompt on 1 engine; Claude costs 3 credits |
 
 ### Diagnose
 
@@ -68,8 +68,8 @@ If those are your deciding rows, buy Otterly — sincerely.
 
 |  | CitMark | Otterly |
 | --- | --- | --- |
-| Starting price | $25/mo | €29/mo |
-| Mid-tier price | Growth $49/mo | Standard €189/mo |
+| Starting price | $49/mo (Monitor) | €29/mo |
+| Mid-tier price | Growth $99/mo | Standard €189/mo |
 | **Their win** — Free tools & audits | Free snapshot | GEO Audit + 14 free tools |
 | **Their win** — Agency workspaces & white-label reports | — | ✓ |
 | **Their win** — API / MCP access | — | 2,000 + 2,000 requests/mo on Standard |
@@ -104,17 +104,17 @@ What you hold at 6 pm: the fix, drafted and reviewed.
 
 ## One brand's 30-question set, checked daily
 
-The workload: one brand's 30-question set, checked every day for a month. Otterly's Lite plan caps at 16 prompts, so a 30-question set does not fit in Lite at all — Standard is the starting tier. On our side the same daily run uses 210 question sets a week: Growth's pool of 150 covers five runs a week, not daily; Pro's 400 covers it.
+The workload: one brand's 30-question set, checked every day for a month. Otterly's Lite plan caps at 16 prompts, so a 30-question set does not fit in Lite at all — Standard is the starting tier. On our side, Growth ($99/mo) allows 6,000 runs a month, checked daily.
 
 ### Otterly Standard — €189/mo
 
 120 prompts · 15,000 credits/mo · 4 of 7 engines included. This workload uses 3,600 of those credits (30 prompts × 4 engines × 30 days).
 
-### CitMark Pro — $129/mo
+### CitMark Growth — $99/mo
 
-400 question sets per rolling 7 days · 4 engines. This workload uses 210 a week. (Growth, $49, pools 150 a week — five runs, not daily.)
+6,000 runs a month · 5 engines, checked daily. How far a daily 30-question set stretches depends on how many runs each check uses — the pricing page publishes the allowance per plan.
 
-The units differ — prompts × engines × days in credits there, questions × runs against a weekly pool here; both are published in full on the pricing pages. At this workload the difference is €189 against $129, and what it buys is engine breadth (conceded above), not the fix.
+The units differ — prompts × engines × days in credits there, a monthly run allowance here; both are published in full on the pricing pages. At this workload the difference is €189 against $99, and what it buys is engine breadth (conceded above), not the fix.
 
 Facts on this page checked November 21, 2026 against Otterly's pricing page; CitMark prices from our pricing page.
 
@@ -124,7 +124,7 @@ Facts on this page checked November 21, 2026 against Otterly's pricing page; Cit
 
 Because the concessions are in the table, not just the text: every row where Otterly wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival price or plan change we spot — and quarterly at the latest. If a row is wrong, it is wrong in public, with a date on it.
 
-### Otterly tracks seven engines. Why would I choose three or four?
+### Otterly tracks seven engines. Why would I choose five?
 
 If engine breadth is the job, don't — that row is theirs, sincerely. Choose CitMark when the job is the whole loop: the measurement exists to produce a diagnosis, and the diagnosis exists to produce a draft you can send. A wider dashboard still leaves the drafting with you.
 
