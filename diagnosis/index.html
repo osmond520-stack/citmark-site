@@ -7,7 +7,7 @@
 <meta name="description" content="A one-time $29 deep diagnosis: 15 high-intent buying questions × 5 AI engines × 3 rounds = 225 measured runs, a Chinese voice briefing, and a 3-step fix list.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://citmark.com/assets/fonts/fonts-v2.css">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&amp;render=explicit" async defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&amp;render=explicit" defer></script>
 <style>
 :root{
   --bg:#F4F1EA; --paper:#FBF9F4; --card:#fff; --ink:#141311; --mut:#6F685C;
@@ -35,6 +35,14 @@ a{color:inherit}
 .top-r a.login{font-size:14px;font-weight:600;text-decoration:none}
 @media(max-width:760px){.topnav{display:none}}
 @media(max-width:520px){.topbar-in{gap:12px;padding:0 16px}.top-r a.login{display:none}.logo{font-size:20px}}
+/* ---------- mobile menu ---------- */
+.burger{display:none;width:38px;height:38px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;flex-shrink:0}
+.burger span{display:block;width:18px;height:2px;background:var(--ink)}
+.mmenu{display:none;background:var(--paper);border-bottom:1px solid var(--line);padding:6px 24px 14px}
+.mmenu.open{display:block}
+.mmenu a{display:block;padding:10px 0;font-size:15px;font-weight:600;text-decoration:none;border-top:1px solid var(--line)}
+.mmenu a:first-child{border-top:0}
+@media(max-width:760px){.burger{display:flex}}
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--or);color:#fff;font-family:var(--f-sans);font-size:15px;font-weight:700;text-decoration:none}
 .btn:hover{background:var(--or-ink)}
@@ -88,6 +96,9 @@ section.tight{padding:48px 0}
 .ts-loading,.ts-failed{font-size:14px;color:var(--mut)}
 .ts-failed{display:none;color:var(--or-ink)}
 .form-err{display:none;color:var(--or-ink);font-size:14px;font-weight:600;margin:0 0 12px}
+.code-field{display:none}
+.code-field.open{display:block}
+.resend-link{background:none;border:0;padding:0;font-size:13px;color:var(--or-ink);text-decoration:underline;cursor:pointer}
 .teaser-done{display:none;border:2px solid var(--ink);background:var(--paper);padding:24px;margin-top:20px}
 .teaser-done h4{margin:0 0 8px;font-size:18px}
 .teaser-done p{margin:0 0 6px;font-size:15px;color:#4A463F}
@@ -103,7 +114,7 @@ section.tight{padding:48px 0}
 .qlist li b{font-family:var(--f-mono);font-size:12px;color:var(--or-ink);margin-right:10px;letter-spacing:.05em}
 .qlist li code{font-family:var(--f-mono);font-size:13px;background:var(--paper);border:1px solid var(--line);padding:1px 5px;border-radius:3px}
 /* ---------- pricing ---------- */
-.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.price-grid{display:grid;grid-template-columns:minmax(0,560px);gap:16px;align-items:stretch;justify-content:center}
 .price-card{background:var(--card);border:2px solid var(--ink);padding:30px;display:flex;flex-direction:column}
 .price-card.hot{box-shadow:6px 6px 0 var(--or)}
 .price-card .badge{display:inline-block;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--or);color:#fff;padding:4px 10px;margin-bottom:14px}
@@ -124,6 +135,9 @@ section.tight{padding:48px 0}
 .refund-box p{margin:0 0 10px;font-size:16px;color:#EDE8DC}
 .refund-box blockquote{margin:18px 0 0;padding:16px 18px;border-left:3px solid var(--or);background:rgba(255,255,255,.06);font-size:16px;line-height:1.7}
 .refund-box blockquote small{display:block;margin-top:8px;font-size:13px;color:#B9B2A4}
+.refund-box ul{list-style:none;margin:18px 0 0;padding:0}
+.refund-box li{padding:10px 0 10px 26px;border-top:1px solid rgba(255,255,255,.18);font-size:15px;line-height:1.6;color:#EDE8DC;position:relative}
+.refund-box li::before{content:"";position:absolute;left:2px;top:19px;width:10px;height:6px;border-left:2.5px solid var(--or);border-bottom:2.5px solid var(--or);transform:rotate(-45deg)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .step{background:var(--card);border:2px solid var(--ink);padding:22px}
 .step .n{font-family:var(--f-mono);font-size:13px;color:var(--or-ink)}
@@ -170,7 +184,16 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
       <a class="login" href="/?auth=login">Log in</a>
       <a class="btn sm" href="/signup/">Get started</a>
     </div>
+    <button class="burger" id="burgerBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
   </div>
+  <nav class="mmenu" id="mmenu" aria-label="Mobile">
+    <a href="/product/">Product</a>
+    <a href="#report">Sample report</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="/about/">About</a>
+    <a href="#faq">FAQ</a>
+    <a href="/?auth=login">Log in</a>
+  </nav>
 </header>
 
 <main>
@@ -216,7 +239,8 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
       </div>
       <div class="field">
         <label for="tsQuestion">Your high-intent question</label>
-        <input type="text" id="tsQuestion" name="question" placeholder="e.g. Best skincare brands to consider right now and why" required>
+        <input type="text" id="tsQuestion" name="question" placeholder="e.g. Best skincare brands to consider right now and why" maxlength="200" required>
+        <div class="hint">One question, up to 200 characters.</div>
         <div class="chips" id="qChips">
           <button type="button" class="chip" data-q="Best {Category} brands to consider right now and why">Best brands to consider right now</button>
           <button type="button" class="chip" data-q="{Brand Name} vs {Competitor}: which one is better for most buyers?">Brand vs competitor</button>
@@ -227,17 +251,23 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
         <label for="tsEmail">Email — where the teaser result goes</label>
         <input type="email" id="tsEmail" name="email" autocomplete="email" placeholder="you@company.com" required>
       </div>
+      <div class="field code-field" id="codeField">
+        <label for="tsCode">Email code — 6 digits</label>
+        <input type="text" id="tsCode" name="email_code" inputmode="numeric" autocomplete="one-time-code" placeholder="e.g. 482913" maxlength="6">
+        <div class="hint" id="codeHint">We sent a 6-digit code to your email. It expires in 10 minutes.</div>
+        <button type="button" class="resend-link" id="resendCode">Resend code</button>
+      </div>
       <div class="ts-wrap">
         <div class="ts-loading" id="tsLoading">Loading verification&hellip;</div>
         <div id="turnstile-widget"></div>
-        <div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — you can still submit the form without it.</div>
+        <div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — the form needs verification to run.</div>
         <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       </div>
-      <button class="btn" type="submit" id="teaserSubmit">Run my free teaser</button>
+      <button class="btn" type="submit" id="teaserSubmit">Send email code</button>
     </form>
     <div class="teaser-done" id="teaserDone" aria-live="polite">
       <h4>Teaser requested.</h4>
-      <p id="teaserDoneText">Your question is queued for 15 measured runs.</p>
+      <p id="teaserDoneText">Your question is running — 1 question &times; 5 engines &times; 3 rounds. The result will be emailed to you.</p>
       <p class="mono" id="teaserDoneMeta"></p>
       <p>Want the full picture? The $29 diagnosis runs all 15 questions — 225 measured runs — and adds the interception list, the voice briefing, and the fix list.</p>
       <p><a class="btn sm" href="#buy">Get the full diagnosis — $29</a></p>
@@ -258,7 +288,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <div class="card"><span class="k">03 · Sources &amp; actions</span><h3>Top 3 source preview + 4 action cards</h3><p>The most-cited source domains, plus direct actions for review sites, Reddit threads, competitor FAQ pages, and vertical media.</p></div>
     <div class="card"><span class="k">04 · Voice briefing</span><h3>3&ndash;5 minute Chinese voice briefing</h3><p>A native audio briefing plus a 1-page conclusion card: the biggest gap, how the top competitor wins the spot, and what to fix first.</p></div>
     <div class="card"><span class="k">05 · Fix list</span><h3>This week&rsquo;s 3-step fix list</h3><p>Three concrete changes, ranked by effort vs return — aimed at fast-indexing channels first — and a natural lead into re-testing after you fix them.</p></div>
-    <div class="card"><span class="k">Delivery</span><h3>通常 3 个工作日内交付</h3><p>Usually delivered within 3 business days, counting from payment confirmation. If the queue passes about 15&ndash;20 orders, checkout pauses and the button becomes &ldquo;Join the waitlist&rdquo;.</p></div>
+    <div class="card"><span class="k">Delivery</span><h3>通常 3 个工作日内交付</h3><p>Usually delivered within 3 business days, counting from payment confirmation.</p></div>
   </div>
 </section>
 
@@ -312,21 +342,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <p>Pay once, get the full report. After delivery you receive a voucher code equal to what you paid — good for 30 days, one use, toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan.</p>
   </div>
   <div class="price-grid">
-    <div class="price-card hot">
-      <span class="badge">首发价 · Launch price</span>
-      <h3>Launch price — first 50 only</h3>
-      <div class="amount">$19 <small>one-time</small></div>
-      <p style="margin:0;font-size:15px;color:#4A463F">Same benefits as the $29 diagnosis. Released in batches of 15&ndash;20; once 50 are gone, the price returns to $29 automatically.</p>
-      <ul>
-        <li>225 measured runs — 15 questions &times; 5 engines &times; 3 rounds</li>
-        <li>All five deliverables, including the voice briefing</li>
-        <li>Usually delivered within 3 business days — 通常 3 个工作日内交付</li>
-        <li>$19 voucher after delivery (30 days, one use, $99 / $249 Growth only)</li>
-      </ul>
-      <button class="btn" type="button" data-buy="19">Claim launch price — $19</button>
-    </div>
     <div class="price-card">
-      <span class="badge plain">Regular price</span>
       <h3>Deep diagnosis</h3>
       <div class="amount">$29 <small>one-time</small></div>
       <p style="margin:0;font-size:15px;color:#4A463F">The standard price. Always $29 — early-bird offers use a discount code, never a lower headline price.</p>
@@ -336,10 +352,10 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
         <li>Usually delivered within 3 business days — 通常 3 个工作日内交付</li>
         <li>$29 voucher after delivery (30 days, one use, $99 / $249 Growth only)</li>
       </ul>
-      <button class="btn ghost" type="button" data-buy="29">Buy the full diagnosis — $29</button>
+      <button class="btn" type="button" data-buy="29">Buy the full diagnosis — $29</button>
     </div>
   </div>
-  <p class="price-note">Checkout by Creem — Alipay, card, and Apple Pay accepted. The voucher is issued for the amount actually paid ($19 launch orders get a $19 code, $29 orders get a $29 code). One code per order; a referral discount code and a diagnosis voucher cannot be combined.</p>
+  <p class="price-note">Checkout by Creem — Alipay, card, and Apple Pay accepted. The voucher is issued for the amount actually paid ($29). One code per order; a discount code and a diagnosis voucher cannot be combined.</p>
 </section>
 
 <!-- ============ REFUND ============ -->
@@ -349,6 +365,12 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <h2>If we find nothing wrong, you pay nothing.</h2>
     <p>If the 15 high-intent buying questions find no brand absence, no competitor interception, and no fixable source or page opportunity, the diagnosis is refunded in full.</p>
     <blockquote>若 15 道高意图买主词实测后，未发现任何品牌缺席、竞品抢位或可落地的信源/页面修复机会，全额退款。<small>Original wording — the promise above is the English rendering of this sentence.</small></blockquote>
+    <ul>
+      <li><b>Before delivery:</b> full refund, any time — cancel before the report goes out and you get everything back.</li>
+      <li><b>Within 7 days after delivery:</b> full refund if the diagnosis misses the bar — no brand absence, no competitor interception, and no fixable source or page opportunity found — or if we tested the wrong brand.</li>
+      <li><b>After complete delivery:</b> no refund without a reason.</li>
+      <li><b>Refunded diagnosis:</b> its voucher code is voided at the same time.</li>
+    </ul>
   </div>
 </section>
 
@@ -376,8 +398,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <div class="faq-item"><h3>How long until I get the report?</h3><p>通常 3 个工作日内交付 — usually within 3 business days from payment confirmation. The report page, the voice briefing, and your voucher code arrive together.</p></div>
     <div class="faq-item"><h3>What does the free teaser cover?</h3><p>One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The full diagnosis runs all 15 questions and adds the interception list, the source actions, the voice briefing, and the fix list.</p></div>
     <div class="faq-item"><h3>Is there a walkthrough or a call?</h3><p>No. The $29 diagnosis does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
-    <div class="faq-item"><h3>What can the voucher be used for?</h3><p>The voucher equals the amount you actually paid ($19 or $29), lasts 30 days, and can be used once toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
-    <div class="faq-item"><h3>What if the queue is full?</h3><p>If the queue passes about 15&ndash;20 orders, checkout pauses and the button becomes &ldquo;Join the waitlist&rdquo;. Paid orders keep their place in line and their expected delivery time.</p></div>
+    <div class="faq-item"><h3>What can the voucher be used for?</h3><p>The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
   </div>
 </section>
 </main>
@@ -405,23 +426,18 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-/* ================= config (dependencies) ================= */
-/* DEPENDENCY 1 — Turnstile site key: replace the placeholder with the real
-   citmark.com site key before this page goes live.
-   NOTE: the live /free-snapshot/ page already renders Turnstile with site key
-   "0x4AAAAAAFjvaQNvLskXz3cB" — confirm with TD whether this page reuses that
-   key, then swap it in here (one line). Do NOT ship the placeholder. */
-var TURNSTILE_SITEKEY = "REPLACE_WITH_CITMARK_TURNSTILE_SITEKEY";
-/* DEPENDENCY 2 — Creem checkout links (item ② delivers these). Until they
-   land, buy buttons show an honest "not connected yet" toast and never
-   navigate anywhere. */
-var CREEM_CHECKOUT_URL_29 = "";
-var CREEM_CHECKOUT_URL_19 = "";
-/* DEPENDENCY 3 — teaser submit intake: the teaser form currently validates
-   locally and fires the analytics event, but performs NO network submit.
-   Wire it to the teaser intake URL (or reuse the free-snapshot intake)
-   before launch; the form must not post to an invented URL. */
-var TEASER_SUBMIT_URL = "";
+/* ================= config (endpoints) ================= */
+/* Turnstile site key: the live /free-snapshot/ key, reused here per TD
+   (2026-11-29). */
+var TURNSTILE_SITEKEY = "0x4AAAAAAFjvaQNvLskXz3cB";
+/* Backend endpoints (teaser contract TEASER-CONTRACT.md e4ddd1c9; checkout
+   per backend PR #31). They take effect once backend #33 (teaser) and
+   REL #31 (checkout) deploy — until then these calls fail and the page
+   says so honestly instead of faking success. */
+var TEASER_CODE_URL = "/public/teaser/code";
+var TEASER_SUBMIT_URL = "/public/teaser";
+var FUNNEL_EVENTS_URL = "/public/funnel-events";
+var CHECKOUT_URL = "/billing/checkout/diagnosis";
 
 /* ================= analytics shim ================= */
 /* No analytics provider exists on the site today (homepage, pricing, help and
@@ -446,12 +462,12 @@ function trackEvent(name, payload) {
 }
 
 /* diag_paid fires on the Creem return: the checkout success redirect lands
-   back here with ?diag_paid=19 or ?diag_paid=29. Guarded to fire once per
-   session so a reload does not double-count. */
+   back here with ?diag_paid=29. Guarded to fire once per session so a
+   reload does not double-count. */
 (function fireDiagPaidFromReturn() {
   var q = new URLSearchParams(window.location.search);
   var v = q.get("diag_paid");
-  if (v !== "19" && v !== "29") return;
+  if (v !== "29") return;
   try {
     if (sessionStorage.getItem("diag_paid_fired") === v) return;
     sessionStorage.setItem("diag_paid_fired", v);
@@ -491,9 +507,9 @@ wxOverlay.addEventListener("click", function (e) {
 });
 wxCopyBtn.addEventListener("click", function () {
   if (!wxPendingUrl) {
-    /* Checkout not connected yet (item ②): the guide still shows in WeChat,
-       but there is no link to copy — say so honestly instead of copying "". */
-    showToast("Checkout is being connected — the link lands with item 2.");
+    /* The guide only opens after a checkout link is fetched; this is a
+       guard, not a normal path. */
+    showToast("No checkout link yet — please tap Buy again.");
     return;
   }
   var done = function () { wxCopyBtn.textContent = "已复制"; };
@@ -515,22 +531,59 @@ function fallbackCopy(text, done) {
 }
 
 /* ================= buy buttons ================= */
-function checkoutUrlFor(amount) {
-  return amount === "19" ? CREEM_CHECKOUT_URL_19 : CREEM_CHECKOUT_URL_29;
-}
+/* Checkout goes through POST /billing/checkout/diagnosis (backend PR #31):
+   {variant:"standard", success_url, cancel_url} -> 200 {checkout_url, ...}.
+   The endpoint needs a logged-in, verified account (401 logged out,
+   403 verification_required) — the page says so honestly instead of
+   pretending the buy worked. For variant "standard" the only 422 is
+   diagnosis_sold_out (sold out). Endpoints take effect after REL #31. */
+var buyBusy = false;
 Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function (btn) {
   btn.addEventListener("click", function () {
-    var amount = btn.getAttribute("data-buy");
-    var url = checkoutUrlFor(amount);
-    /* WeChat first: a WeChat user cannot pay inside the webview at all, so
-       the guide shows whether or not the checkout link is connected yet. */
-    if (isWeChat()) { showWeChatGuide(url); return; }
-    if (!url) {
-      /* Checkout not connected yet (item ②). Honest toast, no fake navigation. */
-      showToast("Checkout is being connected — the Creem link lands with item 2.");
-      return;
-    }
-    window.location.href = url;
+    if (buyBusy) return;
+    buyBusy = true;
+    btn.setAttribute("disabled", "");
+    var done = function () { buyBusy = false; btn.removeAttribute("disabled"); };
+    var successUrl = window.location.origin + "/diagnosis/?diag_paid=29";
+    var cancelUrl = window.location.origin + "/diagnosis/#buy";
+    fetch(CHECKOUT_URL, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ variant: "standard", success_url: successUrl, cancel_url: cancelUrl })
+    }).then(function (resp) {
+      if (resp.status === 401 || resp.status === 403) {
+        showToast("This checkout needs a logged-in account — please log in (top right), then tap Buy again.");
+        done();
+        return null;
+      }
+      if (resp.status === 422) {
+        showToast("Diagnosis orders are paused right now — please check back later.");
+        done();
+        return null;
+      }
+      if (!resp.ok) {
+        showToast("Checkout isn't available right now — please try again in a moment.");
+        done();
+        return null;
+      }
+      return resp.json();
+    }).then(function (data) {
+      if (!data) return;
+      var url = data && data.checkout_url;
+      if (!url) {
+        showToast("Checkout isn't available right now — please try again in a moment.");
+        done();
+        return;
+      }
+      /* WeChat first: a WeChat user cannot pay inside the webview at all. */
+      if (isWeChat()) { showWeChatGuide(url); done(); return; }
+      window.location.href = url;
+      done();
+    }).catch(function () {
+      showToast("Checkout isn't reachable right now — please try again in a moment.");
+      done();
+    });
   });
 });
 
@@ -560,6 +613,121 @@ document.getElementById("qChips").addEventListener("click", function (e) {
     .replace("{Category}", "your category");
   document.getElementById("tsQuestion").focus();
 });
+/* Two-step teaser flow (contract e4ddd1c9):
+   step 1 — POST /public/teaser/code {email} -> 200 {sent, ttl_seconds:600};
+   step 2 — POST /public/teaser {brand_domain, question, email, email_code,
+   turnstile_token} -> 202 {teaser_id, status:"running"}; then fire
+   teaser_submitted to POST /public/funnel-events {event_type, brand_domain}.
+   The code endpoint takes only an email (no Turnstile); the token is only
+   required at step 2. Nothing here ever shows success before the server
+   answers. */
+var teaserStep = 1;
+var teaserCodeSentTo = "";
+function postJson(url, body) {
+  return fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+function teaserErrFor(resp, data) {
+  var d = (data && (data.detail || data.error)) || "";
+  if (resp.status === 400) {
+    if (d.indexOf("invalid email") >= 0) return "That email doesn't look right — check it and try again.";
+    if (d.indexOf("invalid brand_domain") >= 0) return "That domain doesn't look right — enter a domain like example.com.";
+    if (d.indexOf("invalid question") >= 0) return "Enter one high-intent question (up to 200 characters).";
+    if (d.indexOf("turnstile_token_required") >= 0) return "Please complete the verification above first.";
+    if (d.indexOf("email_code_required") >= 0) return "Enter the 6-digit code we emailed you.";
+    return "Something in the form isn't right — check the fields and try again.";
+  }
+  if (resp.status === 401) return "That code is wrong, expired, or has been tried too many times. Request a new code.";
+  if (resp.status === 403) return "Verification failed — please refresh the page and try again.";
+  if (resp.status === 429) {
+    if (d.indexOf("too_many_codes") >= 0) return "A code was just sent — please wait a minute before requesting another.";
+    if (d.indexOf("domain_cooldown") >= 0) return "This domain already had a free run in the last 7 days — please try again later.";
+    if (d.indexOf("daily_circuit_open") >= 0) return "Today's free runs are all taken — please try again tomorrow.";
+    return "You've reached the daily free limit — please try again tomorrow.";
+  }
+  return "The free teaser isn't available right now — please try again in a moment.";
+}
+function sendTeaserCode(email, submitBtn) {
+  submitBtn.setAttribute("disabled", "");
+  submitBtn.textContent = "Sending code…";
+  postJson(TEASER_CODE_URL, { email: email }).then(function (resp) {
+    if (!resp.ok) {
+      resp.json().catch(function () { return {}; }).then(function (data) {
+        showFormErr(teaserErrFor(resp, data));
+        submitBtn.removeAttribute("disabled");
+        submitBtn.textContent = "Send email code";
+      });
+      return;
+    }
+    teaserStep = 2;
+    teaserCodeSentTo = email;
+    document.getElementById("codeField").classList.add("open");
+    document.getElementById("codeHint").textContent = "We sent a 6-digit code to " + email + ". It expires in 10 minutes.";
+    document.getElementById("tsCode").focus();
+    submitBtn.removeAttribute("disabled");
+    submitBtn.textContent = "Verify code & run teaser";
+  }).catch(function () {
+    showFormErr("The free teaser isn't reachable right now — please try again in a moment.");
+    submitBtn.removeAttribute("disabled");
+    submitBtn.textContent = "Send email code";
+  });
+}
+function submitTeaser(brand, domain, question, email, code, token, submitBtn) {
+  submitBtn.setAttribute("disabled", "");
+  submitBtn.textContent = "Running your teaser…";
+  postJson(TEASER_SUBMIT_URL, {
+    brand_domain: domain, question: question, email: email,
+    email_code: code, turnstile_token: token
+  }).then(function (resp) {
+    if (!resp.ok) {
+      resp.json().catch(function () { return {}; }).then(function (data) {
+        showFormErr(teaserErrFor(resp, data));
+        if (resp.status === 403 && window.turnstile && tsWidgetId !== null) {
+          try { window.turnstile.reset(tsWidgetId); } catch (e2) {}
+          document.getElementById("turnstileToken").value = "";
+        }
+        submitBtn.removeAttribute("disabled");
+        submitBtn.textContent = "Verify code & run teaser";
+      });
+      return null;
+    }
+    return resp.json();
+  }).then(function (data) {
+    if (!data) return;
+    var teaserId = data.teaser_id || "";
+    /* Funnel event (fire-and-forget — a sink failure never blocks the receipt). */
+    postJson(FUNNEL_EVENTS_URL, { event_type: "teaser_submitted", brand_domain: domain }).catch(function () {});
+    trackEvent("teaser_submitted", {
+      brand: brand, domain: domain, question: question,
+      engines: 5, rounds: 3, runs: 15, teaser_id: teaserId,
+      turnstile: token ? "present" : "absent"
+    });
+    document.getElementById("teaserDoneText").textContent =
+      "“" + question + "” for " + brand + " (" + domain + ") is running — 1 question × 5 engines × 3 rounds. The result will be emailed to " + email + ".";
+    document.getElementById("teaserDoneMeta").textContent =
+      "Teaser ID " + teaserId + " · Full diagnosis: 15 questions, 225 measured runs.";
+    teaserForm.style.display = "none";
+    teaserDone.style.display = "block";
+    teaserDone.scrollIntoView({ behavior: "smooth", block: "center" });
+  }).catch(function () {
+    showFormErr("The free teaser isn't reachable right now — please try again in a moment.");
+    submitBtn.removeAttribute("disabled");
+    submitBtn.textContent = "Verify code & run teaser";
+  });
+}
+document.getElementById("resendCode").addEventListener("click", function () {
+  var email = document.getElementById("tsEmail").value.trim();
+  if (!validEmail(email)) { showFormErr("Enter a valid email first."); return; }
+  postJson(TEASER_CODE_URL, { email: email }).then(function (resp) {
+    if (!resp.ok) { showFormErr("Couldn't resend the code — please try again in a moment."); return; }
+    teaserCodeSentTo = email;
+    document.getElementById("codeHint").textContent = "We sent a new 6-digit code to " + email + ". It expires in 10 minutes.";
+  }).catch(function () { showFormErr("Couldn't resend the code — please try again in a moment."); });
+});
 teaserForm.addEventListener("submit", function (e) {
   e.preventDefault();
   teaserErr.style.display = "none";
@@ -570,20 +738,23 @@ teaserForm.addEventListener("submit", function (e) {
   if (!brand) { showFormErr("Enter your brand name."); return; }
   if (!validDomain(domain)) { showFormErr("Enter a domain like example.com."); return; }
   if (!question) { showFormErr("Enter one high-intent question."); return; }
+  if (question.length > 200) { showFormErr("Keep your question under 200 characters."); return; }
   if (!validEmail(email)) { showFormErr("Enter a valid email — that is where the teaser result goes."); return; }
   var token = document.getElementById("turnstileToken").value;
-  trackEvent("teaser_submitted", {
-    brand: brand, domain: domain, question: question,
-    engines: 5, rounds: 3, runs: 15,
-    turnstile: token ? "present" : "absent"
-  });
-  document.getElementById("teaserDoneText").textContent =
-    "“" + question + "” for " + brand + " (" + domain + ") is queued for 15 measured runs — 1 question × 5 engines × 3 rounds.";
-  document.getElementById("teaserDoneMeta").textContent =
-    "Result goes to " + email + ". Full diagnosis: 15 questions, 225 measured runs.";
-  teaserForm.style.display = "none";
-  teaserDone.style.display = "block";
-  teaserDone.scrollIntoView({ behavior: "smooth", block: "center" });
+  var submitBtn = document.getElementById("teaserSubmit");
+  if (teaserStep === 1) { sendTeaserCode(email, submitBtn); return; }
+  var code = document.getElementById("tsCode").value.trim();
+  if (!/^\d{6}$/.test(code)) { showFormErr("Enter the 6-digit code we emailed you."); return; }
+  if (!token) { showFormErr("Please complete the verification above first."); return; }
+  if (email !== teaserCodeSentTo) {
+    /* The code belongs to the address it was sent to. */
+    showFormErr("You changed the email — request a new code for this address.");
+    teaserStep = 1;
+    document.getElementById("codeField").classList.remove("open");
+    submitBtn.textContent = "Send email code";
+    return;
+  }
+  submitTeaser(brand, domain, question, email, code, token, submitBtn);
 });
 
 /* ================= Turnstile (same pattern as /free-snapshot/) ================= */
@@ -606,9 +777,7 @@ function onTurnstileError() {
 function onloadTurnstileCallback() {
   tsLoaded = true;
   document.getElementById("tsLoading").style.display = "none";
-  if (!TURNSTILE_SITEKEY || TURNSTILE_SITEKEY.indexOf("REPLACE_WITH") === 0) {
-    /* Placeholder key: do not render a broken widget. The form still works
-       (same fallback as /free-snapshot/) and the dependency is flagged. */
+  if (!TURNSTILE_SITEKEY) {
     document.getElementById("tsFailed").style.display = "block";
     return;
   }
@@ -632,6 +801,26 @@ setTimeout(function () {
     document.getElementById("tsFailed").style.display = "block";
   }
 }, 6000);
+
+/* ================= mobile menu ================= */
+var burgerBtn = document.getElementById("burgerBtn");
+var mmenu = document.getElementById("mmenu");
+burgerBtn.addEventListener("click", function () {
+  var open = mmenu.classList.toggle("open");
+  burgerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+});
+mmenu.addEventListener("click", function (e) {
+  if (e.target.closest("a")) {
+    mmenu.classList.remove("open");
+    burgerBtn.setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && mmenu.classList.contains("open")) {
+    mmenu.classList.remove("open");
+    burgerBtn.setAttribute("aria-expanded", "false");
+  }
+});
 </script>
 </body>
 </html>
