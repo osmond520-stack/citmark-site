@@ -1,0 +1,5 @@
+# CODEOWNERS for citmark-site
+/data/facts.json @osmond520-stack
+/qa/baselines/** @osmond520-stack
+/qa/allowlist/** @osmond520-stack
+/qa/known-failures.json @osmond520-stack
