@@ -1,0 +1,22 @@
+name: QA Nightly Checks
+on:
+  schedule:
+    - cron: '0 19 * * *' # 03:00 Asia/Shanghai
+  workflow_dispatch:
+
+jobs:
+  nightly-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run full QA
+        run: |
+          # Add commands to run all checks on production here
+          # Example: npx linkinator && npx @axe-core/playwright && npx playwright test --project=chromium

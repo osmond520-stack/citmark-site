@@ -1,0 +1,19 @@
+name: QA Fast Checks
+on: [pull_request]
+
+jobs:
+  fast-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run fast checks
+        run: |
+          # Add commands to run consistency, link, banned words, SEO checks here
+          # Example: npx linkinator && npx @axe-core/playwright

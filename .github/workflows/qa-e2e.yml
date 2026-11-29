@@ -1,0 +1,19 @@
+name: QA E2E Tests
+on: [pull_request]
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run E2E tests
+        run: |
+          # Add Playwright E2E test commands here
+          # Example: npx playwright test --project=chromium
