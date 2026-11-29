@@ -1,7 +1,7 @@
 /* Close the mobile menu when the viewport grows past the breakpoint at which
    the hamburger is hidden, so stale open state cannot come back on shrink. */
 (function () {
-  var toggle = document.getElementById("navToggle") || document.getElementById("burger");
+  var toggle = document.getElementById("navToggle") || document.getElementById("burger") || document.getElementById("burgerBtn");
   var menu = document.getElementById("mobileMenu") || document.getElementById("mmenu");
   if (!toggle || !menu) return;
   function sync() {

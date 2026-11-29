@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deep Diagnosis — See Where AI Sends Your Buyers — CitMark</title>
+<title>Deep diagnosis — See Where AI Sends Your Buyers — CitMark</title>
 <meta name="description" content="A one-time $29 deep diagnosis: 15 high-intent buying questions × 5 AI engines × 3 rounds = 225 measured runs, a Chinese voice briefing, and a 3-step fix list.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://citmark.com/assets/fonts/fonts-v2.css">
@@ -150,12 +150,15 @@ section.tight{padding:48px 0}
 .faq-item h3{font-size:18px;margin:0 0 8px}
 .faq-item p{margin:0;font-size:15px;color:#4A463F;max-width:760px}
 /* ---------- footer ---------- */
-footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
-.foot-in{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
-.foot-in .fcol{font-size:14px;color:var(--mut)}
-.foot-in .fcol b{color:var(--ink)}
-.foot-in a{text-decoration:none}
-.foot-in a:hover{color:var(--or-ink)}
+footer{border-top:2px solid var(--ink);background:var(--paper);padding:56px 0 34px}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+.foot-brand p{margin:14px 0 0;font-size:14.5px;color:var(--mut);max-width:30ch}
+.foot-col h4{font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin:0 0 16px}
+.foot-col a{display:block;text-decoration:none;font-size:15px;font-weight:500;color:var(--mut);padding:4.5px 0;white-space:nowrap}
+.foot-col a:hover{color:var(--ink)}
+.foot-bottom{border-top:1px solid var(--line);margin-top:46px;padding-top:22px;display:flex;justify-content:space-between;gap:24px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.foot-bottom a{text-decoration:none}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr}}
 /* ---------- WeChat overlay + toast ---------- */
 .wx-overlay[hidden]{display:none!important}
 .wx-overlay{position:fixed;inset:0;background:rgba(20,19,17,.72);z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:18vh 20px 20px}
@@ -175,7 +178,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <a class="logo" href="/">CitMark<i>.</i></a>
     <nav class="topnav" aria-label="Main">
       <a href="/product/">Product</a>
-      <a href="#report">Sample report</a>
+      <a href="/results/">Sample report</a>
       <a href="/pricing/">Pricing</a>
       <a href="/about/">About</a>
       <a href="#faq">FAQ</a>
@@ -188,7 +191,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
   </div>
   <nav class="mmenu" id="mmenu" aria-label="Mobile">
     <a href="/product/">Product</a>
-    <a href="#report">Sample report</a>
+    <a href="/results/">Sample report</a>
     <a href="/pricing/">Pricing</a>
     <a href="/about/">About</a>
     <a href="#faq">FAQ</a>
@@ -213,7 +216,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <div class="stat" role="listitem"><div class="n">3</div><div class="t">Rounds per question, stability marked</div></div>
     <div class="stat" role="listitem"><div class="n">225</div><div class="t">Measured runs in one diagnosis</div></div>
   </div>
-  <p class="hero-note">Measured across <b>ChatGPT, Gemini, Perplexity, Google AIO, and AI Mode</b> — these five are the diagnosis engines. (DeepSeek comparison is a $99 Growth unlock, not a diagnosis engine.)</p>
+  <p class="hero-note">Measured across <b>ChatGPT, Gemini, Perplexity, Google AI Overviews, and Google AI Mode</b> — these five are the diagnosis engines. (DeepSeek comparison is a $99 Growth unlock, not a diagnosis engine.)</p>
 </div>
 
 <!-- ============ FREE TEASER ============ -->
@@ -225,7 +228,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
   </div>
   <div class="teaser-box">
     <h3>Run my free teaser</h3>
-    <p class="sub">1 question &times; 5 engines (ChatGPT, Gemini, Perplexity, Google AIO, AI Mode) &times; 3 rounds = 15 measured runs. US / English.</p>
+    <p class="sub">1 question &times; 5 engines (ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode) &times; 3 rounds = 15 measured runs. US / English.</p>
     <p class="form-err" id="teaserErr" role="alert"></p>
     <form id="teaserForm" novalidate>
       <div class="field">
@@ -283,7 +286,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <p>One HTML report page, readable on phone and inside WeChat. A 3&ndash;5 minute Chinese voice briefing is included — no walkthrough, no 1-on-1 call.</p>
   </div>
   <div class="cards three">
-    <div class="card"><span class="k">01 · Raw evidence</span><h3>225 measured records</h3><p>15 questions &times; 5 engines (ChatGPT, Gemini, Perplexity, Google AIO, AI Mode) &times; 3 rounds, with the full answer text and citation screenshots. Each question carries a stability mark — 3/3 steady vs 1/3 occasional.</p></div>
+    <div class="card"><span class="k">01 · Raw evidence</span><h3>225 measured records</h3><p>15 questions &times; 5 engines (ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode) &times; 3 rounds, with the full answer text and citation screenshots. Each question carries a stability mark — 3/3 steady vs 1/3 occasional.</p></div>
     <div class="card"><span class="k">02 · Share &amp; interception</span><h3>Intent share &amp; interception list</h3><p>Split by selection, scenario, and buying decision. See which 3 competitors take your core buying words, and on which questions you are absent entirely.</p></div>
     <div class="card"><span class="k">03 · Sources &amp; actions</span><h3>Top 3 source preview + 4 action cards</h3><p>The most-cited source domains, plus direct actions for review sites, Reddit threads, competitor FAQ pages, and vertical media.</p></div>
     <div class="card"><span class="k">04 · Voice briefing</span><h3>3&ndash;5 minute Chinese voice briefing</h3><p>A native audio briefing plus a 1-page conclusion card: the biggest gap, how the top competitor wins the spot, and what to fix first.</p></div>
@@ -339,7 +342,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
   <div class="sec-head">
     <span class="label">One-time · No subscription</span>
     <h2>Buy the diagnosis. Keep the report.</h2>
-    <p>Pay once, get the full report. After delivery you receive a voucher code equal to what you paid — good for 30 days, one use, toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan.</p>
+    <p>Pay once, get the full report. After delivery you receive a voucher code equal to what you paid — good for 30 days, one use, toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). It cannot be used on the $49 Monitoring plan.</p>
   </div>
   <div class="price-grid">
     <div class="price-card">
@@ -361,14 +364,14 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
 <!-- ============ REFUND ============ -->
 <section class="wrap tight">
   <div class="refund-box">
-    <span class="label" style="color:#E8541E">Refund promise</span>
-    <h2>If we find nothing wrong, you pay nothing.</h2>
-    <p>If the 15 high-intent buying questions find no brand absence, no competitor interception, and no fixable source or page opportunity, the diagnosis is refunded in full.</p>
-    <blockquote>若 15 道高意图买主词实测后，未发现任何品牌缺席、竞品抢位或可落地的信源/页面修复机会，全额退款。<small>Original wording — the promise above is the English rendering of this sentence.</small></blockquote>
+    <span class="label" style="color:#E8541E">Refund policy</span>
+    <h2>Full refund before delivery. Clear rules after.</h2>
+    <p>You can cancel and get a full refund any time before the report goes out. After delivery, a full refund is available for 7 days, but only for an objective error on our side &mdash; for example, we tested the wrong brand.</p>
+    <blockquote>交付前可随时申请全额退款；交付后 7 天内，仅限客观失误（例如认错品牌）可全额退款。</blockquote>
     <ul>
-      <li><b>Before delivery:</b> full refund, any time — cancel before the report goes out and you get everything back.</li>
-      <li><b>Within 7 days after delivery:</b> full refund if the diagnosis misses the bar — no brand absence, no competitor interception, and no fixable source or page opportunity found — or if we tested the wrong brand.</li>
-      <li><b>After complete delivery:</b> no refund without a reason.</li>
+      <li><b>Before delivery:</b> full refund, any time &mdash; cancel before the report goes out and you get everything back.</li>
+      <li><b>Within 7 days after delivery:</b> full refund only for an objective error, such as testing the wrong brand.</li>
+      <li><b>After 7 days, or for any other reason:</b> no refund. A diagnosis that finds few gaps is still a delivered diagnosis.</li>
       <li><b>Refunded diagnosis:</b> its voucher code is voided at the same time.</li>
     </ul>
   </div>
@@ -384,7 +387,7 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <div class="step"><div class="n">STEP 1</div><h3>Pay &amp; tell us 5 things</h3><p>Brand name, common aliases, main domain, category + 2 key strengths, and 1&ndash;2 main competitors.</p></div>
     <div class="step"><div class="n">STEP 2</div><h3>We run 225 measurements</h3><p>15 questions &times; 5 engines &times; 3 rounds, staggered so caches can&rsquo;t fake a result. Mentions are matched by domain + entity check.</p></div>
     <div class="step"><div class="n">STEP 3</div><h3>Report + voice, checked fast</h3><p>Every report passes a short human check — under 5 minutes per report — before it goes out.</p></div>
-    <div class="step"><div class="n">STEP 4</div><h3>Fix, then upgrade if it works</h3><p>Work the 3-step fix list. Your voucher covers the first step into $99 monthly or $249 quarterly Growth.</p></div>
+    <div class="step"><div class="n">STEP 4</div><h3>Fix, then upgrade if it works</h3><p>Work the 3-step fix list. Your voucher covers the first step into Growth ($99/mo) or Growth · 90 days ($249 per 90-day term).</p></div>
   </div>
 </section>
 
@@ -398,16 +401,26 @@ footer{border-top:2px solid var(--ink);background:var(--paper);padding:40px 0}
     <div class="faq-item"><h3>How long until I get the report?</h3><p>通常 3 个工作日内交付 — usually within 3 business days from payment confirmation. The report page, the voice briefing, and your voucher code arrive together.</p></div>
     <div class="faq-item"><h3>What does the free teaser cover?</h3><p>One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The full diagnosis runs all 15 questions and adds the interception list, the source actions, the voice briefing, and the fix list.</p></div>
     <div class="faq-item"><h3>Is there a walkthrough or a call?</h3><p>No. The $29 diagnosis does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
-    <div class="faq-item"><h3>What can the voucher be used for?</h3><p>The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward $99 monthly or $249 quarterly Growth. It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
+    <div class="faq-item"><h3>What can the voucher be used for?</h3><p>The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap foot-in">
-    <div class="fcol"><b>CitMark.</b><br>AI search visibility for small sites.</div>
-    <div class="fcol"><b>Product</b><br><a href="/product/">Product</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a></div>
-    <div class="fcol"><b>Support</b><br><a href="mailto:support@citmark.com">support@citmark.com</a></div>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="/">CitMark<i>.</i></a>
+        <p>AI visibility measurement for small, independent brands.</p>
+      </div>
+      <div class="foot-col"><h4>Product</h4><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/pricing/#faq">FAQ</a></div>
+      <div class="foot-col"><h4>Company</h4><a href="/about/">About</a><a href="/methodology/">Methodology</a><a href="/contact/">Contact</a></div>
+      <div class="foot-col"><h4>Legal</h4><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span>
+      <span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span>
+    </div>
   </div>
 </footer>
 
@@ -822,5 +835,6 @@ document.addEventListener("keydown", function (e) {
   }
 });
 </script>
+<script src="/assets/menu-reset.js"></script>
 </body>
 </html>
