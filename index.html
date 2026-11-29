@@ -882,19 +882,33 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 .hero .radar .dsk{display:none}
 .hero .radar .mob{display:block}
 @container (min-width:600px){.hero .radar .dsk{display:block}.hero .radar .mob{display:none}}
-/* #167-12: at short desktop viewports the 824px hero min-height pushes the signup
-   form and radar caption below the fold (1280x670). Drop the min-height and tighten
-   the hero stack so the form + caption fit within 670px. No change at >=721px height. */
-@media (min-width:901px) and (max-height:720px){
-  .hero{min-height:0}
-  .hero .display{font-size:56px}
-  .hero .field-cta{margin-top:24px}
-  .hero .radar{max-width:420px;justify-self:center}
+/* Fit short desktop windows while retaining the full-height hero on tall screens. */
+@media (min-width:1207px){
+  .hero{min-height:calc(min(900px,100svh) - var(--nav-h))}
+  .hero .display{font-size:clamp(56px,calc(32px + 3.6svh),var(--t-display))}
+  .hero .field-cta{margin-top:clamp(24px,calc(12svh - 60px),var(--s6))}
+  .hero .radar{max-width:clamp(420px,calc(100svh - 224px),640px)}
 }
-@media (max-width:1206px){.hero .radar{max-width:420px;margin-left:auto;margin-right:auto}}
-@media (min-width:901px) and (max-width:1206px){
-  .hero{display:block}
-  .hero .radar{max-width:400px;margin-top:32px}
+@media (max-width:1206px){
+  .hero{display:block;min-height:0}
+  .hero .label{margin-bottom:12px}
+  .hero .lead{margin-top:16px}
+  .hero .field-cta{margin-top:16px}
+  .hero .radar{
+    display:flex;flex-direction:column;max-width:400px;
+    margin:16px auto 0;
+    /* Match the desktop radar at the breakpoint, then centre it towards tablet widths. */
+    position:relative;left:clamp(0px,calc((100vw - 900px) * .95),291px)
+  }
+  .hero .radar-cap{order:-1;margin-top:0}
+  .hero .radar-cap .stamp{order:-1}
+}
+@media (max-width:600px){
+  .hero{padding-top:8px}
+  .hero .lead{margin-top:10px;line-height:1.4}
+  .hero .field-cta{margin-top:10px}
+  .hero .fine{margin-top:8px}
+  .hero .radar{max-width:420px;margin-top:10px}
 }
 </style><link rel="stylesheet" href="/assets/buttons-fix.css"></head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
