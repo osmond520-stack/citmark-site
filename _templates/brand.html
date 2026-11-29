@@ -429,7 +429,7 @@
       .compare-result .checker-cta { margin-top: 16px; }
       @media (max-width: 560px) { .versus-grid { grid-template-columns: 1fr; } }
 
-      /* ---------- founding-member cap note by the pricing toggle ---------- */
+      /* ---------- cap note by the pricing toggle ---------- */
       .price-toggle { flex-wrap: wrap; }
       .cap-note { font-size: 13.5px; color: var(--muted); }
       @media (prefers-reduced-motion: reduce) {
@@ -529,7 +529,6 @@
       .price .amt { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -.02em; }
       .price .per { color: var(--muted); font-size: 15px; }
       .price .was { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--muted); text-decoration: line-through; display: none; }
-      .founding-on .price .was { display: inline; }
       .price-note { font-size: 13.5px; color: var(--muted); min-height: 20px; margin: 0 0 20px; }
       .plan ul { list-style: none; margin: 0 0 26px; padding: 0; }
       .plan li { padding: 7px 0 7px 26px; position: relative; font-size: 15.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
@@ -960,7 +959,7 @@ button.hero-mini-eng:hover { color: var(--accent-deep); }
 <style id="badge-halo">/* B2 checkpoint: orange badge on the orange featured frame needs a visible seam - page-bg halo ring cuts the pill out of the frame line. */
 #pricing .pop-badge{box-shadow:0 0 0 3px var(--bg)}
 </style>
-<style id="badge-follow-featured">/* Badge follows the selected state (his ruling 2026-10-31): a badge renders only on the featured card; selection migration moves frame + solid CTA + badge together. Starter has no badge copy, so a selected Starter shows none. */
+<style id="badge-follow-featured">/* Badge follows the selected state (his ruling 2026-10-31): a badge renders only on the featured card; selection migration moves frame + solid CTA + badge together. A plan without badge copy shows none when selected. */
 #pricing .pop-badge{display:none}
 #pricing .plan.featured .pop-badge{display:block}
 </style>
@@ -1276,6 +1275,7 @@ body{background:var(--bg);color:var(--ink)}
 }
 @media (max-width:600px){.final h2 .nowrap{font-size:25px}}
 @media (max-width:340px){.final h2 .nowrap{font-size:22px}}
+@media (max-width:900px){.foot-g{grid-template-columns:1fr 1fr;gap:28px}.foot-g>:first-child{grid-column:1/-1}}
 </style>
 <style id="radar-tpl">
 .radar{font-size:17px;line-height:1.6}
@@ -1362,7 +1362,7 @@ body{background:var(--bg);color:var(--ink)}
   <p class="r-claim"><a href="#">Claim this page</a> — Brand owners can claim a page to correct facts — the data itself is never edited silently.</p>
  </div>
 </section>
-<section class="final" id="join"><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Free snapshot</span><div class="cta" style="margin-top:26px"><a class="btn lg" href="/free-snapshot/">Run a free snapshot on your brand</a></div></div></section>
+<section class="final" id="join"><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Free snapshot</span><h2>See what AI says about <span class="serif">your</span> brand.</h2><div class="cta" style="margin-top:26px"><a class="btn lg" href="/free-snapshot/">Run a free snapshot on your brand</a></div><div class="fine">Free public snapshot (3 questions × 3 engines) &middot; no account or card required</div></div></section>
 </article></main>
 <footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><a href="mailto:support@citmark.com">support@citmark.com</a></span></div>
 </footer>

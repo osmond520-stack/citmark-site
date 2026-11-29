@@ -34,7 +34,7 @@ If those are your deciding rows, buy Profound — sincerely.
 | --- | --- | --- |
 | **Their win** — Answer engines | 5 (Growth and above add a DeepSeek comparison view) | Up to 10 |
 | Domains tracked | 1–10 by plan | Unlimited |
-| Seats | By plan | Unlimited |
+| Seats | Not charged per seat | Unlimited |
 
 ### Diagnose
 
@@ -60,6 +60,7 @@ If those are your deciding rows, buy Profound — sincerely.
 | Public pricing | Every price and run count, on the pricing page | Custom — no public prices |
 | **Their win** — Security & SSO | — | SOC 2 · SSO/SAML |
 | **Their win** — Agent automation | — | AI Marketer, on credits |
+| Free plan | ✓ (public snapshot, 3 questions × 3 engines; in-account teaser, 1 question × 5 engines × 3 rounds) | — (enterprise demo only) |
 
 Facts on this page checked November 21, 2026 against Profound's pricing & feature pages.
 
@@ -83,7 +84,7 @@ What you hold at 6 pm: enterprise depth — reached through an enterprise proces
 
 ### A Tuesday with CitMark
 
-Morning: you create a free account and run a first snapshot before coffee. Win citations names the sources to win.
+Morning: you create a free account and run your free teaser before coffee. Win citations names the sources to win.
 
 Afternoon: a draft written from your confirmed facts is waiting in your approval inbox. You read it and send it yourself.
 
@@ -93,7 +94,7 @@ What you hold at 6 pm: the loop, running — started today, self-serve.
 
 ### CitMark — self-serve
 
-Create a free account, run a snapshot, upgrade when the loop earns it. Monitoring $49/mo · Growth $99 · Team $299 (by reservation), or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
+Our free surface is two small checks: a public snapshot (3 questions × 3 engines, no account) and, inside a free account, a teaser (1 question × 5 engines × 3 rounds). Upgrade when the loop earns it: Monitoring $49/mo · Growth $99 · Team $299 (by reservation), or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
 
 ### Profound — enterprise only
 
@@ -107,7 +108,7 @@ Facts on this page checked November 21, 2026 against Profound's pricing page; Ci
 
 ### Why should I trust a comparison page written by CitMark?
 
-Because the concessions are in the table, not just the text: every row where Profound wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival plan change we spot — and quarterly at the latest. If a row is wrong, it is wrong in public, with a date on it.
+Because the concessions are in the table, not just the text: every row where Profound wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival plan change we spot — and at least every three months. If a row is wrong, it is wrong in public, with a date on it.
 
 ### Profound is the benchmark. Why choose the smaller tool?
 
@@ -115,13 +116,13 @@ On depth, you shouldn't — those rows are theirs, sincerely. Choose CitMark whe
 
 ### What if Profound brings back a self-serve plan, or changes its terms?
 
-Then this page changes. The facts are re-checked on any rival plan change we spot and quarterly at the latest, and the check date at the top moves with the re-verification. If self-serve returns, the buying row is rewritten — in public, with a new date.
+Then this page changes. The facts are re-checked on any rival plan change we spot and at least every three months, and the check date at the top moves with the re-verification. If self-serve returns, the buying row is rewritten — in public, with a new date.
 
 ## Start the Measure–Diagnose–Draft loop on your own brand.
 
-Create a free account and run your first snapshot. No card, no demo call.
+Create a free account and run your free teaser (1 question × 5 engines × 3 rounds). No card, no demo call.
 
-Free snapshot included. Upgrade only if the loop earns it.
+Free teaser included (1 question × 5 engines × 3 rounds). Upgrade only if the loop earns it.
 
 The other comparison: CitMark vs Otterly (https://citmark.com/compare/otterly/) · All comparisons (https://citmark.com/compare/)
 
@@ -129,4 +130,4 @@ Payments are processed by Creem, our merchant of record. We never see, handle, o
 
 The sample report on this page is a real CitMark run from Nov 13, 2026, shown to illustrate the product.
 
-Operated by Tao Yu.
+CitMark, operated by Tao Yu.
