@@ -202,10 +202,16 @@
     });
   });
   var burger = document.getElementById("burger"), menu = document.getElementById("mmenu");
-  if (burger && menu) burger.addEventListener("click", function () {
-    var open = menu.classList.toggle("open");
-    burger.setAttribute("aria-expanded", open ? "true" : "false");
-  });
+  if (burger && menu) {
+    burger.addEventListener("click", function () {
+      var open = menu.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    var navMQ = window.matchMedia("(max-width: 900px)");
+    var closeMenu = function () { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); };
+    if (navMQ.addEventListener) navMQ.addEventListener("change", closeMenu);
+    else if (navMQ.addListener) navMQ.addListener(closeMenu);
+  }
   document.querySelectorAll(".faq .q").forEach(function (q) {
     q.addEventListener("click", function () {
       var open = q.classList.toggle("open");

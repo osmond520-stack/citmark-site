@@ -1323,6 +1323,9 @@ tr.sr-dots{display:none}
   mobileMenu.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { setMenu(false); }); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mobileMenu.classList.contains("open")) { setMenu(false); navToggle.focus(); } });
   document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest(".topbar")) setMenu(false); });
+  var navMQ = window.matchMedia("(max-width: 900px)");
+  if (navMQ.addEventListener) navMQ.addEventListener("change", function () { setMenu(false); });
+  else if (navMQ.addListener) navMQ.addListener(function () { setMenu(false); });
 
   document.querySelectorAll(".faq-item").forEach(function (item) {
     var q = item.querySelector(".faq-q");
