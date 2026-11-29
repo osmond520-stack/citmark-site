@@ -54,18 +54,10 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .mmenu.open{display:block}
 .mmenu a{display:block;padding:11px 40px;font-size:16.5px;font-weight:600;text-decoration:none}
 .mmenu a.cur{color:var(--accent-deep)}
-/* ---------- email pill form ---------- */
-.pillform{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:5px;box-shadow:5px 5px 0 var(--ink);max-width:520px}
-.pillform input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:var(--sans);font-size:16px;padding:10px 16px;color:var(--ink)}
-.pillform input::placeholder{color:var(--ink-3)}
-.pillform .btn{white-space:nowrap}
-.form-note{margin-top:14px;font-size:13.5px;color:var(--ink-3)}
-.pillform.err{box-shadow:5px 5px 0 var(--accent-deep);border-color:var(--accent-deep)}
 /* ---------- hero ---------- */
 .hero{padding:70px 0 66px;border-bottom:1px solid var(--line)}
 .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center}
 .hero h1{margin:18px 0 22px}
-.hero .pillform{margin-top:30px}
 .radar-box{max-width:560px;margin-left:auto;width:100%}
 .radar-cap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
 .cap-pill{background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;border-radius:999px;padding:8px 18px;text-align:center}
@@ -188,10 +180,6 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .closing .eyebrow{color:#ff8a50}
 .closing h2{color:#fff;max-width:24ch;margin:18px auto 34px}
 .closing h2 .it{color:#ff8a50}
-.closing .pillform{margin:0 auto;background:transparent;border-color:rgba(255,255,255,.4);box-shadow:none}
-.closing .pillform input{color:#fff}
-.closing .pillform input::placeholder{color:#a49e93}
-.closing .form-note{color:#a49e93}
 /* ---------- footer ---------- */
 .footer{padding:64px 0 40px;border-top:2px solid var(--ink)}
 .label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);font-weight:500}
@@ -233,10 +221,6 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
   .bignums{gap:34px}
   .pcols{grid-template-columns:1fr;gap:22px}
   .foot-grid{grid-template-columns:1fr 1fr}
-  .pillform{flex-direction:column;align-items:stretch;border-radius:18px;padding:7px;gap:7px}
-  .pillform input{padding:12px 14px}
-  .pillform .btn{justify-content:center;padding:14px 22px;min-height:48px}
-  .closing .pillform{flex-direction:column}
   .seg a{padding:11px 14px}
   .inbox-card{padding:22px 20px}
   .report-foot{flex-direction:column;gap:14px}
@@ -281,7 +265,7 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 <main class="docmain">
 <h1>Contact</h1>
 <p>We'd love to hear from you. Here's where to reach us:</p>
-<ul><li><strong>General questions, billing, and privacy requests:</strong> support@citmark.com</li><li><strong>Security issues:</strong> security@citmark.com</li></ul>
+<ul><li><strong>General questions, billing, and privacy requests:</strong> <a href="mailto:support@citmark.com">support@citmark.com</a></li><li><strong>Security issues:</strong> <a href="mailto:security@citmark.com">security@citmark.com</a></li></ul>
 <p>If you write in about a problem, it helps to include:</p>
 <ul><li>The email address on your CitMark workspace</li><li>What happened, and what you expected to happen</li><li>Steps to reproduce it, or a screenshot if you have one</li></ul>
 <p>We read every message. For product questions, check our <a href="/methodology/">Methodology</a> and <a href="/pricing/">FAQ</a> first — most answers are already there.</p>
@@ -299,21 +283,11 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
     </div>
     <div class="foot-bottom">
       <span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span>
-      <span>support@citmark.com</span>
+      <span><a href="mailto:support@citmark.com">support@citmark.com</a></span>
     </div>
   </div>
 </footer>
 <script>
-document.querySelectorAll("form[data-lead]").forEach(f => {
-  f.addEventListener("submit", ev => {
-    ev.preventDefault();
-    const inp = f.querySelector("input[type=email]");
-    const v = (inp.value || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { f.classList.add("err"); inp.focus(); return; }
-    f.classList.remove("err");
-    location.href = "/signup/?email=" + encodeURIComponent(v);
-  });
-});
 const burger = document.getElementById("burger"), mmenu = document.getElementById("mmenu");
 burger.addEventListener("click", () => {
   const open = mmenu.classList.toggle("open");
