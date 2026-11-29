@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partners — CitMark</title>
+  <meta name="description" content="Partner with CitMark.">
+  <link rel="canonical" href="https://citmark.com/partners/">
+  <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+  <link rel="stylesheet" href="/assets/citmark.css">
+  <style>
+    .partner-copy{max-width:700px}
+    .partner-copy p{max-width:620px;color:var(--ink-2);font-size:18px;line-height:1.6;margin-top:20px}
+    .partner-copy .btn{margin-top:30px}
+    @media (max-width:900px){
+      .nav-links{display:none}
+      .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%;background:none;cursor:pointer}
+      .mmenu{display:none;border-bottom:1.5px solid var(--ink);background:var(--bg);padding:10px 20px 18px}
+      .mmenu.open{display:block}
+      .mmenu a{display:block;padding:11px 0;font-size:16.5px;font-weight:600;color:var(--ink)}
+      .foot-g{grid-template-columns:1fr 1fr;gap:28px}
+      .foot-g>:first-child{grid-column:1/-1}
+      .foot-b{flex-direction:column;gap:8px}
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="logo" href="/">CitMark<i>.</i></a>
+    <nav class="nav-links">
+      <a href="/product/">Product</a>
+      <a href="/#report">Sample report</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/about/">About</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="nav-r">
+      <a href="/?auth=login">Log in</a>
+      <a class="btn" href="/signup/">Get started</a>
+      <button class="nav-menu" id="burger" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu">
+        <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="mmenu" id="mmenu">
+    <a href="/product/">Product</a>
+    <a href="/#report">Sample report</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="/about/">About</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/?auth=login">Log in</a>
+  </nav>
+  <main>
+    <section class="wrap hero sub">
+      <div class="partner-copy">
+        <span class="label">— Partners</span>
+        <h1 class="display" style="margin-top:20px">Work with CitMark.</h1>
+        <p>Interested in partnering with CitMark? Tell us a little about what you have in mind and we’ll point you to the right conversation.</p>
+        <a class="btn" href="/contact/">Get in touch →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div class="foot-g">
+      <div><div class="logo">CitMark<i>.</i></div><p class="tag">AI visibility measurement for small, independent brands.</p></div>
+      <div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+      <div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li><li><a href="/partners/">Partners</a></li></ul></div>
+      <div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div>
+    </div>
+    <div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div>
+  </footer>
+  <script>
+    (function () {
+      var burger = document.getElementById("burger");
+      var menu = document.getElementById("mmenu");
+      function closeMenu() {
+        menu.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+      }
+      burger.addEventListener("click", function () {
+        var open = menu.classList.toggle("open");
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      menu.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", closeMenu); });
+      window.addEventListener("resize", function () { if (window.innerWidth > 900) closeMenu(); });
+    }());
+  </script>
+</body>
+</html>

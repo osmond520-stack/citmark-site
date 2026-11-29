@@ -206,6 +206,12 @@
     var open = menu.classList.toggle("open");
     burger.setAttribute("aria-expanded", open ? "true" : "false");
   });
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 900 && menu && menu.classList.contains("open")) {
+      menu.classList.remove("open");
+      if (burger) burger.setAttribute("aria-expanded", "false");
+    }
+  });
   document.querySelectorAll(".faq .q").forEach(function (q) {
     q.addEventListener("click", function () {
       var open = q.classList.toggle("open");
