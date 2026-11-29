@@ -29,7 +29,7 @@ html:not([data-state="demo"]) #bellBadge{display:none!important}
    the http form in every http state. */
 html:not([data-state="demo"]) [data-demo-layer]{display:none!important}
 html[data-state="demo"] [data-http-slot]{display:none!important}
-/* Tier/brand labels hold neutral until the identity read lands (no Starter flash). */
+/* Tier/brand labels hold neutral until the identity read lands (no plan flash). */
 html:not([data-identity="set"]):not([data-state="demo"]) #menuTierBadge,html:not([data-identity="set"]):not([data-state="demo"]) #tierBadge,html:not([data-identity="set"]):not([data-state="demo"]) #planName,html:not([data-identity="set"]):not([data-state="demo"]) #wsTier,html:not([data-identity="set"]):not([data-state="demo"]) #idBrandName,html:not([data-identity="set"]):not([data-state="demo"]) #acctMenu .acct-meta>span:last-child{visibility:hidden}
 html[data-state="empty"] [data-empty-slot]{display:block!important}
 /* First-screen skeleton (P1): while the account state is unresolved, paint no
@@ -709,7 +709,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 .tier-row{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:14px 4px;font-size:15px;color:var(--ink);cursor:pointer}
 .tier-row:last-child{border-bottom:0}
 
-/* Upgrade card empty state (Teams: no higher tier) */
+/* Upgrade card empty state (Team: no higher tier) */
 .up-empty{color:var(--muted);font-size:15px;padding:14px 4px;margin:0}
 
 @media (max-width:900px){
@@ -752,7 +752,7 @@ a.wordmark { color: inherit; text-decoration: none; }
   #view-team .row .field { width: 100%; }
   #view-team .row .field input, #view-team .row .field select { width: 100%; box-sizing: border-box; }
 }
-/* Batch 2 20261026: tier badge no-jump box (min-width + always 1px border, border-box). Root cause: badge text length varies by tier (STARTER/GROWTH/PRO/TEAMS) so width jumped, and Teams-only 1px border added 2px height. min-width covers widest measured (GROWTH 76px) + font margin; transparent border keeps box size identical across tiers. */
+/* Batch 2 20261026: tier badge no-jump box (min-width + always 1px border, border-box). Root cause: badge text length varies by tier (MONITORING/GROWTH/TEAM) so width jumped, and Team-only 1px border added 2px height. min-width covers widest measured (GROWTH 76px) + font margin; transparent border keeps box size identical across tiers. */
 .id-badge, .tier-badge { box-sizing: border-box; min-width: 80px; text-align: center; border: 1px solid transparent; }
 
 /* Button unification 20261026:
@@ -875,7 +875,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 #view-security .sec-row .sec-label{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 </style>
 <style>
-/* Gated menu rows 20261026: Team (Growth+) and Developer (Pro+) in Settings menu. When tier is insufficient: row grayed, label grayed, arrow replaced by thin-line gray SVG lock, row not clickable, not entering subpage, not triggering upgrade. No pill, no description. When tier is sufficient, row returns to normal arrow and clickable. Other rows unchanged. */
+/* Gated menu rows 20261026: Team (Growth and above) and Developer in Settings menu. When tier is insufficient: row grayed, label grayed, arrow replaced by thin-line gray SVG lock, row not clickable, not entering subpage, not triggering upgrade. No pill, no description. When tier is sufficient, row returns to normal arrow and clickable. Other rows unchanged. */
 .set-link .set-arrow{display:inline}
 .set-link .set-lock{display:none}
 .set-link.gated{color:var(--muted) !important;cursor:not-allowed !important}
@@ -1344,7 +1344,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
     <div class="content">
       <!-- ============ VIEW: OVERVIEW ============ -->
-      <section class="view active" id="view-overview"><p id="ovPoolLine" data-live-layer hidden></p><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
+      <section class="view active" id="view-overview"><p id="ovPoolLine" data-live-layer hidden></p><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p>
         <div class="ov-head">
           <div>
             <div class="ov-brand"><b id="ovBrandName"></b><span id="ovBrandDomain"></span></div>
@@ -1369,7 +1369,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
             </div>
             <p class="ci" id="ovCiLine" style="display:none">Likely range <b id="ovScoreCi">–</b> · <span id="ovScoreN">–</span> valid answers</p>
             <p class="ci-note">With so few answers, your true rate could be anywhere in this range.</p>
-            <p class="def-note" id="ovDefNote">Based on 11 of 15 answers: you were mentioned in 2 (18.2%). 4 answers were missing.</p>
+            <p class="def-note" id="ovDefNote">Based on 8 of 9 answers: you were mentioned in 1 (12.5%). 1 answer was missing.</p>
             <p class="desc" style="margin:0;" id="ovScoreBlurb"></p>
           </div>
 <div class="card">
@@ -1410,7 +1410,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       </section>
 
       <!-- ============ VIEW: SCORE ============ -->
-      <section class="view" id="view-score"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Visibility score</h2></div>
+      <section class="view" id="view-score"><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Visibility score</h2></div>
         <div id="scoreEmpty" class="card state-card" data-empty-slot>
           <div class="state-eyebrow">Visibility score</div>
           <p class="state-title">No snapshot.</p>
@@ -1439,7 +1439,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
               <div><span class="note-badge" id="scoreNote">–</span></div>
               <p class="ci" id="scoreCiLine" style="display:none">Likely range <b id="scoreCi">–</b> · <span id="scoreN">–</span> valid answers</p>
               <p class="ci-note">With so few answers, your true rate could be anywhere in this range.</p>
-              <p class="def-note" id="scoreDefNote">Based on 11 of 15 answers: you were mentioned in 2 (18.2%). 4 answers were missing.</p>
+              <p class="def-note" id="scoreDefNote">Based on 8 of 9 answers: you were mentioned in 1 (12.5%). 1 answer was missing.</p>
               <p class="desc" style="margin:0;" id="scoreBlurb"></p>
             </div>
           </div>
@@ -1471,7 +1471,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       </section>
 
       <!-- ============ VIEW: REPORT ============ -->
-      <section class="view" id="view-report"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
+      <section class="view" id="view-report"><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p>
         <div id="reportEmpty" class="card state-card" data-empty-slot>
           <div class="state-eyebrow">Report</div>
           <p class="state-title">No report.</p>
@@ -1518,11 +1518,11 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
               <button class="btn ghost" data-goto="overview" style="margin-top:12px;">Go to Overview</button>
             </div>
           </div>
-          <button class="set-link cond-non-teams" type="button" data-go="billing" aria-label="View billing"><span class="set-link-status">Remove the CitMark mark from reports (Teams)</span><span aria-hidden="true">›</span></button>
+          <button class="set-link cond-non-teams" type="button" data-go="billing" aria-label="View billing"><span class="set-link-status">Remove the CitMark mark from reports (Team)</span><span aria-hidden="true">›</span></button>
         </div>
       </section>
       <!-- ============ VIEW: QUESTIONS (shell, Phase 3) ============ -->
-      <section class="view" id="view-questions"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="empty" data-empty-slot><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>No snapshot.</h4><p>Questions you track appear here after your first snapshot.</p></div></div></div><div id="questionsFail" class="card state-card fail" style="display:none;"><div class="state-eyebrow">Questions</div><p class="state-title">Couldn’t load your questions.</p><div class="state-actions"><button class="btn" type="button" data-brand-retry>Retry</button></div></div><div class="card" data-sample-layer data-bface="main">
+      <section class="view" id="view-questions"><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p><div class="empty" data-empty-slot><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>No snapshot.</h4><p>Questions you track appear here after your first snapshot.</p></div></div></div><div id="questionsFail" class="card state-card fail" style="display:none;"><div class="state-eyebrow">Questions</div><p class="state-title">Couldn’t load your questions.</p><div class="state-actions"><button class="btn" type="button" data-brand-retry>Retry</button></div></div><div class="card" data-sample-layer data-bface="main">
 <h2>Questions</h2>
 <p class="desc">Questions we ask AI about your brand, plus templates and suggestions.</p>
 <div class="state-strip"><p>No snapshot. Questions you track appear here after your first snapshot.</p><button class="btn small" type="button" data-state-run>Run snapshot</button></div>
@@ -1530,9 +1530,9 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <p class="desc">Click a question to see each engine’s answer.</p><div class="table-wrap"><table>
 <thead><tr><th>Question</th><th>Mentioned on</th><th>Sentiment</th><th>Visibility</th><th>Tags</th></tr></thead>
 <tbody>
-<tr class="clickable" data-q="q1"><td class="q"><b>Best socks for running?</b> <span aria-hidden="true" style="color:var(--muted)">›</span></td><td data-label="Mentioned on">Claude</td><td data-label="Sentiment"><span class="tag">Not classified</span></td><td data-label="Visibility">25% (1/4)</td><td data-label="Tags">—</td></tr>
-<tr class="clickable" data-q="q2"><td class="q"><b>Best socks for a runner that needs extra cushioning?</b> <span aria-hidden="true" style="color:var(--muted)">›</span></td><td data-label="Mentioned on">ChatGPT</td><td data-label="Sentiment"><span class="tag">Negative</span></td><td data-label="Visibility">25% (1/4)</td><td data-label="Tags">—</td></tr>
-<tr class="clickable" data-q="q3"><td class="q"><b>I run marathons with a $100 budget and need socks that are moisture-wicking and blister-proof. What should I buy?</b> <span aria-hidden="true" style="color:var(--muted)">›</span><br><span style="color:var(--muted);font-size:13px">Gemini didn’t answer (1 missing). We’ll retry on the next snapshot.</span></td><td data-label="Mentioned on">—</td><td data-label="Sentiment"><span class="tag">Not classified</span></td><td data-label="Visibility">0% (0/3)</td><td data-label="Tags">—</td></tr>
+<tr class="clickable" data-q="q1"><td class="q"><b>Best socks for running?</b> <span aria-hidden="true" style="color:var(--muted)">›</span></td><td data-label="Mentioned on">—</td><td data-label="Sentiment"><span class="tag">Not classified</span></td><td data-label="Visibility">0% (0/3)</td><td data-label="Tags">—</td></tr>
+<tr class="clickable" data-q="q2"><td class="q"><b>Best socks for a runner that needs extra cushioning?</b> <span aria-hidden="true" style="color:var(--muted)">›</span></td><td data-label="Mentioned on">ChatGPT</td><td data-label="Sentiment"><span class="tag">Negative</span></td><td data-label="Visibility">33% (1/3)</td><td data-label="Tags">—</td></tr>
+<tr class="clickable" data-q="q3"><td class="q"><b>I run marathons with a $100 budget and need socks that are moisture-wicking and blister-proof. What should I buy?</b> <span aria-hidden="true" style="color:var(--muted)">›</span><br><span style="color:var(--muted);font-size:13px">Gemini didn’t answer (1 missing). We’ll retry on the next snapshot.</span></td><td data-label="Mentioned on">—</td><td data-label="Sentiment"><span class="tag">Not classified</span></td><td data-label="Visibility">0% (0/2)</td><td data-label="Tags">—</td></tr>
 </tbody></table>
 <p class="sent-note">Not classified: we couldn’t tell if this answer is positive or negative.</p>
 <p class="state-foot">Data columns appear after your first snapshot.</p></div>
@@ -1560,11 +1560,11 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div></section>
 
       <!-- ============ VIEW: COMPETITORS (shell, Phase 3) ============ -->
-      <section class="view" id="view-competitors"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="empty" data-empty-slot><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>No snapshot.</h4><p>Competitor comparisons appear here after your first snapshot.</p></div></div></div><div id="competitorsFail" class="card state-card fail" style="display:none;"><div class="state-eyebrow">Competitors</div><p class="state-title">Couldn’t load your competitors.</p><div class="state-actions"><button class="btn" type="button" data-brand-retry>Retry</button></div></div><div class="card" data-sample-layer data-bface="main">
+      <section class="view" id="view-competitors"><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p><div class="empty" data-empty-slot><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>No snapshot.</h4><p>Competitor comparisons appear here after your first snapshot.</p></div></div></div><div id="competitorsFail" class="card state-card fail" style="display:none;"><div class="state-eyebrow">Competitors</div><p class="state-title">Couldn’t load your competitors.</p><div class="state-actions"><button class="btn" type="button" data-brand-retry>Retry</button></div></div><div class="card" data-sample-layer data-bface="main">
 <h2>Competitors</h2>
 <p class="desc">Your visibility vs competitors.</p>
 <div class="state-strip"><p>No snapshot. Competitor comparisons appear here after your first snapshot.</p><button class="btn small" type="button" data-state-run>Run snapshot</button></div>
-<div class="bar-row"><span class="nm">Bombas</span><span class="bar"><i style="width:18.2%"></i></span><span class="val">18.2 · 2/11</span></div>
+<div class="bar-row"><span class="nm">Bombas</span><span class="bar"><i style="width:12.5%"></i></span><span class="val">12.5 · 1/8</span></div>
 <div class="bar-row"><span class="nm">Balega</span><span class="bar"><i style="width:0%"></i></span><span class="val">Not measured in this snapshot</span></div>
 <div class="bar-row"><span class="nm">Feetures</span><span class="bar"><i style="width:0%"></i></span><span class="val">Not measured in this snapshot</span></div>
 <div class="bar-row"><span class="nm">Injinji</span><span class="bar"><i style="width:0%"></i></span><span class="val">Not measured in this snapshot</span></div>
@@ -1581,7 +1581,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div class="card" data-sample-layer>
 <h3>Trend</h3>
 <p class="desc">Only one snapshot so far (Oct 24, 2026). Run another to start your trend.</p>
-<div class="bar-row"><span class="nm">Oct 24, 2026</span><span class="bar"><i style="width:18.2%"></i></span><span class="val">18.2</span></div>
+<div class="bar-row"><span class="nm">Oct 24, 2026</span><span class="bar"><i style="width:12.5%"></i></span><span class="val">12.5</span></div>
 </div>
 
 <div class="card" data-bface="side">
@@ -1668,7 +1668,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div>
 <div class="card" data-sample-layer>
 <button class="notif-item unread" type="button" data-cat="snapshot"><span class="notif-dot"></span><span class="notif-main"><span class="notif-title">Snapshot finished for Bombas</span><span class="notif-meta">Snapshot · Today, 09:12</span></span></button>
-<button class="notif-item unread" type="button" data-cat="score"><span class="notif-dot"></span><span class="notif-main"><span class="notif-title">Visibility score is 18.2 in the latest snapshot</span><span class="notif-meta">Score · Today, 09:12</span></span></button>
+<button class="notif-item unread" type="button" data-cat="score"><span class="notif-dot"></span><span class="notif-main"><span class="notif-title">Visibility score is 12.5 in the latest snapshot</span><span class="notif-meta">Score · Today, 09:12</span></span></button>
 <button class="notif-item unread" type="button" data-cat="report"><span class="notif-dot"></span><span class="notif-main"><span class="notif-title">Report is ready</span><span class="notif-meta">Report · Monday, 08:00</span></span></button>
 <button class="notif-item unread" type="button" data-cat="alert"><span class="notif-dot"></span><span class="notif-main"><span class="notif-title">A tracked question has no mentions in the latest snapshot</span><span class="notif-meta">Alert · Today, 09:12</span></span></button>
 <button class="notif-item" type="button" data-cat="snapshot"><span class="notif-dot"></span><span class="notif-main"><span class="notif-title">Snapshot finished for Bombas</span><span class="notif-meta">Snapshot · Yesterday, 09:05</span></span></button>
@@ -1677,7 +1677,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div></section>
 
       <!-- ============ VIEW: SETTINGS (shell, Phase 3) ============ -->
-      <section class="view" id="view-settings"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p> <h2 class="pg-head" style="margin:0 0 12px;font-size:34px;font-weight:800;letter-spacing:-.04em">Settings</h2> <div class="card"><div class="set-links"> <button class="set-link" type="button" data-go="brand-edit" aria-label="Brand profile"><span class="set-link-text"><span class="set-link-label" title="Brand">Brand</span><span class="set-link-status" id="hubBrandStatus">Add your brand</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="connections" aria-label="Manage connections"><span class="set-link-text"><span class="set-link-label" title="Connections">Connections</span><span class="set-link-status" id="connLinkStatus">Loading…</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="billing" aria-label="View invoices"><span class="set-link-text"><span class="set-link-label" title="Invoices">Invoices</span><span class="set-link-status">Receipts for your payments.</span></span><span aria-hidden="true">›</span></button> </div></div> <div class="card"><h3>Team &amp; Developer</h3><div class="set-links"> <button class="set-link gated teamdev-row" type="button" data-go="team" aria-label="Team" id="teamMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Team">Team</span><span class="set-link-status" id="hubTeamStatus">Growth and above</span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> <button class="set-link gated teamdev-row" type="button" data-go="developer" aria-label="Developer" id="developerMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Developer">Developer</span><span class="set-link-status">Pro+</span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> </div></div> <div class="card"><h3>Notifications</h3>
+      <section class="view" id="view-settings"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p> <h2 class="pg-head" style="margin:0 0 12px;font-size:34px;font-weight:800;letter-spacing:-.04em">Settings</h2> <div class="card"><div class="set-links"> <button class="set-link" type="button" data-go="brand-edit" aria-label="Brand profile"><span class="set-link-text"><span class="set-link-label" title="Brand">Brand</span><span class="set-link-status" id="hubBrandStatus">Add your brand</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="connections" aria-label="Manage connections"><span class="set-link-text"><span class="set-link-label" title="Connections">Connections</span><span class="set-link-status" id="connLinkStatus">Loading…</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="billing" aria-label="View invoices"><span class="set-link-text"><span class="set-link-label" title="Invoices">Invoices</span><span class="set-link-status">Receipts for your payments.</span></span><span aria-hidden="true">›</span></button> </div></div> <div class="card"><h3>Team &amp; Developer</h3><div class="set-links"> <button class="set-link gated teamdev-row" type="button" data-go="team" aria-label="Team" id="teamMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Team">Team</span><span class="set-link-status" id="hubTeamStatus">Growth and above</span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> <button class="set-link gated teamdev-row" type="button" data-go="developer" aria-label="Developer" id="developerMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Developer">Developer</span><span class="set-link-status"></span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> </div></div> <div class="card"><h3>Notifications</h3>
 
 <div class="switch-row"><div><b title="Email me when negative mentions appear">Email me when negative mentions appear</b></div><button class="notif-toggle on" type="button" role="switch" aria-checked="true" data-pref="email_negative" aria-label="Email me when negative mentions appear"><span class="knob"></span></button></div>
 <div class="switch-row"><div><b title="Email me when a snapshot finishes">Email me when a snapshot finishes</b></div><button class="notif-toggle on" type="button" role="switch" aria-checked="true" data-pref="email_changes" aria-label="Email me when a snapshot finishes"><span class="knob"></span></button></div>
@@ -1753,10 +1753,10 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div></div>
 <div class="card" style="border:2px solid #dc2626;background:#fef2f2"><h3 style="color:#b91c1c">Delete account</h3><p class="desc" style="color:#7f1d1d">This permanently deletes your brand, snapshots and reports. Export your data first if you want a copy. Cancel your subscription separately.</p><button class="btn" type="button" data-go="security-delete" style="background:#dc2626;border-color:#dc2626">Delete account</button></div></section>
 <section class="view" id="view-billing"><button class="back-btn" type="button" data-go="settings" aria-label="Back to Settings">← Back to Settings</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
-<div class="card pg-head"><h2>Invoices</h2></div><div class="card state-card" data-http-slot id="invEmpty"><div class="state-eyebrow">Invoices</div><p class="state-title">No invoices to show.</p><p class="state-desc">Receipts for paid plans appear here.</p></div><div class="card" data-demo-layer><h3>Invoices</h3>
+<div class="card pg-head"><h2>Invoices</h2></div><div class="card state-card" data-http-slot id="invEmpty"><div class="state-eyebrow">Invoices</div><p class="state-title">No invoices to show.</p><p class="state-desc">Receipts for paid plans appear here.</p></div><div class="card" data-demo-layer><h3>Invoices</h3><p class="desc">Example invoices for a Monitoring plan. Sample data, not real charges.</p>
 <table class="inv-table" style="min-width:0"><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
-<tbody><tr><td>Oct 26, 2026 <span class="sample-tag">Sample</span></td><td data-label="Amount">$25</td><td data-label="Status"><span class="badge-ok">Paid</span></td><td data-label="Actions"><a class="inv-action" href="/billing/invoices/inv-sample-20261026/document" target="_blank" rel="noopener">View</a><a class="inv-action" href="/billing/invoices/inv-sample-20261026/document?download=1">Download</a></td></tr>
-<tr><td>Sep 26, 2026 <span class="sample-tag">Sample</span></td><td data-label="Amount">$25</td><td data-label="Status"><span class="badge-ok">Paid</span></td><td data-label="Actions"><a class="inv-action" href="/billing/invoices/inv-sample-20260926/document" target="_blank" rel="noopener">View</a><a class="inv-action" href="/billing/invoices/inv-sample-20260926/document?download=1">Download</a></td></tr></tbody></table></div><div class="card" data-live-layer id="invCard" hidden><h3>Invoices</h3>
+<tbody><tr><td>Oct 26, 2026 <span class="sample-tag">Sample</span></td><td data-label="Amount">$49</td><td data-label="Status"><span class="badge-ok">Paid</span></td><td data-label="Actions"><a class="inv-action" href="/billing/invoices/inv-sample-20261026/document" target="_blank" rel="noopener">View</a><a class="inv-action" href="/billing/invoices/inv-sample-20261026/document?download=1">Download</a></td></tr>
+<tr><td>Sep 26, 2026 <span class="sample-tag">Sample</span></td><td data-label="Amount">$49</td><td data-label="Status"><span class="badge-ok">Paid</span></td><td data-label="Actions"><a class="inv-action" href="/billing/invoices/inv-sample-20260926/document" target="_blank" rel="noopener">View</a><a class="inv-action" href="/billing/invoices/inv-sample-20260926/document?download=1">Download</a></td></tr></tbody></table></div><div class="card" data-live-layer id="invCard" hidden><h3>Invoices</h3>
 <table class="inv-table" style="min-width:0"><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody id="invRows"></tbody></table></div><div class="card state-card fail" data-live-layer id="invError" hidden><div class="state-eyebrow">Invoices</div><p class="state-title">Couldn’t load your invoices.</p><div class="state-actions"><button class="btn" type="button" id="invRetry">Retry</button></div></div>
 
@@ -1769,16 +1769,16 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div class="card" id="currentPlanCard"><h3 class="current-tier" id="planName"></h3>
 <p class="current-pos" id="planPos"></p>
 <p class="current-price"><b id="planPromoPrice"></b> <s id="planStandardPrice"></s> <span class="current-price-note" id="planPriceNote"></span></p>
-<p class="current-founding" id="planFounding"></p> <p class="plan-history" id="planHistoryRow"></p></div>
+<p class="plan-history" id="planHistoryRow"></p></div>
 <div class="card" id="billingSummaryCard" hidden><h3>Billing summary</h3>
 <div id="billingSummaryRows"></div>
 <p id="billingSummaryErr" hidden>Couldn’t load your billing summary. <button class="btn small ghost" type="button" id="billingSummaryRetry">Retry</button></p>
 </div>
-<div class="card" id="poolCard" data-live-layer hidden><h3>Points</h3><div id="poolLots"></div><p class="pool-note">Points are used only when a snapshot finishes and produces a report.</p><div id="poolTopup"><p class="pool-note">Top up</p><span id="poolTopupBtns"></span><p class="pool-note" id="poolBuyErr" hidden></p></div></div><div class="card" id="upgradeCard"><button class="cp-toggle" type="button" id="changePlanToggle" aria-expanded="false" aria-controls="changePlanBody"><span class="cp-toggle-title">Change plan</span><span class="cp-chevron" aria-hidden="true">▾</span></button><div class="cp-body" id="changePlanBody"><div class="cp-body-inner">
+<div class="card" id="poolCard" data-live-layer hidden><h3>Runs</h3><div id="poolLots"></div><p class="pool-note">Runs are used only when a snapshot finishes and produces a report.</p><div id="poolTopup"><p class="pool-note">Top up</p><span id="poolTopupBtns"></span><p class="pool-note" id="poolBuyErr" hidden></p></div></div><div class="card" id="upgradeCard"><button class="cp-toggle" type="button" id="changePlanToggle" aria-expanded="false" aria-controls="changePlanBody"><span class="cp-toggle-title">Change plan</span><span class="cp-chevron" aria-hidden="true">▾</span></button><div class="cp-body" id="changePlanBody"><div class="cp-body-inner">
 <p class="drawer-note" style="color:var(--muted);font-size:13px;margin:0 0 12px">Or get a one-off deep diagnosis — $29, 225 runs across five engines. <a href="/diagnosis/">Get diagnosed →</a></p>
-<button class="drawer-tier-card" type="button" data-tier="monitoring" data-name="Monitoring" data-promo="$49/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Monitoring</span><span class="dtc-pos">For brands that want steady weekly monitoring. 3,000 runs a month, with a Top 3 source preview.</span><span class="dtc-price"><b>$49/mo</b></span><span class="dtc-meta">3,000 runs/mo · 5 engines · Weekly checks</span></button>
-<button class="drawer-tier-card" type="button" data-tier="growth" data-name="Growth" data-promo="$99/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth</span><span class="dtc-pos">6,000 runs a month, checked daily — full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.</span><span class="dtc-price"><b>$99/mo</b></span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily checks</span></button>
-<button class="drawer-tier-card" type="button" data-tier="growth-90" data-name="Growth · 90 days" data-promo="$249 / 90 days" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth · 90 days</span><span class="dtc-pos">Everything in Growth, for a full 90 days. $83/mo equivalent.</span><span class="dtc-price"><b>$249</b> / 90 days</span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily checks</span></button>
+<button class="drawer-tier-card" type="button" data-tier="monitoring" data-name="Monitoring" data-promo="$49/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Monitoring</span><span class="dtc-pos">For brands that want steady, repeatable measurement. 3,000 runs a month, with a Top 3 source preview. Checks run on demand today.</span><span class="dtc-price"><b>$49/mo</b></span><span class="dtc-meta">3,000 runs/mo · 5 engines · Weekly auto-retest · Coming soon</span></button>
+<button class="drawer-tier-card" type="button" data-tier="growth" data-name="Growth" data-promo="$99/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth</span><span class="dtc-pos">6,000 runs a month, checked on demand today (daily auto-retest coming soon) — full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.</span><span class="dtc-price"><b>$99/mo</b></span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily auto-retest · Coming soon</span></button>
+<button class="drawer-tier-card" type="button" data-tier="growth-90" data-name="Growth · 90 days" data-promo="$249 / 90 days" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth · 90 days</span><span class="dtc-pos">Everything in Growth, for a full 90 days. $83/mo equivalent.</span><span class="dtc-price"><b>$249</b> / 90 days</span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily auto-retest · Coming soon</span></button>
 <button class="drawer-tier-card" type="button" data-tier="team" data-name="Team" data-promo="$299/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Team</span><span class="dtc-pos">For multi-brand teams: everything in Growth, plus a shared 15,000-run pool across 3–5 brands and read-only reporting. By reservation.</span><span class="dtc-price"><b>$299/mo</b></span><span class="dtc-meta">15,000 runs/mo · 5 engines · 3–5 brands</span></button>
 <div id="drawerConfirmArea" style="display:none;margin:0 0 12px"><button class="btn small" type="button" id="drawerConfirmBtn">Confirm</button></div></div></div></div>
 <div class="card" id="cancelCard"><h3>Cancel plan</h3><p id="cancelNote" style="color:var(--muted);font-size:13px;margin:0 0 12px">You keep access until the end of your current period. Your plan won’t renew after that.</p><button class="btn small danger" type="button" id="cancelBtn">Cancel plan</button></div>
@@ -1788,20 +1788,20 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </section>
 
 <section class="view" id="view-pricing-cards"><button class="back-btn" type="button" id="pricingBackBtn" aria-label="Back to Change plan">← Back to Change plan</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Pricing</h2><p class="desc">Compare all plans. No purchase is made from this page.</p></div>
-<div class="card"><h3>Monitoring</h3><p>$49/mo</p><p>Runs: 3,000/month</p><p>Engines: 5</p><p>Weekly checks</p><p>Top 3 source preview</p><p>White-label reports: No</p></div>
-<div class="card"><h3>Growth</h3><p>$99/mo</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily checks</p><p>Full source URLs · DeepSeek comparison · Monthly voice · English rewrite drafts</p><p>White-label reports: No</p></div>
-<div class="card"><h3>Growth · 90 days</h3><p>$249 for 90 days ($83/mo equivalent)</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily checks</p><p>Same full benefits as Growth</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Monitoring</h3><p>$49/mo</p><p>Runs: 3,000/month</p><p>Engines: 5</p><p>Weekly auto-retest · Coming soon</p><p>Top 3 source preview</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Growth</h3><p>$99/mo</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily auto-retest · Coming soon</p><p>Full source URLs · DeepSeek comparison · Monthly voice · English rewrite drafts</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Growth · 90 days</h3><p>$249 for 90 days ($83/mo equivalent)</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily auto-retest · Coming soon</p><p>Same full benefits as Growth</p><p>White-label reports: No</p></div>
 <div class="card"><h3>Team</h3><p>$299/mo · by reservation</p><p>Runs: 15,000/month</p><p>Engines: 5</p><p>3–5 brand shared pool</p><p>Read-only reporting</p><p>White-label reports: Yes</p></div>
-<div class="card"><h3>Deep diagnosis</h3><p>$29 one-off (first 50: $19)</p><p>15 questions × 5 engines × 3 rounds — 225 runs</p><p>Voice briefing + 3-step fix list</p><p>Delivered usually within 3 business days</p></div>
+<div class="card"><h3>Deep diagnosis</h3><p>$29 one-off</p><p>15 questions × 5 engines × 3 rounds — 225 runs</p><p>Voice briefing + 3-step fix list</p><p>Delivered usually within 3 business days</p><p>Includes a 30-day voucher toward Growth ($99) or Growth · 90 days ($249); not valid on Monitoring</p></div>
 <div class="card"><h3>Free teaser</h3><p>$0</p><p>1 question × 5 engines × 3 rounds — 15 runs</p></div>
 </section>
 
 <section class="view" id="view-team"><button class="back-btn" type="button" data-go="settings" aria-label="Back to Settings">← Back to Settings</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
 <div class="card">
 <h2>Team</h2>
-<p class="desc">Members, roles, and seats.</p>
+<p class="desc">Members and roles.</p>
 </div>
-<div class="card gate-card gate-team" style="display:none"><h3>Team is available on Growth and above</h3><p class="desc">Starter includes 1 seat. Upgrade to invite members and manage roles.</p><button class="btn small ghost" type="button" data-go="settings">View plans</button></div>
+<div class="card gate-card gate-team" style="display:none"><h3>Team is available on Growth and above</h3><p class="desc">Upgrade to invite members and manage roles.</p><button class="btn small ghost" type="button" data-go="settings">View plans</button></div>
 <div class="card gate-hide-team"><h3>Invite member</h3>
 <div class="row"><div class="field"><label>Invite member email</label><input type="text" id="teamInviteEmail" placeholder="teammate@example.com"></div>
 <div class="field"><label>Role</label><select id="teamInviteRole"><option>Member</option><option>Read-only</option></select></div></div>
@@ -1811,7 +1811,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <p id="teamInviteLink" style="display:none;margin-top:6px;word-break:break-all"></p></div>
 <div class="card gate-hide-team"><h3>Members <button type="button" class="tool-info-btn" data-tool-info="s_team" aria-label="About Team">?</button></h3>
 <div id="teamMembers"><p id="teamMembersMsg">Loading members…</p></div>
-<p>Seats: <span id="teamSeats">1 seat</span></p></div></section>
+<p>Members: <span id="teamSeats">1 member</span></p></div></section>
 
 <section class="view" id="view-connections"><button class="back-btn" type="button" data-go="settings" aria-label="Back to Settings">← Back to Settings</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
 <div class="card">
@@ -1937,7 +1937,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div id="qDrawerBody"></div>
 <p style="color:var(--muted);font-size:13px">Top source, region and time appear here once recorded.</p>
 </aside>
-<div id="planChangeModal" aria-hidden="true"><div class="modal-mask" id="planChangeModalMask"></div><div class="modal-card" role="dialog" aria-label="Confirm plan change"><button class="modal-close" type="button" id="planChangeModalClose" aria-label="Close">✕</button><h3 id="planChangeModalTitle">Change plan</h3><p class="modal-price"><b id="planChangeModalPromo"></b> <s id="planChangeModalStandard"></s></p><p class="modal-note" id="planChangeModalNote"></p><p class="modal-founding" id="planChangeModalFounding"></p><div class="modal-actions"><a class="btn small" href="/cdn-cgi/l/email-protection#5f2c2a2f2f302d2b1f3c362b323e2d34713c3032">Contact support to change plan</a><button class="btn small ghost" type="button" id="planChangeModalCancel">Cancel</button></div></div></div>
+<div id="planChangeModal" aria-hidden="true"><div class="modal-mask" id="planChangeModalMask"></div><div class="modal-card" role="dialog" aria-label="Confirm plan change"><button class="modal-close" type="button" id="planChangeModalClose" aria-label="Close">✕</button><h3 id="planChangeModalTitle">Change plan</h3><p class="modal-price"><b id="planChangeModalPromo"></b> <s id="planChangeModalStandard"></s></p><p class="modal-note" id="planChangeModalNote"></p><div class="modal-actions"><a class="btn small" href="/cdn-cgi/l/email-protection#5f2c2a2f2f302d2b1f3c362b323e2d34713c3032">Contact support to change plan</a><button class="btn small ghost" type="button" id="planChangeModalCancel">Cancel</button></div></div></div>
  <div id="cancelModal" aria-hidden="true"><div class="modal-mask" id="cancelModalMask"></div><div class="modal-card" role="dialog" aria-label="Before you cancel"><button class="modal-close" type="button" id="cancelModalClose" aria-label="Close">✕</button><h3>Before you cancel</h3><p class="modal-note">To cancel your subscription, contact support. We’ll confirm the cancellation and its effective date by email.</p><div class="modal-actions"><a class="btn small danger" href="/cdn-cgi/l/email-protection#8cfff9fcfce3fef8ccefe5f8e1edfee7a2efe3e1">Contact support to cancel</a><button class="btn small ghost" type="button" id="cancelKeep">Keep subscription</button></div></div></div> <div id="secConfirm" aria-hidden="true"><div class="modal-mask" id="secConfirmMask"></div><div class="modal-card" role="dialog" aria-label="Confirm"><button class="modal-close" type="button" id="secConfirmClose" aria-label="Close">✕</button><h3 id="secConfirmTitle">Confirm</h3><p class="modal-note" id="secConfirmMsg"></p><div class="modal-actions"><button class="btn small" type="button" id="secConfirmGo">Confirm</button><button class="btn small ghost" type="button" id="secConfirmBack">Cancel</button></div></div></div> <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 /* demo self-containment layer (v18, 2026-11-07): when this file is served as the
    standalone demo document (any path outside /dashboard), fence the network,
@@ -1986,7 +1986,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     };
   }
   var FIX = {
-    "/auth/me": { user_id: "demo-user", email: "demo@citmark.com", team_id: "demo-team", tier: "starter", subscription_status: "active" },
+    "/auth/me": { user_id: "demo-user", email: "demo@citmark.com", team_id: "demo-team", tier: "monitoring", subscription_status: "active" },
     "/auth/logout": {},
     "/snapshots/history": { runs: [], locked_weeks: 0 },
     "/brands": { brands: [] },
@@ -2073,23 +2073,21 @@ const ENGINE_META = {
   chatgpt:    { name: "ChatGPT",    short: "GPT" },
   perplexity: { name: "Perplexity", short: "PPLX" },
   gemini:     { name: "Gemini",     short: "GEM" },
-  claude:     { name: "Claude",     short: "CLD" },
   grok:       { name: "Grok",       short: "GRK" },
   deepseek:   { name: "DeepSeek",   short: "DSK" },
-  mistral:    { name: "Mistral",    short: "MST" },
 };
 
 // Presentation fallback: an engine key outside the registry renders as the
 // key itself instead of throwing (registry covers every engine a run can carry).
-function engineMeta(e) { return ENGINE_META[e] || { name: e, short: e }; }
+function engineMeta(e) { var k = String(e == null ? "" : e); return ENGINE_META[k] || { name: k.charAt(0).toUpperCase() + k.slice(1), short: k.slice(0, 4).toUpperCase() }; }
 
 // NOTE: this object replays real measured data (Bombas, 2026-10-24,
-// 3 questions x 4 engines, cap 1200, 11/12 valid). The variable name
+// 3 questions x 3 engines, 8/9 valid). The variable name
 // MOCK is historical; the content is no longer mock data.
 const MOCK = {
   "snapshot": {
     "id": "snap_bombas_20261024",
-    "tier": "starter",
+    "tier": "monitoring",
     "brand": {
       "name": "Bombas",
       "domain": "bombas.com"
@@ -2103,8 +2101,7 @@ const MOCK = {
     "engines": [
       "chatgpt",
       "perplexity",
-      "gemini",
-      "claude"
+      "gemini"
     ],
     "questions": [
       {
@@ -2133,12 +2130,12 @@ const MOCK = {
     "status": "done"
   },
   "score": {
-    "value": 18.2,
-    "hits": 2,
-    "n_valid": 11,
-    "ci_low": 5.1,
-    "ci_high": 47.7,
-    "note": "Small sample — indicative only. Measured 2026-10-24; 11/12 valid (Gemini Q3 rate-limited).",
+    "value": 12.5,
+    "hits": 1,
+    "n_valid": 8,
+    "ci_low": 2.2,
+    "ci_high": 47.1,
+    "note": "Historical public scan — indicative only. Measured 2026-10-24 on ChatGPT, Perplexity and Gemini; 8/9 valid (Gemini Q3 rate-limited).",
     "by_engine": [
       {
         "engine": "perplexity",
@@ -2157,32 +2154,26 @@ const MOCK = {
         "value": 0.0,
         "hits": 0,
         "n_valid": 2
-      },
-      {
-        "engine": "claude",
-        "value": 33.3,
-        "hits": 1,
-        "n_valid": 3
       }
     ],
     "by_question": [
       {
         "question_id": "q1",
-        "value": 25.0,
-        "hits": 1,
-        "n_valid": 4
+        "value": 0.0,
+        "hits": 0,
+        "n_valid": 3
       },
       {
         "question_id": "q2",
-        "value": 25.0,
+        "value": 33.3,
         "hits": 1,
-        "n_valid": 4
+        "n_valid": 3
       },
       {
         "question_id": "q3",
         "value": 0.0,
         "hits": 0,
-        "n_valid": 3
+        "n_valid": 2
       }
     ]
   },
@@ -2195,15 +2186,6 @@ const MOCK = {
       "mention_type": "none",
       "needs_review": false,
       "text": "Best all-around: Balega Hidden Comfort. It’s cushioned, comfortable, and a good choice for everyday runs.<br><br>Other good picks:<br>- Feetures Elite Light Cushion — snug, supportive fit; good if you like a thinner sock.<br>- Smartwool Run Targeted Cushion — merino blend for comfort and temperature regulation.<br>- Injinji Run — toe socks that may help if your toes rub or blister.<br><br>Choose a sock that fits snugly without bunching, and skip cotton. If you tell me your weather, shoe fit, or whether you get blisters, I can narrow it down."
-    },
-    {
-      "question_id": "q1",
-      "engine": "claude",
-      "status": "ok",
-      "brand_mentioned": true,
-      "mention_type": "explicit",
-      "needs_review": false,
-      "text": "The best running socks depend a bit on your climate and foot, but a few brands consistently earn praise:<br><br>- Darn Tough (merino wool, lifetime guarantee): excellent cushioning and blister prevention. Great all-around choice, though they run warm.<br>- Balega (blend of merino/nylon/synthetic): very popular with runners, good moisture control, thinner than Darn Tough.<br>- Feetures (synthetic blends): known for blister protection and a snug fit; good for hot weather.<br>- Smartwool (merino wool): comfortable, odor-resistant, and good for varied conditions.<br>- Injinji (toe socks): a good pick if you get blisters between your toes.<br>- Stance and <mark>Bombas</mark> (cotton blends): comfortable for everyday wear and lighter runs.<br><br>What to look for:<br>- Avoid cotton for longer runs, since it holds moisture and causes blisters.<br>- Merino wool or synthetic blends wick sweat and regulate temperature.<br>- Cushioning on the heel and forefoot if you run on hard surfaces.<br>- Fit: snug without binding, with no seams where they'd rub.<br>- Height: ankle or crew height is common; go higher in cold weather or on trails.<br><br>If you tell me your typical distances, climate, and whether you've had blister problems, I can narrow it down."
     },
     {
       "question_id": "q1",
@@ -2235,15 +2217,6 @@ const MOCK = {
     },
     {
       "question_id": "q2",
-      "engine": "claude",
-      "status": "ok",
-      "brand_mentioned": false,
-      "mention_type": "none",
-      "needs_review": false,
-      "text": "For running socks with extra cushioning, these are the most reliable picks:<br><br>- Darn Tough Vermont Run+ or Hiker+ Cushion: Merino wool, very durable, lifetime warranty. Cushioning is generous through the heel and forefoot. Expensive, but many runners keep a few pairs for years.<br>- Balega Hidden Comfort or Balega Enduro: Popular with distance runners and blister-prone feet. The Enduro is more cushioned; the Hidden Comfort is a lower-cut, thinner option. Good moisture management.<br>- Feetures Elite Max Cushion: Strong padding in the heel and ball of the foot, with a snug fit that stays put. Good for long runs.<br>- Smartwool Run Targeted Cushion: Merino blend with cushioning where runners need it most, and a more breathable upper.<br>- Injinji Run Lightweight Crew (toe socks): Not heavily cushioned, but the toe separation prevents blisters, which some runners find matters more than padding.<br><br>Some tips for choosing:<br><br>- Merino wool or synthetic blends beat cotton, which holds moisture and causes blisters.<br>- Check the fit: Too loose and the sock bunches and rubs; too tight and it restricts circulation. The heel should lock in place.<br>- Match the weight to the weather: Heavier cushioning for cold or long runs, lighter for warm-weather speed work.<br>- Buy a few pairs and test them over a couple of runs before committing, since fit varies a lot between brands.<br><br>If you tell me your typical run distance, climate, and whether you're prone to blisters, I can narrow this down further."
-    },
-    {
-      "question_id": "q2",
       "engine": "perplexity",
       "status": "ok",
       "brand_mentioned": false,
@@ -2271,15 +2244,6 @@ const MOCK = {
     },
     {
       "question_id": "q3",
-      "engine": "claude",
-      "status": "ok",
-      "brand_mentioned": false,
-      "mention_type": "none",
-      "needs_review": false,
-      "text": "For marathons, with a $100 budget, you have room to buy a few pairs of good socks and still have money left over. Here's what I'd look for and buy.<br><br>What to look for<br>- Merino wool or synthetic blends (nylon/polyester) for moisture-wicking. Merino stays warm when wet, handles odor well, and tends to be the more comfortable choice. Synthetics dry fastest.<br>- Cushioned sole in the areas that take the most impact: heel and forefoot.<br>- Seamless or flat-seam toe closure. Seams on the toes are a common blister source.<br>- Snug arch and heel fit so the sock doesn't slide inside the shoe. Movement is what causes friction blisters.<br>- Crew or quarter height so the cuff doesn't ride down and rub.<br><br>Good options<br>- Balega Blister Resist (~$15–18/pair): built specifically for blister prevention, with a moisture-wicking blend and a cushioned sole. This is a strong pick for marathons.<br>- Feetures Elite Max Cushion (~$18–20/pair): very popular with distance runners. Excellent moisture management and a reliable fit.<br>- Darn Tough Run Cushion (~$22–25/pair): merino blend with a lifetime guarantee. More expensive, but they last for years.<br>- Injinji Run Lightweight Crew (~$18–20/pair): toe-separator design. Some runners swear by it for preventing blisters between the toes. Try it before race day, since it's a personal preference.<br>- Smartwool Run Targeted Cushion (~$20 each): good cushioning and fit if you prefer Smartwool.<br><br>How to spend the $100<br>- Buy 2–3 pairs of your chosen model, around $50–75. Having a few pairs lets you rotate them and use fresh, dry socks for long runs.<br>- Use the remaining money on a pair of socks for race day or to test a second brand.<br><br>Blister-prevention tips that matter as much as the sock<br>- Break in new socks on several training runs before race day. Never debut a new pair on marathon day.<br>- Apply anti-chafe balm (Body Glide or similar) to your feet, especially the toes and heels, before long runs.<br>- Make sure your shoes fit properly, with a thumbnail of room at the toes. A poor shoe fit causes more blisters than a poor sock does.<br><br>If you tell me your typical weather, whether you sweat heavily, and whether you've had blisters before, I can narrow this down to one specific pair."
-    },
-    {
-      "question_id": "q3",
       "engine": "perplexity",
       "status": "ok",
       "brand_mentioned": false,
@@ -2299,7 +2263,7 @@ const MOCK = {
     {
       "title": "Invisible on running questions",
       "impact": "high", "effort": "medium",
-      "body": "Only <b>2 of 11</b> valid answers mention Bombas — Claude on Q1, framed as everyday wear and lighter runs; ChatGPT on Q2, framed negatively (pricey for what it offers). Q3 scores 0 across all engines. The brand surfaces for comfort, not performance running: running-specific content is the gap."
+      "body": "Only <b>1 of 8</b> valid answers mentions Bombas — ChatGPT on Q2, framed negatively (pricey for what it offers). Q1 and Q3 score 0 across all engines. The brand does not surface for performance running questions: running-specific content is the gap."
     },
     {
       "title": "Negative mention on ChatGPT",
@@ -2310,12 +2274,12 @@ const MOCK = {
     {
       "title": "Cross-engine miss, not one engine's quirk",
       "impact": "high", "effort": "medium",
-      "body": "ChatGPT 1/3, Perplexity 0/3, Gemini 0/2, Claude 1/3. The engines agree on Q3; on Q2 only ChatGPT mentions the brand, and negatively. The competitors that do surface — Balega, Feetures, Darn Tough — own the running conversation."
+      "body": "ChatGPT 1/3, Perplexity 0/3, Gemini 0/2. The engines agree on Q1 and Q3; on Q2 only ChatGPT mentions the brand, and negatively. The competitors that do surface — Balega, Feetures, Darn Tough — own the running conversation."
     },
     {
       "title": "1 call failed (Gemini Q3, rate-limited)",
       "impact": "low", "effort": "low",
-      "body": "Rate limits are part of real measurement. The score uses <b>11 valid answers</b>; the failed call shows as ! in the matrix, not counted as a miss. This is why snapshots run async with retries."
+      "body": "Rate limits are part of real measurement. The score uses <b>8 valid answers</b>; the failed call shows as ! in the matrix, not counted as a miss. This is why snapshots run async with retries."
     }
   ]
 };
@@ -2405,7 +2369,7 @@ const TITLES = {
   billing:     ["Invoices", "Invoices only"],
   plan:        ["Plan", "Current plan, change plan, cancel, payment method"],
   'pricing-cards': ["Pricing", "All plans compared"],
-  team:        ["Team", "Members, roles, and seats"],
+  team:        ["Team", "Members and roles"],
   connections: ["Connections", "Services linked to your brand"],
   developer:   ["Developer", "API keys and usage"],
   'security-password': ["Change password", "Set a new password for your account"],
@@ -2902,14 +2866,14 @@ function __cfgPaintQuota() {
   if (!q) return;
   var line = document.getElementById("runPoolLine");
   var t = line ? (line.textContent || "").trim() : "";
-  if (t) { q.innerHTML = "<b>" + escapeHtml(t) + "</b> \u00b7 Points pay for each snapshot run."; q.hidden = false; return; }
+  if (t) { q.innerHTML = "<b>" + escapeHtml(t) + "</b> \u00b7 Runs pay for each snapshot run."; q.hidden = false; return; }
   q.hidden = true;
   setTimeout(function () {
     var rc = document.getElementById("runConfig");
     if (!rc || rc.style.display === "none") return;
     var line2 = document.getElementById("runPoolLine");
     var t2 = line2 ? (line2.textContent || "").trim() : "";
-    if (t2) { q.innerHTML = "<b>" + escapeHtml(t2) + "</b> \u00b7 Points pay for each snapshot run."; q.hidden = false; }
+    if (t2) { q.innerHTML = "<b>" + escapeHtml(t2) + "</b> \u00b7 Runs pay for each snapshot run."; q.hidden = false; }
   }, 2000);
 }
 /* Build (or rebuild) the wizard suggestion lists. Previous-run questions
@@ -3777,19 +3741,16 @@ renderOverview(); renderScore(); renderReport(); }
 <script>
 /* 5A+6A integration 20261025: shell 5 views + 8-item tabbar + P0 scroll hint (local, not pushed) */
 var ANSWERS = {
-  q1: { title: "Best socks for running?", meta: "Visibility 25% (1/4) · Mentioned on Claude · Sentiment Not classified · Tags —", rows: [
+  q1: { title: "Best socks for running?", meta: "Visibility 0% (0/3) · Mentioned on — · Sentiment Not classified · Tags —", rows: [
     { e: "ChatGPT", m: false, t: "Best all-around: Balega Hidden Comfort. It’s cushioned, comfortable, and a good choice for everyday runs.…" },
-    { e: "Claude", m: true, t: "The best running socks depend a bit on your climate and foot, but a few brands consistently earn praise: …" },
     { e: "Perplexity", m: false, t: "For most runners, the best all-around choice is a lightweight, snug-fitting synthetic or merino-blend running sock…" },
     { e: "Gemini", m: false, t: "The “best” running sock depends on whether you prefer synthetic materials (cooler, slicker) or Merino wool…" } ] },
-  q2: { title: "Best socks for a runner that needs extra cushioning?", meta: "Visibility 25% (1/4) · Mentioned on ChatGPT · Sentiment Negative · Tags —", rows: [
+  q2: { title: "Best socks for a runner that needs extra cushioning?", meta: "Visibility 33% (1/3) · Mentioned on ChatGPT · Sentiment Negative · Tags —", rows: [
     { e: "ChatGPT", m: true, t: "For extra cushioning, the Balega Hidden Comfort is a strong all-around pick: it has plush padding underfoot…" },
-    { e: "Claude", m: false, t: "For running socks with extra cushioning, these are the most reliable picks: …" },
     { e: "Perplexity", m: false, t: "For extra cushioning, look for running socks with padded soles and reinforced heel and toe. A few solid options…" },
     { e: "Gemini", m: false, t: "When you need extra cushioning for running, you want a sock that provides high-density padding in high-impact…" } ] },
-  q3: { title: "I run marathons with a $100 budget and need socks that are moisture-wicking and blister-proof. What should I buy?", meta: "Visibility 0% (0/3) · Mentioned on — · Sentiment Not classified · Tags — · Gemini didn’t answer (1 missing). We’ll retry on the next snapshot.", rows: [
+  q3: { title: "I run marathons with a $100 budget and need socks that are moisture-wicking and blister-proof. What should I buy?", meta: "Visibility 0% (0/2) · Mentioned on — · Sentiment Not classified · Tags — · Gemini didn’t answer (1 missing). We’ll retry on the next snapshot.", rows: [
     { e: "ChatGPT", m: false, t: "Buy 4 pairs of Balega Blister Resist socks—choose the height and cushioning that fit your shoes. They’re designed…" },
-    { e: "Claude", m: false, t: "For marathons, with a $100 budget, you have room to buy a few pairs of good socks and still have money left over…" },
     { e: "Perplexity", m: false, t: "No sock can guarantee blister-proofing, but for a $100 budget, I’d buy two pairs of Balega Blister Resist crew…" },
     { e: "Gemini", m: null, t: "No answer returned this time (rate-limited)." } ] }
 };
@@ -3995,7 +3956,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   });
   document.querySelectorAll('.more-item').forEach(function (b) { b.addEventListener('click', closeMenu); });
   var mb = document.getElementById('menuTierBadge');
-  var MAP = { starter: { t: 'STARTER', bg: '#ff5a1f', fg: '#141519', bd: '1px solid transparent' }, growth: { t: 'GROWTH', bg: '#B45309', fg: '#ffffff', bd: '1px solid transparent' }, pro: { t: 'PRO', bg: '#5B21B6', fg: '#ffffff', bd: '1px solid transparent' }, teams: { t: 'TEAMS', bg: '#C9A96A', fg: '#141519', bd: '1px solid #7A5F2E' } };
+  var MAP = { growth: { t: 'GROWTH', bg: '#B45309', fg: '#ffffff', bd: '1px solid transparent' } };
   window.__tierBadgeMap = MAP;
   /* P1 wiring 20261028: the menu tier badge follows /auth/me, not the skin switch. */
 })();
@@ -4059,10 +4020,9 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   if (cClose) cClose.addEventListener('click', function () { var cm = document.getElementById('cancelModal'); if (cm) { cm.classList.remove('open'); cm.setAttribute('aria-hidden', 'true'); } });
   var cModal = document.getElementById('cancelModal');
   if (cModal) cModal.addEventListener('click', function (e) { if (e.target.closest('.modal-card')) return; cModal.classList.remove('open'); cModal.setAttribute('aria-hidden', 'true'); });
-  var SEATS = { starter: '1 seat', growth: '3 seats', pro: '10 seats', teams: '20 seats' };
-  var NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
-  var PRICES = { starter: 'Starter · $25/mo', growth: 'Growth · $49/mo', pro: 'Pro · $129/mo', teams: 'Teams · $199/mo', monitoring: 'Monitoring · $49/mo', 'growth-90': 'Growth · 90 days · $249 / 90 days', team: 'Team · $299/mo' };
-  var PLAN_PRICES = { starter: '$25/mo for the first 12 months, then $35/mo', growth: '$49/mo for the first 12 months, then $70/mo', pro: '$129/mo for the first 12 months, then $169/mo', teams: '$199/mo for the first 12 months, then $300/mo', monitoring: '$49/mo', 'growth-90': '$249 for 90 days', team: '$299/mo' };
+  var NAMES = { growth: 'Growth', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
+  var PRICES = { growth: 'Growth · $99/mo', monitoring: 'Monitoring · $49/mo', 'growth-90': 'Growth · 90 days · $249 / 90 days', team: 'Team · $299/mo' };
+  var PLAN_PRICES = { growth: '$99/mo', monitoring: '$49/mo', 'growth-90': '$249 for 90 days', team: '$299/mo' };
   var TIERS = { starter: 0, growth: 1, pro: 2, teams: 3, monitoring: 0, 'growth-90': 2, team: 3 };
   function syncGating(skin) {
     var multi = skin === 'growth' || skin === 'pro' || skin === 'teams';
@@ -4080,45 +4040,39 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     var gtD = document.querySelector('.gate-team .desc');
     if (skin === 'noplan') {
       if (gtH) gtH.textContent = 'Invite teammates on Growth';
-      if (gtD) gtD.textContent = 'Growth includes 3 seats, Pro 10.';
+      if (gtD) gtD.textContent = 'Upgrade to Growth to invite members and manage roles.';
     } else {
       if (gtH) gtH.textContent = 'Team is available on Growth and above';
-      if (gtD) gtD.textContent = 'Starter includes 1 seat. Upgrade to invite members and manage roles.';
+      if (gtD) gtD.textContent = 'Upgrade to invite members and manage roles.';
     }
     var curIdx = (skin in TIERS) ? TIERS[skin] : -1;
     document.querySelectorAll('.up-row').forEach(function (el) { el.style.display = curIdx < TIERS[el.dataset.tier] ? '' : 'none'; });
     var upEmpty = document.getElementById('upEmpty');
     if (upEmpty) upEmpty.style.display = skin === 'teams' ? '' : 'none';
     var spT = document.getElementById('spTitle'); var spD = document.getElementById('spDesc'); var spM = document.getElementById('spMeter');
-  var SP = { starter: ['Starter', '1 seat \u00b7 3 AI engines \u00b7 1 site', 8], growth: ['Growth', '3 seats \u00b7 3 AI engines \u00b7 3 sites', 30], pro: ['Pro', '10 seats \u00b7 4 AI engines \u00b7 10 sites', 62], teams: ['Teams', '20 seats \u00b7 5 AI engines \u00b7 10 sites', 100], monitoring: ['Monitoring', '3,000 runs/mo \u00b7 5 engines \u00b7 Weekly checks', 8], 'growth-90': ['Growth \u00b7 90 days', '6,000 runs/mo \u00b7 5 engines \u00b7 Daily checks', 62], team: ['Team', '15,000 runs/mo \u00b7 5 engines \u00b7 3–5 brands', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
+  var SP = { growth: ['Growth', '6,000 runs/mo \u00b7 5 engines \u00b7 Daily auto-retest \u00b7 Coming soon', 62], monitoring: ['Monitoring', '3,000 runs/mo \u00b7 5 engines \u00b7 Weekly auto-retest \u00b7 Coming soon', 8], 'growth-90': ['Growth \u00b7 90 days', '6,000 runs/mo \u00b7 5 engines \u00b7 Daily auto-retest \u00b7 Coming soon', 62], team: ['Team', '15,000 runs/mo \u00b7 5 engines \u00b7 3–5 brands', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
   var spv = SP[skin] || SP.noplan; if (spT) spT.textContent = spv[0]; if (spD) spD.textContent = spv[1]; if (spM) spM.style.width = spv[2] + '%';
   var wsT = document.getElementById('wsTier');
-    var wsS = document.getElementById('wsSeats');
     var bl = document.getElementById('billingLinkStatus');
-    var tl = document.getElementById('teamLinkStatus');
     var ts = document.getElementById('teamSeats');
     if (wsT) wsT.textContent = NAMES[skin] || 'No plan';
-    if (wsS) wsS.textContent = SEATS[skin] || '—';
     if (bl) bl.textContent = PRICES[skin] || 'No active plan';
-    if (tl) tl.textContent = SEATS[skin] || '—';
-    if (ts) ts.textContent = SEATS[skin] || '—';
+    if (ts) ts.textContent = '';
     var pn = document.getElementById('planName');
-    var PLAN_POS = { starter: 'For one brand getting started with AI visibility. Weekly full measurement, plus an alert when AI turns negative.', growth: 'For growing brands tracking more questions and competitors. Everything in Starter, plus more questions.', pro: 'For brands that live on AI answers and need deeper coverage. Everything in Growth, plus more questions, seats and sites.', teams: 'For multi-brand teams and agencies. Everything in Pro, plus the most brands and questions.', monitoring: 'For brands that want steady weekly monitoring — 3,000 runs a month, with a Top 3 source preview.', 'growth-90': 'Everything in Growth, for a full 90 days — daily checks, full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', team: 'For multi-brand teams: everything in Growth, plus a shared 15,000-run pool across 3–5 brands and read-only reporting. By reservation.' };
-    var PLAN_PROMO = { starter: '$25/mo', growth: '$49/mo', pro: '$129/mo', teams: '$199/mo', monitoring: '$49/mo', 'growth-90': '$249 / 90 days', team: '$299/mo' };
-    var PLAN_STD = { starter: '$35/mo', growth: '$70/mo', pro: '$169/mo', teams: '$300/mo', monitoring: '', 'growth-90': '', team: '' };
-    var PLAN_FOUND = { starter: '$12.50/mo', growth: '$24.50/mo', pro: '$64.50/mo' };
+    var PLAN_POS = { growth: '6,000 runs a month, checked on demand today (daily auto-retest coming soon) — full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', monitoring: 'For brands that want steady, repeatable measurement — 3,000 runs a month, with a Top 3 source preview. Checks run on demand today.', 'growth-90': 'Everything in Growth, for a full 90 days — checked on demand today (daily auto-retest coming soon), full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', team: 'For multi-brand teams: everything in Growth, plus a shared 15,000-run pool across 3–5 brands and read-only reporting. By reservation.' };
+    var PLAN_PROMO = { growth: '$99/mo', monitoring: '$49/mo', 'growth-90': '$249 / 90 days', team: '$299/mo' };
+    var PLAN_STD = {};
     if (pn) pn.textContent = NAMES[skin] || 'No plan';
     var ppos = document.getElementById('planPos'); if (ppos) ppos.textContent = PLAN_POS[skin] || '';
     var ppromo = document.getElementById('planPromoPrice'); if (ppromo) ppromo.textContent = PLAN_PROMO[skin] || '';
     var pstd = document.getElementById('planStandardPrice'); if (pstd) pstd.textContent = PLAN_STD[skin] || '';
     var pnote = document.getElementById('planPriceNote'); if (pnote) pnote.textContent = PLAN_STD[skin] ? 'for the first 12 months, then ' + PLAN_STD[skin] : '';
-    var pfound = document.getElementById('planFounding'); if (pfound) { if (PLAN_FOUND[skin]) { pfound.style.display = ''; pfound.textContent = 'Founding members: ' + PLAN_FOUND[skin] + ' for the first 12 months.'; } else { pfound.style.display = 'none'; pfound.textContent = ''; } }
     var cur = null;
     document.querySelectorAll('.view.active').forEach(function (v) { cur = v.id.replace('view-', ''); });
     if (cur === 'team' && !multi) go('settings');
     if (cur === 'developer' && !dev) go('settings');
     if (window.__renderPlanHistory) window.__renderPlanHistory();
-    /* Gated menu rows 20261026: Team needs Growth+, Developer needs Pro+. Default skin is Starter, so both start gated. */
+    /* Gated menu rows 20261026: Team needs Growth and above; Developer is gated for every current plan. The default skin is the fail-closed base, so both start gated. */
     var teamRow = document.getElementById('teamMenuRow');
     if (teamRow) { var teamOk = skin !== 'starter'; teamRow.classList.toggle('gated', !teamOk); teamRow.disabled = !teamOk; teamRow.setAttribute('aria-disabled', teamOk ? 'false' : 'true'); }
     var devRow = document.getElementById('developerMenuRow');
@@ -4130,23 +4084,23 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   if (planUp && upCard) planUp.addEventListener('click', function () { upCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   window.__renderPlanHistory = function () {
     var row = document.getElementById('planHistoryRow'); if (!row) return;
-    var pn = document.getElementById('planName'); var name = pn ? pn.textContent.trim() : 'Starter';
-    var base = name === 'Growth' ? 'Last 3 months included' : (name === 'Pro' || name === 'Teams') ? 'Full history included' : 'Last 4 weeks included';
+    var pn = document.getElementById('planName'); var name = pn ? pn.textContent.trim() : '';
+    var base = name === 'Growth' ? 'Last 3 months included' : 'Last 4 weeks included';
     var n = window.__lockedWeeks || 0;
-    if (n > 0 && (name === 'Starter' || name === 'Growth')) base += ' \u00b7 ' + n + ' more week' + (n === 1 ? '' : 's') + ' locked';
+    if (n > 0 && (name === 'Growth')) base += ' \u00b7 ' + n + ' more week' + (n === 1 ? '' : 's') + ' locked';
     row.textContent = base;
   };
   syncGating('starter');
   /* B-06 boot neutralization: the starter default above is for fail-closed menu
      gates only. The plan face and settings hub must not present a plan identity
      before /auth/me resolves; applyMe repaints every field from the real tier. */
-  ['planName', 'planPos', 'planPromoPrice', 'planStandardPrice', 'planPriceNote', 'planFounding', 'wsTier', 'wsSeats', 'billingLinkStatus', 'teamLinkStatus', 'teamSeats'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = ''; });
+  ['planName', 'planPos', 'planPromoPrice', 'planStandardPrice', 'planPriceNote', 'wsTier', 'billingLinkStatus', 'teamSeats'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = ''; });
   window.syncGating = syncGating;
 })();
 
   /* Drawer tier cards 20261026, neutral confirm 20261129: select card -> confirm button below selected card ("Switch to X", always enabled — no Upgrade/Downgrade/Current during the tier transition), tap confirm -> centered modal, modal routes plan changes via contact support. No Upgrade button per card. */
   var DRAWER_TIERS = { starter: 0, growth: 1, pro: 2, teams: 3, monitoring: 0, 'growth-90': 2, team: 3, __none__: -1 };
-  var DRAWER_NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
+  var DRAWER_NAMES = { growth: 'Growth', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
   var drawerCards = document.querySelectorAll('.drawer-tier-card');
   var drawerConfirmArea = document.getElementById('drawerConfirmArea');
   var drawerConfirmBtn = document.getElementById('drawerConfirmBtn');
@@ -4158,7 +4112,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   }
   function drawerCurrentKey() {
     var pn2 = document.getElementById('planName');
-    var curName = pn2 ? pn2.textContent.trim() : 'Starter';
+    var curName = pn2 ? pn2.textContent.trim() : '';
     for (var k in DRAWER_NAMES) { if (DRAWER_NAMES[k] === curName) return k; }
     if (window.__p1 && window.__p1.meLoaded && !window.__p1.tier) return '__none__';
     return 'starter';
@@ -4182,9 +4136,8 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (title) title.textContent = 'Switch to ' + selName;
     var mp = document.getElementById('planChangeModalPromo'); if (mp) mp.textContent = selectedCard.dataset.promo;
     var ms = document.getElementById('planChangeModalStandard'); if (ms) ms.textContent = selectedCard.dataset.standard;
-    var mn = document.getElementById('planChangeModalNote'); if (mn) mn.textContent = 'for the first 12 months, then ' + selectedCard.dataset.standard;
-    var mf = document.getElementById('planChangeModalFounding'); if (mf) mf.textContent = 'Founding members: ' + selectedCard.dataset.founding + ' for the first 12 months.';
-    if (mn) mn.textContent = 'To change your plan, contact support. We’ll make the switch and confirm it by email.'; if (mf) mf.textContent = '';
+    var mn = document.getElementById('planChangeModalNote');
+    if (mn) mn.textContent = 'To change your plan, contact support. We’ll make the switch and confirm it by email.';
     modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
   }
   function drawerCloseModal() {
@@ -4457,7 +4410,7 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
 #view-settings .switch-row{padding:4px 0!important;min-height:44px!important}
 </style>
 <style>
-/* Current plan card 20261026 (image style, tier name corrected 20261026: tier name NOT large bold, appropriate 16px regular weight, per correction; positioning gray, price promo large bold + standard gray strikethrough + note gray, founding gray, only current info, no buttons. Change plan drawer 20261026: expand/collapse with animation, not instant disappear. */
+/* Current plan card 20261026 (image style, tier name corrected 20261026: tier name NOT large bold, appropriate 16px regular weight, per correction; positioning gray, price promo large bold + standard gray strikethrough + note gray, only current info, no buttons. Change plan drawer 20261026: expand/collapse with animation, not instant disappear. */
 #currentPlanCard .current-tier{font-size:16px!important;font-weight:400!important;line-height:1.2!important;margin:0 0 6px!important}
 #currentPlanCard .current-pos{color:var(--muted)!important;font-size:14px!important;line-height:1.45!important;margin:0 0 12px!important}
 #currentPlanCard .current-price{margin:0 0 8px!important;font-size:16px!important;line-height:1.4!important}
@@ -4465,7 +4418,6 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
 #currentPlanCard .current-price s{color:var(--muted)!important;font-weight:400!important;margin:0 4px!important}
 #currentPlanCard .current-price-note{color:var(--muted)!important;font-size:14px!important}
 #currentPlanCard .plan-history{font-size:13px;color:var(--muted);margin:6px 0 0}
-.current-founding{color:var(--muted)!important;font-size:13px!important;margin:0!important}
 #upgradeCard .cp-toggle{display:flex!important;justify-content:space-between!important;align-items:center!important;width:100%!important;background:transparent!important;border:0!important;padding:0!important;cursor:pointer!important;text-align:left!important}
 #upgradeCard .cp-toggle-title{font-size:16px!important;font-weight:800!important;color:var(--ink)!important}
 #upgradeCard .cp-chevron{font-size:16px!important;color:var(--muted)!important;transition:transform .35s ease!important;flex:none!important}
@@ -4475,7 +4427,7 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
 #upgradeCard .cp-body-inner{padding-top:12px!important}
 </style>
 <style>
-/* Drawer tier cards 20261026 (screenshot correction): 4 Pricing-style cards, no Upgrade button per card, tier name large bold (distinct from Current plan card regular tier name), promo + strikethrough same line, duration independent line, founding/meta each independent line gray, block spacing consistent, numbers/copy unchanged. Select card -> confirm button below selected card, tap confirm -> centered modal, modal Confirm -> demo toast (production checkout), two-step not merged. */
+/* Drawer tier cards 20261026 (screenshot correction): 4 Pricing-style cards, no Upgrade button per card, tier name large bold (distinct from Current plan card regular tier name), promo + strikethrough same line, duration independent line, meta on its own gray line, block spacing consistent, numbers/copy unchanged. Select card -> confirm button below selected card, tap confirm -> centered modal, modal Confirm -> demo toast (production checkout), two-step not merged. */
 #upgradeCard .drawer-tier-card{display:block!important;width:100%!important;text-align:left!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:14px!important;margin-bottom:12px!important;cursor:pointer!important;color:var(--ink)!important;box-sizing:border-box!important}
 #upgradeCard .drawer-tier-card:disabled{background:#ddd!important;color:#777!important;border-color:#ddd!important;cursor:not-allowed!important}
 #upgradeCard .drawer-tier-card.selected{border-color:var(--skin-accent)!important;background:#fff8f0!important}
@@ -4485,7 +4437,6 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
 #upgradeCard .dtc-price b{font-size:20px!important;font-weight:800!important}
 #upgradeCard .dtc-price s{color:var(--muted)!important;font-weight:400!important;margin-left:10px!important;font-size:14px!important}
 #upgradeCard .dtc-note{display:block!important;color:var(--muted)!important;font-size:13px!important;line-height:1.45!important;margin-bottom:8px!important}
-#upgradeCard .dtc-founding{display:block!important;color:var(--muted)!important;font-size:13px!important;line-height:1.45!important;margin-bottom:8px!important}
 #upgradeCard .dtc-meta{display:block!important;color:var(--muted)!important;font-size:13px!important;line-height:1.45!important}
 #planChangeModal{position:fixed!important;inset:0!important;z-index:80!important;display:none!important}
 #planChangeModal.open{display:block!important}
@@ -4497,7 +4448,6 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
 #planChangeModal .modal-price b{font-size:20px!important;font-weight:800!important}
 #planChangeModal .modal-price s{color:var(--muted)!important;font-weight:400!important;margin-left:6px!important;font-size:14px!important}
 #planChangeModal .modal-note{color:var(--muted)!important;font-size:13px!important;line-height:1.45!important;margin:0 0 8px!important}
-#planChangeModal .modal-founding{color:var(--muted)!important;font-size:13px!important;line-height:1.45!important;margin:0 0 8px!important}
 #planChangeModal .modal-pay{font-size:13px!important;margin:0 0 12px!important}
 #planChangeModal .modal-actions{display:flex!important;gap:8px!important;flex-wrap:wrap!important}
 #view-settings .sec-title-card{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;cursor:pointer!important;text-align:left!important}
@@ -4695,7 +4645,7 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
    GET /connections -> [{provider,status,account,credential_type,created_at}];
    DELETE /connections/{provider}. 401 anywhere -> in-dashboard sign-in gate. */
 (function () {
-  var NAMES = { starter: 'Starter', growth: 'Growth', pro: 'Pro', teams: 'Teams', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
+  var NAMES = { growth: 'Growth', monitoring: 'Monitoring', 'growth-90': 'Growth · 90 days', team: 'Team' };
   window.__p1 = { meLoaded: false, tier: null, status: null, email: null };
   function $(id) { return document.getElementById(id); }
   function showGate() { var g = $('sessionGate'); if (g) g.style.display = 'flex'; }
@@ -4979,7 +4929,7 @@ var TOOL_INFO = {
     how: ["Review candidates and their sources.", "Add the ones that fit.", "We version the set, so scores stay comparable."],
     get: "new questions worth tracking, each with its source shown." },
   mcp:       { name: "MCP access (read-only)", q: "",
-    what: "Your scores live here; your work happens in ChatGPT or Claude. MCP access lets those tools read your CitMark data \u2014 questions, answers, citations \u2014 without exporting files.",
+    what: "Your scores live here; your work happens in your AI assistant. MCP access lets those tools read your CitMark data \u2014 questions, answers, citations \u2014 without exporting files.",
     how: ["Connect from your AI tool.", "Authorise read-only access.", "Ask about your own data in the chat."],
     get: "your visibility data, answered inside the tools you already use." }
 };
@@ -5042,65 +4992,6 @@ window.__dlObjPinAttempt = !!(window.__dlKeys.object && window.__dlKeys.view && 
   && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(window.__dlKeys.object));
 </script>
 <script>
-/* Toolkit UI demo (20261027): preview-tier numbers + state preview + demo toast. Sample figures only, never live enforcement. */
-(function () {
-  var TIER = {
-    starter: { name: 'Starter', qCap: 1317, cCap: 15.89, pq: 0.0121, breaker: 1368, qUse: 812, cUse: 9.83 },
-    growth: { name: 'Growth', qCap: 3318, cCap: 42.02, pq: 0.0127, breaker: 3426, qUse: 2104, cUse: 26.72 },
-    pro: { name: 'Pro', qCap: 7835, cCap: 109.93, pq: 0.0140, breaker: 8202, qUse: 5207, cUse: 72.90 },
-    teams: { name: 'Teams', qCap: 9070, cCap: 143.17, pq: 0.0158, breaker: 11235, qUse: 6102, cUse: 96.41 }
-  };
-  var cur = { tier: 'starter', state: 'normal' };
-  function fmt(n) { return n.toLocaleString('en-US'); }
-  function money(n) { return n.toFixed(2); }
-  function render() {
-    var t = TIER[cur.tier];
-    var qUse = t.qUse, cUse = t.cUse;
-    var status = document.getElementById('tkP0Status');
-    var reason = document.getElementById('tkP0Reason');
-    var run = document.getElementById('tkRunBtn');
-    if (status) {
-    if (cur.state === 'near') {
-      qUse = Math.round(t.qCap * 0.95); cUse = +(t.cCap * 0.95).toFixed(2);
-      status.textContent = 'Near limit'; status.className = 'tk-badge-warn';
-      reason.textContent = 'Approaching the questions cap \u2014 the next re-run may be refused once the cap is reached.';
-      run.disabled = false;
-    } else if (cur.state === 'reached') {
-      qUse = t.qCap; cUse = t.cCap;
-      status.textContent = 'Stopped \u2014 quota reached'; status.className = 'tk-badge-stop';
-      reason.textContent = 'Re-run refused: the questions cap for this tier was reached. No partial results are produced.';
-      run.disabled = true;
-    } else if (cur.state === 'breaker') {
-      status.textContent = 'Stopped \u2014 account limit'; status.className = 'tk-badge-stop';
-      reason.textContent = 'The account-wide question limit was reached (' + fmt(t.breaker) + ' questions). Re-runs are paused for this account.';
-      run.disabled = true;
-    } else {
-      status.textContent = 'Available'; status.className = 'badge-ok';
-      reason.textContent = 'Within quota. Re-runs run normally.';
-      run.disabled = false;
-    }
-    document.getElementById('tkQUsed').textContent = fmt(qUse);
-    document.getElementById('tkQCap').textContent = fmt(t.qCap);
-    document.getElementById('tkQBar').style.width = Math.min(100, Math.round(qUse / t.qCap * 100)) + '%';
-    }
-    document.querySelectorAll('.tk-teams-state').forEach(function (el) {
-      if (cur.tier === 'teams') { el.textContent = 'Available'; el.className = 'badge-ok tk-teams-state'; }
-      else { el.textContent = 'Locked \u00b7 Requires Teams'; el.className = 'tk-badge-lock tk-teams-state'; }
-    });
-  }
-  
-  document.querySelectorAll('[data-tk-state]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.querySelectorAll('[data-tk-state]').forEach(function (x) { x.classList.toggle('active', x === b); });
-      cur.state = b.dataset.tkState; render();
-    });
-  });
-  var runBtn = document.getElementById('tkRunBtn');
-  if (runBtn) runBtn.addEventListener('click', function () {
-    if (window.showToast) window.showToast('Demo preview \u2014 re-run is not connected yet.');
-  });
-  render();
-})();
 </script>
 
 <script id="t7-js">
@@ -5112,26 +5003,26 @@ window.__dlObjPinAttempt = !!(window.__dlKeys.object && window.__dlKeys.view && 
 "use strict";
 var LOCKED_WEEKS = 3; /* demo fixture: weeks of history beyond the current plan window; http mode overwrites from the list response field locked_weeks */
 var RUNS = [
- {run_id:"run_20261028", brand_id:"b1", brand_name:"Bombas", brand_domain:"bombas.com", question_set_version:"v4", mix_version:"m2", engines:["ChatGPT","Gemini","Perplexity","Claude"], status:"complete", started_at:"2026-10-28T09:02:00Z", finished_at:"2026-10-28T09:11:00Z"},
- {run_id:"run_20261021", brand_id:"b1", brand_name:"Bombas", brand_domain:"bombas.com", question_set_version:"v4", mix_version:"m2", engines:["ChatGPT","Gemini","Perplexity","Claude"], status:"complete", started_at:"2026-10-21T09:03:00Z", finished_at:"2026-10-21T09:10:00Z"},
- {run_id:"run_20261014", brand_id:"b1", brand_name:"Bombas", brand_domain:"bombas.com", question_set_version:"v3", mix_version:"m2", engines:["ChatGPT","Gemini","Perplexity","Claude"], status:"complete", started_at:"2026-10-14T09:01:00Z", finished_at:"2026-10-14T09:09:00Z"}
+ {run_id:"run_20261028", brand_id:"b1", brand_name:"Bombas", brand_domain:"bombas.com", question_set_version:"v4", mix_version:"m2", engines:["ChatGPT","Gemini","Perplexity"], status:"complete", started_at:"2026-10-28T09:02:00Z", finished_at:"2026-10-28T09:11:00Z"},
+ {run_id:"run_20261021", brand_id:"b1", brand_name:"Bombas", brand_domain:"bombas.com", question_set_version:"v4", mix_version:"m2", engines:["ChatGPT","Gemini","Perplexity"], status:"complete", started_at:"2026-10-21T09:03:00Z", finished_at:"2026-10-21T09:10:00Z"},
+ {run_id:"run_20261014", brand_id:"b1", brand_name:"Bombas", brand_domain:"bombas.com", question_set_version:"v3", mix_version:"m2", engines:["ChatGPT","Gemini","Perplexity"], status:"complete", started_at:"2026-10-14T09:01:00Z", finished_at:"2026-10-14T09:09:00Z"}
 ];
 var DETAIL = {
- run_20261028:[["Best socks for running?","ChatGPT",true,"positive"],["Best socks for running?","Gemini",true,"neutral"],["Best socks for a runner that needs extra cushioning?","ChatGPT",true,"negative"],["Best socks for a runner that needs extra cushioning?","Perplexity",false,null],["Are Bombas socks worth the price?","Claude",true,"neutral"]],
+ run_20261028:[["Best socks for running?","ChatGPT",true,"positive"],["Best socks for running?","Gemini",true,"neutral"],["Best socks for a runner that needs extra cushioning?","ChatGPT",true,"negative"],["Best socks for a runner that needs extra cushioning?","Perplexity",false,null],["Are Bombas socks worth the price?","Perplexity",true,"neutral"]],
  run_20261021:[["Best socks for running?","ChatGPT",true,"positive"],["Best socks for a runner that needs extra cushioning?","ChatGPT",true,"negative"],["Are Bombas socks worth the price?","Gemini",false,null]],
- run_20261014:[["Best socks for running?","ChatGPT",false,null],["Are Bombas socks worth the price?","Claude",true,"positive"]]
+ run_20261014:[["Best socks for running?","ChatGPT",false,null],["Are Bombas socks worth the price?","Perplexity",true,"positive"]]
 };
 var DIFF = { summary:{answers_compared:44, answers_changed:9, mention_flips:3},
  items:[
   {slot:2, engine:"ChatGPT", question_text:"Best socks for a runner that needs extra cushioning?", question_text_changed:false, answer_changed:true, mention_flip:null, citations_gained:[], citations_lost:["runnersworld.com"]},
   {slot:0, engine:"Gemini", question_text:"Best socks for running?", question_text_changed:false, answer_changed:true, mention_flip:"gained", citations_gained:["bombas.com"], citations_lost:[]},
-  {slot:4, engine:"Claude", question_text:"Are Bombas socks worth the price?", question_text_changed:false, answer_changed:true, mention_flip:"lost", citations_gained:[], citations_lost:["bombas.com","wirecutter.com"]},
+  {slot:4, engine:"Perplexity", question_text:"Are Bombas socks worth the price?", question_text_changed:false, answer_changed:true, mention_flip:"lost", citations_gained:[], citations_lost:["bombas.com","wirecutter.com"]},
   {slot:1, engine:"ChatGPT", question_text:"Best socks for wide feet?", question_text_changed:false, answer_changed:true, mention_flip:null, citations_gained:[], citations_lost:[]},   {slot:5, engine:"Perplexity", question_text:"Which socks prevent blisters?", question_text_changed:true, question_text_before:"What socks stop blisters?", answer_changed:true, mention_flip:null, citations_gained:["rei.com"], citations_lost:[]}
  ]};
 var EVIDENCE = {
  "2|ChatGPT":{before:{answer_text:"For extra cushioning, look at Feetures Elite Max Cushion or Balega Blister Resist. Bombas is often described as pricey for what it offers, and several users find its socks wear out faster than rivals'.", brand_mentioned:true, citation_hostnames:["runnersworld.com","feetures.com"]}, after:{answer_text:"For extra cushioning, look at Feetures Elite Max Cushion or Balega Blister Resist. Bombas is often described as pricey for what it offers, and several users find its socks wear out faster than rivals'.", brand_mentioned:true, citation_hostnames:["feetures.com"]}},
  "0|Gemini":{before:{answer_text:"Top picks for running socks include Balega, Feetures and Darn Tough, known for moisture management and durability.", brand_mentioned:false, citation_hostnames:["balega.com","darntough.com"]}, after:{answer_text:"Top picks for running socks include Bombas, Balega and Feetures, known for moisture management and durability.", brand_mentioned:true, citation_hostnames:["bombas.com","balega.com"]}},
- "4|Claude":{before:{answer_text:"Bombas socks are widely considered worth the price for everyday wear, pairing merino blends with a happiness guarantee.", brand_mentioned:true, citation_hostnames:["bombas.com","wirecutter.com"]}, after:{answer_text:"Whether Bombas socks are worth the price depends on budget; alternatives like Darn Tough offer lifetime guarantees at similar prices.", brand_mentioned:true, citation_hostnames:["darntough.com"]}},
+ "4|Perplexity":{before:{answer_text:"Bombas socks are widely considered worth the price for everyday wear, pairing merino blends with a happiness guarantee.", brand_mentioned:true, citation_hostnames:["bombas.com","wirecutter.com"]}, after:{answer_text:"Whether Bombas socks are worth the price depends on budget; alternatives like Darn Tough offer lifetime guarantees at similar prices.", brand_mentioned:true, citation_hostnames:["darntough.com"]}},
  "5|Perplexity":{before:{answer_text:"To stop blisters, choose snug synthetic or merino socks; Balega and Feetures are common recommendations.", brand_mentioned:false, citation_hostnames:["balega.com"]}, after:{answer_text:"To prevent blisters, choose snug synthetic or merino socks; Balega, Feetures and REI's house brand are common recommendations.", brand_mentioned:false, citation_hostnames:["balega.com","rei.com"]}}
 };
 /* ---- http flip (2026-11-01): swap the fixture fetcher for the live history endpoints.
@@ -5304,9 +5195,9 @@ function renderLocked(){
  window.__lockedWeeks = n;
  if (!n) { card.hidden = true; }
  else {
-  var tierName = ((document.getElementById("planName") || {}).textContent || "Starter").trim();
+  var tierName = ((document.getElementById("planName") || {}).textContent || "").trim();
   var win = tierName === "Growth" ? "the last 3 months" : "the last 4 weeks";
-  var tail = tierName === "Growth" ? " Pro and Teams show all of it." : " Growth shows 3 months; Pro and Teams show all of it.";
+  var tail = tierName === "Growth" ? "" : " Growth shows 3 months.";
   $("t7LockedCount").textContent = "You have " + n + " more week" + (n === 1 ? "" : "s") + " of history.";
   $("t7LockedNote").textContent = "Your plan shows " + win + "." + tail;
   card.hidden = false;
@@ -5428,14 +5319,14 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
         else if (res.status === 403) {
           /* Split by backend reason (PD copy 2026-11-24; payload {detail, reason},
              BE1 in-service evidence). seats_exceeded must NOT take the plan
-             sentence (TD boundary) -- it takes PD's seat sentence.
+             sentence (TD boundary) -- it takes its own member-limit sentence.
              Unknown 403s default to permission,
              never to plan. */
           var rsn = res.body && res.body.reason;
           if (msg) msg.textContent = rsn === 'tier_locked'
             ? "Inviting members isn't included in your current plan."
             : rsn === 'seats_exceeded'
-              ? "Your plan’s seats are all in use. Free a seat or upgrade to invite more members."
+              ? "You’ve reached your plan’s member limit. Remove a member or contact support to invite more."
               : "You don’t have permission to invite members. Ask the workspace owner or an admin.";
         }
         else { if (msg) msg.textContent = "Couldn’t send the invite. Try again."; }
@@ -6195,7 +6086,7 @@ window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
    076), read as /auth/me guide_seen; first purchase = guide unseen + exactly one
    paid invoice + entry via the paid landing (session flag set by the /success
    face). Amount paid reads the latest paid INVOICE row (real charge incl.
-   founding discount/tax), never the price card. Seen write (TD ruling
+   discount/tax), never the price card. Seen write (TD ruling
    2026-11-15, backend line-1 confirmed): POST /auth/post-purchase-guide/seen at
    display time; the server re-checks (marker empty + team's first paid invoice)
    and an already-set response suppresses the card again. */
@@ -6330,7 +6221,7 @@ window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
    team_id from the session layer's /auth/me (same source as the invite handler).
    States: ok -> member rows (+ owner-only pending invites); true empty -> the
    original empty copy; any failure -> failure face with retry, never an
-   empty-list pose. Seats line follows the payload count. */
+   empty-list pose. The members line follows the payload count. */
 (function () {
   "use strict";
   var started = false;
@@ -6360,7 +6251,7 @@ window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
       box.innerHTML = html;
     }
     var seats = document.getElementById("teamSeats");
-    if (seats && members.length) seats.textContent = members.length + (members.length === 1 ? " seat" : " seats");
+    if (seats && members.length) seats.textContent = members.length + (members.length === 1 ? " member" : " members");
     feedHub(members);
   }
   function load() {
@@ -6376,13 +6267,13 @@ window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
       .then(function (data) { render(data); started = true; })
       .catch(failFace);
   }
-  /* Hub Team row seat count (product ruling 2026-11-15): same source as
+  /* Hub Team row member count (product ruling 2026-11-15): same source as
      #teamSeats (the members payload). Until a count settles, the hub row
      shows the "Growth and above" prefix only -- never a static number. */
   var hubStarted = false;
   function feedHub(members) {
     var hub = document.getElementById("hubTeamStatus");
-    if (hub && members && members.length) hub.textContent = "Growth and above \u00b7 " + members.length + (members.length === 1 ? " seat now" : " seats now");
+    if (hub && members && members.length) hub.textContent = "Growth and above \u00b7 " + members.length + (members.length === 1 ? " member now" : " members now");
   }
   function loadHub() {
     fetch("/auth/me", { credentials: "same-origin" })
@@ -6407,8 +6298,8 @@ window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
 <script>
 /* Help-? attached mark: s_team entry (copy: product supplement batch 2026-11-13, verbatim). */
 TOOL_INFO.s_team = { name: "Team", q: "",
-  what: "Team seats let other people in your company use CitMark under your plan. Team is available on Growth plans and above.",
-  how: ["Open Team to invite members and manage seats."],
+  what: "Team lets other people in your company use CitMark under your plan. Team is available on Growth plans and above.",
+  how: ["Open Team to invite members and manage roles."],
   get: "Shared access without sharing your login." };
 </script>
 <script>
@@ -7683,7 +7574,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 #runPoolShortNote{color:var(--warn)}
 </style>
 <script>
-/* Pool points wiring (lane-1, 2026-11-19): GET /billing/points paints Plan card,
+/* Pool runs wiring (lane-1, 2026-11-19): GET /billing/points (endpoint path unchanged) paints Plan card,
    run drawer and Overview line from one read. Fail-soft: any failure leaves the
    positions hidden; the face never asserts exhaustion (no-ledger teams read as
    balance 0 + no lots and are NOT blocked here — the backend pre-check speaks). */
@@ -7697,8 +7588,8 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
   var cache = null, inflight = false;
   function topupBtns(tier) {
     var p = PRICES[tier] || PRICES.growth;
-    return '<button class="btn small" type="button" data-topup="500">+500 points \u00B7 $' + p["500"] + '</button>' +
-      ' <button class="btn small ghost" type="button" data-topup="2000">+2,000 points \u00B7 $' + p["2000"] + "</button>";
+    return '<button class="btn small" type="button" data-topup="500">+500 runs \u00B7 $' + p["500"] + '</button>' +
+      ' <button class="btn small ghost" type="button" data-topup="2000">+2,000 runs \u00B7 $' + p["2000"] + "</button>";
   }
   function drawerNeeded() {
     try { if (typeof cfg !== "undefined" && cfg && cfg.questions && typeof cfg.questions.size === "number") return cfg.questions.size; } catch (e) {}
@@ -7711,7 +7602,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
     if (card) {
       var _pbn = $("poolBalNum"); if (_pbn) _pbn.textContent = fmt(bal);
       $("poolLots").innerHTML = (d.lots || []).map(function (l) {
-        return '<p class="pool-note">' + fmt(l.units_remaining) + " points \u00B7 expire " + esc(fmtDate(l.expires_at)) + "</p>";
+        return '<p class="pool-note">' + fmt(l.units_remaining) + " runs \u00B7 expire " + esc(fmtDate(l.expires_at)) + "</p>";
       }).join("");
       $("poolTopupBtns").innerHTML = topupBtns(d.tier);
       card.hidden = false;
@@ -7719,18 +7610,18 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
     var rp = $("runPool");
     if (rp) {
       var line = $("runPoolLine");
-      line.textContent = fmt(bal) + " points available";
+      line.textContent = fmt(bal) + " runs available";
       var need = drawerNeeded(), sn = $("runPoolShortNote");
       var short = need != null && bal > 0 && bal < need, zero = bal <= 0;
       line.classList.toggle("warn", short || zero);
       sn.hidden = !short;
-      if (short) sn.textContent = "This run needs " + fmt(need) + " points. Only " + fmt(bal) + " left.";
+      if (short) sn.textContent = "This run needs " + fmt(need) + " runs. Only " + fmt(bal) + " left.";
       $("runTopupRow").hidden = !zero;
       if (zero) $("runTopupBtns").innerHTML = topupBtns(d.tier);
       rp.hidden = false;
     }
     var ov = $("ovPoolLine");
-    if (ov) { ov.textContent = fmt(bal) + " points available"; ov.title = "Points pay for snapshots. Points are used only when a snapshot finishes and produces a report."; ov.hidden = false; }
+    if (ov) { ov.textContent = fmt(bal) + " runs available"; ov.title = "Runs pay for snapshots. Runs are used only when a snapshot finishes and produces a report."; ov.hidden = false; }
   }
   function load() {
     if (inflight) return; inflight = true;
@@ -7767,8 +7658,8 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
       .then(function (res) {
         if (res.ok && res.d && res.d.checkout_url) { location.href = res.d.checkout_url; return; }
         var det = res.d && res.d.detail;
-        var line = det === "pack_cap_exceeded" ? "You've reached the 30-day limit for buying point packs. Earlier purchases free up room as they pass 30 days."
-          : det === "no_active_subscription" ? "Point packs need an active plan. Subscribe first, then add packs from here."
+        var line = det === "pack_cap_exceeded" ? "You've reached the 30-day limit for buying run packs. Earlier purchases free up room as they pass 30 days."
+          : det === "no_active_subscription" ? "Run packs need an active plan. Subscribe first, then add packs from here."
           : "Couldn\u2019t start checkout. Please try again.";
         if (err) { err.textContent = line; err.hidden = false; }
         btn.disabled = false;
