@@ -888,7 +888,14 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 /* #167 15-24 · 19: price preview row stacks below 768 (was squeezed out 610-740) */
 @media (max-width:768px){.tiers{flex-direction:column;align-items:stretch;gap:0;margin-top:32px;border-top:2px solid var(--ink)}.tier{display:grid;grid-template-columns:1fr auto;align-items:end;padding:16px 0;border-bottom:1px solid var(--ink)}.tier .nm{grid-column:1/-1}.tier .pr{margin-top:4px;font-size:40px}.tier.main .pr{font-size:56px}.tier .df{margin:0 0 6px;text-align:right}}
 </style>
-</head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+<link rel="stylesheet" href="/assets/forms-fix.css"><style id="fix-radar">
+/* home radar: one chart at a time, chosen by the width it actually gets, so labels stay >=12px */
+.hero .radar{container-type:inline-size;width:100%;max-width:640px}
+.hero .radar .dsk{display:none}
+.hero .radar .mob{display:block}
+@container (min-width:600px){.hero .radar .dsk{display:block}.hero .radar .mob{display:none}}
+@media (max-width:1206px){.hero .radar{max-width:420px;margin-left:auto;margin-right:auto}}
+</style></head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <section class="wrap hero">
  <div class="copy">
@@ -907,45 +914,47 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 <circle class="mring" pathLength="100" cx="380" cy="380" r="255.0" fill="none" stroke="#141311" stroke-opacity="0.13" stroke-width="1.2"/>
 <circle class="mring" pathLength="100" cx="380" cy="380" r="170.0" fill="none" stroke="#141311" stroke-opacity="0.13" stroke-width="1.2"/>
 <circle class="mring" pathLength="100" cx="380" cy="380" r="85.0" fill="none" stroke="#141311" stroke-opacity="0.13" stroke-width="1.2"/>
-<rect x="366" y="32.0" width="28" height="16" fill="#F4F1EA"/><text x="380" y="44.0" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#6F685C">0</text>
-<rect x="366" y="117.0" width="28" height="16" fill="#F4F1EA"/><text x="380" y="129.0" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#6F685C">25</text>
-<rect x="366" y="202.0" width="28" height="16" fill="#F4F1EA"/><text x="380" y="214.0" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#6F685C">50</text>
-<rect x="366" y="287.0" width="28" height="16" fill="#F4F1EA"/><text x="380" y="299.0" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#6F685C">75</text>
+<rect x="362" y="30.0" width="36" height="20" fill="#F4F1EA"/><text x="380" y="46.0" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="#6F685C">0</text>
+<rect x="362" y="115.0" width="36" height="20" fill="#F4F1EA"/><text x="380" y="131.0" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="#6F685C">25</text>
+<rect x="362" y="200.0" width="36" height="20" fill="#F4F1EA"/><text x="380" y="216.0" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="#6F685C">50</text>
+<rect x="362" y="285.0" width="36" height="20" fill="#F4F1EA"/><text x="380" y="301.0" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="#6F685C">75</text>
 <circle class="mcenter" cx="380" cy="380" r="7" fill="#E8541E"/>
-<text x="380" y="408" text-anchor="middle" font-family="JetBrains Mono" font-size="12" letter-spacing="2" fill="#E8541E">AI'S ANSWER</text>
+<text x="380" y="408" text-anchor="middle" font-family="JetBrains Mono" font-size="16" letter-spacing="2" fill="#E8541E">AI'S ANSWER</text>
 <circle class="mdot" cx="332.2" cy="277.4" r="9.2" fill="#141311"/>
-<text x="306.2" y="283.4" font-size="18" font-weight="650" fill="#141311" text-anchor="end">Dreame<tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#6F685C" dx="7.6">66.7</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
+<text x="306.2" y="283.4" font-size="18" font-weight="650" fill="#141311" text-anchor="end">Dreame<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#6F685C" dx="6">66.7</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
 <circle class="mdot" cx="158.2" cy="427.2" r="9.2" fill="#141311"/>
-<text x="184.2" y="433.2" font-size="18" font-weight="650" fill="#141311" text-anchor="start">iRobot Roomba<tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#6F685C" dx="7.6">33.3</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
+<text x="184.2" y="433.2" font-size="18" font-weight="650" fill="#141311" text-anchor="start">iRobot Roomba<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#6F685C" dx="6">33.3</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
 <circle class="mdot" cx="356.3" cy="605.5" r="9.2" fill="#141311"/>
-<text x="382.3" y="611.5" font-size="18" font-weight="650" fill="#141311" text-anchor="start">Eufy<tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#6F685C" dx="7.6">33.3</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
+<text x="382.3" y="606.0" font-size="18" font-weight="650" fill="#141311" text-anchor="start">Eufy<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#6F685C" dx="6">33.3</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
 <circle class="mdot" cx="177.4" cy="210.0" r="9.2" fill="#141311"/>
-<text x="203.4" y="216.0" font-size="18" font-weight="650" fill="#141311" text-anchor="start">Ecovacs<tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#6F685C" dx="7.6">22.2</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
+<text x="203.4" y="216.0" font-size="18" font-weight="650" fill="#141311" text-anchor="start">Ecovacs<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#6F685C" dx="6">22.2</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
 <circle class="mdot" cx="625.3" cy="479.1" r="9.2" fill="#141311"/>
-<text x="599.3" y="485.1" font-size="18" font-weight="650" fill="#141311" text-anchor="end">Narwal<tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#6F685C" dx="7.6">22.2</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
+<text x="599.3" y="485.1" font-size="18" font-weight="650" fill="#141311" text-anchor="end">Narwal<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#6F685C" dx="6">22.2</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
 <circle class="mdot" cx="553.4" cy="627.7" r="9.2" fill="#141311"/>
-<text x="527.4" y="633.7" font-size="18" font-weight="650" fill="#141311" text-anchor="end">MOVA<tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#6F685C" dx="7.6">11.1</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
+<text x="527.4" y="638.0" font-size="18" font-weight="650" fill="#141311" text-anchor="end">MOVA<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#6F685C" dx="6">11.1</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#6F685C" fill-opacity=".75">/100</tspan></text>
 <circle class="mhalo" cx="444.0" cy="340.0" r="20.7" fill="none" stroke="#E8541E" stroke-width="1.6" stroke-dasharray="3 3"/>
 <circle class="mfocal" cx="444.0" cy="340.0" r="8.6" fill="#E8541E"/>
-<text x="470.0" y="346.0" font-size="18" font-weight="750" fill="#E8541E" text-anchor="start">Roborock<text x="470.0" y="370.0" font-family="JetBrains Mono" font-size="11" letter-spacing="1.5" fill="#E8541E">MOST NAMED</text><tspan font-family="JetBrains Mono" font-size="13.3" font-weight="500" fill="#E8541E" dx="7.6">77.8</tspan><tspan font-family="JetBrains Mono" font-size="11.2" font-weight="400" fill="#E8541E" fill-opacity=".75">/100</tspan></text>
-<g class="sweep" style="--ox:380px;--oy:380px"><circle cx="380" cy="40" r="18.7" fill="#E8541E" opacity=".16"/><circle cx="380" cy="40" r="8.84" fill="#E8541E"/></g></svg></div><div class="mob"><svg viewBox="0 30 400 340" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible" font-family="Plus Jakarta Sans">
+<text x="470.0" y="346.0" font-size="18" font-weight="750" fill="#E8541E" text-anchor="start">Roborock<tspan font-family="JetBrains Mono" font-size="15.5" font-weight="500" fill="#E8541E" dx="6">77.8</tspan><tspan font-family="JetBrains Mono" font-size="15.5" font-weight="400" fill="#E8541E" fill-opacity=".75">/100</tspan></text>
+<text x="470.0" y="374.0" font-family="JetBrains Mono" font-size="16" letter-spacing="1.5" fill="#E8541E">MOST NAMED</text>
+</svg></div><div class="mob"><svg viewBox="0 30 400 340" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible" font-family="Plus Jakarta Sans">
 <defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E8541E" stop-opacity=".20"/><stop offset="1" stop-color="#E8541E" stop-opacity="0"/></radialGradient></defs>
 <circle cx="200" cy="200" r="63.0" fill="url(#glow)"/>
 <circle class="mring outer" cx="200" cy="200" r="150.0" fill="none" stroke="#141311" stroke-opacity="0.28" stroke-width="1.2"/>
 <circle class="mring" pathLength="100" cx="200" cy="200" r="112.5" fill="none" stroke="#141311" stroke-opacity="0.13" stroke-width="1.2"/>
 <circle class="mring" pathLength="100" cx="200" cy="200" r="75.0" fill="none" stroke="#141311" stroke-opacity="0.13" stroke-width="1.2"/>
 <circle class="mring" pathLength="100" cx="200" cy="200" r="37.5" fill="none" stroke="#141311" stroke-opacity="0.13" stroke-width="1.2"/>
+<rect x="187" y="41" width="26" height="19" fill="#F4F1EA"/><text x="200" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="15" fill="#6F685C">0</text><rect x="187" y="78.5" width="26" height="19" fill="#F4F1EA"/><text x="200" y="92.5" text-anchor="middle" font-family="JetBrains Mono" font-size="15" fill="#6F685C">25</text><rect x="187" y="116" width="26" height="19" fill="#F4F1EA"/><text x="200" y="130" text-anchor="middle" font-family="JetBrains Mono" font-size="15" fill="#6F685C">50</text><rect x="187" y="153.5" width="26" height="19" fill="#F4F1EA"/><text x="200" y="167.5" text-anchor="middle" font-family="JetBrains Mono" font-size="15" fill="#6F685C">75</text>
 <circle class="mcenter" cx="200" cy="200" r="7" fill="#E8541E"/>
 <circle class="mdot" cx="178.9" cy="154.7" r="8.2" fill="#141311"/>
-<text x="153.9" y="150.7" font-size="19" font-weight="650" fill="#141311" text-anchor="end">Dreame</text><text x="153.9" y="170.7" font-family="JetBrains Mono" font-size="14.8" font-weight="500" fill="#6F685C" text-anchor="end">66.7<tspan font-size="12.2" fill-opacity=".75">/100</tspan></text>
-<circle class="mdot" cx="102.0" cy="220.8" r="8.2" fill="#141311"/>
-<circle class="mdot" cx="189.5" cy="299.6" r="8.2" fill="#141311"/>
-<circle class="mdot" cx="85.1" cy="179.7" r="8.2" fill="#141311"/>
-<circle class="mdot" cx="308.2" cy="243.7" r="8.2" fill="#141311"/>
-<circle class="mdot" cx="276.5" cy="309.3" r="8.2" fill="#141311"/>
+<text x="154" y="138" font-size="17" font-weight="650" fill="#141311" text-anchor="end">Dreame</text><text x="154" y="158" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#6F685C" text-anchor="end">66.7<tspan fill-opacity=".75">/100</tspan></text>
+<circle class="mdot" cx="102.0" cy="220.8" r="8.2" fill="#141311"/><text x="14" y="250" font-size="17" font-weight="650" fill="#141311" text-anchor="start">iRobot Roomba</text><text x="14" y="270" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#6F685C" text-anchor="start">33.3<tspan fill-opacity=".75">/100</tspan></text>
+<circle class="mdot" cx="189.5" cy="299.6" r="8.2" fill="#141311"/><text x="163" y="296" font-size="17" font-weight="650" fill="#141311" text-anchor="end">Eufy</text><text x="163" y="316" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#6F685C" text-anchor="end">33.3<tspan fill-opacity=".75">/100</tspan></text>
+<circle class="mdot" cx="85.1" cy="179.7" r="8.2" fill="#141311"/><text x="70" y="176" font-size="17" font-weight="650" fill="#141311" text-anchor="end">Ecovacs</text><text x="70" y="196" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#6F685C" text-anchor="end">22.2<tspan fill-opacity=".75">/100</tspan></text>
+<circle class="mdot" cx="308.2" cy="243.7" r="8.2" fill="#141311"/><text x="283" y="240" font-size="17" font-weight="650" fill="#141311" text-anchor="end">Narwal</text><text x="283" y="260" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#6F685C" text-anchor="end">22.2<tspan fill-opacity=".75">/100</tspan></text>
+<circle class="mdot" cx="276.5" cy="309.3" r="8.2" fill="#141311"/><text x="301" y="305" font-size="17" font-weight="650" fill="#141311" text-anchor="start">MOVA</text><text x="301" y="325" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#6F685C" text-anchor="start">11.1<tspan fill-opacity=".75">/100</tspan></text>
 <circle class="mhalo" cx="228.7" cy="182.0" r="15" fill="none" stroke="#E8541E" stroke-width="1.6" stroke-dasharray="3 3"/><circle class="mfocal" cx="228.7" cy="182.0" r="7" fill="#E8541E"/>
-<text x="254.7" y="188.0" font-size="19" font-weight="750" fill="#E8541E" text-anchor="start">Roborock</text><text x="254.7" y="208.0" font-family="JetBrains Mono" font-size="14.8" font-weight="500" fill="#E8541E" text-anchor="start">77.8<tspan font-size="12.2" fill-opacity=".75">/100</tspan></text>
-<g class="sweep" style="--ox:200px;--oy:200px"><circle cx="200" cy="50" r="8.25" fill="#E8541E" opacity=".16"/><circle cx="200" cy="50" r="3.9" fill="#E8541E"/></g></svg></div>
+<text x="255" y="188" font-size="17" font-weight="750" fill="#E8541E" text-anchor="start">Roborock</text><text x="255" y="208" font-family="JetBrains Mono" font-size="15" font-weight="500" fill="#E8541E" text-anchor="start">77.8<tspan fill-opacity=".75">/100</tspan></text>
+</svg></div>
   <div class="radar-cap"><span class="pill">Closer to the center = named more often by AI</span><span class="stamp"><i></i><b>Public scan</b> · Nov 25, 2026 · snap-b517e2d1</span><span class="cap-cta">Run a free snapshot to see where yours sits.</span></div></div>
 </section>
 <section class="sec paper"><div class="wrap">
@@ -1022,7 +1031,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
                 <button class="btn" type="submit">Create your free account</button>
               </form>
               <p class="form-msg" role="status"></p>
-              <p class="consent">Create a free account — no card required, and your first check runs with buyer questions like the ones in the sample below. See our <a href="#privacy" class="privacy-link">Privacy Policy</a>.</p>
+              <p class="consent">No card required, and your first check runs with buyer questions like the ones in the sample below. See our <a href="/privacy/" class="privacy-link">Privacy Policy</a>.</p>
             </div>
           </div>
 </div>

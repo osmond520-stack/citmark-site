@@ -1,0 +1,33 @@
+/* Shared email-capture form standard (issue #167 follow-up: alignment, stacking, radius, unstyled inputs).
+   Linked last in <head> so it wins over the per-page inline copies of the older rules. */
+
+/* pill shell: one border, no offset shadow, input and button share the same 6px inset */
+.field-cta.field-cta{display:flex;flex-direction:row;align-items:center;gap:6px;width:100%;max-width:540px;padding:6px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;box-shadow:none;transform:none}
+.field-cta.field-cta:hover,.field-cta.field-cta:active{box-shadow:none;transform:none}
+.field-cta.field-cta:focus-within{box-shadow:0 0 0 3px rgba(232,84,30,.30);border-color:var(--ink)}
+.field-cta.field-cta input,.field-cta.field-cta input.ph{flex:1 1 140px;min-width:0;width:auto;min-height:50px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:16px;line-height:1.2;color:var(--ink);outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field-cta.field-cta .btn{flex:none;width:auto;min-height:50px;padding:0 22px;border:0;border-radius:999px;font-size:16px}
+.field-cta.field-cta .btn:hover,.field-cta.field-cta .btn:active{transform:none}
+.hero .field-cta.field-cta{margin-left:0}
+.final .field-cta.field-cta{width:min(540px,calc(100vw - 40px));max-width:none;margin:36px 0 0 calc((100% - min(540px,calc(100vw - 40px))) / 2);background:var(--dark-2);border-color:var(--on-dark)}
+.final .field-cta.field-cta input,.final .field-cta.field-cta input.ph{color:var(--on-dark)}
+.final .field-cta.field-cta input::placeholder{color:#77726A}
+
+/* stacked: smaller shell radius, inner controls 10px, 8px gap, full-width button */
+@media (max-width:600px){
+  .field-cta.field-cta,.final .field-cta.field-cta{flex-direction:column;align-items:stretch;gap:8px;padding:8px;border-radius:16px;width:100%;max-width:none}
+  .final .field-cta.field-cta{margin-left:auto;margin-right:auto}
+  .field-cta.field-cta input,.field-cta.field-cta input.ph{flex:none;width:100%;min-height:48px;padding:0 14px;border-radius:10px;background:rgba(20,19,17,.05)}
+  .final .field-cta.field-cta input,.final .field-cta.field-cta input.ph{background:rgba(244,241,234,.08)}
+  .field-cta.field-cta .btn{width:100%;min-height:50px;border-radius:10px;white-space:normal;text-align:center}
+}
+
+/* standalone email form (home sign-up card): separate controls that wrap instead of squeezing */
+.waitlist:not(.field-cta){display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px;width:100%;max-width:540px}
+.waitlist:not(.field-cta) input[type="email"]{flex:3 1 220px;min-width:0;width:auto;min-height:50px;padding:0 16px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.waitlist:not(.field-cta) input[type="email"]::placeholder{color:var(--mute)}
+.waitlist:not(.field-cta) input[type="email"]:focus{box-shadow:0 0 0 3px rgba(232,84,30,.30)}
+.waitlist:not(.field-cta) .btn{flex:1 1 auto;width:auto;min-height:50px;padding:0 22px;border:0;border-radius:12px;font-size:16px;white-space:normal;text-align:center}
+.inline-cta .waitlist:not(.field-cta){max-width:none}
+.inline-cta .consent{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)}
+.inline-cta .consent a{color:var(--accent-deep);text-decoration:underline}
