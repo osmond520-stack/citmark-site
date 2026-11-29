@@ -1298,6 +1298,11 @@ body{background:var(--bg);color:var(--ink)}
 /* #167 15-24 · 21: .final CTA title fits 610-800 (was nowrap-cut) */
 @media (max-width:800px){.final h2{font-size:40px}}
 </style>
+<style id="fix-wrap-cta">
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.cta-row a:not(.btn),.sib a{white-space:nowrap}
+@media (max-width:480px){.cta-row .btn{white-space:normal;text-align:center}}
+</style>
 </head>
 <body class="session-ready">
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -1321,7 +1326,7 @@ body{background:var(--bg);color:var(--ink)}
     <h1 style="margin:0 0 14px">CitMark vs <span class="it">Profound</span></h1>
     <p class="p-sub" style="max-width:44em">Profound is the enterprise benchmark for AI visibility — the deepest security and automation in the category. Since September 2026 it is also enterprise-only: there is no self-serve Profound to buy. This page concedes the depth, then compares how you actually get each tool.</p>
     <p class="asof">Facts on this page checked November 21, 2026 against Profound's public pages.</p>
-    <p style="margin-top:18px"><a class="btn" href="/signup/">Create your free account</a> &nbsp;<a href="/product/">See the product</a></p>
+    <p class="cta-row" style="margin-top:18px"><a class="btn" href="/signup/">Create your free account</a><a href="/product/">See the product</a></p>
   </div><aside class="wins-card"><p class="wins-eyebrow">THEIR WINS, IN SHORT</p><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">Enterprise depth</span><span class="wins-num">SOC 2 · SSO/SAML · — here</span></span></div><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">More answer engines</span><span class="wins-num">Profound up to 10 · CitMark 3</span></span></div><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">Agents that act</span><span class="wins-num">AI Marketer, on credits · — here</span></span></div><p class="wins-note">Conceded in the table below, row by row.</p></aside></div>
 </section>
 <section class="sec">

@@ -1298,6 +1298,11 @@ body{background:var(--bg);color:var(--ink)}
 /* #167 15-24 · 21: .final CTA title fits 610-800 (was nowrap-cut) */
 @media (max-width:800px){.final h2{font-size:40px}}
 </style>
+<style id="fix-wrap-cta">
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.cta-row a:not(.btn),.sib a{white-space:nowrap}
+@media (max-width:480px){.cta-row .btn{white-space:normal;text-align:center}}
+</style>
 </head>
 <body class="session-ready">
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -1321,7 +1326,7 @@ body{background:var(--bg);color:var(--ink)}
     <h1 style="margin:0 0 14px">CitMark vs <span class="it">Otterly</span></h1>
     <p class="p-sub" style="max-width:44em">Otterly is the default dashboard for AI search visibility: seven engines, a wide free-tool surface, plans from €29 a month. This page concedes where that breadth beats us — in writing, and in the table — and then shows the half of the job a dashboard leaves with you.</p>
     <p class="asof">Facts on this page checked November 21, 2026 against Otterly's public pages.</p>
-    <p style="margin-top:18px"><a class="btn" href="/signup/">Create your free account</a> &nbsp;<a href="/product/">See the product</a></p>
+    <p class="cta-row" style="margin-top:18px"><a class="btn" href="/signup/">Create your free account</a><a href="/product/">See the product</a></p>
   </div><aside class="wins-card"><p class="wins-eyebrow">THEIR WINS, IN SHORT</p><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">More engines, including the big three surfaces</span><span class="wins-num">Otterly 7 · CitMark 3</span></span></div><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">More prompts at the mid tier</span><span class="wins-num">16–403 prompts · 60–400 question sets</span></span></div><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">A wide free-tool and audit surface</span><span class="wins-num">GEO Audit + 14 free tools · free snapshot here</span></span></div><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">An agency form</span><span class="wins-num">Otterly ✓ · CitMark —</span></span></div><div class="wins-item"><span class="tag-win">Their win</span><span class="wins-tb"><span class="wins-title">API and MCP access</span><span class="wins-num">2,000 + 2,000/mo · CitMark —</span></span></div><p class="wins-note">Conceded in the table below, row by row.</p></aside></div>
 </section>
 <section class="sec">
