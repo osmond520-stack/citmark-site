@@ -428,8 +428,16 @@ function validEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 }
 function markInvalid(inputId, errId, bad) {
-  document.getElementById(inputId).classList.toggle("invalid", bad);
+  var input = document.getElementById(inputId);
+  input.classList.toggle("invalid", bad);
   document.getElementById(errId).classList.toggle("show", bad);
+  if (bad) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", errId);
+  } else {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
   return !bad;
 }
 function validate() {
@@ -452,7 +460,10 @@ form.addEventListener("submit", function (ev) {
   document.getElementById("stateDropped").classList.remove("show");
   var values = validate();
   if (values && !validateCompetitors()) return;
-  if (!values) return;
+  if (!values) {
+    form.querySelector('input[aria-invalid="true"]').focus();
+    return;
+  }
   if (!currentToken) {
     var hint = document.getElementById("tsHint");
     hint.textContent = "Please complete the verification check above first — it only takes a moment.";

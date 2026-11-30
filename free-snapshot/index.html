@@ -199,7 +199,7 @@ body{background:var(--bg);color:var(--ink)}
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — you can still submit the form without it.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="btn" id="submitBtn" type="submit">Get my free snapshot</button>
       <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free check fair.</p>
@@ -382,7 +382,7 @@ function onTurnstileExpired() {
 
 function onTurnstileError() {
   setToken("");
-  document.getElementById("tsFailed").textContent = "Verification hit an error. You can still submit the form — please try again in a moment if it does not recover.";
+  document.getElementById("tsFailed").textContent = "Verification hit an error. Please try again and complete the check before submitting.";
   document.getElementById("tsFailed").classList.add("show");
 }
 
@@ -426,8 +426,16 @@ function validEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 }
 function markInvalid(inputId, errId, bad) {
-  document.getElementById(inputId).classList.toggle("invalid", bad);
+  var input = document.getElementById(inputId);
+  input.classList.toggle("invalid", bad);
   document.getElementById(errId).classList.toggle("show", bad);
+  if (bad) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", errId);
+  } else {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
   return !bad;
 }
 function validate() {
@@ -450,7 +458,10 @@ form.addEventListener("submit", function (ev) {
   document.getElementById("stateDropped").classList.remove("show");
   var values = validate();
   if (values && !validateCompetitors()) return;
-  if (!values) return;
+  if (!values) {
+    form.querySelector('input[aria-invalid="true"]').focus();
+    return;
+  }
   if (!currentToken) {
     var hint = document.getElementById("tsHint");
     hint.textContent = "Please complete the verification check above first — it only takes a moment.";
