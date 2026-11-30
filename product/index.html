@@ -1144,7 +1144,7 @@ header.nav .logo i{color:var(--nav-accent);font-style:normal}
 .nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
 .nav-menu[aria-expanded="true"] .mb2{opacity:0}
 .nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
-.mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:64px;z-index:59}
+.mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:76px;z-index:59}
 .mmenu a{display:block;padding:11px 2px;font-weight:600;font-size:16px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
 .mmenu a:last-child{border-bottom:none}
 .mmenu a[aria-current="page"]{color:var(--accent-deep)}
@@ -1154,13 +1154,13 @@ header.nav .logo i{color:var(--nav-accent);font-style:normal}
   .nav-r{gap:12px}
 }
 @media (max-width:900px){
-  header.nav{height:64px}
   .nav-links{display:none}
   .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
   .mmenu.open{display:block}
 }
 @media (max-width:600px){
-  header.nav{padding:0 20px}
+  header.nav{height:64px;padding:0 20px}
+  .mmenu{top:64px}
   header.nav .logo{font-size:22px}
   .nav-r{font-size:14px}
   .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
