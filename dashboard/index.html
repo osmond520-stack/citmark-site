@@ -245,7 +245,6 @@ a.wordmark { color: inherit; text-decoration: none; }
 .ring .val b { font-family: "Bricolage Grotesque", sans-serif; font-size: 44px;
   font-weight: 800; letter-spacing: -.02em; line-height: 1; }
 .ring .val span { position: absolute; left: 0; right: 0; text-align: center; top: calc(50% + 26px); font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 0; }
-.score-meta h2 { font-size: 20px; margin-bottom: 6px; }
 .score-meta .ci { font-size: 14px; color: var(--ink-2); margin: 8px 0; }
 .score-meta .ci b { font-size: 17px; }
 .bar-row { display: flex; align-items: center; gap: 12px; padding: 10px 0;
@@ -405,7 +404,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 .ov-rate { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .ov-rate b { font-family: "Bricolage Grotesque", sans-serif; font-size: 34px; font-weight: 800; }
 .ov-rate span { color: var(--muted); font-size: 13.5px; }
-.trend-svg { width: 100%; height: auto; display: block; }
+.trend-svg { width: 100%; height: 144px; display: block; }
 .ov-empty { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
 .pc-note { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .sug-click { cursor: pointer; }
@@ -475,6 +474,12 @@ a.wordmark { color: inherit; text-decoration: none; }
   #view-overview .grid2 > .card:nth-child(5) { grid-column: span 8; }
   #view-overview .grid2 > .card:nth-child(6) { grid-column: span 4; }
 }
+@media (min-width:901px) and (max-width:1070px) {
+  #ovEngineBars .nm { flex: 0 1 110px; min-width: 0; overflow-wrap: anywhere; }
+  #ovEngineBars .bar-track { min-width: 16px; }
+  #view-overview .ov-rate { flex-wrap: wrap; }
+  #view-overview .ov-neg-q { white-space: normal; overflow-wrap: anywhere; }
+}
 .ov-neg-card { min-width: 0; } /* nowrap question line must not force the grid track wider than its 1fr share */
 .ov-neg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ov-neg-count { font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; font-weight: 800; }
@@ -483,6 +488,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 .ov-neg-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .ov-neg-eng { text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); font-weight: 600; }
 .ov-neg-q { margin: 0 0 4px; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width:390px){.ov-neg-q{white-space:normal;overflow-wrap:anywhere}}
 .ov-neg-x { margin: 0; font-size: 14px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ov-neg-none { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
 .ov-neg-sub { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }
@@ -560,7 +566,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 .more-sheet.open{transform:translateY(0);visibility:visible}
 @media (prefers-reduced-motion:reduce){.more-backdrop,.more-sheet{transition:none}}
 .more-handle{width:40px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 10px}
-.more-search{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)}
+.more-search{font:inherit;appearance:none;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--ink)}
 .more-note{font-size:12px;color:var(--muted);margin:8px 2px 4px}
 .more-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:12px 8px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:10px}
 .more-item .ico svg{width:24px;height:24px;display:block}
@@ -674,7 +680,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 #view-brand-edit .row > *{min-width:0 !important;flex:1 1 0 !important}
 #view-brand-edit .field{margin-bottom:0 !important}
 #view-brand-edit .field label{margin-bottom:4px !important}
-#view-brand-edit input[type=text]{box-sizing:border-box !important;min-width:0 !important}
+#view-brand-edit input[type=text]{font:inherit;appearance:none;box-sizing:border-box !important;min-width:0 !important}
 #view-brand-edit .card{padding:12px !important}
 #view-brand-edit .card .desc{margin-bottom:8px !important}
 #view-brand-edit .btn.brand-save{margin-top:8px !important}
@@ -1232,7 +1238,8 @@ kept apart from the gate-row pill set. */
 .t7-run .t7-meta{color:var(--muted);font-size:13px}
 .t7-run .t7-status{margin-left:auto;font-size:12px;font-weight:700;color:var(--good,#177245)}
 .t7-run[aria-current="true"]{background:var(--bg);border-radius:8px}
-.t7-answrap{overflow-x:auto}
+.t7-answrap{max-width:100%;overflow-x:auto}
+@media (max-width:390px){.t7-ans{table-layout:fixed;overflow-wrap:anywhere}}
 .t7-ans{width:100%;border-collapse:collapse;font-size:13.5px}
 .t7-ans th,.t7-ans td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
 .t7-ans th{color:var(--muted);font-size:12px;border-top:0}
@@ -1436,7 +1443,6 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
               <div class="val"><b id="scoreVal">–</b><small class="of">/100</small></div>
             </div>
             <div class="score-meta">
-              <h2>Visibility score</h2>
               <p class="desc">Overall visibility</p>
               <div><span class="note-badge" id="scoreNote">–</span></div>
               <p class="ci" id="scoreCiLine" style="display:none">Likely range <b id="scoreCi">–</b> · <span id="scoreN">–</span> valid answers</p>
@@ -1837,7 +1843,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     </div>
   </div>
 
-  <nav class="tabbar" id="tabbar"><button data-view="overview" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fill" d="M4 14a8 8 0 0 1 16 0L12 14z" fill="currentColor" stroke="none"/><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none"/><path d="M3 19h18"/></svg></span>Overview</button><button data-view="report"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6"/><path class="chk" d="M9 16l1.5 1.5L14 14"/></svg></span>Report</button><button data-view="inbox"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg></span>Drafts</button><button type="button" id="moreBtn" aria-expanded="false"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>More</button></nav><div class="more-panel" id="morePanel"><button data-view="score">Visibility score</button><button data-view="questions">Questions</button><button data-view="competitors">Competitors</button><button data-view="sources">Citations</button><button data-view="tools">Toolkit</button><button data-view="team">Team</button><button data-view="settings">Settings</button><button data-view="help">Help</button></div><script>(function(){var b=document.getElementById("moreBtn"),p=document.getElementById("morePanel");if(!b||!p)return;b.addEventListener("click",function(){var o=p.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});p.addEventListener("click",function(e){if(e.target.closest("[data-view]")){p.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+  <nav class="tabbar" id="tabbar"><button data-view="overview" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fill" d="M4 14a8 8 0 0 1 16 0L12 14z" fill="currentColor" stroke="none"/><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none"/><path d="M3 19h18"/></svg></span>Overview</button><button data-view="report"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6"/><path class="chk" d="M9 16l1.5 1.5L14 14"/></svg></span>Report</button><button data-view="inbox"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg></span>Drafts</button><button type="button" id="moreBtn" aria-expanded="false"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>More</button></nav>
 <div class="more-backdrop" id="moreBackdrop"></div>
 <div class="more-sheet" id="moreSheet" role="dialog" aria-label="More navigation">
   <div class="more-handle"></div>
@@ -1845,6 +1851,8 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
   <div id="moreResults" style="display:none"></div>
   
   <div id="moreList">
+    <button class="more-item" type="button" data-view="score">Visibility score</button>
+    <button class="more-item" type="button" data-view="questions">Questions</button>
     <button class="more-item" type="button" data-view="competitors"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11"/><path d="M11 20V5"/><path d="M17 20V14"/></svg></span>Competitors</button>
     <button class="more-item" type="button" data-view="sources"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4Q9 12 12 20"/><path d="M12 4Q15 12 12 20"/></svg></span>Citations</button>
     <button class="more-item" type="button" data-view="tools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Toolkit</button>
@@ -2043,7 +2051,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     return realFetch(input, init);
   };
   document.addEventListener("click", function (ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest('a[href="/"], [data-acct="logout"], [data-connect], #unbindShopifyRow') : null;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href="/"], #sessionGate a[href="/?auth=login"], [data-acct="logout"], [data-connect], #unbindShopifyRow') : null;
     if (a) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   var _push = history.pushState.bind(history), _repl = history.replaceState.bind(history);
@@ -2075,7 +2083,6 @@ const ENGINE_META = {
   chatgpt:    { name: "ChatGPT",    short: "GPT" },
   perplexity: { name: "Perplexity", short: "PPLX" },
   gemini:     { name: "Gemini",     short: "GEM" },
-  grok:       { name: "Grok",       short: "GRK" },
   deepseek:   { name: "DeepSeek",   short: "DSK" },
 };
 
@@ -2631,20 +2638,20 @@ function renderOverview() {
     s.hits + " of " + s.n_valid + " AI answers mentioned " + snap.brand.name;
   document.getElementById("ovRateBar").style.width = num0(rate) + "%";
   // Trend: single measured point only — no line, no invented history.
-  const y = 100 - (num0(s.value) / 10) * 80;
+  const y = 112 - Math.min(100, Math.max(0, num0(s.value))) * .8;
   document.getElementById("ovTrend").innerHTML = `
-    <svg viewBox="0 0 320 120" class="trend-svg" role="img" aria-label="Trend: latest score ${fmt1(s.value)}">
-      <line x1="36" y1="20" x2="300" y2="20" style="stroke:var(--line)" stroke-dasharray="3 4"/>
-      <line x1="36" y1="60" x2="300" y2="60" style="stroke:var(--line)" stroke-dasharray="3 4"/>
-      <line x1="36" y1="20" x2="36" y2="100" style="stroke:var(--line-strong)"/>
-      <line x1="36" y1="100" x2="300" y2="100" style="stroke:var(--line-strong)"/>
-      <text x="30" y="24" text-anchor="end" style="font-size:11px;fill:var(--muted)">10</text>
-      <text x="30" y="64" text-anchor="end" style="font-size:11px;fill:var(--muted)">5</text>
-      <text x="30" y="104" text-anchor="end" style="font-size:11px;fill:var(--muted)">0</text>
-      <circle cx="280" cy="${y.toFixed(1)}" r="10" style="fill:var(--skin-accent)" opacity=".18"/>
-      <circle cx="280" cy="${y.toFixed(1)}" r="5" style="fill:var(--skin-accent)"/>
-      <text x="280" y="${(y - 14).toFixed(1)}" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--ink)">${fmt1(s.value)}</text>
-      <text x="280" y="116" text-anchor="middle" style="font-size:11px;fill:var(--muted)">Latest</text>
+    <svg class="trend-svg" role="img" aria-label="Trend: latest score ${fmt1(s.value)}">
+      <line x1="36" y1="32" x2="96%" y2="32" style="stroke:var(--line)" stroke-dasharray="3 4"/>
+      <line x1="36" y1="72" x2="96%" y2="72" style="stroke:var(--line)" stroke-dasharray="3 4"/>
+      <line x1="36" y1="32" x2="36" y2="112" style="stroke:var(--line-strong)"/>
+      <line x1="36" y1="112" x2="96%" y2="112" style="stroke:var(--line-strong)"/>
+      <text x="30" y="36" text-anchor="end" style="font-size:12px;fill:var(--muted)">100</text>
+      <text x="30" y="76" text-anchor="end" style="font-size:12px;fill:var(--muted)">50</text>
+      <text x="30" y="116" text-anchor="end" style="font-size:12px;fill:var(--muted)">0</text>
+      <circle cx="82%" cy="${y.toFixed(1)}" r="10" style="fill:var(--skin-accent)" opacity=".18"/>
+      <circle cx="82%" cy="${y.toFixed(1)}" r="5" style="fill:var(--skin-accent)"/>
+      <text x="82%" y="${(y - 14).toFixed(1)}" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--ink)">${fmt1(s.value)}</text>
+      <text x="82%" y="134" text-anchor="middle" style="font-size:12px;fill:var(--muted)">Latest</text>
     </svg>`;
   document.getElementById("ovEngineBars").innerHTML = (Array.isArray(s.by_engine) ? s.by_engine : []).slice().sort((a, b) =>
     (snap.engines || []).indexOf(a.engine) - (snap.engines || []).indexOf(b.engine)).map(b => `
@@ -3815,7 +3822,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
 /* J2 trial 20261025: fixed 4 + More sheet (local preview only) */
 (function () {
   var RESIDENT = ['overview', 'score', 'questions', 'report'];
-  var MORE_VIEWS = ['competitors', 'sources', 'tools'];
+  var MORE_VIEWS = ['score', 'questions', 'competitors', 'sources', 'tools', 'settings'];
   var sheet = document.getElementById('moreSheet');
   var backdrop = document.getElementById('moreBackdrop');
   var moreBtn = document.getElementById('moreBtn');
@@ -3845,9 +3852,13 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     moreBtn.setAttribute('aria-expanded', 'true');
   }
   function closeMore() {
-    sheet.classList.remove('open'); backdrop.classList.remove('open');
+    sheet.classList.remove('open', 'gesture-full'); backdrop.classList.remove('open');
+    sheet.style.height = ''; sheet.style.transform = ''; sheet.style.transition = '';
     moreBtn.setAttribute('aria-expanded', 'false');
   }
+  window.matchMedia('(min-width:901px)').addEventListener('change', function (event) {
+    if (event.matches) closeMore();
+  });
   moreBtn.addEventListener('touchend', function (e) { e.preventDefault(); lastTouchAt = Date.now(); openMore(); }, { passive: false });
   moreBtn.addEventListener('click', function () { if (Date.now() - lastTouchAt < 600) return; openMore(); });
   backdrop.addEventListener('click', function () { if (Date.now() - lastOpenAt < 1500) return; closeMore(); });
@@ -3998,7 +4009,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
 .tk-compare{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tk-compare label{font-size:13px;color:var(--muted)}
 </style>
-<div id="sessionGate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sessionGateTitle"><div class="sg-card"><p class="sg-mark"><span class="wordmark">CitMark<span class="dot">.</span></span></p><h2 id="sessionGateTitle">You are not signed in</h2><p class="sg-copy">Sign in to open your CitMark dashboard.</p><a class="btn" href="/">Sign in</a></div></div>
+<div id="sessionGate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sessionGateTitle"><div class="sg-card"><p class="sg-mark"><span class="wordmark">CitMark<span class="dot">.</span></span></p><h2 id="sessionGateTitle">You are not signed in</h2><p class="sg-copy">Sign in to open your CitMark dashboard.</p><a class="btn" href="/?auth=login">Sign in</a></div></div>
 <div id="ppGuide" style="display:none" role="dialog" aria-modal="true" aria-labelledby="ppGuideTitle"><div class="pp-card"><p class="pp-mark"><span class="wordmark">CitMark<span class="dot">.</span></span></p><h2 id="ppGuideTitle">Thank you.</h2><p class="pp-sub">Your payment is complete.</p><div id="ppConfirm"><div class="pp-row"><span>Plan</span><b id="ppTier">Processing</b></div><div class="pp-row"><span>Status</span><b id="ppStatus">Processing</b></div><div class="pp-row"><span>Amount paid</span><b id="ppAmount">Processing</b></div></div><div class="pp-choice"><h3>Start with your brand</h3><p class="pp-desc">Add your brand so CitMark can track how AI answers talk about it.</p><label class="pp-field">Brand name<input id="ppBrandName" type="text" autocomplete="organization"></label><label class="pp-field">Domain<input id="ppBrandDomain" type="text" placeholder="yourbrand.com" autocomplete="url"></label><p class="pp-err" id="ppBrandErr" hidden></p><button class="btn" id="ppBrandBtn" type="button" style="width:100%">Add your brand</button></div><div class="pp-choice"><h3>Or run your first snapshot</h3><p class="pp-desc">See how AI answers talk about your brand today.</p><label class="pp-field" id="ppRunDomainWrap" hidden>Domain<input id="ppRunDomain" type="text" placeholder="yourbrand.com"></label><p class="pp-err" id="ppRunErr" hidden></p><button class="btn ghost" id="ppRunBtn" type="button" style="width:100%">Run snapshot</button></div><button class="pp-skip" id="ppSkip" type="button">Skip</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -6055,16 +6066,10 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
   })();
 </script>
 <script>
-/* Crisp dashboard cell (lane-1, 2026-11-13): chat widget lifted 96px on the
-   dashboard (no sticky CTA here; clears the bottom tab bar), identity prefill
-   from the session layer's /auth/me email, and a session reset on logout so
-   the next account never inherits this conversation (anti-cross-talk). */
+/* Keep the launcher clear of the dashboard navigation and data cards. */
 window.CRISP_RUNTIME_CONFIG = { session_merge: true };
 window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
 (function () {
-  var st = document.createElement("style");
-  st.textContent = ".crisp-client .cc-165wh .cc-lk42u .cc-13wro { bottom: 96px !important; } .crisp-client .cc-165wh .cc-lk42u .cc-w7v18 { bottom: 156px !important; }";
-  document.head.appendChild(st);
   function prefill() {
     var tries = 0;
     var iv = setInterval(function () {
@@ -7823,16 +7828,29 @@ html:not([data-identity="set"]):not([data-state="demo"]) #sidePlan{visibility:hi
 .snap-st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-left:auto}
 .snap-st i{width:7px;height:7px;border-radius:50%;background:#2F7D4F;flex:none}
 .snap-st.none i{background:#9A9385}
-.tool-row{display:grid;grid-template-columns:56px 1fr auto;gap:20px;align-items:center;padding:20px 4px;border-top:1px solid var(--line)}
-.tool-row .tr-n{font-family:"Bricolage Grotesque", sans-serif;font-weight:800;font-size:28px;color:var(--muted);letter-spacing:-.03em}
+/* Use Crisp's launcher hook rather than its generated class names. */
+@media (max-width:900px){
+  /* Keep the widget below the tab bar (z-index: 40) even if its launcher hook changes. */
+  .crisp-client{position:relative;z-index:39!important}
+  .crisp-client [data-chat-trigger]{translate:0 calc(-96px - env(safe-area-inset-bottom, 0px))}
+  body:has(#moreSheet.open) .crisp-client{display:none!important}
+}
+@media (min-width:901px){
+  body:has(.crisp-client [data-chat-trigger]) :is(#view-overview,#view-report){padding-inline-end:56px}
+}
+.snap-st[hidden]{display:none}
+@media (max-width:430px){
+  .topbar .topbar-in{display:grid;grid-template-columns:minmax(0,1fr) 32px auto;gap:0 12px;height:auto;min-height:56px}
+  .topbar-in .toplogo,.topbar-in #bellBtn,.topbar-in #idAvatarBtn{grid-row:1;margin-block:12px}
+  .topbar-in #bellBtn{grid-column:2}
+  .topbar-in #idAvatarBtn{grid-column:3}
+  .topbar-in .snap-st{grid-column:1/-1;grid-row:2;margin:0;padding-bottom:8px}
+}
+.tool-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 4px;border-top:1px solid var(--line)}
 .tool-row h3{font-size:16.5px;font-weight:750;letter-spacing:-.015em}
 .tool-row p{font-size:13.5px;color:var(--muted);margin-top:2px}
 .tools-soon{font-size:12.5px;color:var(--muted);padding:14px 4px;border-top:1px solid var(--line)}
 .inbox-split{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
-.more-panel{display:none;position:fixed;left:0;right:0;bottom:64px;z-index:41;background:var(--bg-raise);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.more-panel.open{display:block}
-.more-panel button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 4px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
-.more-panel button:last-child{border-bottom:0}
 @media (max-width:900px){ .inbox-split{grid-template-columns:1fr} }
 @media (max-width:600px){
   .topbar-in{height:56px;padding:0 16px}
