@@ -2043,7 +2043,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     return realFetch(input, init);
   };
   document.addEventListener("click", function (ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest('a[href="/"], [data-acct="logout"], [data-connect], #unbindShopifyRow') : null;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href="/"], #sessionGate a[href="/?auth=login"], [data-acct="logout"], [data-connect], #unbindShopifyRow') : null;
     if (a) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   var _push = history.pushState.bind(history), _repl = history.replaceState.bind(history);
@@ -3997,7 +3997,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
 .tk-compare{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tk-compare label{font-size:13px;color:var(--muted)}
 </style>
-<div id="sessionGate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sessionGateTitle"><div class="sg-card"><p class="sg-mark"><span class="wordmark">CitMark<span class="dot">.</span></span></p><h2 id="sessionGateTitle">You are not signed in</h2><p class="sg-copy">Sign in to open your CitMark dashboard.</p><a class="btn" href="/">Sign in</a></div></div>
+<div id="sessionGate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="sessionGateTitle"><div class="sg-card"><p class="sg-mark"><span class="wordmark">CitMark<span class="dot">.</span></span></p><h2 id="sessionGateTitle">You are not signed in</h2><p class="sg-copy">Sign in to open your CitMark dashboard.</p><a class="btn" href="/?auth=login">Sign in</a></div></div>
 <div id="ppGuide" style="display:none" role="dialog" aria-modal="true" aria-labelledby="ppGuideTitle"><div class="pp-card"><p class="pp-mark"><span class="wordmark">CitMark<span class="dot">.</span></span></p><h2 id="ppGuideTitle">Thank you.</h2><p class="pp-sub">Your payment is complete.</p><div id="ppConfirm"><div class="pp-row"><span>Plan</span><b id="ppTier">Processing</b></div><div class="pp-row"><span>Status</span><b id="ppStatus">Processing</b></div><div class="pp-row"><span>Amount paid</span><b id="ppAmount">Processing</b></div></div><div class="pp-choice"><h3>Start with your brand</h3><p class="pp-desc">Add your brand so CitMark can track how AI answers talk about it.</p><label class="pp-field">Brand name<input id="ppBrandName" type="text" autocomplete="organization"></label><label class="pp-field">Domain<input id="ppBrandDomain" type="text" placeholder="yourbrand.com" autocomplete="url"></label><p class="pp-err" id="ppBrandErr" hidden></p><button class="btn" id="ppBrandBtn" type="button" style="width:100%">Add your brand</button></div><div class="pp-choice"><h3>Or run your first snapshot</h3><p class="pp-desc">See how AI answers talk about your brand today.</p><label class="pp-field" id="ppRunDomainWrap" hidden>Domain<input id="ppRunDomain" type="text" placeholder="yourbrand.com"></label><p class="pp-err" id="ppRunErr" hidden></p><button class="btn ghost" id="ppRunBtn" type="button" style="width:100%">Run snapshot</button></div><button class="pp-skip" id="ppSkip" type="button">Skip</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
