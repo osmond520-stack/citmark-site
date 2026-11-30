@@ -1346,39 +1346,22 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
           var ctrl = ("AbortController" in window) ? new AbortController() : null;
           var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
           return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
-            if (timer) { clearTimeout(timer); }
             if (!r.ok) { throw new Error("http " + r.status); }
             return r.text();
-          }, function (e) { if (timer) { clearTimeout(timer); } throw e; });
+          }).finally(function () { if (timer) { clearTimeout(timer); } });
         }
         function fetchLlms(domain) {
-          var target = "https://" + domain + "/llms.txt";
-          var primary = "https://api.allorigins.win/raw?url=" + encodeURIComponent(target);
-          var fallback = "https://r.jina.ai/" + target;
-          function usable(t) {
-            if (typeof t !== "string") return false;
+          var target = domain === "citmark.com" || domain === window.location.hostname
+            ? "/llms.txt"
+            : "https://" + domain + "/llms.txt";
+          return fetchText(target, 12000).then(function (t) {
             var s = t.replace(/^\s+/, "");
-            if (s.length < 10) return false;                 /* empty or near-empty */
             var head = s.slice(0, 300).toLowerCase();
-            if (head.indexOf("<!doctype") === 0 || head.indexOf("<html") === 0) return false; /* an HTML page, not the file */
-            if (/404|not found|page not found/.test(head.slice(0, 120))) return false; /* a proxy-wrapped 404 page */
-            if (/^title:\s/.test(head) && /\nurl source:/.test(head.slice(0, 400))) {
-              /* reader-proxy wrapper — its own metadata, not the file's content */
-              var cut = s.indexOf("\n\n");
-              if (cut > 0) { s = s.slice(cut + 2); }
+            if (s.length < 10 || head.indexOf("<!doctype") === 0 || head.indexOf("<html") === 0 ||
+                /404|not found/.test(head.slice(0, 120))) {
+              throw new Error("unusable");
             }
             return s;
-          }
-          return fetchText(primary, 12000).then(function (t) {
-            var u = usable(t);
-            if (u === false) { throw new Error("unusable"); }
-            return u;
-          }).catch(function () {
-            return fetchText(fallback, 12000).then(function (t) {
-              var u = usable(t);
-              if (u === false) { throw new Error("unusable"); }
-              return u;
-            });
           });
         }
         function gradeLlms(text) {
