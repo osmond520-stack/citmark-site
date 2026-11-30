@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f1ea; --bg-raise:#FBF9F4; --card:#ffffff; --ink:#141311; --ink-2:#4B463C; --ink-3:#6F685C;
+  --bg:#F4F1EA; --bg-raise:#FBF9F4; --card:#ffffff; --ink:#141311; --ink-2:#4B463C; --ink-3:#6F685C;
   --line:#E2DBCD; --line-soft:#EDE8DC;
   --accent:#E8541E; --accent-deep:#C2410C; --dark:#12110F; --dark-2:#1C1A17; --on-dark:#F4F1EA; --on-dark-2:#B8B3A7;
   --serif:"Instrument Serif",Georgia,serif;
@@ -235,33 +235,56 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .docmain a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:860px){.docmain{padding:40px 20px 56px}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
+<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style id="marketing-shell">
+header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6}
+header.nav{padding-block:0;display:flex;align-items:center;justify-content:space-between;height:76px;white-space:nowrap;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4);border:0}
+header.nav .logo,footer.foot .logo{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
+header.nav .logo i,footer.foot .logo i{color:#E8541E;font-style:normal}
+header.nav .nav-links{display:flex;gap:36px;border:0;font-size:15px;font-weight:500}
+header.nav .nav-links a{color:var(--ink-2,var(--ink));padding:6px 0;text-decoration:none}
+header.nav .nav-r{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
+header.nav .nav-r>a:first-child{color:var(--ink);text-decoration:none}
+header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;background:#E8541E;color:#fff}
+header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cursor:pointer}
+.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
+.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
+.nav-menu[aria-expanded="true"] .mb2{opacity:0}
+.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
+nav.mmenu{display:none;position:sticky;top:76px;z-index:59;padding:8px 20px 14px;background:var(--bg);border-bottom:1px solid var(--line);font:600 16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+nav.mmenu a{display:block;padding:11px 2px;color:var(--ink);text-decoration:none;border:0;border-bottom:1px solid var(--line)}
+nav.mmenu a:last-child{border-bottom:0}
+footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;background:var(--bg)}
+.foot .foot-g{display:grid;grid-template-columns:1fr repeat(3,160px);gap:32px}
+.foot .tag{font-size:15px;color:var(--ink-2,var(--ink));margin:12px 0 0;max-width:320px}
+.foot h5{font:500 11.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink-3,#6F685C);margin:0 0 14px}
+.foot ul{margin:0;padding:0}
+.foot li{list-style:none;font-size:15px;margin-bottom:10px}
+.foot a{color:var(--ink);text-decoration:none}
+.foot .foot-b{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3,#6F685C)}
+@media (max-width:1024px){header.wrap.nav,footer.wrap.foot{padding-inline:40px}header.nav .nav-links{gap:20px}header.nav .nav-r{gap:12px}}
+@media (max-width:900px){
+  header.nav .nav-links{display:none}
+  header.nav .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
+  nav.mmenu.open{display:block}
+  .foot .foot-g{grid-template-columns:1fr 1fr;gap:28px}
+  .foot .foot-g>:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  header.wrap.nav,footer.wrap.foot{padding-inline:20px}
+  header.nav{height:64px}
+  nav.mmenu{top:64px}
+  header.nav .logo{font-size:22px}
+  header.nav .nav-r{font-size:14px}
+  header.nav .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
+  .foot .foot-b{flex-direction:column;gap:8px}
+}
+@media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
+</style>
+</head>
 <body>
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="wordmark" href="/">CitMark<i>.</i></a>
-    <nav class="topnav">
-      <a href="/product/">Product</a>
-      <a href="/results/">Sample report</a>
-      <a href="/pricing/">Pricing</a>
-      <a href="/about/">About</a>
-      <a href="/pricing/#faq">FAQ</a>
-    </nav>
-    <div class="top-right">
-      <a class="login-link" href="/?auth=login">Log in</a>
-      <a class="btn" href="/signup/">Get started</a>
-      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-  <nav class="mmenu" id="mmenu">
-    <a href="/product/">Product</a>
-    <a href="/results/">Sample report</a>
-    <a href="/pricing/">Pricing</a>
-    <a href="/about/">About</a>
-    <a href="/pricing/#faq">FAQ</a>
-    <a href="/?auth=login">Log in</a>
-  </nav>
-</header>
+<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+<nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <main class="docmain">
 <h1>Contact</h1>
 <p>We'd love to hear from you. Here's where to reach us:</p>
@@ -270,23 +293,7 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 <ul><li>The email address on your CitMark workspace</li><li>What happened, and what you expected to happen</li><li>Steps to reproduce it, or a screenshot if you have one</li></ul>
 <p>We read every message. For product questions, check our <a href="/methodology/">Methodology</a> and <a href="/pricing/">FAQ</a> first — most answers are already there.</p>
 </main>
-<footer class="footer">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="wordmark" href="/">CitMark<i>.</i></a>
-        <p>AI visibility measurement for small, independent brands.</p>
-      </div>
-      <div class="foot-col"><h4>Product</h4><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/pricing/#faq">FAQ</a></div>
-      <div class="foot-col"><h4>Company</h4><a href="/about/">About</a><a href="/methodology/">Methodology</a><a href="/contact/">Contact</a></div>
-      <div class="foot-col"><h4>Legal</h4><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></div>
-    </div>
-    <div class="foot-bottom">
-      <span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span>
-      <span><a href="mailto:support@citmark.com">support@citmark.com</a></span>
-    </div>
-  </div>
-</footer>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/pricing/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
 <script>
 const burger = document.getElementById("burger"), mmenu = document.getElementById("mmenu");
 burger.addEventListener("click", () => {
