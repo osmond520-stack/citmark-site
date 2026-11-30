@@ -1212,7 +1212,9 @@ main .sample-table .own{background:var(--paper)}
 @media (max-width:430px){
   main .sample-table th,main .sample-table td{padding-inline:4px}
 }
-</style></head>
+</style>
+<link rel="stylesheet" href="/assets/motion.css">
+</head>
 <body class="session-ready">
 <header class="wrap nav">
   <a class="logo" href="/">CitMark<i>.</i></a>
@@ -1293,7 +1295,7 @@ main .sample-table .own{background:var(--paper)}
 
 <section>
   <div class="wrap">
-    <div class="sec-head reveal"><p class="sec-kicker">MODULES</p><h2>One loop, every tool</h2></div>
+    <div class="sec-head reveal"><p class="sec-kicker">MODULES</p><h2 data-rv>One loop, every tool</h2></div>
     <table class="modtable reveal">
       <tr><th>MEASURE</th><td><a href="#measure">Visibility Score</a> · <a href="#measure">Snapshots</a></td></tr>
       <tr><th>DIAGNOSE</th><td><a href="#diagnose">Win Citations</a> · <a href="#diagnose">Fix a Bad Mention</a> (classification) · <a href="#diagnose">AI Readiness</a></td></tr>
@@ -1304,7 +1306,7 @@ main .sample-table .own{background:var(--paper)}
 
 <section>
   <div class="wrap">
-    <div class="sec-head reveal"><p class="sec-kicker">SAMPLE</p><h2>A real run, low scores included</h2></div>
+    <div class="sec-head reveal"><p class="sec-kicker">SAMPLE</p><h2 data-rv>A real run, low scores included</h2></div>
     <p class="desc reveal" style="margin-bottom:14px">Roborock was named in 7 of 9 answers. Dreame, in 6.</p>
     <div class="tscroll reveal"><table class="sample-table">
       <tr><th>Brand</th><th>ChatGPT</th><th>Perplexity</th><th>Gemini</th><th>Score</th></tr>
@@ -1323,7 +1325,7 @@ main .sample-table .own{background:var(--paper)}
 
 <section>
   <div class="wrap">
-    <div class="sec-head reveal"><p class="sec-kicker">METHOD</p><h2>Measured, not modeled</h2></div>
+    <div class="sec-head reveal"><p class="sec-kicker">METHOD</p><h2 data-rv>Measured, not modeled</h2></div>
     <div class="method-grid">
       <div class="mcard reveal"><h3 style="margin-top:0">How the score works</h3><p>Your score is the share of valid answers that mention your brand, shown with a 95% Wilson band at the run's real sample size. Answers that failed don't count, and a source is only ever shown when an engine actually returned it.</p><p><a href="/methodology/">How we measure</a></p></div>
       <div class="mcard reveal"><h3 style="margin-top:0">The facts a draft may use</h3><p>Drafts are written from your facts — the statements you confirm in Your facts, and nothing else. That's why a correction drafted by CitMark never invents a claim about your business.</p><p><a href="/dashboard/">Your facts, in your account</a></p></div>
@@ -1333,7 +1335,7 @@ main .sample-table .own{background:var(--paper)}
 
 <section>
   <div class="wrap">
-    <div class="sec-head wide reveal"><p class="sec-kicker">PLANS</p><h2>Every plan runs the full Measure–Diagnose–<span style="white-space:nowrap">Draft loop</span></h2></div>
+    <div class="sec-head wide reveal"><p class="sec-kicker">PLANS</p><h2 data-rv>Every plan runs the full Measure–Diagnose–<span style="white-space:nowrap">Draft loop</span></h2></div>
     <div class="tiers reveal">
       <div class="tier"><h3>Deep diagnosis</h3><p>The loop, in one deep check — $29, one-off.</p></div>
       <div class="tier"><h3>Monitoring</h3><p>The loop, run on demand across your market — $49/mo, 3,000 runs a month.</p></div>
@@ -1347,7 +1349,7 @@ main .sample-table .own{background:var(--paper)}
 
 <section id="faq">
   <div class="wrap">
-    <div class="sec-head reveal"><p class="sec-kicker">FAQ</p><h2>Straight answers</h2></div>
+    <div class="sec-head reveal"><p class="sec-kicker">FAQ</p><h2 data-rv>Straight answers</h2></div>
     <div class="faq reveal">
       <div class="faq-item"><button class="faq-q" aria-expanded="false" aria-controls="product-faq-answer-1">Do you send or publish corrections for me?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a" id="product-faq-answer-1"><p>No. Drafts wait in your approval inbox — you review them, you send them. CitMark never publishes a correction or contacts a source for you.</p></div></div>
       <div class="faq-item"><button class="faq-q" aria-expanded="false" aria-controls="product-faq-answer-2">What do I need to start?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a" id="product-faq-answer-2"><p>Just your domain. No code, no installation — your first snapshot runs on your questions right away.</p></div></div>
@@ -1360,7 +1362,7 @@ main .sample-table .own{background:var(--paper)}
 <section id="join" class="final">
   <div class="wrap">
     <div class="join-content reveal">
-      <h2>Run the loop on your brand</h2>
+      <h2 data-rv>Run the loop on your brand</h2>
       <p class="p-sub">Measure. Diagnose. Draft. — starting with a free account.</p>
       <form class="waitlist field-cta" data-source="product" novalidate>
         <label class="mono" style="position:absolute;left:-9999px" for="email-product">Work email</label>
@@ -1474,5 +1476,7 @@ h1,h2{text-wrap:balance}
 @media (max-width:900px){.foot-g{grid-template-columns:1fr 1fr;gap:28px}.foot-g>:first-child{grid-column:1/-1}}
 @media (max-width:1024px){.topnav{gap:12px}.topnav a{font-size:14px}}
 </style>
-<script src="/assets/menu-reset.js"></script></body>
+<script src="/assets/menu-reset.js"></script>
+<script src="/assets/motion.js"></script>
+</body>
 </html>

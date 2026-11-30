@@ -211,6 +211,8 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 @media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
 </style>
+<link rel="stylesheet" href="/assets/motion.css">
+
 </head>
 <body>
 
@@ -297,7 +299,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ FIVE DELIVERABLES ============ -->
-<section id="report" class="wrap tight">
+<section id="report" class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">What the $29 diagnosis delivers</span>
     <h2>Five things, all in one report.</h2>
@@ -314,7 +316,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ 15 QUESTIONS ============ -->
-<section class="wrap tight">
+<section class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">The standard question bank · 15 questions</span>
     <h2>The same 15 questions, for every brand.</h2>
@@ -356,7 +358,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ BUY ============ -->
-<section id="buy" class="wrap tight">
+<section id="buy" class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">One-time · No subscription</span>
     <h2>Buy the diagnosis. Keep the report.</h2>
@@ -380,7 +382,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ REFUND ============ -->
-<section class="wrap tight">
+<section class="wrap tight" data-rv>
   <div class="refund-box">
     <span class="label" style="color:#E8541E">Refund policy</span>
     <h2>Full refund before delivery. Clear rules after.</h2>
@@ -396,7 +398,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
-<section class="wrap tight">
+<section class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">How it works</span>
     <h2>Four steps, no calls needed.</h2>
@@ -410,7 +412,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ FAQ ============ -->
-<section id="faq" class="wrap tight">
+<section id="faq" class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">FAQ</span>
     <h2>Questions, answered plainly.</h2>
@@ -853,5 +855,7 @@ document.querySelectorAll("#faq .faq-q").forEach(function (button, index) {
 });
 </script>
 <script src="/assets/menu-reset.js"></script>
+
+<script src="/assets/motion.js"></script>
 </body>
 </html>
