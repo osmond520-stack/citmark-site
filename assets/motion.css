@@ -12,6 +12,9 @@
   --ease-in-out:cubic-bezier(.6,0,.2,1);
 }
 
+/* Preserve the homepage chart's dashed outer ring in the static state. */
+[data-radar] .mring.outer{stroke-dasharray:8 6}
+
 @media (prefers-reduced-motion: no-preference){
 
   /* 2.1 scroll reveal: up 12px + fade, 240ms, once. First-screen text
@@ -52,6 +55,10 @@
   .faq .q.open p{max-height:300px;opacity:1;
     transition:max-height var(--dur-base) var(--ease-out),opacity var(--dur-base) var(--ease-out)}
   .faq .q .pm{transition:transform var(--dur-base) var(--ease-out)}
+  /* Homepage disclosures keep their existing display toggle and aria state. */
+  .mjs .faq-item.open .faq-a{animation:mFaqAnswer var(--dur-base) var(--ease-out) both}
+  .mjs .faq-item .chev{transition:transform var(--dur-base) var(--ease-out)}
+  @keyframes mFaqAnswer{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
   /* 2.6 forms: focus ring to ink. Busy state is set by motion.js. */
   .field-cta:focus-within{border-color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
@@ -73,6 +80,33 @@
   .mjs .radar-svg .m-pulse{opacity:0;transform-box:fill-box;transform-origin:center}
   .mjs .radar-svg.play .m-pulse{animation:mPulse var(--dur-slow) var(--ease-out) forwards;animation-delay:var(--d,0ms)}
   @keyframes mPulse{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+
+  /* Homepage charts use pathLength=100 and keep their existing SVG marks. */
+  .mjs [data-radar] .mring:not(.outer){stroke-dasharray:100;stroke-dashoffset:100}
+  .mjs [data-radar].play .mring:not(.outer){animation:mDraw 300ms var(--ease-out) forwards}
+  .mjs [data-radar] :is(.mring.outer,.msec-w,.mhalo,.mhalo2){opacity:0}
+  .mjs [data-radar].play :is(.mring.outer,.msec-w){animation:mFade 300ms var(--ease-out) forwards}
+  .mjs [data-radar] :is(.mdot,.mfocal,.mcenter,.mdot2){
+    opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3)
+  }
+  .mjs [data-radar].play :is(.mdot,.mfocal,.mcenter,.mdot2){
+    animation:mPop 260ms var(--ease-out) var(--d,300ms) forwards
+  }
+  .mjs [data-radar] .mdot:nth-child(2 of .mdot){--d:340ms}
+  .mjs [data-radar] .mdot:nth-child(3 of .mdot){--d:380ms}
+  .mjs [data-radar] .mdot:nth-child(4 of .mdot){--d:420ms}
+  .mjs [data-radar] .mdot:nth-child(5 of .mdot){--d:460ms}
+  .mjs [data-radar] .mdot:nth-child(6 of .mdot){--d:500ms}
+  .mjs [data-radar] .mfocal{--d:600ms}
+  .mjs [data-radar].play :is(.mhalo,.mhalo2){
+    transform-box:fill-box;transform-origin:center;
+    animation:mRadarHalo var(--dur-slow) var(--ease-out) var(--d,600ms) both
+  }
+  @keyframes mRadarHalo{
+    0%{opacity:0;transform:scale(.7)}
+    50%{opacity:1;transform:scale(1.5)}
+    100%{opacity:1;transform:scale(1)}
+  }
 }
 
 /* ---- Radar data motion (leaderboard / open-questions) ----
