@@ -5,7 +5,7 @@
 <title>AI Visibility Monitoring: How to Choose a Tool That Measures Real AI Answers — CitMark</title>
 <meta name="description" content="AI visibility monitoring checks whether AI answer engines name, describe, and cite your brand when people ask category questions. How to compare tools on measured answers, traceable evidence, and transparent pricing." />
 <style>
-:root{--ink:#141519;--muted:#62666e;--line:#e5e7eb;--bg:#ffffff;--raise:#f9fafb;--accent:#ff5a1f;--accent-deep:#e04a10;--skin:#fff4ec}
+:root{--ink:#141311;--muted:#62666e;--line:#e5e7eb;--bg:#F4F1EA;--paper:#FBF9F4;--card:#fff;--raise:#f9fafb;--accent:#ff5a1f;--accent-deep:#e04a10;--skin:#fff4ec}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:var(--accent-deep)}nav{border-bottom:1px solid var(--line)}nav .in{max-width:1120px;margin:0 auto;padding:16px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .wordmark{font-weight:800;font-size:20px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
@@ -38,10 +38,57 @@ footer{border-top:1px solid var(--line);margin-top:64px}footer .in{max-width:112
 table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;padding:6px 0}td{border:0;padding:6px 14px}td:first-child{font-weight:800;font-size:16px}
 .fit{grid-template-columns:1fr}}
 </style><link rel="canonical" href="https://citmark.com/ai-visibility-monitoring/" />
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
-<body><nav><div class="in"><a class="wordmark" href="/">CitMark<span class="dot">.</span></a>
-<a class="n" href="/pricing/">Pricing</a><a class="n" href="/methodology/">Methodology</a><a class="n" href="/about/">About</a>
-<a class="n" href="/terms/">Terms</a><a class="n" href="/privacy/">Privacy</a><a class="n" href="/contact/">Contact</a></div></nav>
+<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<style id="marketing-shell">
+header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6}
+header.nav{padding-block:0;display:flex;align-items:center;justify-content:space-between;height:76px;white-space:nowrap;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4);border:0}
+header.nav .logo,footer.foot .logo{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
+header.nav .logo i,footer.foot .logo i{color:#E8541E;font-style:normal}
+header.nav .nav-links{display:flex;gap:36px;border:0;font-size:15px;font-weight:500}
+header.nav .nav-links a{color:var(--ink-2,var(--ink));padding:6px 0;text-decoration:none}
+header.nav .nav-r{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
+header.nav .nav-r>a:first-child{color:var(--ink);text-decoration:none}
+header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;background:#E8541E;color:#fff}
+header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cursor:pointer}
+.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
+.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
+.nav-menu[aria-expanded="true"] .mb2{opacity:0}
+.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
+nav.mmenu{display:none;position:sticky;top:76px;z-index:59;padding:8px 20px 14px;background:var(--bg);border-bottom:1px solid var(--line);font:600 16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+nav.mmenu a{display:block;padding:11px 2px;color:var(--ink);text-decoration:none;border:0;border-bottom:1px solid var(--line)}
+nav.mmenu a:last-child{border-bottom:0}
+footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;background:var(--bg)}
+.foot .foot-g{display:grid;grid-template-columns:1fr repeat(3,160px);gap:32px}
+.foot .tag{font-size:15px;color:var(--ink-2,var(--ink));margin:12px 0 0;max-width:320px}
+.foot h5{font:500 11.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink-3,#6F685C);margin:0 0 14px}
+.foot ul{margin:0;padding:0}
+.foot li{list-style:none;font-size:15px;margin-bottom:10px}
+.foot a{color:var(--ink);text-decoration:none}
+.foot .foot-b{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3,#6F685C)}
+@media (max-width:1024px){header.wrap.nav,footer.wrap.foot{padding-inline:40px}header.nav .nav-links{gap:20px}header.nav .nav-r{gap:12px}}
+@media (max-width:900px){
+  header.nav .nav-links{display:none}
+  header.nav .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
+  nav.mmenu.open{display:block}
+  .foot .foot-g{grid-template-columns:1fr 1fr;gap:28px}
+  .foot .foot-g>:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  header.wrap.nav,footer.wrap.foot{padding-inline:20px}
+  header.nav{height:64px}
+  nav.mmenu{top:64px}
+  header.nav .logo{font-size:22px}
+  header.nav .nav-r{font-size:14px}
+  header.nav .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
+  .foot .foot-b{flex-direction:column;gap:8px}
+}
+@media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+<nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <main><div class="wrap">
 <section class="hero" style="padding-top:48px"><p class="eyebrow">AI VISIBILITY MONITORING</p>
 <h1>AI Visibility Monitoring: How to Choose a Tool That Measures Real AI Answers</h1>
@@ -73,7 +120,27 @@ table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var
 <p>The lowest-risk way to evaluate AI visibility monitoring is to run one real check before debating dashboards. CitMark offers a free public snapshot at citmark.com/free-snapshot: 3 questions across ChatGPT, Perplexity and Gemini, showing how your brand appears in AI answers. A free CitMark account also includes a teaser of 1 question × 5 engines × 3 rounds. Run one, inspect the prompt-level results, and then decide whether ongoing monitoring is worth a paid plan for your team.</p>
 <p><a href="/free-snapshot/">Run the free snapshot →</a></p></section>
 </div></main>
-<footer><div class="in"><p><a class="wordmark" href="/">CitMark<span class="dot">.</span></a></p>
-<p><a href="/pricing/">Pricing</a> · <a href="/methodology/">Methodology</a> · <a href="/about/">About</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>
-<p>Questions: support@citmark.com · Security issues: security@citmark.com</p></div></footer></body>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/pricing/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><script>
+(function () {
+  const toggle = document.getElementById("navToggle");
+  const menu = document.getElementById("mobileMenu");
+  function setOpen(open) {
+    menu.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  toggle.addEventListener("click", () => setOpen(!menu.classList.contains("open")));
+  document.addEventListener("click", event => {
+    if (event.target.closest("nav.mmenu a") || !event.target.closest("header.nav, nav.mmenu")) setOpen(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.classList.contains("open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+})();
+</script>
+<script src="/assets/menu-reset.js"></script>
+</body>
 </html>
