@@ -228,7 +228,7 @@ body{background:var(--bg);color:var(--ink)}
 .report-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:14.5px}
 </style>
 <style id="tools-css">
-/* [tools demo] hub composition on the canon frame; boundary splits: lower section keeps the top */
+/* Public tools hub: the lower section keeps the divider */
 .tsec{padding-top:104px;padding-bottom:24px}
 .tsec.first{padding-top:64px}
 .tsec.last{padding-bottom:96px}
@@ -320,14 +320,6 @@ body{background:var(--bg);color:var(--ink)}
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mobileMenu.classList.contains("open")) { setMenu(false); navToggle.focus(); } });
   document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest("header.nav")) setMenu(false); });
 
-  document.querySelectorAll(".faq-item").forEach(function (item) {
-    var q = item.querySelector(".faq-q");
-    q.addEventListener("click", function () {
-      var open = item.classList.toggle("open");
-      q.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-  });
-
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
@@ -337,25 +329,6 @@ body{background:var(--bg);color:var(--ink)}
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* Final-CTA form: same shape as the homepage hero form. Validates the
-     email, then hands off to the real signup page to finish registering. */
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  document.querySelectorAll("form.waitlist").forEach(function (form) {
-    var input = form.querySelector('input[type="email"]');
-    var msg = form.parentElement.querySelector(".form-msg");
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var email = (input.value || "").trim();
-      msg.className = "form-msg"; msg.textContent = "";
-      if (!EMAIL_RE.test(email)) {
-        input.setAttribute("aria-invalid", "true");
-        msg.textContent = "That email doesn't look complete — check it and try again.";
-        msg.classList.add("show", "err"); input.focus(); return;
-      }
-      input.removeAttribute("aria-invalid");
-      window.location.href = "/signup/";
-    });
-  });
 })();
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script>
