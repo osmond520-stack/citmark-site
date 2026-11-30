@@ -122,8 +122,61 @@
 @media (max-width:360px){.rung{grid-template-columns:1fr}}
 .rnote{font-size:14px;font-weight:650;color:var(--ink);margin:12px 0 2px}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/" class="">Product</a><a href="/#report" class="">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/" class="">About</a><a href="#faq" class="">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M0 1h16M0 6h16M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
-<nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#report">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
+<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style id="pricing-faq-controls">
+#faq .faq .q{display:block}
+#faq .faq-q{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s5);text-align:left;padding:0;background:none;border:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+#faq .faq-q:focus-visible{outline:2px solid var(--or-ink);outline-offset:4px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does the $29 deep diagnosis include?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the diagnosis voucher work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99) or Growth 90 days ($249), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I upgrade or downgrade later?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Please contact our support team and we’ll sort it out with you."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I cancel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is refundable before delivery. Full terms are in our Terms. Your data is handled per our Privacy Policy."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you charge per seat or per check?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. One plan covers your brand — you don’t pay per seat. Checks draw from your plan’s monthly runs, and a diagnosis is a single one-off purchase."
+      }
+    }
+  ]
+}
+</script>
+</head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/" class="">Product</a><a href="/results/" class="">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/" class="">About</a><a href="#faq" class="">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M0 1h16M0 6h16M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+<nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <section class="wrap hero sub pb0">
  <div class="copy">
   <span class="label">— Pricing</span>
@@ -182,15 +235,15 @@
 <section class="sec pb0" id="faq"><div class="wrap faq-grid" data-rv>
  <div><span class="label">— FAQ</span><h2 class="h2" style="margin-top:16px">Straight answers.</h2></div>
  <div class="faq">
-  <div class="q open"><div><h4>What does the $29 deep diagnosis include?</h4><p>15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days.</p></div><span class="pm">–</span></div>
-  <div class="q"><div><h4>How does the diagnosis voucher work?</h4><p>Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99) or Growth 90 days ($249), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over.</p></div><span class="pm">+</span></div>
-  <div class="q"><div><h4>Can I upgrade or downgrade later?</h4><p>Yes. Please contact our support team and we’ll sort it out with you.</p></div><span class="pm">+</span></div>
-  <div class="q"><div><h4>What if I cancel?</h4><p>You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is refundable before delivery. Full terms are in our <a href="/terms/">Terms</a>. Your data is handled per our Privacy Policy.</p></div><span class="pm">+</span></div>
-  <div class="q"><div><h4>Do you charge per seat or per check?</h4><p>No. One plan covers your brand — you don’t pay per seat. Checks draw from your plan’s monthly runs, and a diagnosis is a single one-off purchase.</p></div><span class="pm">+</span></div>
+  <div class="q open"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-1" aria-expanded="true">What does the $29 deep diagnosis include?<span class="pm" aria-hidden="true">–</span></button></h4><p id="pricing-faq-answer-1">15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days.</p></div>
+  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-2" aria-expanded="false">How does the diagnosis voucher work?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-2">Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99) or Growth 90 days ($249), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over.</p></div>
+  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-3" aria-expanded="false">Can I upgrade or downgrade later?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-3">Yes. Please contact our support team and we’ll sort it out with you.</p></div>
+  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-4" aria-expanded="false">What if I cancel?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-4">You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is refundable before delivery. Full terms are in our <a href="/terms/">Terms</a>. Your data is handled per our Privacy Policy.</p></div>
+  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-5" aria-expanded="false">Do you charge per seat or per check?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-5">No. One plan covers your brand — you don’t pay per seat. Checks draw from your plan’s monthly runs, and a diagnosis is a single one-off purchase.</p></div>
  </div>
 </div></section>
 <section class="final" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="5" fill="#FF7A45" fill-opacity=".0"/></svg><div class="wrap in"><span class="label">— Close the gap</span><h2>Start free — one question, five engines, three rounds. <span class="serif">Upgrade</span> when it earns it.</h2><form class="field-cta" data-lead novalidate><input type="email" name="email" placeholder="you@yoursite.com" aria-label="Your site email" autocomplete="email"><button class="btn" type="submit">Create your free account →</button></form><div class="fine">Free teaser included · no card required</div></div></section>
-<footer class="wrap foot"><div class="foot-g"><div><div class="logo">CitMark<i>.</i></div><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/pricing/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><script>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><script>
 (function () {
   document.querySelectorAll("form[data-lead]").forEach(function (f) {
     f.addEventListener("submit", function (e) {
@@ -207,10 +260,11 @@
     var open = menu.classList.toggle("open");
     burger.setAttribute("aria-expanded", open ? "true" : "false");
   });
-  document.querySelectorAll(".faq .q").forEach(function (q) {
-    q.addEventListener("click", function () {
-      var open = q.classList.toggle("open");
-      var pm = q.querySelector(".pm");
+  document.querySelectorAll("#faq .faq-q").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var open = button.closest(".q").classList.toggle("open");
+      button.setAttribute("aria-expanded", String(open));
+      var pm = button.querySelector(".pm");
       if (pm) pm.textContent = open ? "\u2013" : "+";
     });
   });

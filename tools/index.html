@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free tools — CitMark</title>
 <meta name="description" content="Run the free AI-visibility snapshot right here, browse CitMark's live tools, and read the public scan data: leaderboard, open questions and brand pages.">
-<link rel="canonical" href="https://citmark.com/free-snapshot/">
+<link rel="canonical" href="https://citmark.com/tools/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://citmark.com/tools/">
+<meta property="og:title" content="Free tools — CitMark">
+<meta property="og:description" content="Run the free AI-visibility snapshot right here, browse CitMark's live tools, and read the public scan data: leaderboard, open questions and brand pages.">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free tools — CitMark">
+<meta name="twitter:description" content="Run the free AI-visibility snapshot right here, browse CitMark's live tools, and read the public scan data: leaderboard, open questions and brand pages.">
+<meta name="twitter:image" content="https://citmark.com/og.jpg">
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <link rel="stylesheet" href="/assets/citmark.css">
 <style id="shell-v2">
@@ -173,7 +184,7 @@ body{background:var(--bg);color:var(--ink)}
 .snap-form h3{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
 .snap-form .sub{color:var(--ink-2);font-size:15px;margin-bottom:24px}
 .f-field{margin-bottom:18px}
-.f-field label{display:block;font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.f-field label{display:block;font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
 .f-field input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:16px;background:var(--paper);color:var(--ink)}
 .f-field input:focus{outline:none;border-color:var(--ink)}
 .f-hint{font-size:13px;color:var(--ink-3);margin-top:6px}
@@ -245,15 +256,19 @@ body{background:var(--bg);color:var(--ink)}
 .datarow{flex-direction:column;gap:8px}
 }
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
+<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style><style id="tools-directory">
+.tool-directory .sec-head{margin-bottom:28px}
+.tool-directory .toolcard{border-radius:var(--r-card)}
+#snapForm{scroll-margin-top:calc(var(--nav-h) + 16px)}
+</style></head>
 <body>
-<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
-<nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
+<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+<nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/results/">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <section class="wrap tsec first">
 <div class="run-wrap">
 <p class="label">— Free tools</p>
 <h1 style="margin-top:18px">Tools that show how AI <span class="serif">answers</span> treat your brand.</h1>
-<p class="lead" style="margin-top:24px;max-width:560px">Run the free public snapshot right here — the same check as on its own page: 3 questions × 3 engines, no account. The free teaser inside a CitMark account (1 question × 5 engines × 3 rounds) is a separate format. Every other tool gets its own page as it ships; the public scan data sits at the foot of this one.</p>
+<p class="lead" style="margin-top:24px;max-width:560px">Run the free public snapshot here — 3 buyer questions across ChatGPT, Perplexity and Gemini, no account needed. This is a 3 questions × 3 engines scan, separate from the free teaser inside a CitMark account (1 question × 5 engines × 3 rounds). Below you’ll find the live public tools and results from our public scan of cross-border consumer brands.</p>
 <div class="run-card">
 <!-- canonical face of this form is /free-snapshot/; this embed is a same-pipeline mirror -->
 <form class="snap-form" id="snapForm" novalidate>
@@ -263,7 +278,7 @@ body{background:var(--bg);color:var(--ink)}
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — you can still submit the form without it.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="btn" id="submitBtn" type="submit">Get my free snapshot</button>
       <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free check fair.</p>
@@ -277,12 +292,10 @@ body{background:var(--bg);color:var(--ink)}
 </div>
 </div>
 </section>
-<section class="wrap tsec">
-<div class="run-wrap">
+<section class="wrap tsec tool-directory">
 <div class="sec-head"><div><p class="label">— Directory</p><h2 style="margin-top:14px">All tools</h2></div><p>One card per live tool. If it is listed here, it runs today — nothing announced, nothing greyed out.</p></div>
 <div class="toolgrid">
-<div class="toolcard"><h3>Free public snapshot</h3><p>A public scan: see whether ChatGPT, Perplexity and Gemini name your brand — 3 buyer questions × 3 engines, scored and emailed to you. No account needed; not the in-account teaser (1 question × 5 engines × 3 rounds).</p><a class="go" href="/free-snapshot/">Run the free public snapshot →</a></div>
-</div>
+<div class="toolcard"><h3>Free public snapshot</h3><p>A public scan: see whether ChatGPT, Perplexity and Gemini name your brand — 3 buyer questions × 3 engines, scored and emailed to you. No account needed; not the in-account teaser (1 question × 5 engines × 3 rounds).</p><a class="go" href="#snapForm">Run it on this page →</a></div>
 </div>
 </section>
 <section class="wrap tsec last">
@@ -291,7 +304,7 @@ body{background:var(--bg);color:var(--ink)}
 <div class="datarow"><div><h3>Open questions</h3><p>Buyer questions where no tracked brand is named yet — the open seats in AI answers.</p></div><a class="go" href="/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">See open questions →</a></div>
 <div class="datarow"><div><h3>Brand pages</h3><p>One page per tracked brand with its mentions and citations — for example, Anker.</p></div><a class="go" href="/ai-visibility-leaderboard/cross-border-consumer-brands/anker/">Open a brand page →</a></div>
 </section>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><a href="mailto:support@citmark.com">support@citmark.com</a></span></div>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/pricing/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div>
 </footer>
 <script>
 (function () {
@@ -356,10 +369,7 @@ body{background:var(--bg);color:var(--ink)}
    Backend endpoint (single switch point): POST /snapshots/free on the
    Cloud Run API (absolute URL below; the page is on citmark.com, the API
    is cross-origin, so the backend allows CORS for citmark.com).
-   Current enforcement posture: the backend flag CITMARK_TURNSTILE_ENFORCED
-   is still OFF, so this page never blocks a submission on the widget —
-   the token is attached when the check succeeds and the form submits
-   either way. Gating arrives only with the later enforced flip.
+   The form requires a verification token before sending a request.
    Abuse guard also lives on the backend: P-013 limits (email 24h×1,
    IP 24h×3, successes counted, over limit 429).
    ===================================================================== */
@@ -401,7 +411,7 @@ function onTurnstileExpired() {
 
 function onTurnstileError() {
   setToken("");
-  document.getElementById("tsFailed").textContent = "Verification hit an error. You can still submit the form — please try again in a moment if it does not recover.";
+  document.getElementById("tsFailed").textContent = "Verification hit an error. Please try again and complete the check before submitting.";
   document.getElementById("tsFailed").classList.add("show");
 }
 
@@ -649,7 +659,7 @@ function landingFailed() {
 }
 function landingPool(body) {
   var html = "Today's free runs are used up \u2014 new runs open tomorrow.";
-  if (body && body.exit === "plans") { html += " <a href=\"/pricing\">See plans</a>."; }
+  if (body && body.exit === "plans") { html += " <a href=\"/pricing/\">See plans</a>."; }
   landingShow("stateErr", html);
 }
 /* Run-phase waiting face (snapshot contract v1, 2026-11-07): resume/status

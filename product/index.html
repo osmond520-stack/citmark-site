@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
-    <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="CitMark measures how AI engines answer about your brand, diagnoses what\'s keeping you out, and drafts the corrections — from your confirmed facts, straight into your approval inbox." />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="CitMark measures how AI engines answer about your brand, diagnoses what's keeping you out, and drafts the corrections — from your confirmed facts, straight into your approval inbox." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Measure. Diagnose. Draft. — CitMark" />
-    <meta property="og:description" content="Check your site's llms.txt for free in seconds, then get a report on what ChatGPT, Perplexity and Gemini say about you." />
+    <meta property="og:description" content="Measure how ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode answer questions about your brand, diagnose visibility gaps, and draft corrections." />
     <meta property="og:image" content="https://citmark.com/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Does AI recommend your business? — CitMark" />
-    <meta name="twitter:description" content="Check your site's llms.txt for free in seconds, then get a report on what ChatGPT, Perplexity and Gemini say about you." />
+    <meta name="twitter:title" content="Measure. Diagnose. Draft. — CitMark" />
+    <meta name="twitter:description" content="Measure how ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode answer questions about your brand, diagnose visibility gaps, and draft corrections." />
     <link rel="icon" href="data:," />
     <title>Measure. Diagnose. Draft. — CitMark</title>
     <style>
@@ -26,8 +26,8 @@
       
       
       :root {
-        color-scheme: light dark;
-        --bg: #f4f4f1;
+        color-scheme: light;
+        --bg: #F4F1EA;
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
         --ink: #141519;
@@ -46,28 +46,6 @@
         --bad-soft: #fbe9e7;
         --shadow: 0 1px 2px rgba(20, 21, 25, .05), 0 12px 32px -12px rgba(20, 21, 25, .18);
         --radius: 14px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0e1011;
-          --bg-raise: #171a1c;
-          --bg-sink: #101314;
-          --ink: #f1efe8;
-          --ink-2: #cfd2cd;
-          --muted: #9aa09b;
-          --line: #272c2e;
-          --line-strong: #3a4144;
-          --accent: #ff6a33;
-          --accent-deep: #ff8050;
-          --accent-soft: #2c1a12;
-          --good: #4cc084;
-          --good-soft: #14251c;
-          --warn: #e0aa3e;
-          --warn-soft: #2a2110;
-          --bad: #f0766d;
-          --bad-soft: #2b1614;
-          --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -16px rgba(0, 0, 0, .6);
-        }
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -1149,33 +1127,111 @@ tr.sr-dots{display:none}
 .sess-slot{width:65px;margin-left:auto}
 }
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
+<style id="product-marketing-nav">
+header.nav{--nav-accent:#E8541E;width:100%;max-width:1440px;padding:0 120px;height:76px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;position:sticky;top:0;z-index:60;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+header.nav .logo{font-weight:800;font-size:24px;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
+header.nav .logo i{color:var(--nav-accent);font-style:normal}
+.nav-links{display:flex;gap:36px;font-size:15px;font-weight:500}
+.nav-links a{position:relative;padding:6px 0;color:var(--ink-2);text-decoration:none}
+.nav-links a[aria-current="page"]{color:var(--ink);font-weight:650}
+.nav-links a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--nav-accent)}
+.nav-r{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:600}
+.nav-r>a:first-child{color:var(--ink);text-decoration:none}
+.nav-r .btn{min-height:44px;padding:0 22px;border:0;border-radius:999px;font-size:15px;font-weight:700;background:var(--nav-accent);color:#fff}
+.nav-r .btn:hover{background:var(--accent-deep)}
+.nav-menu{display:none;background:none;border:none;cursor:pointer;color:var(--ink);padding:0}
+.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
+.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
+.nav-menu[aria-expanded="true"] .mb2{opacity:0}
+.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
+.mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:76px;z-index:59}
+.mmenu a{display:block;padding:11px 2px;font-weight:600;font-size:16px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.mmenu a:last-child{border-bottom:none}
+.mmenu a[aria-current="page"]{color:var(--accent-deep)}
+@media (max-width:1024px){
+  header.nav{padding:0 40px}
+  .nav-links{gap:20px}
+  .nav-r{gap:12px}
+}
+@media (max-width:900px){
+  .nav-links{display:none}
+  .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
+  .mmenu.open{display:block}
+}
+@media (max-width:600px){
+  header.nav{height:64px;padding:0 20px}
+  .mmenu{top:64px}
+  header.nav .logo{font-size:22px}
+  .nav-r{font-size:14px}
+  .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
+}
+@media (max-width:360px){.nav-r>a:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
+</style>
+<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style id="product-design-system">
+:root{
+  --ink:#141311;--ink-2:#4B463C;--ink-3:#6F685C;--muted:var(--ink-3);--mute:#9A9385;
+  --or:#E8541E;--or-ink:#C2410C;--accent:var(--or);--accent-deep:var(--or-ink);
+  --line:#E2DBCD;--line-strong:var(--line);--paper:#FBF9F4;--card:#fff;
+  --r-pill:999px;--r-card:4px;--t-h4:22px;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;--mono:var(--f-mono);
+}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;color:var(--ink)}
+.wrap{max-width:1440px;margin:0 auto;padding-inline:120px}
+main .p-hero h1{font-size:64px;line-height:1.02;letter-spacing:-.045em;font-weight:800}
+main h2{font-size:52px;line-height:1.04;letter-spacing:-.042em;font-weight:800}
+main .p-sub{font-size:19px;line-height:1.6;color:var(--ink-2)}
+main .p-sub + .p-sub{margin-top:16px}
+main .step h3, main .tier h3{font-size:var(--t-h4);font-weight:700}
+main .step p,main .step ul,main .tier p{font-size:16px;line-height:1.6;color:var(--ink-2)}
+main .sec-kicker,main .loop-eyebrow{font:500 12px/1.6 var(--mono);letter-spacing:.14em;color:var(--or-ink)}
+main .loop-band,main .loop-note,main .mono{font-family:var(--mono)}
+main .verb,main .tag,main .modtable th,main .chain-node b.lab{font-family:var(--mono);font-weight:500;color:var(--or-ink)}
+main .btn{min-height:44px;padding:0 22px;border:0;border-radius:var(--r-pill);background:var(--or);color:#fff;font-size:15px;font-weight:700}
+main .btn:hover{background:var(--or-ink)}
+main a:not(.btn){color:var(--or-ink);font-weight:650;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+main :is(.tier,.modtable,.sample-table){background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+main .sample-table .own{background:var(--paper)}
+#join.final{--dark-2:#1C1A17;--on-dark:#F4F1EA;border-radius:0;padding:64px 0;background:#12110F;text-align:center}
+#join .p-sub,#join .form-note,#join .form-note a{color:var(--on-dark)}
+#join .p-sub,#join .form-note,#join .form-msg{margin-inline:auto}
+#join .form-note{margin-top:12px}
+#join .form-msg.err{color:#FF7A45}
+@media (max-width:1024px){.wrap{padding-inline:40px}}
+@media (max-width:1023px){main .p-hero{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .wrap{padding-inline:20px}
+  main .p-hero h1{font-size:42px}
+  main h2{font-size:34px}
+  main .sample-table{table-layout:fixed;overflow-wrap:anywhere}
+  main .modtable th{width:100px;white-space:normal}
+  main .modtable td{overflow-wrap:anywhere}
+}
+</style></head>
 <body class="session-ready">
-<header class="topbar">
-      <div class="wrap topbar-in">
-        <a class="wordmark" href="/">CitMark<span class="dot">.</span></a>
-        <nav class="topnav" aria-label="Site">
-          <a href="/product/" aria-current="page">Product</a>
-          <a href="/#report">Sample report</a>
-          <a href="/pricing/">Pricing</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <span class="sess-slot"><a class="btn small ghost topbar-auth" href="/?auth=login">Log in</a></span>
-        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
-          <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
-      </div>
-      <div class="mobile-menu" id="mobileMenu">
-        <nav aria-label="Site">
-          <a href="/product/" aria-current="page">Product</a>
-          <a href="/#report">Sample report</a>
-          <a href="/pricing/">Pricing</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-      </div>
-    </header>
+<header class="wrap nav">
+  <a class="logo" href="/">CitMark<i>.</i></a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/product/" aria-current="page">Product</a>
+    <a href="/#report">Sample report</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="/methodology/">Methodology</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-r">
+    <a href="/?auth=login">Log in</a>
+    <a class="btn" href="/signup/">Get started</a>
+    <button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button>
+  </div>
+</header>
+<nav class="mmenu" id="mobileMenu" aria-label="Site">
+  <a href="/product/" aria-current="page">Product</a>
+  <a href="/#report">Sample report</a>
+  <a href="/pricing/">Pricing</a>
+  <a href="/methodology/">Methodology</a>
+  <a href="#faq">FAQ</a>
+  <a href="/?auth=login">Log in</a>
+</nav>
 <main id="top">
 <section style="padding-top:44px">
   <div class="wrap p-hero">
@@ -1183,10 +1239,11 @@ tr.sr-dots{display:none}
       <p class="sec-kicker">PRODUCT</p>
       <h1>Measure. Diagnose. Draft.</h1>
       <p class="p-sub">CitMark measures how AI engines answer about your brand, diagnoses what's keeping you out, and drafts the corrections — from your confirmed facts, straight into your approval inbox.</p>
+<p class="p-sub">Every plan measures ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode.</p>
 <p class="loop-band">Measure &#8594; Diagnose &#8594; Draft &#8594; re-measures</p>
       <div class="p-cta-row">
         <a class="btn" href="/signup/">Create your free account</a>
-        <a href="/#report">See the sample report</a>
+        <a href="/results/">See a sample report</a>
       </div>
     </div>
     <aside class="loop-col">
@@ -1243,7 +1300,7 @@ tr.sr-dots{display:none}
 <section>
   <div class="wrap">
     <div class="sec-head reveal"><p class="sec-kicker">SAMPLE</p><h2>A real run, low scores included</h2></div>
-    <p class="desc reveal" style="margin-bottom:14px">Sample run · Nov 13, 2026 · Good Molecules · 3 engines · 9 answers — the same run as the homepage sample.</p>
+    <p class="desc reveal" style="margin-bottom:14px">Sample run · Nov 13, 2026 · Good Molecules · 3 engines · 9 answers.</p>
     <div class="tscroll reveal"><table class="sample-table">
       <tr><th>Brand</th><th>ChatGPT</th><th>Perplexity</th><th>Gemini</th><th>Score</th></tr>
       <tr><td>The Ordinary</td><td>3/3</td><td>3/3</td><td>2/3</td><td>88.9</td></tr>
@@ -1252,7 +1309,7 @@ tr.sr-dots{display:none}
       <tr class="own"><td>Good Molecules</td><td>1/3</td><td>0/3</td><td>1/3</td><td>22.2</td></tr>
     </table></div>
     <p class="desc" style="margin-top:10px">Good Molecules scored 22.2 with a 95% Wilson band of 6.3–54.7 — wide because the run is small. The band is the uncertainty, made visible.</p>
-    <p style="margin-top:14px"><a href="/#report">See the full sample</a> — every brand the engines named, in full.</p>
+    <p style="margin-top:14px"><a href="/results/">See a sample report</a>.</p>
   </div>
 </section>
 
@@ -1273,7 +1330,7 @@ tr.sr-dots{display:none}
       <div class="tier"><h3>Deep diagnosis</h3><p>The loop, in one deep check — $29, one-off.</p></div>
       <div class="tier"><h3>Monitoring</h3><p>The loop, run on demand across your market — $49/mo, 3,000 runs a month.</p></div>
       <div class="tier"><h3>Growth</h3><p>The loop, with 6,000 runs a month — $99/mo, or $249 for Growth · 90 days.</p></div>
-      <div class="tier"><h3>Team</h3><p>The loop, across 3–5 brands in one shared pool — $299 / month, by reservation.</p></div>
+      <div class="tier"><h3>Team</h3><p>The loop, across 3–5 brands with a shared pool of 15,000 runs — $299 / month, by reservation.</p></div>
     </div>
     <p class="tiers-note">Every check is started manually today. Automatic re-checks — weekly on Monitoring, daily on Growth — are coming soon and are not live yet.</p>
     <p style="margin-top:18px"><a class="btn" href="/pricing/">See pricing</a></p>
@@ -1292,12 +1349,12 @@ tr.sr-dots{display:none}
   </div>
 </section>
 
-<section id="join">
+<section id="join" class="final">
   <div class="wrap">
-    <div class="join-card reveal">
+    <div class="join-content reveal">
       <h2>Run the loop on your brand</h2>
       <p class="p-sub">Measure. Diagnose. Draft. — starting with a free account.</p>
-      <form class="waitlist" data-source="product" novalidate>
+      <form class="waitlist field-cta" data-source="product" novalidate>
         <label class="mono" style="position:absolute;left:-9999px" for="email-product">Work email</label>
         <input id="email-product" type="email" name="email" placeholder="you@yoursite.com" autocomplete="email" required />
         <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -1312,7 +1369,7 @@ tr.sr-dots{display:none}
 <style id="product-foot">
 .foot{padding-top:64px;padding-bottom:40px;border-top:2px solid var(--ink)}
 .foot-g{display:grid;grid-template-columns:1fr 160px 160px 160px;gap:32px}
-.foot .logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;letter-spacing:-.035em;color:var(--ink)}
+.foot .logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
 .foot .logo i{color:var(--accent);font-style:normal}
 .foot .tag{display:block;white-space:normal;font-family:inherit;font-size:15px;font-weight:400;letter-spacing:normal;color:var(--ink-2);margin-top:12px;max-width:320px;padding:0;background:none;border:none;border-radius:0}
 .foot ul{margin:0;padding:0}
@@ -1323,7 +1380,7 @@ tr.sr-dots{display:none}
 .foot-b a{color:var(--muted)}
 @media (max-width:600px){.foot-g{grid-template-columns:1fr 1fr;gap:28px}.foot-g>:first-child{grid-column:1/-1}.foot-b{flex-direction:column;gap:8px}}
 </style>
-<footer class="wrap foot"><div class="foot-g"><div><div class="logo">CitMark<i>.</i></div><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div><p class="fineprint"><span>The sample report on this page is a real CitMark run from Nov 13, 2026, shown to illustrate the product.</span></p></footer>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div><p class="fineprint"><span>The sample report on this page is a real CitMark run from Nov 13, 2026, shown to illustrate the product.</span></p></footer>
 <script>
 (function () {
   var navToggle = document.getElementById("navToggle");
@@ -1336,7 +1393,7 @@ tr.sr-dots{display:none}
   navToggle.addEventListener("click", function () { setMenu(!mobileMenu.classList.contains("open")); });
   mobileMenu.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { setMenu(false); }); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mobileMenu.classList.contains("open")) { setMenu(false); navToggle.focus(); } });
-  document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest(".topbar")) setMenu(false); });
+  document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest("header.nav, .mmenu")) setMenu(false); });
 
   document.querySelectorAll(".faq-item").forEach(function (item) {
     var q = item.querySelector(".faq-q");
@@ -1371,7 +1428,7 @@ tr.sr-dots{display:none}
         msg.classList.add("show", "err"); input.focus(); return;
       }
       input.removeAttribute("aria-invalid");
-      window.location.href = "/signup/";
+      window.location.href = "/signup/?email=" + encodeURIComponent(email);
     });
   });
 })();

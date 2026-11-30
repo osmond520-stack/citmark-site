@@ -624,8 +624,8 @@ section#faq h2{font-size:52px;line-height:1.04;letter-spacing:-.042em;font-weigh
 section#faq .faq-q .chev{font-family:var(--f-mono)}
 @media (max-width:600px){section#faq h2{font-size:34px}}
 @media (max-width:600px){section#faq{padding-top:52px;padding-bottom:20px}}
-#report{padding:104px 0 24px}
-@media (max-width:720px){#report{padding:52px 0 20px}}
+#llms{padding:104px 0 24px}
+@media (max-width:720px){#llms{padding:52px 0 20px}}
 .inline-sec{padding:0 0 24px}
 @media (max-width:720px){.inline-sec{padding:0 0 20px}}
 #sample-report .vs .of{transform:translateY(-29px)}
@@ -636,7 +636,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 @media (min-width:1024px) and (max-width:1400px){.rows .row:nth-child(2)>.n{transform:translateY(-1px)}}
 @media (min-width:1024px) and (max-width:1400px){.rows .row:nth-child(2)>div{transform:translateY(2px)}.rows .row:nth-child(3)>div{transform:translateY(15px)}.rows .row:nth-child(4)>div{transform:translateY(3px)}}
 @media (min-width:1024px) and (max-width:1400px){.rows .row:nth-child(4)>.n{transform:translateY(-1.8px)}}
-#report .sec-head{display:block}
+#llms .sec-head{display:block}
 #faq .sec-head{display:block}
 @media (min-width:901px) and (max-width:1152px){.howsec .split{display:block}.howsec .split .ticket{max-width:560px;margin:48px auto 0}}
 @media (max-width:900px){.nav-links{display:none}.nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}}
@@ -908,7 +908,64 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   .hero .fine{margin-top:8px}
   .hero .radar{max-width:420px;margin-top:10px}
 }
-</style><link rel="stylesheet" href="/assets/buttons-fix.css"></head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+</style><link rel="stylesheet" href="/assets/buttons-fix.css"><style>#faq .faq-support{border-radius:var(--r-card)}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do the checks actually work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We put your approved list of buyer questions — the things customers ask before buying — to ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. We record whether your brand is mentioned, whether your pages are cited as sources, and how competitors did on the same questions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which AI engines are covered?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Five engines, every tier. Every plan measures ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. Growth and above also add a DeepSeek comparison. Every check asks the same questions across your plan's engines and shows the answers in one place."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to install anything or share analytics access?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. No code snippet, no plugin, no Google Analytics or Search Console access. You give us your domain and your competitors; we observe the public answers the engines give to those questions. Works with any platform — Shopify, Wix, WordPress or custom: if you can type your domain, you're set."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is this different from Profound or AthenaHQ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They're built — and priced — for enterprise brand teams. CitMark is built for the long tail they don't serve: small sites, bloggers, indie makers and local businesses, from $49/mo, with fixes written in plain English instead of dashboards built for analysts. Free tools like Yoast's or Firecrawl's generators create an llms.txt once; they don't measure anything over time."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "I already have an SEO tool. Why do I need this?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SEO tools optimise for Google rankings — but AI answers don't show rankings, they cite sources. You can rank #1 and still never be mentioned when a buyer asks ChatGPT. CitMark measures the thing SEO tools can't see: whether AI actually names and cites you. Same for Google Search Console: it shows how Google sees your site; CitMark shows how AI engines see it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I get a refund?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can cancel anytime. A new subscription is fully refundable within 48 hours of first activation if your usage is below 150 runs (Monitoring), 300 (Growth), 300 (Growth · 90 days) or 750 (Team) — just email us. The $29 deep diagnosis is fully refundable before delivery, and within 7 days after delivery if there is an objective error such as a mis-identified brand; a lower-than-expected mention rate on its own isn't a refund reason. See our Terms for the full policy."
+      }
+    }
+  ]
+}
+</script>
+</head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="#report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <section class="wrap hero">
  <div class="copy">
@@ -979,7 +1036,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   <div class="row reveal"><span class="n">04</span><div><div class="t">On demand, priced for small sites.</div><div class="d">Run a snapshot whenever you need one. No demo call.</div></div><span class="x"><s>Sales-led contracts</s></span></div>
  </div>
 </div></section>
-<section class="band-dark" id="sample-report"><div class="wrap">
+<section class="band-dark" id="sample-report"><div id="report"></div><div class="wrap">
  <div class="report-top reveal"><div>
   <span class="label">— Sample report</span>
   <h2 class="h2" style="margin-top:18px">Roborock was named in <span class="serif">7 of 9</span> answers. Dreame, in 6.</h2>
@@ -1087,37 +1144,37 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
           </div>
           <div class="faq reveal">
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">How do the checks actually work?<span class="chev">+</span></button>
-              <div class="faq-a"><p>We put your approved list of buyer questions — the things customers ask before buying — to ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. We record whether your brand is mentioned, whether your pages are cited as sources, and how competitors did on the same questions.</p></div>
+              <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-1">How do the checks actually work?<span class="chev" aria-hidden="true">+</span></button>
+              <div class="faq-a" id="home-faq-answer-1"><p>We put your approved list of buyer questions — the things customers ask before buying — to ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. We record whether your brand is mentioned, whether your pages are cited as sources, and how competitors did on the same questions.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">Which AI engines are covered?<span class="chev">+</span></button>
-              <div class="faq-a"><p>Five engines, every tier. Every plan measures ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. Growth and above also add a DeepSeek comparison. Every check asks the same questions across your plan's engines and shows the answers in one place.</p></div>
+              <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-2">Which AI engines are covered?<span class="chev" aria-hidden="true">+</span></button>
+              <div class="faq-a" id="home-faq-answer-2"><p>Five engines, every tier. Every plan measures ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. Growth and above also add a DeepSeek comparison. Every check asks the same questions across your plan's engines and shows the answers in one place.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">Do I need to install anything or share analytics access?<span class="chev">+</span></button>
-              <div class="faq-a"><p>No. No code snippet, no plugin, no Google Analytics or Search Console access.</p>
+              <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-3">Do I need to install anything or share analytics access?<span class="chev" aria-hidden="true">+</span></button>
+              <div class="faq-a" id="home-faq-answer-3"><p>No. No code snippet, no plugin, no Google Analytics or Search Console access.</p>
 <p>You give us your domain and your competitors; we observe the public answers the engines give to those questions. Works with any platform — Shopify, Wix, WordPress or custom: if you can type your domain, you're set.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">How is this different from Profound or AthenaHQ?<span class="chev">+</span></button>
-              <div class="faq-a"><p>They're built — and priced — for enterprise brand teams. CitMark is built for the long tail they don't serve: small sites, bloggers, indie makers and local businesses, from $49/mo, with fixes written in plain English instead of dashboards built for analysts.</p>
+              <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-4">How is this different from Profound or AthenaHQ?<span class="chev" aria-hidden="true">+</span></button>
+              <div class="faq-a" id="home-faq-answer-4"><p>They're built — and priced — for enterprise brand teams. CitMark is built for the long tail they don't serve: small sites, bloggers, indie makers and local businesses, from $49/mo, with fixes written in plain English instead of dashboards built for analysts.</p>
 <p>Free tools like Yoast's or Firecrawl's generators create an llms.txt once; they don't measure anything over time.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">I already have an SEO tool. Why do I need this?<span class="chev">+</span></button>
-              <div class="faq-a"><p>SEO tools optimise for Google rankings — but AI answers don't show rankings, they cite sources. You can rank #1 and still never be mentioned when a buyer asks ChatGPT. CitMark measures the thing SEO tools can't see: whether AI actually names and cites you.</p>
+              <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-5">I already have an SEO tool. Why do I need this?<span class="chev" aria-hidden="true">+</span></button>
+              <div class="faq-a" id="home-faq-answer-5"><p>SEO tools optimise for Google rankings — but AI answers don't show rankings, they cite sources. You can rank #1 and still never be mentioned when a buyer asks ChatGPT. CitMark measures the thing SEO tools can't see: whether AI actually names and cites you.</p>
 <p>Same for Google Search Console: it shows how Google sees your site; CitMark shows how AI engines see it.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" aria-expanded="false">Can I get a refund?<span class="chev">+</span></button>
-              <div class="faq-a"><p>You can cancel anytime. A new subscription is fully refundable within 48 hours of first activation if your usage is below 150 runs (Monitoring), 300 (Growth), 300 (Growth · 90 days) or 750 (Team) — just email us. The $29 deep diagnosis is fully refundable before delivery, and within 7 days after delivery if there is an objective error such as a mis-identified brand; a lower-than-expected mention rate on its own isn't a refund reason. See our Terms for the full policy.</p></div>
+              <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-6">Can I get a refund?<span class="chev" aria-hidden="true">+</span></button>
+              <div class="faq-a" id="home-faq-answer-6"><p>You can cancel anytime. A new subscription is fully refundable within 48 hours of first activation if your usage is below 150 runs (Monitoring), 300 (Growth), 300 (Growth · 90 days) or 750 (Team) — just email us. The $29 deep diagnosis is fully refundable before delivery, and within 7 days after delivery if there is an objective error such as a mis-identified brand; a lower-than-expected mention rate on its own isn't a refund reason. See our Terms for the full policy.</p></div>
             </div>
           </div>
         </div>
           </div>
       </section>
-<section id="report">
+<section id="llms">
         <div class="wrap">
           <div class="sec-head reveal">
             <p class="sec-kicker">Free check</p>
@@ -1147,7 +1204,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 </div>
 </section>
 <section class="final"><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="5" fill="#FF7A45" fill-opacity=".0"/></svg><div class="wrap in"><h2>Find out what AI says about you — <span class="serif">before</span> your competitors do.</h2><form class="field-cta waitlist" data-register data-source="bottom" novalidate><label style="position:absolute;left:-9999px" for="email-bottom">Work email</label><input id="email-bottom" class="ph" type="email" name="email" placeholder="you@yoursite.com" autocomplete="email" required><input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Create your free account →</button></form><div class="form-msg" aria-live="polite"></div><div class="fine">Free teaser included (1 question × 5 engines × 3 rounds) · no card required</div></div></section>
-<footer class="wrap foot"><div class="foot-g"><div><div class="logo">CitMark<i>.</i></div><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/results/">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
 <div class="auth-card-overlay" id="authCardOverlay" hidden>
       <div class="auth-card" id="authCard" role="dialog" aria-modal="true" aria-label="Log in" aria-hidden="true">
         <div class="auth-card-top-row">
