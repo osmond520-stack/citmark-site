@@ -571,6 +571,7 @@ a.wordmark { color: inherit; text-decoration: none; }
 .more-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:12px 8px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:10px}
 .more-item .ico svg{width:24px;height:24px;display:block}
 .more-item.active{color:var(--skin-accent-deep)}
+.more-item:disabled{color:var(--muted);cursor:not-allowed}
 .more-item.hidden{display:none}
 
 /* B identity row trial 20261025 (local preview only, not production) */
@@ -1239,7 +1240,7 @@ kept apart from the gate-row pill set. */
 .t7-run .t7-status{margin-left:auto;font-size:12px;font-weight:700;color:var(--good,#177245)}
 .t7-run[aria-current="true"]{background:var(--bg);border-radius:8px}
 .t7-answrap{max-width:100%;overflow-x:auto}
-@media (max-width:390px){.t7-ans{table-layout:fixed;overflow-wrap:anywhere}}
+@media (max-width:390px){.t7-ans{table-layout:auto;overflow-wrap:normal}}
 .t7-ans{width:100%;border-collapse:collapse;font-size:13.5px}
 .t7-ans th,.t7-ans td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
 .t7-ans th{color:var(--muted);font-size:12px;border-top:0}
@@ -1857,6 +1858,8 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     <button class="more-item" type="button" data-view="sources"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4Q9 12 12 20"/><path d="M12 4Q15 12 12 20"/></svg></span>Citations</button>
     <button class="more-item" type="button" data-view="tools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Toolkit</button>
     <button class="more-item" type="button" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9"/><circle cx="16.5" cy="8" r="2.2"/><path d="M4 16h3"/><circle cx="10.5" cy="16" r="2.2"/><path d="M14 16h6"/></svg></span>Settings</button>
+    <button class="more-item gated" type="button" data-view="team" disabled aria-disabled="true">Team</button>
+    <button class="more-item" type="button" data-view="help">Help</button>
   </div>
 </div>
 </div>
@@ -2609,6 +2612,15 @@ function renderCompetitors() {
   card.hidden = false;
 }
 
+// Match SVG user units to CSS pixels so the labels and chart geometry stay the same.
+const trendChart = document.getElementById("ovTrend");
+const trendResize = new ResizeObserver(function (entries) {
+  const width = entries[0].contentRect.width;
+  const svg = trendChart.querySelector("svg");
+  if (svg && width > 0) svg.setAttribute("viewBox", "0 0 " + width + " 144");
+});
+trendResize.observe(trendChart);
+
 function renderOverview() {
   const s = state.score, snap = state.snapshot;
   if (!s || !snap) return;
@@ -2639,8 +2651,8 @@ function renderOverview() {
   document.getElementById("ovRateBar").style.width = num0(rate) + "%";
   // Trend: single measured point only — no line, no invented history.
   const y = 112 - Math.min(100, Math.max(0, num0(s.value))) * .8;
-  document.getElementById("ovTrend").innerHTML = `
-    <svg class="trend-svg" role="img" aria-label="Trend: latest score ${fmt1(s.value)}">
+  trendChart.innerHTML = `
+    <svg class="trend-svg" viewBox="0 0 ${trendChart.getBoundingClientRect().width || 320} 144" role="img" aria-label="Trend: latest score ${fmt1(s.value)}">
       <line x1="36" y1="32" x2="96%" y2="32" style="stroke:var(--line)" stroke-dasharray="3 4"/>
       <line x1="36" y1="72" x2="96%" y2="72" style="stroke:var(--line)" stroke-dasharray="3 4"/>
       <line x1="36" y1="32" x2="36" y2="112" style="stroke:var(--line-strong)"/>
@@ -3822,7 +3834,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
 /* J2 trial 20261025: fixed 4 + More sheet (local preview only) */
 (function () {
   var RESIDENT = ['overview', 'score', 'questions', 'report'];
-  var MORE_VIEWS = ['score', 'questions', 'competitors', 'sources', 'tools', 'settings'];
+  var MORE_VIEWS = ['score', 'questions', 'competitors', 'sources', 'tools', 'settings', 'team', 'help'];
   var sheet = document.getElementById('moreSheet');
   var backdrop = document.getElementById('moreBackdrop');
   var moreBtn = document.getElementById('moreBtn');
@@ -3898,6 +3910,10 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
       var b = document.createElement('button');
       b.className = 'more-item'; b.type = 'button'; b.setAttribute('data-view', it.view);
       b.textContent = it.label;
+      if (it.view === 'team') {
+        b.disabled = document.getElementById('teamMenuRow').disabled;
+        b.setAttribute('aria-disabled', String(b.disabled));
+      }
       b.addEventListener('click', function () { closeMore(); search.value = ''; resultsBox.innerHTML = ''; resultsBox.style.display = 'none'; list.style.display = ''; go(it.view); });
       resultsBox.appendChild(b);
     });
@@ -4086,8 +4102,12 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (cur === 'developer' && !dev) go('settings');
     if (window.__renderPlanHistory) window.__renderPlanHistory();
     /* Gated menu rows 20261026: Team needs Growth and above; Developer is gated for every current plan. The default skin is the fail-closed base, so both start gated. */
-    var teamRow = document.getElementById('teamMenuRow');
-    if (teamRow) { var teamOk = skin !== 'starter'; teamRow.classList.toggle('gated', !teamOk); teamRow.disabled = !teamOk; teamRow.setAttribute('aria-disabled', teamOk ? 'false' : 'true'); }
+    var teamOk = skin !== 'starter';
+    document.querySelectorAll('#teamMenuRow, #moreSheet [data-view="team"]').forEach(function (row) {
+      row.classList.toggle('gated', !teamOk);
+      row.disabled = !teamOk;
+      row.setAttribute('aria-disabled', String(!teamOk));
+    });
     var devRow = document.getElementById('developerMenuRow');
     if (devRow) { var devOk = skin === 'pro' || skin === 'teams'; devRow.classList.toggle('gated', !devOk); devRow.disabled = !devOk; devRow.setAttribute('aria-disabled', devOk ? 'false' : 'true'); }
   }
@@ -6066,7 +6086,31 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
   })();
 </script>
 <script>
-/* Keep the launcher clear of the dashboard navigation and data cards. */
+/* Keep fixed, collapsed chat controls clear of the mobile tab bar. */
+(function () {
+  var mobile = window.matchMedia("(max-width:900px)");
+  var pending = 0;
+  function placeLauncher() {
+    pending = 0;
+    if (!mobile.matches) return;
+    var root = document.querySelector("#crisp-chatbox, .crisp-client");
+    if (!root) return;
+    [root].concat(Array.from(root.querySelectorAll("div, span, a, button, iframe"))).forEach(function (node) {
+      var style = getComputedStyle(node);
+      if (style.position !== "fixed" || style.bottom === "auto") return;
+      var box = node.getBoundingClientRect();
+      if (box.width > 0 && box.width <= 320 && box.height > 0 && box.height <= 160) {
+        node.classList.add("dashboard-crisp-launcher");
+      }
+    });
+  }
+  function schedulePlacement() {
+    if (mobile.matches && !pending) pending = requestAnimationFrame(placeLauncher);
+  }
+  new MutationObserver(schedulePlacement).observe(document.body, { childList: true, subtree: true });
+  mobile.addEventListener("change", schedulePlacement);
+  schedulePlacement();
+})();
 window.CRISP_RUNTIME_CONFIG = { session_merge: true };
 window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
 (function () {
@@ -7828,15 +7872,13 @@ html:not([data-identity="set"]):not([data-state="demo"]) #sidePlan{visibility:hi
 .snap-st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-left:auto}
 .snap-st i{width:7px;height:7px;border-radius:50%;background:#2F7D4F;flex:none}
 .snap-st.none i{background:#9A9385}
-/* Use Crisp's launcher hook rather than its generated class names. */
 @media (max-width:900px){
-  /* Keep the widget below the tab bar (z-index: 40) even if its launcher hook changes. */
-  .crisp-client{position:relative;z-index:39!important}
-  .crisp-client [data-chat-trigger]{translate:0 calc(-96px - env(safe-area-inset-bottom, 0px))}
-  body:has(#moreSheet.open) .crisp-client{display:none!important}
+  :is(#crisp-chatbox,.crisp-client){isolation:isolate;z-index:39!important}
+  .dashboard-crisp-launcher{bottom:calc(96px + env(safe-area-inset-bottom, 0px))!important}
+  body:has(#moreSheet.open) :is(#crisp-chatbox,.crisp-client){display:none!important}
 }
 @media (min-width:901px){
-  body:has(.crisp-client [data-chat-trigger]) :is(#view-overview,#view-report){padding-inline-end:56px}
+  body:has(#crisp-chatbox,.crisp-client) :is(#view-overview,#view-report){padding-inline-end:56px}
 }
 .snap-st[hidden]{display:none}
 @media (max-width:430px){
