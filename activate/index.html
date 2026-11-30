@@ -17,9 +17,11 @@ footer{border-top:1px solid var(--line)}footer .in{max-width:780px;margin:0 auto
 .field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
 .field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
 .msg{font-size:14.5px;color:var(--accent-deep);margin:0 0 14px}
-button.go{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+button.go,a.btn{background:#E8541E;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;line-height:1.5;cursor:pointer;font-family:inherit}
 button.go[disabled]{opacity:.55;cursor:default}
-a.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;text-decoration:none}
+a.btn{display:inline-block;text-decoration:none}
+.field input[aria-invalid="true"]{border-color:#B3261E}
+.field .err{color:#B3261E;font-size:13px;margin:6px 0 0}
 </style><link rel="canonical" href="https://citmark.com/activate/" />
 <link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <style id="marketing-shell">
@@ -72,20 +74,20 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav><main>
-<div id="activateWorking">
+<div id="activateWorking" role="status">
 <h1>Verify your email</h1>
 <p class="lede">Verifying your email address…</p>
 </div>
 <div id="activateDone" hidden>
 <h1>Email verified</h1>
-<p>Your email address <strong id="activateEmail"></strong> is verified. You can now sign in.</p>
+<p><span id="activateEmail">Your email address is verified.</span> You can now sign in.</p>
 <p><a class="btn" href="/?auth=login">Sign in</a></p>
 </div>
 <div id="activateInvalid" hidden>
 <h1>This verification link doesn't work</h1>
 <p>It may have expired, already been used, or been replaced by a newer link. Enter your email and we will send a new verification link.</p>
 <form id="activateResendForm" novalidate>
-<div class="field"><label for="activateResendEmail">Email</label><input type="email" id="activateResendEmail" autocomplete="email" /></div>
+<div class="field"><label for="activateResendEmail">Email</label><input type="email" id="activateResendEmail" autocomplete="email" aria-describedby="activateEmailErr" /><p class="err" id="activateEmailErr" hidden>Enter a valid email address.</p></div>
 <p class="msg" id="activateResendMsg" role="alert" hidden></p>
 <button class="go" type="submit" id="activateResendBtn">Resend verification email</button>
 </form>
@@ -122,7 +124,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
       .then(function (resp) {
         if (resp.ok) {
           resp.json().then(function (body) {
-            if (body && body.email) emailOut.textContent = body.email;
+            if (body && body.email) emailOut.textContent = "Your email address " + body.email + " is verified.";
             show(done);
           }).catch(function () { show(done); });
           return;
@@ -139,11 +141,16 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
   resendForm.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var email = (resendEmail.value || "").trim();
-    if (!email || resendBtn.disabled) return;
+    if (resendBtn.disabled) return;
+    var valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+    document.getElementById("activateEmailErr").hidden = valid;
+    resendMsg.hidden = true;
+    if (!valid) { resendEmail.setAttribute("aria-invalid", "true"); resendEmail.focus(); return; }
+    resendEmail.removeAttribute("aria-invalid");
     resendBtn.disabled = true;
+    resendBtn.textContent = "Sending…";
     fetch(RESEND_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) })
       .then(function (resp) {
-        resendBtn.disabled = false;
         resendMsg.hidden = false;
         if (resp.ok) {
           resendMsg.textContent = "Verification email sent. The previous link no longer works.";
@@ -152,10 +159,10 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
         }
       })
       .catch(function () {
-        resendBtn.disabled = false;
         resendMsg.hidden = false;
         resendMsg.textContent = "Something went wrong. Please try again.";
-      });
+      })
+      .finally(function () { resendBtn.disabled = false; resendBtn.textContent = "Resend verification email"; });
   });
   consume();
 })();

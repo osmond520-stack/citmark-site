@@ -205,6 +205,8 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
 .capsule-eye[aria-pressed="true"] .eye-on{display:none}
 .field-err{display:none;font-size:13px;color:#B3261E;margin:8px 0 0}
 .field-err.show{display:block}
+.auth-card .btn:disabled{opacity:.65;cursor:wait}
+.auth-card-msg,.pending-mail{overflow-wrap:break-word}
 .auth-card .btn{width:100%;margin-top:24px;min-height:48px}
 .auth-card-msg{font-size:14px;line-height:1.5;color:var(--ink-2);margin:14px 0 0}
 .auth-card-msg.is-error{color:#B3261E}
@@ -289,23 +291,24 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
           <p class="email-intro">Or sign up with email &mdash; no password to create now.</p>
           <div class="f-field capsule-field">
             <label for="authCardLoginEmail">Email</label>
-            <input type="email" id="authCardLoginEmail" name="email" autocomplete="email" placeholder="E-mail address">
+            <input type="email" id="authCardLoginEmail" aria-describedby="authCardEmailErr" name="email" autocomplete="email" placeholder="E-mail address">
           </div>
           <p class="field-err" id="authCardEmailErr">Enter a valid email address.</p>
           <div class="f-field capsule-field pw-field">
             <label for="authCardLoginPassword">Password</label>
-            <input type="password" id="authCardLoginPassword" name="password" autocomplete="current-password" placeholder="Password">
+            <input type="password" id="authCardLoginPassword" aria-describedby="authCardPasswordErr" name="password" autocomplete="current-password" placeholder="Password">
             <button class="capsule-eye" type="button" id="authCardEyeBtn" aria-label="Show password" aria-pressed="false"><svg class="eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
           </div>
+          <p class="field-err" id="authCardPasswordErr">Enter your password.</p>
           <div class="f-field capsule-field pw-field cf-field">
             <label for="authCardConfirmPassword">Confirm password</label>
-            <input type="password" id="authCardConfirmPassword" name="confirm_password" autocomplete="new-password" placeholder="Confirm password">
+            <input type="password" id="authCardConfirmPassword" aria-describedby="authCardConfirmErr" name="confirm_password" autocomplete="new-password" placeholder="Confirm password">
             <button class="capsule-eye" type="button" aria-label="Show password" aria-pressed="false"><svg class="eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
           </div>
           <p class="field-err" id="authCardConfirmErr">Passwords don&rsquo;t match.</p>
           <div class="auth-card-forgot-row"><button type="button" id="authCardForgotBtn" class="auth-card-forgot-link">Forgot password?</button></div>
           <p class="auth-card-consent">By creating an account, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
-          <button class="btn capsule-submit" type="submit" id="authCardLoginSubmit" aria-disabled="false" aria-label="Log in"><span class="sb-txt">Log in</span></button>
+          <button class="btn capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
           <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
         </form>
         <div class="auth-card-pending" id="authCardPending">
@@ -316,7 +319,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
           <p class="auth-card-pending-msg" id="authCardPendingMsg" role="status" hidden></p>
           <p class="pending-actions"><button type="button" id="authCardPendingBack">Use a different email</button></p>
         </div>
-        <div class="auth-card-neutraldone" id="authCardNeutralDone">
+        <div class="auth-card-neutraldone" id="authCardNeutralDone" role="status">
           <p>You&rsquo;re all set &mdash; if this email has anything waiting, we&rsquo;ve sent a link to continue. Check your inbox.</p>
         </div>
       </div>
@@ -340,7 +343,17 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
         var emErr = document.getElementById("authCardEmailErr");
         var emField = emailInput ? emailInput.closest(".capsule-field") : null;
         function emailOK(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim()); }
-        function showEmail(on) { if (emErr) emErr.classList.toggle("show", !!on); if (emField) emField.classList.toggle("has-err", !!on); }
+        function showFieldError(input, error, field, on) {
+          error.classList.toggle("show", on);
+          field.classList.toggle("has-err", on);
+          if (on) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+        function showEmail(on) { showFieldError(emailInput, emErr, emField, on); }
+        var pwErr = document.getElementById("authCardPasswordErr");
+        var pwField = pwInput.closest(".capsule-field");
+        function showPassword(on) { showFieldError(pwInput, pwErr, pwField, on); }
+        pwInput.addEventListener("input", function () { if (pwInput.value) showPassword(false); });
         if (emailInput) {
           emailInput.addEventListener("blur", function () { if (emailInput.value && !emailOK(emailInput.value)) showEmail(true); });
           emailInput.addEventListener("input", function () { if (emErr && emErr.classList.contains("show")) showEmail(!!emailInput.value && !emailOK(emailInput.value)); });
@@ -349,7 +362,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
         var cfErr = document.getElementById("authCardConfirmErr");
         var cfField = cfInp ? cfInp.closest(".capsule-field") : null;
         function cfBad() { return !cfInp || cfInp.value !== (pwInput ? pwInput.value : ""); }
-        function showCf(on) { if (cfErr) cfErr.classList.toggle("show", !!on); if (cfField) cfField.classList.toggle("has-err", !!on); }
+        function showCf(on) { showFieldError(cfInp, cfErr, cfField, on); }
         if (cfInp) {
           cfInp.addEventListener("blur", function () { if (cfInp.value && cfBad()) showCf(true); });
           cfInp.addEventListener("input", function () { if (cfErr && cfErr.classList.contains("show")) showCf(cfBad() && !!cfInp.value); });
@@ -373,6 +386,15 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
   var mode = "register";
   var resetMode = false;
   var busy = false;
+  var submitLabel = "";
+  function setBusy(on, label) {
+    busy = on;
+    if (!submitBtn || !submitTxt) return;
+    if (on) submitLabel = submitTxt.textContent;
+    submitBtn.disabled = on;
+    submitTxt.textContent = on ? label : submitLabel;
+    submitBtn.setAttribute("aria-label", submitTxt.textContent);
+  }
 
   function showMsg(text, isError) {
     if (!msg) return;
@@ -390,6 +412,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
   }
   function setMode(next) {
     mode = next; resetMode = false;
+    showEmail(false); showPassword(false);
     if (next === "register") cmTrack("signup_view");
     card.classList.toggle("mode-register", next === "register");
     card.classList.toggle("mode-pending", next === "pending");
@@ -404,6 +427,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
   }
   function setResetMode(on) {
     resetMode = on;
+    showEmail(false); showPassword(false);
     card.classList.toggle("mode-reset", on);
     if (on) {
       if (submitBtn) submitBtn.setAttribute("aria-label", "Send reset link");
@@ -451,9 +475,11 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
     if (resendBusy || !pendingEmail) return;
     resendBusy = true;
     resendBtn.disabled = true;
+    resendBtn.textContent = "Sending…";
     requestResend(pendingEmail, function (res) {
       resendBusy = false;
       resendBtn.disabled = false;
+      resendBtn.textContent = "Resend verification email";
       if (!res) showPendingMsg("Verification email sent. The previous link no longer works.", false);
       else if (res.waitMin) showPendingMsg("We just sent a link. You can request another in about " + res.waitMin + " minutes.", true);
             else if ("waitMin" in res) showPendingMsg("Please wait a few minutes before trying again.", true);
@@ -465,10 +491,11 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
   });
   if (toggle) toggle.addEventListener("click", function (ev) {
     ev.preventDefault();
+    if (busy) return;
     if (resetMode) { setResetMode(false); return; }
     setMode(mode === "register" ? "login" : "register");
   });
-  if (forgotBtn) forgotBtn.addEventListener("click", function (ev) { ev.preventDefault(); setResetMode(true); });
+  if (forgotBtn) forgotBtn.addEventListener("click", function (ev) { ev.preventDefault(); if (!busy) setResetMode(true); });
   if (eyeBtn) eyeBtn.addEventListener("click", function () {
     var show = pwInput.getAttribute("type") === "password";
     pwInput.setAttribute("type", show ? "text" : "password");
@@ -493,21 +520,18 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
   var EMAIL_START_URL = "https://citmark.com/auth/email-start";
   var BILLING_CHECKOUT_URL = "https://citmark.com/billing/checkout";
   function checkoutFail(data) {
-    busy = false;
-    if (submitBtn) submitBtn.removeAttribute("aria-disabled");
+    setBusy(false);
     showMsg((data && data.detail) || "Couldn't start checkout. Please try again.", true);
   }
   function showNeutralDone() {
-    busy = false;
-    if (submitBtn) submitBtn.removeAttribute("aria-disabled");
+    setBusy(false);
     /* Neutral completion state (no-grant branch): copy pending PD sign-off;
        this cell stays empty until the signed copy lands. */
     card.classList.add("mode-neutraldone");
     showMsg("", false);
   }
   function startCheckout(email) {
-    busy = true;
-    if (submitBtn) submitBtn.setAttribute("aria-disabled", "true");
+    setBusy(true, "Starting checkout…");
     showMsg("", false);
     var body = { email: email };
     if (window.__citmarkTier) body.tier = window.__citmarkTier;
@@ -545,10 +569,15 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
     ev.preventDefault();
     if (busy) return;
     var email = emailInput ? emailInput.value.trim() : "";
-    if (!emailOK(email)) { showEmail(true); return; } else { showEmail(false); }
+    var badEmail = !emailOK(email);
+    var badPassword = mode === "login" && !resetMode && !pwInput.value;
+    showEmail(badEmail);
+    showPassword(badPassword);
+    if (badEmail || badPassword) { (badEmail ? emailInput : pwInput).focus(); return; }
     if (resetMode) {
       if (!email || email.indexOf("@") < 0) { showMsg("Enter a valid email address.", true); return; }
-      busy = true;
+      setBusy(true, "Sending reset link…");
+      showMsg("", false);
       fetch("https://citmark.com/auth/forgot-password", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email })
@@ -557,7 +586,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
         else if (resp.status === 400) showMsg("That email address doesn't look right.", true);
         else showMsg("Something went wrong. Please try again.", true);
       }).catch(function () { showMsg("Something went wrong. Please try again.", true); })
-        .then(function () { busy = false; });
+        .then(function () { setBusy(false); });
       return;
     }
     if (mode === "register") {
@@ -569,9 +598,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
     }
     var password = pwInput ? pwInput.value : "";
     if (!email || email.indexOf("@") < 0) { showMsg("Enter a valid email address.", true); return; }
-    if (!password) { showMsg(mode === "register" ? "Choose a password \u2014 at least 10 characters, with a letter and a number." : "Enter your password.", true); return; }
-    busy = true;
-    if (submitBtn) submitBtn.setAttribute("aria-disabled", "true");
+    setBusy(true, "Signing in…");
     showMsg("", false);
     var url = mode === "register" ? "https://citmark.com/auth/register" : "https://citmark.com/auth/login";
     var tier = window.__citmarkTier || null;
@@ -603,7 +630,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
         });
       })
       .catch(function () { showMsg("Something went wrong. Please try again.", true); })
-      .then(function () { busy = false; if (submitBtn) submitBtn.setAttribute("aria-disabled", "false"); });
+      .then(function () { setBusy(false); });
   });
 
   // Intent priority (finalized): ?tier= whitelist wins and overwrites the stored intent;

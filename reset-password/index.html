@@ -22,9 +22,11 @@ footer{border-top:1px solid var(--line)}footer .in{max-width:780px;margin:0 auto
 .field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
 .hint{font-size:13.5px;color:var(--muted);margin:0 0 16px}
 .msg{font-size:14.5px;color:var(--accent-deep);margin:0 0 14px}
-button.go{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+button.go,a.btn{background:#E8541E;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;line-height:1.5;cursor:pointer;font-family:inherit}
 button.go[disabled]{opacity:.55;cursor:default}
-a.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;text-decoration:none}
+a.btn{display:inline-block;text-decoration:none}
+.field input[aria-invalid="true"]{border-color:#B3261E}
+.field .err{color:#B3261E;font-size:13px;margin:6px 0 0}
 </style><link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <style id="marketing-shell">
 header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6}
@@ -76,12 +78,13 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav><main>
-<div id="resetFormWrap">
+<p id="resetWorking" role="status" hidden>Checking your reset link…</p>
+<div id="resetFormWrap" hidden>
 <h1>Set a new password</h1>
 <p class="hint">At least 10 characters, with a letter and a number.</p>
 <form id="resetForm" novalidate>
-<div class="field"><label for="resetPw1">New password</label><input type="password" id="resetPw1" autocomplete="new-password" /></div>
-<div class="field"><label for="resetPw2">Confirm new password</label><input type="password" id="resetPw2" autocomplete="new-password" /></div>
+<div class="field"><label for="resetPw1">New password</label><input type="password" id="resetPw1" autocomplete="new-password" aria-describedby="resetPw1Err" /><p class="err" id="resetPw1Err" hidden></p></div>
+<div class="field"><label for="resetPw2">Confirm new password</label><input type="password" id="resetPw2" autocomplete="new-password" aria-describedby="resetPw2Err" /><p class="err" id="resetPw2Err" hidden></p></div>
 <p class="msg" id="resetMsg" role="alert" hidden></p>
 <button class="go" type="submit" id="resetSubmit">Update password</button>
 </form>
@@ -107,6 +110,16 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
   var done = document.getElementById("resetDone");
   var form = document.getElementById("resetForm");
   var msg = document.getElementById("resetMsg");
+  var working = document.getElementById("resetWorking");
+  var password = document.getElementById("resetPw1");
+  var confirm = document.getElementById("resetPw2");
+  function showFieldError(input, text) {
+    var err = document.getElementById(input.getAttribute("aria-describedby"));
+    err.textContent = text;
+    err.hidden = !text;
+    if (text) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
   var btn = document.getElementById("resetSubmit");
   function showMsg(t) { msg.textContent = t || ""; msg.hidden = !t; }
   function showInvalid() { formWrap.hidden = true; done.hidden = true; invalid.hidden = false; }
@@ -116,7 +129,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
   if (!token) { if (doneFlag) { showDone(); } else { showInvalid(); } return; }
   // Introspect before showing the form: a dead or used link lands on the invalid
   // state directly. An introspection failure keeps the form (never kill a live link).
-  formWrap.hidden = true;
+  working.hidden = false;
   // Introspection timeout: the probe is aborted after 4s; the abort lands in the
   // catch below, which releases the form, so a hung probe can never blank-page a
   // live link. After an abort, no late probe result can change the view.
@@ -131,17 +144,21 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
         else { formWrap.hidden = false; }
       });
     })
-    .catch(function () { clearTimeout(introTimer); formWrap.hidden = false; });
+    .catch(function () { clearTimeout(introTimer); formWrap.hidden = false; })
+    .finally(function () { working.hidden = true; });
   var latched = false;
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (latched) { return; }
-    var pw1 = document.getElementById("resetPw1").value;
-    var pw2 = document.getElementById("resetPw2").value;
-    if (!pw1) { showMsg("Enter a new password — at least 10 characters, with a letter and a number."); return; }
-    if (pw1 !== pw2) { showMsg("Passwords don't match."); return; }
+    var pw1 = password.value;
+    var badPassword = pw1.length < 10 || !/[a-zA-Z]/.test(pw1) || !/[0-9]/.test(pw1);
+    var badConfirmation = !confirm.value || pw1 !== confirm.value;
+    showFieldError(password, badPassword ? "Enter a new password — at least 10 characters, with a letter and a number." : "");
+    showFieldError(confirm, !confirm.value ? "Confirm your new password." : badConfirmation ? "Passwords don't match." : "");
+    if (badPassword || badConfirmation) { (badPassword ? password : confirm).focus(); return; }
     latched = true;
     btn.disabled = true;
+    btn.textContent = "Updating password…";
     showMsg("");
     fetch(RESET_CONSUME_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: token, password: pw1 }) })
       .then(function (resp) {
@@ -155,14 +172,14 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
         }
         return resp.json().catch(function () { return null; }).then(function (body) {
           var detail = body && body.detail ? String(body.detail) : "";
-          if (resp.status === 400 && detail.indexOf("Password") === 0) { showMsg(detail); }
+          if (resp.status === 400 && detail.indexOf("Password") === 0) { showFieldError(password, detail); password.focus(); }
           else if (resp.status === 400) { showInvalid(); }
           else if (resp.status === 429) { showMsg("Too many attempts. Please wait a few minutes and try again."); }
           else { showMsg("Something went wrong. Please try again."); }
         });
       })
       .catch(function () { showMsg("Something went wrong. Please try again."); })
-      .then(function () { if (done.hidden) { latched = false; btn.disabled = false; } });
+      .then(function () { if (done.hidden) { latched = false; btn.disabled = false; btn.textContent = "Update password"; } });
   });
 })();
 </script>
