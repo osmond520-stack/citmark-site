@@ -1149,33 +1149,72 @@ tr.sr-dots{display:none}
 .sess-slot{width:65px;margin-left:auto}
 }
 </style>
+<style id="product-marketing-nav">
+header.nav{--nav-accent:#E8541E;width:100%;max-width:1440px;padding:0 120px;height:76px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;position:sticky;top:0;z-index:60;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+header.nav .logo{font-weight:800;font-size:24px;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
+header.nav .logo i{color:var(--nav-accent);font-style:normal}
+.nav-links{display:flex;gap:36px;font-size:15px;font-weight:500}
+.nav-links a{position:relative;padding:6px 0;color:var(--ink-2);text-decoration:none}
+.nav-links a[aria-current="page"]{color:var(--ink);font-weight:650}
+.nav-links a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--nav-accent)}
+.nav-r{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:600}
+.nav-r>a:first-child{color:var(--ink);text-decoration:none}
+.nav-r .btn{min-height:44px;padding:0 22px;border:0;border-radius:999px;font-size:15px;font-weight:700;background:var(--nav-accent);color:#fff}
+.nav-r .btn:hover{background:var(--accent-deep)}
+.nav-menu{display:none;background:none;border:none;cursor:pointer;color:var(--ink);padding:0}
+.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
+.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
+.nav-menu[aria-expanded="true"] .mb2{opacity:0}
+.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
+.mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:64px;z-index:59}
+.mmenu a{display:block;padding:11px 2px;font-weight:600;font-size:16px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.mmenu a:last-child{border-bottom:none}
+.mmenu a[aria-current="page"]{color:var(--accent-deep)}
+@media (max-width:1024px){
+  header.nav{padding:0 40px}
+  .nav-links{gap:20px}
+  .nav-r{gap:12px}
+}
+@media (max-width:900px){
+  header.nav{height:64px}
+  .nav-links{display:none}
+  .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
+  .mmenu.open{display:block}
+}
+@media (max-width:600px){
+  header.nav{padding:0 20px}
+  header.nav .logo{font-size:22px}
+  .nav-r{font-size:14px}
+  .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
+}
+@media (max-width:360px){.nav-r>a:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
+</style>
 <link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
 <body class="session-ready">
-<header class="topbar">
-      <div class="wrap topbar-in">
-        <a class="wordmark" href="/">CitMark<span class="dot">.</span></a>
-        <nav class="topnav" aria-label="Site">
-          <a href="/product/" aria-current="page">Product</a>
-          <a href="/#report">Sample report</a>
-          <a href="/pricing/">Pricing</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <span class="sess-slot"><a class="btn small ghost topbar-auth" href="/?auth=login">Log in</a></span>
-        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
-          <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
-      </div>
-      <div class="mobile-menu" id="mobileMenu">
-        <nav aria-label="Site">
-          <a href="/product/" aria-current="page">Product</a>
-          <a href="/#report">Sample report</a>
-          <a href="/pricing/">Pricing</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-      </div>
-    </header>
+<header class="wrap nav">
+  <a class="logo" href="/">CitMark<i>.</i></a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="/product/" aria-current="page">Product</a>
+    <a href="/#report">Sample report</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="/methodology/">Methodology</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-r">
+    <a href="/?auth=login">Log in</a>
+    <a class="btn" href="/signup/">Get started</a>
+    <button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button>
+  </div>
+</header>
+<nav class="mmenu" id="mobileMenu" aria-label="Site">
+  <a href="/product/" aria-current="page">Product</a>
+  <a href="/#report">Sample report</a>
+  <a href="/pricing/">Pricing</a>
+  <a href="/methodology/">Methodology</a>
+  <a href="#faq">FAQ</a>
+  <a href="/?auth=login">Log in</a>
+</nav>
 <main id="top">
 <section style="padding-top:44px">
   <div class="wrap p-hero">
@@ -1336,7 +1375,7 @@ tr.sr-dots{display:none}
   navToggle.addEventListener("click", function () { setMenu(!mobileMenu.classList.contains("open")); });
   mobileMenu.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { setMenu(false); }); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mobileMenu.classList.contains("open")) { setMenu(false); navToggle.focus(); } });
-  document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest(".topbar")) setMenu(false); });
+  document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest("header.nav, .mmenu")) setMenu(false); });
 
   document.querySelectorAll(".faq-item").forEach(function (item) {
     var q = item.querySelector(".faq-q");
