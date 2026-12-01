@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep diagnosis — See Where AI Sends Your Buyers — CitMark</title>
+<link rel="canonical" href="https://citmark.com/diagnosis/">
+
 <meta name="description" content="A one-time $29 deep diagnosis: 15 high-intent buying questions × 5 AI engines × 3 rounds = 225 measured runs, a Chinese voice briefing, and a 3-step fix list.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://citmark.com/assets/fonts/fonts-v2.css">
@@ -12,7 +14,7 @@
 :root{
   --bg:#F4F1EA; --paper:#FBF9F4; --card:#fff; --ink:#141311; --mut:#6F685C;
   --line:#E2DBCD; --line2:#CFC6B5; --or:#E8541E; --or-ink:#C2410C;
-  --f-sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
   --f-serif:"Instrument Serif",Georgia,serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
@@ -20,6 +22,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit}
+main a:not(.btn){color:var(--or-ink)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 .label{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .serif{font-family:var(--f-serif);font-weight:400}
@@ -33,17 +36,16 @@ a{color:inherit}
 .mmenu a{display:block;padding:10px 0;font-size:15px;font-weight:600;text-decoration:none;border-top:1px solid var(--line)}
 .mmenu a:first-child{border-top:0}
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--or);color:#fff;font-family:var(--f-sans);font-size:15px;font-weight:700;text-decoration:none}
-body button.btn{border:2px solid var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--or);color:#fff;font:700 15px/1.6 var(--f-sans);text-decoration:none}
 .btn:hover{background:var(--or-ink)}
-.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:#fff}
-.btn.sm{min-height:40px;padding:0 18px;font-size:14px}
+.btn.sm{min-height:40px;padding:0 18px}
 .btn[disabled]{opacity:.55}
 /* ---------- hero ---------- */
-.hero{padding:72px 0 56px}
-.hero h1{font-size:56px;line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:18px 0 20px;max-width:880px}
-.hero h1 .serif{font-size:58px;letter-spacing:-.02em}
+.hero{padding-block:72px 64px}
+.hero h1{font-size:64px;line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:18px 0 20px;max-width:880px}
+.hero h1 .serif{font-size:1.12em;font-style:italic;letter-spacing:-.02em}
 .hero .lede{font-size:19px;line-height:1.6;color:#4A463F;max-width:720px;margin:0 0 28px}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .hero-note{margin-top:18px;font-size:14px;color:var(--mut)}
@@ -54,14 +56,13 @@ body button.btn{border:2px solid var(--ink)}
 .stat .n{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .stat .t{font-size:13px;color:var(--mut);margin-top:6px}
 @media(max-width:760px){.stat-row{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat{border-top:2px solid var(--ink)}.stat:nth-child(-n+2){border-top:0}}
-@media(max-width:600px){.hero{padding:48px 0 40px}.hero h1{font-size:40px}.hero h1 .serif{font-size:42px}.hero .lede{font-size:17px}}
+@media(max-width:600px){.hero{padding-block:48px 40px}.hero h1{font-size:40px}.hero .lede{font-size:17px}}
 /* ---------- sections ---------- */
-section{padding:64px 0}
-section.tight{padding:48px 0}
-.sec-head{margin-bottom:28px}
-.sec-head h2{font-size:36px;line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:10px 0 12px}
+section.tight{padding-block:64px}
+.sec-head{margin-bottom:32px}
+.sec-head h2{font-size:clamp(32px,4vw,52px);line-height:1.04;letter-spacing:-.042em;font-weight:800;margin:10px 0 12px}
 .sec-head p{font-size:16px;color:#4A463F;max-width:680px;margin:0}
-@media(max-width:600px){.sec-head h2{font-size:28px}section{padding:48px 0}}
+@media(max-width:600px){section.tight{padding-block:48px}}
 /* ---------- cards ---------- */
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .cards.three{grid-template-columns:repeat(3,1fr)}
@@ -136,9 +137,13 @@ section.tight{padding:48px 0}
 @media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.steps{grid-template-columns:1fr}}
 .faq{border-top:2px solid var(--ink)}
-.faq-item{border-bottom:2px solid var(--ink);padding:20px 0}
-.faq-item h3{font-size:18px;margin:0 0 8px}
-.faq-item p{margin:0;font-size:15px;color:#4A463F;max-width:760px}
+.faq-item{border-bottom:1px solid var(--ink);padding:24px 0}
+.faq-item h3{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:0;text-align:left;background:none;border:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+.faq-q:focus-visible{outline:2px solid var(--or-ink);outline-offset:4px}
+.faq-q .pm{font-family:var(--f-mono);font-size:22px;line-height:1.2}
+.faq-item p{margin:10px 0 0;font-size:16px;color:#4B463C;max-width:760px}
+@media(max-width:600px){.faq-item h3{font-size:17px}}
 /* ---------- footer ---------- */
 footer{border-top:2px solid var(--ink);background:var(--paper);padding:56px 0 34px}
 .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
@@ -206,6 +211,8 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 @media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
 </style>
+<link rel="stylesheet" href="/assets/motion.css">
+
 </head>
 <body>
 
@@ -292,7 +299,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ FIVE DELIVERABLES ============ -->
-<section id="report" class="wrap tight">
+<section id="report" class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">What the $29 diagnosis delivers</span>
     <h2>Five things, all in one report.</h2>
@@ -309,7 +316,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ 15 QUESTIONS ============ -->
-<section class="wrap tight">
+<section class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">The standard question bank · 15 questions</span>
     <h2>The same 15 questions, for every brand.</h2>
@@ -351,7 +358,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ BUY ============ -->
-<section id="buy" class="wrap tight">
+<section id="buy" class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">One-time · No subscription</span>
     <h2>Buy the diagnosis. Keep the report.</h2>
@@ -375,7 +382,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ REFUND ============ -->
-<section class="wrap tight">
+<section class="wrap tight" data-rv>
   <div class="refund-box">
     <span class="label" style="color:#E8541E">Refund policy</span>
     <h2>Full refund before delivery. Clear rules after.</h2>
@@ -391,7 +398,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
-<section class="wrap tight">
+<section class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">How it works</span>
     <h2>Four steps, no calls needed.</h2>
@@ -405,16 +412,16 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </section>
 
 <!-- ============ FAQ ============ -->
-<section id="faq" class="wrap tight">
+<section id="faq" class="wrap tight" data-rv>
   <div class="sec-head">
     <span class="label">FAQ</span>
     <h2>Questions, answered plainly.</h2>
   </div>
   <div class="faq">
-    <div class="faq-item"><h3>How long until I get the report?</h3><p>通常 3 个工作日内交付 — usually within 3 business days from payment confirmation. The report page, the voice briefing, and your voucher code arrive together.</p></div>
-    <div class="faq-item"><h3>What does the free teaser cover?</h3><p>One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The full diagnosis runs all 15 questions and adds the interception list, the source actions, the voice briefing, and the fix list.</p></div>
-    <div class="faq-item"><h3>Is there a walkthrough or a call?</h3><p>No. The $29 diagnosis does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
-    <div class="faq-item"><h3>What can the voucher be used for?</h3><p>The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
+    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-1">How long until I get the report?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-1">通常 3 个工作日内交付 — usually within 3 business days from payment confirmation. The report page, the voice briefing, and your voucher code arrive together.</p></div>
+    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-2">What does the free teaser cover?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-2">One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The full diagnosis runs all 15 questions and adds the interception list, the source actions, the voice briefing, and the fix list.</p></div>
+    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-3">Is there a walkthrough or a call?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-3">No. The $29 diagnosis does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
+    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-4">What can the voucher be used for?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-4">The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
   </div>
 </section>
 </main>
@@ -832,6 +839,23 @@ document.addEventListener("keydown", function (e) {
   }
 });
 </script>
+<script>
+document.querySelectorAll("#faq .faq-q").forEach(function (button, index) {
+  var answer = document.getElementById(button.getAttribute("aria-controls"));
+  var indicator = button.querySelector(".pm");
+  function setOpen(open) {
+    answer.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    indicator.textContent = open ? "–" : "+";
+  }
+  setOpen(index === 0);
+  button.addEventListener("click", function () {
+    setOpen(answer.hidden);
+  });
+});
+</script>
 <script src="/assets/menu-reset.js"></script>
+
+<script src="/assets/motion.js"></script>
 </body>
 </html>

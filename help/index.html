@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Help Center — CitMark</title>
+<meta property="og:title" content="Help Center — CitMark">
+<meta property="og:url" content="https://citmark.com/help/">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+
 <meta name="description" content="Straight answers about CitMark — pricing, measurement, refunds, and data.">
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <style>
@@ -271,6 +275,7 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
   .faq-group{font-size:17px;margin:22px 0 10px}
   details{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px;background:var(--raise)}
   details summary{font-weight:700;cursor:pointer}
+  details summary:focus-visible{outline:2px solid #E8541E;outline-offset:3px}
   details p{margin:8px 0 0}
   details ul{margin:8px 0 0;padding-left:20px}
   a{color:var(--ink)}
@@ -341,6 +346,8 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 @media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
 </style>
+<link rel="stylesheet" href="/assets/motion.css">
+
 </head>
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -374,7 +381,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
   <p class="small">Cancel anytime — your access continues until the end of the current billing period. See <a href="#refunds">Refunds</a> below and our <a href="/terms">Terms</a> for the full policy.</p>
 </section>
 
-<section class="card" id="how">
+<section class="card" id="how" data-rv>
   <h2>How it works</h2>
   <p><strong>The short version:</strong> we ask AI assistants the questions your buyers actually ask, and record whether your brand gets mentioned in the answers. Measured, not modeled.</p>
   <ul>
@@ -620,7 +627,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </details>
 </section>
 
-<section class="card" id="refunds">
+<section class="card" id="refunds" data-rv>
   <h2>Refunds</h2>
   <p>You can request a refund by contacting support.</p>
 <p><strong>Deep diagnosis ($29, one-off)</strong></p>
@@ -645,7 +652,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
   <p class="small">Full policy: <a href="/terms">Terms of Service</a>.</p>
 </section>
 
-<section class="card" id="privacy">
+<section class="card" id="privacy" data-rv>
   <h2>Privacy &amp; data</h2>
   <ul>
     <li><strong>Your data is yours.</strong> Workspaces are strictly isolated, and we never sell data.</li>
@@ -656,7 +663,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
   <p class="small">Full policy: <a href="/privacy">Privacy Policy</a>. Security issues: <a href="mailto:security@citmark.com">security@citmark.com</a>.</p>
 </section>
 
-<section class="card" id="contact">
+<section class="card" id="contact" data-rv>
   <h2>Contact</h2>
   <p><strong>General questions, billing, and privacy requests:</strong> <a href="mailto:support@citmark.com">support@citmark.com</a><br>
   <strong>Security issues:</strong> <a href="mailto:security@citmark.com">security@citmark.com</a></p>
@@ -682,5 +689,7 @@ burger.addEventListener("click", () => {
   burger.setAttribute("aria-expanded", open);
 });
 </script>
-<script src="/assets/menu-reset.js"></script></body>
+<script src="/assets/menu-reset.js"></script>
+<script src="/assets/motion.js"></script>
+</body>
 </html>

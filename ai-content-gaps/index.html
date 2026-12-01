@@ -3,6 +3,10 @@
 <head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI Content Gaps: Find the Questions Where AI Names Competitors but Not You — CitMark</title>
+<meta property="og:title" content="AI Content Gaps: Find the Questions Where AI Names Competitors but Not You — CitMark">
+<meta property="og:url" content="https://citmark.com/ai-content-gaps/">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+
 <meta name="description" content="An AI content gap is a buying question where an AI answer mentions competitors but not your brand. How to find those questions prompt by prompt, and what to do with the list." />
 <style>
 :root{--ink:#141311;--muted:#62666e;--line:#e5e7eb;--bg:#F4F1EA;--paper:#FBF9F4;--card:#fff;--raise:#f9fafb;--accent:#ff5a1f;--accent-deep:#e04a10;--skin:#fff4ec}
@@ -78,6 +82,8 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 @media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
 </style>
+<link rel="stylesheet" href="/assets/motion.css">
+
 </head>
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -99,13 +105,13 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <div class="gcard"><h3>Neither</h3><p>No relevant brand is named. The question may be poorly phrased, too early in the journey, or answered in a different format.</p></div>
 </div>
 <p style="margin-top:16px">The competitor-only rows are the priority list. They are concrete: a named question, a named engine, and a named set of competitors who appeared instead of you.</p></section>
-<section><h2>How the CitMark snapshot presents the gap</h2>
+<section data-rv><h2>How the CitMark snapshot presents the gap</h2>
 <p>CitMark's free public snapshot (3 questions × 3 engines, no account) is designed to make this comparison visible without a modeled score getting in the way. It runs a check and presents, prompt by prompt, where your brand was mentioned and where competitors were mentioned instead. That means the output you review is the gap itself: question by question, your mentions set against competitor mentions across ChatGPT, Perplexity, and Gemini.</p>
 <p>This is deliberately narrower than a promise to explain every reason an engine answered the way it did. A mention comparison shows where you are absent. It does not, by itself, prove why you were absent, and it does not guarantee that any later content change will make an engine recommend you. Treat it as the diagnostic starting point — the list of questions worth investigating first.</p></section>
-<section><h2>What to do after you find a gap</h2>
+<section data-rv><h2>What to do after you find a gap</h2>
 <p>Start with the competitor-only questions that are closest to purchase intent and most relevant to your product. For each one, read the answer and the pages it draws on, then compare them with your own content. Common fixes are at the method level: publish or strengthen a page that answers the question directly; make your category, use cases, and differentiators explicit rather than implied; add a clear comparison or alternatives page where buyers are actively weighing options; and pursue relevant third-party coverage or mentions through outreach where your product genuinely belongs in the list.</p>
 <p>After making a change, rerun the same prompt set. Keeping the questions stable is what turns a one-off observation into a measurement: you can see whether the same question still produces a competitor-only answer, or whether your brand has started to appear. Results will vary by engine and by question, and no tool can honestly promise a recommendation. The value of the process is that each round replaces guessing with observed answers.</p></section>
-<section><h2>Run a free gap check</h2>
+<section data-rv><h2>Run a free gap check</h2>
 <p>If you want to see your own competitor-only questions, run CitMark's free public snapshot at citmark.com/free-snapshot. It is one free check — 3 questions × 3 engines, a different format from the in-account teaser (1 question × 5 engines × 3 rounds) — and the prompt-by-prompt mention comparison gives you a concrete gap list to work from — no guarantee of being recommended, just a measured view of where AI answers name your competitors and leave you out.</p>
 <p><a href="/free-snapshot/">Run the free public snapshot →</a></p></section>
 </div></main>
@@ -131,5 +137,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 })();
 </script>
 <script src="/assets/menu-reset.js"></script>
+
+<script src="/assets/motion.js"></script>
 </body>
 </html>

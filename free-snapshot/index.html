@@ -1,4 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Public AI Visibility Snapshot — CitMark</title><link rel="stylesheet" href="/assets/fonts/fonts-v2.css"><link rel="canonical" href="https://citmark.com/free-snapshot/">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Public AI Visibility Snapshot — CitMark</title>
+<meta name="description" content="The CitMark free public snapshot shows how a brand appears in AI answers.">
+<meta property="og:title" content="Free Public AI Visibility Snapshot — CitMark">
+<meta property="og:url" content="https://citmark.com/free-snapshot/">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css"><link rel="canonical" href="https://citmark.com/free-snapshot/">
 <link rel="stylesheet" href="/assets/citmark.css">
 <style id="shell-v2">
 /* shell-v2: site-v1 package shell (citmark.css SS1-4/18/19 + SS21 shell lines), production wiring marked [prod] */
@@ -179,7 +184,9 @@ body{background:var(--bg);color:var(--ink)}
 .faq-row h4{font-size:17px;font-weight:800;letter-spacing:-.02em}
 .faq-row p{color:var(--ink-2);font-size:15.5px}
 @media (max-width:600px){.snap-hero{display:block;padding:72px 0 64px}.snap-form{margin-top:36px;padding:24px 20px}.snap-steps{display:block}.snap-step{padding:22px 0 4px}.snap-step+.snap-step{border-left:none;border-top:1px solid var(--line);padding-left:0}.faq-row{display:block}.faq-row h4{margin-bottom:8px}}
-</style><link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style></head><body>
+</style><link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css">
+</head><body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 
@@ -199,7 +206,7 @@ body{background:var(--bg);color:var(--ink)}
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — you can still submit the form without it.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="btn" id="submitBtn" type="submit">Get my free snapshot</button>
       <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free check fair.</p>
@@ -221,7 +228,7 @@ body{background:var(--bg);color:var(--ink)}
     </div>
   </section>
 
-  <section class="sec" style="padding-top:0">
+  <section class="sec" style="padding-top:0" data-rv>
     <div class="precise">
       <p class="label">— What “free” means here</p>
       <h2 class="h2" style="margin:16px 0 28px">A snapshot, not a <span class="serif" style="color:var(--or)">trial</span></h2>
@@ -230,7 +237,7 @@ body{background:var(--bg);color:var(--ink)}
     </div>
   </section>
 
-  <section class="sec" id="faq" style="padding-top:0">
+  <section class="sec" id="faq" style="padding-top:0" data-rv>
     <p class="label">— Questions</p>
     <h2 class="h2" style="margin:16px 0 36px">Straight <span class="serif" style="color:var(--or)">answers</span></h2>
     <div class="faq-row"><h4>Is the snapshot really free?</h4><p>Yes. One snapshot is free — no card, no account, no charge when it ends. We email the report to the address you give us. The check is rate-limited to one snapshot per email per day to keep it fair.</p></div>
@@ -382,7 +389,7 @@ function onTurnstileExpired() {
 
 function onTurnstileError() {
   setToken("");
-  document.getElementById("tsFailed").textContent = "Verification hit an error. You can still submit the form — please try again in a moment if it does not recover.";
+  document.getElementById("tsFailed").textContent = "Verification hit an error. Please try again and complete the check before submitting.";
   document.getElementById("tsFailed").classList.add("show");
 }
 
@@ -426,8 +433,16 @@ function validEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 }
 function markInvalid(inputId, errId, bad) {
-  document.getElementById(inputId).classList.toggle("invalid", bad);
+  var input = document.getElementById(inputId);
+  input.classList.toggle("invalid", bad);
   document.getElementById(errId).classList.toggle("show", bad);
+  if (bad) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", errId);
+  } else {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
   return !bad;
 }
 function validate() {
@@ -450,7 +465,10 @@ form.addEventListener("submit", function (ev) {
   document.getElementById("stateDropped").classList.remove("show");
   var values = validate();
   if (values && !validateCompetitors()) return;
-  if (!values) return;
+  if (!values) {
+    form.querySelector('input[aria-invalid="true"]').focus();
+    return;
+  }
   if (!currentToken) {
     var hint = document.getElementById("tsHint");
     hint.textContent = "Please complete the verification check above first — it only takes a moment.";
@@ -954,4 +972,6 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 </script>
-<script src="/assets/menu-reset.js"></script></body></html>
+<script src="/assets/menu-reset.js"></script>
+<script src="/assets/motion.js"></script>
+</body></html>
