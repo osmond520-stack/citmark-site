@@ -1572,7 +1572,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
  </div>
 </section>
 
-<section class="sec" data-rv>
+<section class="sec" data-rv id="tools-list">
  <div class="wrap">
   <div class="tool"><div class="guide-col"><h2 class="h2">Otterly</h2><div style="margin-top:20px">
       <p><b>What it is.</b> AI search visibility tracking — brand visibility and sentiment analysis, AI search optimization, and a GEO audit, with a wide surface of free tools.</p>
@@ -1687,5 +1687,28 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 </script>
 <script src="/assets/menu-reset.js"></script>
 <script src="/assets/motion.js"></script>
+<script>
+/* Guides tool list: this section is ~4,929px tall at 390px, so it can never
+   reach the global 0.25 reveal threshold on mobile (max ~18% visible) and
+   stays opacity 0. Observe it alone at 0.1 — the same lower threshold
+   motion.js already uses for stagger items — and add the same `in`/`play`
+   classes. motion.js and the global 0.25 threshold are untouched; with
+   reduced motion or no IntersectionObserver, motion.js shows everything. */
+(function () {
+  var sec = document.getElementById('tools-list');
+  if (!sec) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      en.target.classList.add('in');
+      en.target.classList.add('play');
+    });
+  }, { threshold: 0.1 });
+  io.observe(sec);
+})();
+</script>
 </body>
 </html>
