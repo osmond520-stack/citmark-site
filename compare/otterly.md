@@ -1,16 +1,16 @@
 # CitMark vs Otterly
 
-Otterly is the default dashboard for AI search visibility: seven engines, a wide free-tool surface, plans from €29 a month. This page concedes where that breadth beats us — in writing, and in the table — and then shows the half of the job a dashboard leaves with you.
+Otterly is the default dashboard for AI search visibility: eight engines, a wide free-tool surface, plans from €29 a month. This page concedes where that breadth beats us — in writing, and in the table — and then shows the half of the job a dashboard leaves with you.
 
-Facts on this page checked November 21, 2026 against Otterly's public pages.
+Facts on this page checked December 1, 2026 against Otterly's public pages.
 
 ## Where Otterly genuinely wins
 
-### More engines, including Copilot and Claude
+### More engines, including Bing AI Mode, Grok and Claude
 
-Otterly tracks seven AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Microsoft Copilot, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode — with a DeepSeek comparison view on Growth and above.
+Otterly tracks eight AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Bing AI Mode, Grok, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode — with a DeepSeek comparison view on Growth and above.
 
-If Copilot or Claude coverage decides it, choose Otterly.
+If Bing AI Mode, Grok or Claude coverage decides it, choose Otterly.
 
 ### More prompts at the mid tier
 
@@ -44,7 +44,7 @@ If those are your deciding rows, buy Otterly — sincerely.
 
 |  | CitMark | Otterly |
 | --- | --- | --- |
-| **Their win** — AI engines | 5 (Growth and above add a DeepSeek comparison view) | 7 |
+| **Their win** — AI engines | 5 (Growth and above add a DeepSeek comparison view) | 8 |
 | **Their win** — Prompts / runs | 3,000–15,000 runs a month, by plan | 16–403 prompts by plan (2,000–50,000 credits) |
 | How usage is counted | Monthly runs per plan, published on the pricing page | 1 credit = 1 prompt on 1 engine; Claude costs 3 credits |
 
@@ -74,7 +74,7 @@ If those are your deciding rows, buy Otterly — sincerely.
 | **Their win** — Agency workspaces & white-label reports | — | ✓ |
 | **Their win** — API / MCP access | — | 2,000 + 2,000 requests/mo on Standard |
 
-Facts on this page checked November 21, 2026 against Otterly's pricing & feature pages.
+Facts on this page checked December 1, 2026 against Otterly's pricing & feature pages.
 
 ## The difference
 
@@ -88,7 +88,7 @@ See the product: https://citmark.com/product/
 
 ### A Tuesday with Otterly
 
-Morning: the dashboard shows your visibility across seven engines. A rival gained citations on two prompts; the content-gap view lists pages to write.
+Morning: the dashboard shows your visibility across eight engines. A rival gained citations on two prompts; the content-gap view lists pages to write.
 
 Afternoon: you open a document and start drafting the fix yourself.
 
@@ -108,7 +108,7 @@ The workload: one brand's 30 questions, checked every day for a month. Otterly's
 
 ### Otterly Standard — €189/mo
 
-120 prompts · 15,000 credits/mo · 4 of 7 engines included. This workload uses 3,600 of those credits (30 prompts × 4 engines × 30 days).
+120 prompts · 15,000 credits/mo · 4 of 8 engines included. This workload uses 3,600 of those credits (30 prompts × 4 engines × 30 days).
 
 ### CitMark Growth — $99/mo
 
@@ -116,7 +116,7 @@ The workload: one brand's 30 questions, checked every day for a month. Otterly's
 
 The units differ — prompts × engines × days in credits there, a monthly run allowance here; both are published in full on the pricing pages. At this workload the difference is €189 against $99, and what it buys is engine breadth (conceded above), not the fix.
 
-Facts on this page checked November 21, 2026 against Otterly's pricing page; CitMark prices from our pricing page.
+Facts on this page checked December 1, 2026 against Otterly's pricing page; CitMark prices from our pricing page.
 
 ## Asked, answered straight
 
@@ -124,7 +124,7 @@ Facts on this page checked November 21, 2026 against Otterly's pricing page; Cit
 
 Because the concessions are in the table, not just the text: every row where Otterly wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival price or plan change we spot — and at least every three months. If a row is wrong, it is wrong in public, with a date on it.
 
-### Otterly tracks seven engines. Why would I choose five?
+### Otterly tracks eight engines. Why would I choose five?
 
 If engine breadth is the job, don't — that row is theirs, sincerely. Choose CitMark when the job is the whole loop: the measurement exists to produce a diagnosis, and the diagnosis exists to produce a draft you can send. A wider dashboard still leaves the drafting with you.
 
