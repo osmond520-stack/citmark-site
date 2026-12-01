@@ -41,6 +41,9 @@
 <link rel="canonical" href="https://citmark.com/" />
 <noscript></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"CitMark","url":"https://citmark.com/","email":"support@citmark.com"},{"@type":"WebSite","name":"CitMark","url":"https://citmark.com/"}]}</script>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-200-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <link rel="stylesheet" href="/assets/citmark.css">
 <style id="pkg-motion">
@@ -165,33 +168,6 @@ section.band-dark{padding-top:104px;padding-bottom:24px}
 @media (max-width:900px) and (min-width:601px){ .hero{display:block;min-height:0} .split{display:block} .card.feature.ticket{margin-top:32px;max-width:100%} }
 .hero,.sec,.band-dark{padding-bottom:0}
 .sec.tight{padding-bottom:0}
-/* v7: outer-ring dash is a STATIC attribute at v4b spec (8/6, package stroke) - base styles,
-   any motion setting, no JS, no animation. The media-block copy carries the same values. */
-.radar .mring.outer{stroke-dasharray:8 6;opacity:1}
-@media (prefers-reduced-motion: no-preference){
-.js-motion .mring{stroke-dasharray:100;stroke-dashoffset:100}
-.js-motion .mring.outer{stroke-dasharray:8 6;stroke-dashoffset:0;opacity:0}
-.js-motion .play .mring.outer{opacity:1;transition:opacity var(--dur-seq) var(--ease-out)}
-.js-motion .play .mring{stroke-dashoffset:0;transition:stroke-dashoffset var(--dur-seq) var(--ease-out)}
-.js-motion .mdot,.js-motion .mfocal,.js-motion .mcenter{transform-box:fill-box;transform-origin:center;transform:scale(0)}
-.js-motion .play .mdot,.js-motion .play .mfocal,.js-motion .play .mcenter{transform:scale(1);transition:transform var(--dur-base) var(--ease-out) .36s}
-.js-motion .play .mfocal{transition-delay:.6s}
-.js-motion .play .mcenter{transition-delay:.3s}
-.sweep{transform-box:view-box;transform-origin:var(--ox) var(--oy)}
-.js-motion .live .sweep{animation:sweepRot 7s linear infinite}
-.js-motion .msec-w{opacity:0}
-.js-motion .play .msec-w{opacity:1;transition:opacity var(--dur-slow) var(--ease-out)}
-.js-motion .mdot2{transform-box:fill-box;transform-origin:center;transform:scale(0)}
-.js-motion .play .mdot2{transform:scale(1);transition:transform var(--dur-base) var(--ease-out) .3s}
-.js-motion .mhalo2{transform-box:fill-box;transform-origin:center}
-.js-motion .live .mhalo2{animation:haloPulseS 2.4s linear infinite}
-.js-motion .reveal{opacity:0;transform:translateY(12px)}
-.js-motion .reveal.in{opacity:1;transform:none;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
-@keyframes sweepRot{to{transform:rotate(360deg)}}
-@keyframes haloPulse{0%{opacity:.95;transform:scale(1)}55%{opacity:.45}100%{opacity:0;transform:scale(1.85)}}
-@keyframes focalPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
-@keyframes haloPulseS{0%{opacity:.85;transform:scale(1)}55%{opacity:.3}100%{opacity:0;transform:scale(1.55)}}
-}
 </style>
 <style id="auth-css">
 
@@ -584,7 +560,7 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
         padding: 14px 12px 14px 4px;
       }
 
-      .faq-q .chev { font-family: "IBM Plex Mono", monospace; color: var(--accent-deep); font-size: 20px; transition: transform .2s; flex: none; }
+      .faq-q .chev { font-family: "IBM Plex Mono", monospace; color: var(--accent-deep); font-size: 20px; flex: none; }
 
       .faq-item.open .faq-q .chev { transform: rotate(45deg); }
 
@@ -874,7 +850,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 .score-ring .ring-fg{transition:stroke-dashoffset var(--m-l) var(--m-ease)!important}
 
 .inline-cta h3{text-wrap:balance}</style>
-<script>document.documentElement.classList.add('js-motion')</script><style id="fix-167-sweep">
+<style id="fix-167-sweep">
 /* #167 15-24 · 19: price preview row stacks below 768 (was squeezed out 610-740) */
 @media (max-width:768px){.tiers{flex-direction:column;align-items:stretch;gap:0;margin-top:32px;border-top:2px solid var(--ink)}.tier{display:grid;grid-template-columns:1fr auto;align-items:end;padding:16px 0;border-bottom:1px solid var(--ink)}.tier .nm{grid-column:1/-1}.tier .pr{margin-top:4px;font-size:40px}.tier.main .pr{font-size:56px}.tier .df{margin:0 0 6px;text-align:right}}
 </style>
@@ -911,6 +887,8 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   .hero .radar{max-width:420px;margin-top:10px}
 }
 </style><link rel="stylesheet" href="/assets/buttons-fix.css"><style>#faq .faq-support{border-radius:var(--r-card)}</style>
+<link rel="stylesheet" href="/assets/motion.css">
+<noscript><style>#faq .faq-a{display:block}</style></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -979,7 +957,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   <div class="fine">No card required · No code to install</div>
  </div>
  <!-- DATA: production re-run snap-b517e2d1 (2026-11-25, robot vacuums, 3 questions x 3 engines, n=9): Roborock 77.8 / Dreame 66.7 / iRobot Roomba 33.3 / Eufy 33.3 / Ecovacs 22.2 / Narwal 22.2 / MOVA 11.1 - design freeze v90 -->
-  <div class="radar"><div class="dsk"><svg viewBox="0 0 760 760" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible" font-family="Plus Jakarta Sans">
+  <div class="radar" data-radar><div class="dsk"><svg viewBox="0 0 760 760" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible" font-family="Plus Jakarta Sans">
 <defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E8541E" stop-opacity=".20"/><stop offset="1" stop-color="#E8541E" stop-opacity="0"/></radialGradient></defs>
 <circle cx="380" cy="380" r="142.8" fill="url(#glow)"/>
 <circle class="mring outer" cx="380" cy="380" r="340.0" fill="none" stroke="#141311" stroke-opacity="0.28" stroke-width="1.2"/>
@@ -1030,23 +1008,23 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   <div class="radar-cap"><span class="pill">Closer to the center = named more often by AI</span><span class="stamp"><i></i><b>Public scan</b> · Nov 25, 2026 · snap-b517e2d1</span><span class="cap-cta">Run a free public snapshot (3 questions × 3 engines) to see where yours sits.</span></div></div>
 </section>
 <section class="sec paper"><div class="wrap">
- <div class="sec-head reveal"><div><span class="label">— Why CitMark</span><h2 class="h2">A score is the start of the work. <span class="or">CitMark does the rest.</span></h2></div></div>
+ <div class="sec-head" data-rv><div><span class="label">— Why CitMark</span><h2 class="h2">A score is the start of the work. <span class="or">CitMark does the rest.</span></h2></div></div>
  <div class="rows">
-  <div class="row reveal"><span class="n">01</span><div><div class="t">Measured, not modeled.</div><div class="d">Real buyer questions, every answer recorded, every score with a 95% Wilson band.</div></div><span class="x"><s>Black-box estimates</s></span></div>
-  <div class="row reveal"><span class="n">02</span><div><div class="t">Diagnosed: who’s cited instead of you.</div><div class="d">Citation gaps, wrong facts and page readiness — pinpointed.</div></div><span class="x"><s>A number with no next step</s></span></div>
-  <div class="row reveal"><span class="n">03</span><div><div class="t">Corrections drafted. Nothing sent.</div><div class="d">Drafts land in your approval inbox, written only from your confirmed facts.</div></div><span class="x"><s>Auto-posting for you</s></span></div>
-  <div class="row reveal"><span class="n">04</span><div><div class="t">On demand, priced for small sites.</div><div class="d">Run a snapshot whenever you need one. No demo call.</div></div><span class="x"><s>Sales-led contracts</s></span></div>
+  <div class="row" data-rv><span class="n">01</span><div><div class="t">Measured, not modeled.</div><div class="d">Real buyer questions, every answer recorded, every score with a 95% Wilson band.</div></div><span class="x"><s>Black-box estimates</s></span></div>
+  <div class="row" data-rv><span class="n">02</span><div><div class="t">Diagnosed: who’s cited instead of you.</div><div class="d">Citation gaps, wrong facts and page readiness — pinpointed.</div></div><span class="x"><s>A number with no next step</s></span></div>
+  <div class="row" data-rv><span class="n">03</span><div><div class="t">Corrections drafted. Nothing sent.</div><div class="d">Drafts land in your approval inbox, written only from your confirmed facts.</div></div><span class="x"><s>Auto-posting for you</s></span></div>
+  <div class="row" data-rv><span class="n">04</span><div><div class="t">On demand, priced for small sites.</div><div class="d">Run a snapshot whenever you need one. No demo call.</div></div><span class="x"><s>Sales-led contracts</s></span></div>
  </div>
 </div></section>
 <section class="band-dark" id="sample-report"><div id="report"></div><div class="wrap">
- <div class="report-top reveal"><div>
+ <div class="report-top" data-rv><div>
   <span class="label">— Sample report</span>
   <h2 class="h2" style="margin-top:18px">Roborock was named in <span class="serif">7 of 9</span> answers. Dreame, in 6.</h2>
-  <div class="vs"><div><span class="score xl">77.8<span class="of">/100</span></span><div class="cap"><b>Roborock</b> · most named</div></div>
-   <div><span class="score xl">66.7<span class="of">/100</span></span><div class="cap"><b>Dreame</b></div></div></div>
+  <div class="vs"><div><span class="score xl" data-count="77.8" data-dec="1">77.8<span class="of">/100</span></span><div class="cap"><b>Roborock</b> · most named</div></div>
+   <div><span class="score xl" data-count="66.7" data-dec="1">66.7<span class="of">/100</span></span><div class="cap"><b>Dreame</b></div></div></div>
   <div style="margin-top:36px"></div>
  </div>
- <div class="sector"><svg viewBox="0 0 560 560" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible" font-family="Plus Jakarta Sans">
+ <div class="sector" data-radar><svg viewBox="0 0 560 560" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;overflow:visible" font-family="Plus Jakarta Sans">
 <path class="msec-w" d="M280,280 L80.8,165.0 A230,230 0 0 1 479.2,165.0 Z" fill="#F4F1EA" fill-opacity="0.05" stroke="#F4F1EA" stroke-opacity=".22" stroke-width="1"/>
 <text x="280.0" y="29.0" text-anchor="middle" font-family="JetBrains Mono" font-size="14" letter-spacing="1.5" fill="#B8B3A7">CHATGPT</text>
 <path class="msec-w" d="M280,280 L479.2,165.0 A230,230 0 0 1 280.0,510.0 Z" fill="#F4F1EA" fill-opacity="0.03" stroke="#F4F1EA" stroke-opacity=".22" stroke-width="1"/>
@@ -1113,7 +1091,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   <h2 class="h2" style="margin-top:16px">Every wrong fact becomes a <span class="nw">correction draft.</span></h2>
   <p class="lead" style="margin-top:20px">CitMark never publishes or contacts a source for you. You review, you send — then your next check re-measures how close you are to the center.</p>
   <div class="steps"><span>MEASURE</span><span>DIAGNOSE</span><span class="on">DRAFT →</span></div></div>
- <div class="card feature ticket reveal">
+ <div class="card feature ticket" data-rv>
   <div class="hd"><span class="label ink">Approval inbox</span><span class="label ink">Illustrative example</span></div>
   <span class="tg">FACTUAL ERROR · GEMINI</span>
   <div class="l"><span class="label ink">The answer said</span><s>“Your brand doesn’t ship outside the US.”</s></div>
@@ -1125,15 +1103,15 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 <section class="sec tight rule-top" style="border-top:2px solid var(--ink)"><div class="wrap price-strip">
  <div><span class="label">— Deep diagnosis · $29, one-off</span><h3 class="h3" style="margin-top:14px">Priced for the sites enterprise tools ignore.</h3><p class="body" style="margin-top:12px">One diagnosis, 225 runs across five engines — or Growth from $99/mo. Every plan runs the full Measure → Diagnose → Draft loop.</p><p style="margin-top:18px"><a class="link" href="/pricing/">Compare plans →</a></p><p class="body" style="margin-top:12px">Or start free — one question, five engines, three rounds. Monitoring from $49/mo; Team $299 / month by reservation.</p></div>
  <div class="tiers">
-  <div class="tier main reveal"><div class="nm">Deep diagnosis</div><div class="pr">$29<small> one-off</small></div><div class="df">15 questions · 5 engines · 3 rounds</div></div>
-  <div class="tier reveal"><div class="nm">Growth · 90 days</div><div class="pr">$249<small> / 90 days</small></div><div class="df">6,000 runs/mo</div></div>
-  <div class="tier reveal"><div class="nm">Growth</div><div class="pr">$99<small>/mo</small></div><div class="df">6,000 runs/mo</div></div>
+  <div class="tier main" data-rv><div class="nm">Deep diagnosis</div><div class="pr">$29<small> one-off</small></div><div class="df">15 questions · 5 engines · 3 rounds</div></div>
+  <div class="tier" data-rv><div class="nm">Growth · 90 days</div><div class="pr">$249<small> / 90 days</small></div><div class="df">6,000 runs/mo</div></div>
+  <div class="tier" data-rv><div class="nm">Growth</div><div class="pr">$99<small>/mo</small></div><div class="df">6,000 runs/mo</div></div>
  </div>
 </div></section>
 <section id="faq">
         <div class="wrap">
           <div class="faq-grid">
-          <div class="faq-side reveal">
+          <div class="faq-side" data-rv>
             <div class="sec-head">
               <p class="sec-kicker">FAQ</p>
               <h2>Straight answers</h2>
@@ -1144,7 +1122,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
               <p><a href="#sample-report">See the sample report →</a></p>
             </div>
           </div>
-          <div class="faq reveal">
+          <div class="faq" data-rv>
             <div class="faq-item">
               <button class="faq-q" aria-expanded="false" type="button" aria-controls="home-faq-answer-1">How do the checks actually work?<span class="chev" aria-hidden="true">+</span></button>
               <div class="faq-a" id="home-faq-answer-1"><p>We put your approved list of buyer questions — the things customers ask before buying — to ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode. We record whether your brand is mentioned, whether your pages are cited as sources, and how competitors did on the same questions.</p></div>
@@ -1178,7 +1156,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
       </section>
 <section id="llms">
         <div class="wrap">
-          <div class="sec-head reveal">
+          <div class="sec-head" data-rv>
             <p class="sec-kicker">Free check</p>
             <h2>Check your llms.txt — right now, for real</h2>
             <p>Enter your domain — we'll fetch your llms.txt, the small file that tells AI what your site is about, and grade it on the spot. No signup, no email. <span style="white-space:nowrap">Done in seconds.</span></p>
@@ -1205,7 +1183,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
           
 </div>
 </section>
-<section class="final"><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="5" fill="#FF7A45" fill-opacity=".0"/></svg><div class="wrap in"><h2>Find out what AI says about you — <span class="serif">before</span> your competitors do.</h2><form class="field-cta waitlist" data-register data-source="bottom" novalidate><label style="position:absolute;left:-9999px" for="email-bottom">Work email</label><input id="email-bottom" class="ph" type="email" name="email" placeholder="you@yoursite.com" autocomplete="email" required><input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Create your free account →</button></form><div class="form-msg" aria-live="polite"></div><div class="fine">Free teaser included (1 question × 5 engines × 3 rounds) · no card required</div></div></section>
+<section class="final" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="5" fill="#FF7A45" fill-opacity=".0"/></svg><div class="wrap in"><h2>Find out what AI says about you — <span class="serif">before</span> your competitors do.</h2><form class="field-cta waitlist" data-register data-source="bottom" novalidate><label style="position:absolute;left:-9999px" for="email-bottom">Work email</label><input id="email-bottom" class="ph" type="email" name="email" placeholder="you@yoursite.com" autocomplete="email" required><input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Create your free account →</button></form><div class="form-msg" aria-live="polite"></div><div class="fine">Free teaser included (1 question × 5 engines × 3 rounds) · no card required</div></div></section>
 <footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
 <div class="auth-card-overlay" id="authCardOverlay" hidden>
       <div class="auth-card" id="authCard" role="dialog" aria-modal="true" aria-label="Log in" aria-hidden="true">
@@ -1343,39 +1321,22 @@ var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
           var ctrl = ("AbortController" in window) ? new AbortController() : null;
           var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
           return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
-            if (timer) { clearTimeout(timer); }
             if (!r.ok) { throw new Error("http " + r.status); }
             return r.text();
-          }, function (e) { if (timer) { clearTimeout(timer); } throw e; });
+          }).finally(function () { if (timer) { clearTimeout(timer); } });
         }
         function fetchLlms(domain) {
-          var target = "https://" + domain + "/llms.txt";
-          var primary = "https://api.allorigins.win/raw?url=" + encodeURIComponent(target);
-          var fallback = "https://r.jina.ai/" + target;
-          function usable(t) {
-            if (typeof t !== "string") return false;
+          var target = domain === "citmark.com" || domain === window.location.hostname
+            ? "/llms.txt"
+            : "https://" + domain + "/llms.txt";
+          return fetchText(target, 12000).then(function (t) {
             var s = t.replace(/^\s+/, "");
-            if (s.length < 10) return false;                 /* empty or near-empty */
             var head = s.slice(0, 300).toLowerCase();
-            if (head.indexOf("<!doctype") === 0 || head.indexOf("<html") === 0) return false; /* an HTML page, not the file */
-            if (/404|not found|page not found/.test(head.slice(0, 120))) return false; /* a proxy-wrapped 404 page */
-            if (/^title:\s/.test(head) && /\nurl source:/.test(head.slice(0, 400))) {
-              /* reader-proxy wrapper — its own metadata, not the file's content */
-              var cut = s.indexOf("\n\n");
-              if (cut > 0) { s = s.slice(cut + 2); }
+            if (s.length < 10 || head.indexOf("<!doctype") === 0 || head.indexOf("<html") === 0 ||
+                /404|not found/.test(head.slice(0, 120))) {
+              throw new Error("unusable");
             }
             return s;
-          }
-          return fetchText(primary, 12000).then(function (t) {
-            var u = usable(t);
-            if (u === false) { throw new Error("unusable"); }
-            return u;
-          }).catch(function () {
-            return fetchText(fallback, 12000).then(function (t) {
-              var u = usable(t);
-              if (u === false) { throw new Error("unusable"); }
-              return u;
-            });
           });
         }
         function gradeLlms(text) {
@@ -2396,55 +2357,12 @@ setTimeout(function () { document.body.classList.add("session-ready"); }, 5000);
       function kick() { if (!fired && window.scrollY > 300) { fired = true; load(); } }
       window.addEventListener("scroll", kick, {passive: true});
       setTimeout(function () { if (!fired) { fired = true; load(); } }, 10000);
+    } else if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(load, {timeout: 4000});
     } else {
-      load();
+      setTimeout(load, 4000);
     }
   })();
 </script>
-<script>
-(function(){
-  var radar = document.querySelector('.radar');
-  var sector = document.querySelector('.sector');
-  function liveLater(el, ms){ setTimeout(function(){ el.classList.add('live'); }, ms); }
-  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      if (!e.isIntersecting) return;
-      e.target.classList.add(e.target.classList.contains('reveal') ? 'in' : 'play');
-      if (e.target === radar) liveLater(radar, 1600);
-      if (e.target === sector) liveLater(sector, 600);
-      io.unobserve(e.target);
-    });
-  }, {threshold: 0.05}) : null;
-  [radar, sector].forEach(function(el){ if (el) { if (io) io.observe(el); else el.classList.add('play','live'); } });
-  ['.vs', '.final .in h2', '.final .field-cta'].forEach(function(sel){ var e = document.querySelector(sel); if (e) e.classList.add('reveal'); });
-  document.querySelectorAll('.rows .row').forEach(function(el, i){ el.style.transitionDelay = (i * 60) + 'ms'; });
-  document.querySelectorAll('.mlist .mi').forEach(function(el, i){ el.style.transitionDelay = ((i % 6) * 60) + 'ms'; });
-  document.querySelectorAll('.reveal').forEach(function(el){ if (io) io.observe(el); else el.classList.add('in'); });
-  // v8.2 counters: .vs scores count up once on entry, standard --ease-out curve, 600ms (--dur-slow)
-  var vsEl = document.querySelector('.vs');
-  if (vsEl && 'IntersectionObserver' in window) {
-    var counted = false;
-    var bez = function(x) { var t = x, x1 = .2, y1 = .7, x2 = .2, y2 = 1;
-      for (var k = 0; k < 5; k++) { var cx = 3 * x1 * (1 - t) * (1 - t) * t + 3 * x2 * (1 - t) * t * t + t * t * t;
-        var dx = 3 * x1 * (1 - t) * (1 - 2 * t) + 3 * x2 * (2 * t - 3 * t * t) + 3 * t * t;
-        if (dx < 1e-4) break; t -= (cx - x) / dx; t = Math.max(0, Math.min(1, t)); }
-      return 3 * y1 * (1 - t) * (1 - t) * t + 3 * y2 * (1 - t) * t * t + t * t * t; };
-    var cio = new IntersectionObserver(function(es) {
-      if (counted || !es[0].isIntersecting) return; counted = true; cio.disconnect();
-      vsEl.querySelectorAll('.score.xl').forEach(function(sc) {
-        var node = sc.firstChild, target = parseFloat(node.textContent); if (isNaN(target)) return;
-        var t0 = performance.now();
-        (function tick(now) { var p = Math.min(1, (now - t0) / 600);
-          node.textContent = (target * bez(p)).toFixed(1);
-          if (p < 1) requestAnimationFrame(tick); else node.textContent = target.toFixed(1); })(t0);
-      });
-    }, { threshold: 0.05 });
-    cio.observe(vsEl);
-  }
-  setTimeout(function(){
-    [radar, sector].forEach(function(el){ if (el) el.classList.add('play'); });
-    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){ el.classList.add('in'); });
-  }, 3000);
-})();
-</script>
+<script src="/assets/motion.js"></script>
 <script src="/assets/menu-reset.js"></script></body></html>
