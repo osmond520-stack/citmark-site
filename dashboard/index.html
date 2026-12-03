@@ -258,6 +258,14 @@ a.wordmark { color: inherit; text-decoration: none; }
 .bar-row .pc { width: 64px; flex: none; text-align: right; font-weight: 800;
   font-family: "Bricolage Grotesque", sans-serif; font-size: 15px; }
 
+#reportEngines .run-row { gap: 10px; }
+#reportEngines .run-row .st { text-align: right; }
+#reportEngines .run-row .nm,
+#reportEngines .desc { overflow-wrap: anywhere; }
+#reportEngines details { margin: 0 0 12px; }
+#reportEngines summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+#reportEngines li { margin-top: 8px; }
+
 /* report matrix */
 .matrix { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 #matrixTable { table-layout: fixed; }
@@ -1492,6 +1500,10 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
           <p class="state-title">We couldn’t load this report. Refresh the page, or email support@citmark.com if it keeps happening.</p>
           <div class="state-actions"><button class="btn" type="button" data-brand-retry>Try again</button></div>
         </div>
+        <div class="card" id="reportEngines" hidden>
+          <h2>By engine</h2>
+          <div id="reportEngineRows"></div>
+        </div>
         <div id="reportBody" style="display:none;">
           <div class="card">
             <h2>Report</h2>
@@ -2087,7 +2099,10 @@ const ENGINE_META = {
   perplexity: { name: "Perplexity", short: "PPLX" },
   gemini:     { name: "Gemini",     short: "GEM" },
   deepseek:   { name: "DeepSeek",   short: "DSK" },
+  aio:        { name: "AIO",        short: "AIO" },
+  ai_mode:    { name: "AI Mode",    short: "AIM" },
 };
+const STANDARD_ENGINES = ["chatgpt", "gemini", "perplexity", "aio", "ai_mode"];
 
 // Presentation fallback: an engine key outside the registry renders as the
 // key itself instead of throwing (registry covers every engine a run can carry).
@@ -2420,6 +2435,7 @@ function go(view) {
   if (view === "notfound") { var __nf = document.getElementById("nfPath"); if (__nf) __nf.textContent = window.__nfPath || ""; }
   document.querySelectorAll("[data-view]").forEach(b =>
     b.classList.toggle("active", b.dataset.view === view));
+  if (view === "report") loadReportEngines();
   window.scrollTo({ top: 0 });
 }
 /* Standalone back: browser/gesture back from a standalone page returns to Settings. */
@@ -2492,7 +2508,7 @@ function normAnswer(a) {
     mention_type: a.mention_type || (sm ? sm.mention_type : null),
     sentiment: a.sentiment || (sm ? sm.sentiment : null),
     needs_review: (typeof a.needs_review === "boolean") ? a.needs_review : (sm ? sm.mention_type === "implicit" : false),
-    text: a.text || a.answer_text || a.answer_excerpt || ""
+    text: a.engine === "ai_mode" ? "" : (a.text || a.answer_text || a.answer_excerpt || "")
   };
 }
 function normAnswers(list) {
@@ -3407,7 +3423,7 @@ async function waitForSnapshot(runId) {
   for (let attempt = 0; attempt < 30; attempt++) {
     if (attempt > 0) await api._delay(2000);
     const result = await api.getScore(runId);
-    const status = result && (result.status || (result.run && result.run.status));
+    const status = result && (result.status || result.run?.status || result.task?.status);
     if (["done", "complete", "completed", "partial"].includes(status)) return result;
     if (!["queued", "pending", "running"].includes(status)) {
       throw new Error("Snapshot ended without a report.");
@@ -3645,7 +3661,113 @@ function renderScore() {
 }
 
 /* ---------------- report view ---------------- */
+let reportEngineRead = null;
+
+function paintReportEngines(read) {
+  const rows = document.getElementById("reportEngineRows");
+  rows.innerHTML = STANDARD_ENGINES.map(engine => {
+    const meta = engineMeta(engine);
+    const item = read.engines.get(engine);
+    const run = item && item.run;
+    const answers = item && item.answers || [];
+    const status = run && run.status;
+    const mentions = answers.filter(a => a.status !== "error" && typeof a.summary?.brand_mentioned === "boolean");
+    const hits = mentions.filter(a => a.summary.brand_mentioned).length;
+    const label = read.failed.has(engine) ? "Couldn’t load"
+      : status === "running" ? "Running"
+      : status === "failed" ? "Failed"
+      : status === "partial" ? "Partial"
+      : mentions.length ? hits + "/" + mentions.length + " mentions"
+      : run ? "No answer data"
+      : read.loading ? "Loading…" : "No data";
+    const heading = `
+      <div class="run-row">
+        <div class="engine-ico" aria-hidden="true">${meta.short}</div>
+        <div class="nm">${meta.name}</div>
+        <div class="st">${label} · 1x</div>
+      </div>`;
+    if (!run) return heading;
+    const stamp = [run.started_at, run.finished_at].filter(Boolean).map(value => {
+      const date = new Date(value);
+      return isNaN(date) ? "" : `<time datetime="${escapeHtml(value)}">${date.toLocaleString()}</time>`;
+    }).filter(Boolean).join(" – ");
+    const notes = [run.failure_reason, run.missing_note].filter(Boolean);
+    if (!stamp && !notes.length && !answers.length) return heading;
+    return heading + `<details>
+      <summary>Run details</summary>
+      ${stamp ? '<p class="desc">' + stamp + '</p>' : ''}
+      ${notes.map(note => '<p class="desc">' + escapeHtml(note) + '</p>').join("")}
+      ${answers.length ? '<ul class="desc">' + answers.map(answer => {
+        const known = answer.summary?.brand_mentioned;
+        const hosts = Array.isArray(answer.summary?.citation_hostnames) ? answer.summary.citation_hostnames : [];
+        const outcome = answer.status === "error" ? answer.error_code || "Answer failed"
+          : known === true ? "Mentioned" : known === false ? "Not mentioned" : "Mention unavailable";
+        return `<li>${escapeHtml(answer.question_text || answer.slot || "Question")} · ${escapeHtml(outcome)}<br>
+          Citation domains: ${hosts.length ? hosts.map(escapeHtml).join(", ") : "—"}</li>`;
+      }).join("") + '</ul>' : ''}
+    </details>`;
+  }).join("");
+}
+
+async function loadReportEngines() {
+  const card = document.getElementById("reportEngines");
+  const brand = window.__dlState?.brand || window.__bsCurrentId;
+  if (api.mode !== "http" || !brand) {
+    card.hidden = true;
+    reportEngineRead = null;
+    return;
+  }
+
+  card.hidden = false;
+  const selectedRun = state.snapshot?.id || window.__dlState?.object || "";
+  if (reportEngineRead?.brand === brand && reportEngineRead.selectedRun === selectedRun &&
+      !reportEngineRead.failed.size) return;
+  const read = { brand, selectedRun, loading: true, engines: new Map(), failed: new Set() };
+  reportEngineRead = read;
+  paintReportEngines(read);
+  try {
+    const response = await __fetchTO("/snapshots/history?brand=" + encodeURIComponent(brand), { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Could not load run history.");
+    const { runs } = await response.json();
+    if (!Array.isArray(runs)) throw new Error("Run history is unavailable.");
+    const isStandalone = (run, engine) => run.engines?.length === 1 && run.engines[0] === engine;
+    const mainRuns = runs.filter(run => !isStandalone(run, "ai_mode") && !isStandalone(run, "aio"));
+    const main = mainRuns.find(run => run.run_id === selectedRun) || mainRuns[0];
+    const standaloneAio = runs.find(run => isStandalone(run, "aio"));
+    const standaloneMode = runs.find(run => isStandalone(run, "ai_mode"));
+    const byRun = new Map();
+    STANDARD_ENGINES.forEach(engine => {
+      const run = main?.engines?.includes(engine) ? main
+        : engine === "ai_mode" ? standaloneMode : engine === "aio" ? standaloneAio : null;
+      if (!run) return;
+      if (!byRun.has(run)) byRun.set(run, []);
+      byRun.get(run).push(engine);
+    });
+    await Promise.all(Array.from(byRun, async ([run, engines]) => {
+      try {
+        const response = await __fetchTO("/snapshots/history/" + encodeURIComponent(run.run_id), { credentials: "same-origin" });
+        if (!response.ok) throw new Error("Could not load the run.");
+        const detail = await response.json();
+        if (!detail?.run || (run === standaloneMode && detail.run.surface !== "ai_mode")) {
+          throw new Error("Could not verify the run.");
+        }
+        const answers = Array.isArray(detail.answers) ? detail.answers : [];
+        engines.forEach(engine => {
+          read.engines.set(engine, { run: detail.run, answers: answers.filter(answer => answer.engine === engine) });
+        });
+      } catch (err) {
+        engines.forEach(engine => read.failed.add(engine));
+      }
+    }));
+  } catch (err) {
+    STANDARD_ENGINES.forEach(engine => read.failed.add(engine));
+  }
+  read.loading = false;
+  if (reportEngineRead === read) paintReportEngines(read);
+}
+
 function renderReport() {
+  if (document.getElementById("view-report").classList.contains("active")) loadReportEngines();
   const s = state.score, snap = state.snapshot;
   if (!s || !snap) return;
   document.getElementById("reportEmpty").style.display = "none";
@@ -5726,6 +5848,7 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
       ? '<span>No active plan.</span><span class="bs-upg-link">Upgrade</span>'
       : '<span>' + esc(tierLabel()) + " includes " + cap + (cap === 1 ? " brand" : " brands") + '.</span><span class="bs-upg-link">Upgrade</span>';
     window.__bsLoaded = true;
+    if (document.getElementById("view-report").classList.contains("active")) loadReportEngines();
   }
   function openMenu() { if (failed || !brands) return; render(); menu.hidden = false; head.setAttribute("aria-expanded", "true"); }
   function closeMenu() { menu.hidden = true; head.setAttribute("aria-expanded", "false"); }
