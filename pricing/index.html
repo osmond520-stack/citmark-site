@@ -132,6 +132,19 @@ h1.display{font-size:min(54px,var(--t-display))}
 #faq .faq-q{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s5);text-align:left;padding:0;background:none;border:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
 #faq .faq-q:focus-visible{outline:2px solid var(--or-ink);outline-offset:4px}
 </style>
+<style id="pricing-fold">
+@media (max-width:600px){
+  .pricing-intro{display:flex;flex-direction:column}
+  .pricing-intro>.hero.sub,.pricing-intro>.hero.sub>.copy{display:contents}
+  .pricing-intro .copy>.label{align-self:flex-start;margin:16px var(--gutter) 0}
+  .pricing-intro .copy>h1{margin-inline:var(--gutter)}
+  .pricing-intro>.sec{padding-top:20px;padding-bottom:0}
+  /* The first action is now in the viewport, even when the tall ladder has not met the reveal threshold. */
+  .pricing-intro .ladder[data-rv]{opacity:1;transform:none}
+  .pricing-intro .copy>.lead,.pricing-intro .copy>.proofs{order:1;margin:24px var(--gutter) 0}
+  .pricing-intro .radar{order:2;width:calc(100% - 2 * var(--gutter))!important;margin:16px auto 0}
+}
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -182,6 +195,7 @@ h1.display{font-size:min(54px,var(--t-display))}
 </script>
 </head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/" class="">Product</a><a href="/#sample-report" class="">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/" class="">About</a><a href="#faq" class="">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M0 1h16M0 6h16M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
+<div class="pricing-intro">
 <section class="wrap hero sub pb0">
  <div class="copy">
   <span class="label">— Pricing</span>
@@ -228,6 +242,7 @@ h1.display{font-size:min(54px,var(--t-display))}
  <p class="disclaim" style="margin-top:16px">Diagnosis voucher: equal to what you paid, good for 30 days toward Growth or Growth · 90 days. Single use, never toward Monitoring, no balance refunded. DeepSeek comparison is included on Growth and above — it is a comparison view, not a monitored engine.</p>
  <p class="disclaim" style="margin-top:10px">Add-on packs, one-off for paying subscribers: 1,000 runs for $19 or 3,000 runs for $55.</p>
 </div></section>
+</div>
 <section class="sec paper pb0"><div class="wrap two" data-rv>
  <div><span class="label">— In every subscription</span><h2 class="h2" style="margin-top:16px">The full loop, <span class="serif">at every tier.</span></h2></div>
  <ul class="bullets" style="margin-top:0">
