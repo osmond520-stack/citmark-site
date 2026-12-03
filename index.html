@@ -72,6 +72,7 @@ section.band-dark{padding-top:104px;padding-bottom:24px}
 .sec.paper{background:var(--bg)}
 .sec.paper .sec-head{grid-template-columns:1fr}
 .sec.paper .sec-head h2{text-wrap:balance}
+h1.display{font-size:min(54px,var(--t-display))}
 .hero h1 .serif{white-space:nowrap}
 .nw{white-space:nowrap}
 /* v8.2 B1: Why h2 breaks at the sentence boundary at every width (replaces balance) */
@@ -863,7 +864,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 /* Fit short desktop windows while retaining the full-height hero on tall screens. */
 @media (min-width:1207px){
   .hero{min-height:calc(min(900px,100svh) - var(--nav-h))}
-  .hero .display{font-size:clamp(56px,calc(32px + 3.6svh),var(--t-display))}
+  .hero .display{font-size:min(54px,clamp(56px,calc(32px + 3.6svh),var(--t-display)))}
   .hero .field-cta{margin-top:clamp(24px,calc(12svh - 60px),var(--s6))}
   .hero .radar{max-width:clamp(420px,calc(100svh - 224px),640px)}
 }
