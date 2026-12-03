@@ -2315,7 +2315,7 @@ const api = {
 
   async createSnapshot(req) {
     if (this.mode === "http") {
-      const r = await fetch(this.baseUrl + "/snapshots", {
+      const r = await __fetchTO(this.baseUrl + "/snapshots", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(req),
       });
@@ -2333,7 +2333,7 @@ const api = {
 
   async getScore(id) {
     if (this.mode === "http") {
-      const r = await __fetchTO(this.baseUrl + "/snapshots/" + id, {}, 10000);
+      const r = await __fetchTO(this.baseUrl + "/snapshots/" + encodeURIComponent(id), {}, 10000);
       if (!r.ok) throw new Error("The request could not be completed.");
       return r.json();
     }
@@ -2343,7 +2343,7 @@ const api = {
 
   async getAnswers(id) {
     if (this.mode === "http") {
-      const r = await __fetchTO(this.baseUrl + "/snapshots/" + id + "/answers", {}, 10000);
+      const r = await __fetchTO(this.baseUrl + "/snapshots/" + encodeURIComponent(id) + "/answers", {}, 10000);
       if (!r.ok) throw new Error("The request could not be completed.");
       return r.json();
     }
@@ -3009,8 +3009,7 @@ function __cfgRenderLists() {
    per run). Texts resolve from the working lists, then from the last run's
    questions. Returns null when no question resolves — the caller opens the
    wizard instead of running. */
-function __cfgRunPayload(selBrand) {
-  var tier = document.documentElement.dataset.skin || "starter";
+function __cfgRunPayload(selBrand, tier) {
   var brand = { name: selBrand.name, domain: selBrand.domain };
   var comps = [];
   try { comps = Array.from(cfg.competitors || []); } catch (e) { comps = []; }
@@ -3360,7 +3359,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeRunDraw
 async function resolveRunBrand() {
   if (window.__bsCurrentBrand && window.__bsCurrentBrand.name) return window.__bsCurrentBrand;
   try {
-    const r = await fetch("/brands", { credentials: "same-origin" });
+    const r = await __fetchTO("/brands", { credentials: "same-origin" });
     if (!r.ok) return null;
     const resp = await r.json();
     const list = Array.isArray(resp) ? resp : ((resp && resp.brands) || []);
@@ -3372,7 +3371,6 @@ async function resolveRunBrand() {
     return list[0];
   } catch (e) { return null; }
 }
-function runRowMeta(e) { return ENGINE_META[e] || { short: String(e).slice(0, 3).toUpperCase(), name: String(e) }; }
 
 function detailForUser(d) {
   if (!d || typeof d !== "string") return null;
@@ -3391,6 +3389,33 @@ function detailForUser(d) {
   }
   return d;
 }
+async function refreshRunTier() {
+  const response = await __fetchTO("/auth/me", { credentials: "same-origin", cache: "no-store" });
+  if (response.status === 401 && window.__p1ShowGate) window.__p1ShowGate();
+  if (!response.ok) throw new Error("Could not refresh the current plan.");
+  const me = await response.json();
+  const tier = String(me && me.tier || "").trim().toLowerCase();
+  if (!tier || tier === "noplan") {
+    const err = new Error("No current plan.");
+    err.detail = "capability denied: run_snapshot (tier_locked)";
+    throw err;
+  }
+  return tier;
+}
+
+async function waitForSnapshot(runId) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (attempt > 0) await api._delay(2000);
+    const result = await api.getScore(runId);
+    const status = result && (result.status || (result.run && result.run.status));
+    if (["done", "complete", "completed", "partial"].includes(status)) return result;
+    if (!["queued", "pending", "running"].includes(status)) {
+      throw new Error("Snapshot ended without a report.");
+    }
+  }
+  throw new Error("Snapshot polling timed out.");
+}
+
 async function runSnapshot() {
   if (state.running) return;
   state.running = true;
@@ -3471,7 +3496,8 @@ async function runSnapshot() {
        competitors by name, and the first 3 checked questions (the backend
        takes at most 3 per run; step 3 says so). No resolvable question
        means the setup is not done — open the wizard instead of running. */
-    var __runCfg = __cfgRunPayload(selBrand);
+    const tier = await refreshRunTier();
+    var __runCfg = __cfgRunPayload(selBrand, tier);
     if (!__runCfg) {
       prog.style.display = "none";
       var __dh = document.getElementById("cfgDoneHint");
@@ -3482,51 +3508,33 @@ async function runSnapshot() {
       return;
     }
     const created = await api.createSnapshot(__runCfg);
-    const runId = created && (created.snapshot_id || created.id || created.run_id);
-    if (!runId) throw new Error("no run id returned");
-    /* Batch 1b (#178 A2 follow-up): prefer the history detail face — its
-       projected score carries by_engine, so the bars/matrix render without
-       a reload. If the detail face is not ready yet (async queue), fall
-       back to the stored score + answers exactly as before. */
-    var detail = null;
-    try {
-      var dr = await __fetchTO("/snapshots/history/" + encodeURIComponent(runId), { credentials: "same-origin" }, 10000);
-      if (dr.ok) detail = await dr.json();
-    } catch (e) { detail = null; }
-    var score, answers, engines;
-    if (detail && detail.run && detail.score) {
-      score = detail.score; answers = detail.answers || [];
-      engines = Array.isArray(detail.run.engines) ? detail.run.engines : [];
-    } else {
-      var __pair = await Promise.all([api.getScore(runId), api.getAnswers(runId)]);
-      score = (__pair[0] && __pair[0].score) ? __pair[0].score : __pair[0];
-      answers = __pair[1];
-      engines = (__pair[0] && __pair[0].run && Array.isArray(__pair[0].run.engines)) ? __pair[0].run.engines : [];
-    }
-    if (window.__runWait) window.__runWait.stop();
-    const n = score && (score.n_valid || score.n);
-    rows.innerHTML = engines.map(e => {
-      const m = runRowMeta(e);
-      return `
-    <div class="run-row" id="rr-${e}">
-      <div class="engine-ico">${m.short}</div>
-      <div class="nm">${m.name}</div>
-      <div class="st"><span class="spin"></span><span>waiting\u2026</span></div>
-    </div>`;
-    }).join("");
-    for (let i = 0; i < engines.length; i++) {
-      const e = engines[i];
-      const row = document.getElementById("rr-" + e);
-      row.querySelector(".st").innerHTML = `<span class="spin"></span><span>running${n ? " " + n + " questions" : ""}\u2026</span>`;
-      await new Promise(r => setTimeout(r, 900 + Math.random() * 700));
-      row.querySelector(".st").innerHTML = `<span class="st-ok">\u2713 done</span>`;
-      fill.style.width = Math.round(((i + 1) / engines.length) * 100) + "%";
-    }
+    const id = created && (created.snapshot_id || created.id || created.run_id);
+    if (!id) throw new Error("no run id returned");
+    const runId = String(id);
+    const result = await waitForSnapshot(runId);
+    /* History detail carries the projected scores and answer summaries.
+       The stored score/answers remain a fallback if that read is unavailable. */
+    const [detailRead, answerRead] = await Promise.allSettled([
+      __fetchTO("/snapshots/history/" + encodeURIComponent(runId), { credentials: "same-origin" })
+        .then(r => r.ok ? r.json() : null),
+      api.getAnswers(runId),
+    ]);
+    const detail = detailRead.status === "fulfilled" ? detailRead.value : null;
+    const detailAnswers = detail && Array.isArray(detail.answers) ? detail.answers : [];
+    const rawAnswers = answerRead.status === "fulfilled" ? answerRead.value : null;
+    const fallbackAnswers = Array.isArray(rawAnswers) ? rawAnswers : rawAnswers && rawAnswers.answers;
+    const answers = detailAnswers.length ? detailAnswers : fallbackAnswers;
+    if (!Array.isArray(answers)) throw new Error("Snapshot answers are unavailable.");
+    const score = (detail && detail.score) || result.score || result;
+    const engines = (detail && detail.run && detail.run.engines) ||
+      (result.run && result.run.engines) || result.engines || [];
+    fill.style.width = "100%";
     if (detail && detail.run) {
       /* fillFromDetail lives in the boot block — only its global
          __dlFillFromDetail is visible from runSnapshot's block. */
-      window.__dlFillFromDetail(detail.run, detail);
+      window.__dlFillFromDetail(detail.run, { ...detail, score, answers });
     } else {
+      if (window.__gateUpgrade) window.__gateUpgrade();
       state.snapshot = { id: runId, brand: { name: selBrand.name, domain: selBrand.domain }, engines: engines, competitors: [], created_at: new Date().toISOString() };
       var norm = normScore(score, answers);
       state.score = norm.score; state.answers = norm.answers; state.questions = norm.questions;
