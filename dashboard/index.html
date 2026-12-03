@@ -2347,12 +2347,14 @@ const MOCK = {
 /* Batch 1b (#178 A3/A4): fetch deadline helper. Every dashboard fetch gets
    a deadline; a timed-out fetch rejects (AbortError) so the calling chain's
    existing .catch fail-closed path runs instead of hanging forever. */
-function __fetchTO(url, opts, ms) {
+function __fetchTO(url, opts, ms, readResponse) {
   var ctrl = new AbortController();
   var t = setTimeout(function () { ctrl.abort(); }, ms || 10000);
   var o = opts || {};
   o.signal = ctrl.signal;
-  return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  var request = fetch(url, o);
+  if (readResponse) request = request.then(readResponse);
+  return request.finally(function () { clearTimeout(t); });
 }
 const api = {
   mode: "http",   // "mock" | "http"
@@ -2377,11 +2379,12 @@ const api = {
     return { id: MOCK.snapshot.id, status: "running" };
   },
 
-  async getScore(id) {
+  async getScore(id, timeoutMs = 10000) {
     if (this.mode === "http") {
-      const r = await __fetchTO(this.baseUrl + "/snapshots/" + encodeURIComponent(id), {}, 10000);
-      if (!r.ok) throw new Error("The request could not be completed.");
-      return r.json();
+      return __fetchTO(this.baseUrl + "/snapshots/" + encodeURIComponent(id), {}, timeoutMs, r => {
+        if (!r.ok) throw new Error("The request could not be completed.");
+        return r.json();
+      });
     }
     await this._delay(300);
     return MOCK.score;
@@ -3470,16 +3473,19 @@ let claudeSaving = false;
 function paintClaudeSettings() {
   const eligible = claudeSettings?.can_enable === true;
   const enabled = eligible && claudeSettings.claude_haiku_enabled === true;
-  const multiplier = claudeSettings?.claude_multiplier;
+  const multiplier = claudeSettings?.claude_haiku_multiplier;
+  const hasMultiplier = Number.isFinite(multiplier);
+  const standardEstimate = "Standard snapshot · 1× run allowance";
+  const pendingEstimate = "Claude (Haiku) selected · Estimate available after starting";
   document.getElementById("cfgClaudeSettings").hidden = !eligible;
   claudeToggle.disabled = !claudeOwner || claudeSaving;
   claudeToggle.classList.toggle("on", enabled);
   claudeToggle.setAttribute("aria-checked", String(enabled));
-  document.getElementById("cfgClaudeCost").textContent = Number.isFinite(multiplier)
+  document.getElementById("cfgClaudeCost").textContent = hasMultiplier
     ? "Each run with Claude uses " + multiplier + " runs of your allowance." : "";
-  document.getElementById("cfgClaudeEstimate").textContent = enabled && Number.isFinite(multiplier)
-    ? "With Claude selected · " + multiplier + "× run allowance"
-    : "Standard snapshot · 1× run allowance";
+  document.getElementById("cfgClaudeEstimate").textContent = enabled
+    ? (hasMultiplier ? "With Claude selected · " + multiplier + "× run allowance" : "Claude (Haiku) is enabled.")
+    : standardEstimate;
 
   const showChoice = enabled && !!cfg.brand.name;
   document.getElementById("runClaudeChoice").hidden = !showChoice;
@@ -3487,9 +3493,9 @@ function paintClaudeSettings() {
   if (!showChoice) runClaudeInput.checked = false;
   const estimate = document.getElementById("runClaudeEstimate");
   estimate.hidden = !showChoice;
-  estimate.textContent = runClaudeInput.checked && Number.isFinite(multiplier)
-    ? "With Claude · " + multiplier + "× run allowance"
-    : "Standard snapshot · 1× run allowance";
+  estimate.textContent = runClaudeInput.checked
+    ? (hasMultiplier ? "With Claude · " + multiplier + "× run allowance" : pendingEstimate)
+    : standardEstimate;
 }
 
 function claudeSettingsPath(team) {
@@ -3595,16 +3601,28 @@ function checkRunPlan(me, includeClaude) {
 }
 
 async function waitForSnapshot(runId) {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    if (attempt > 0) await api._delay(2000);
-    const result = await api.getScore(runId);
+  const deadline = performance.now() + 5 * 60 * 1000;
+  while (true) {
+    const remaining = Math.ceil(deadline - performance.now());
+    if (remaining <= 0) break;
+    let result;
+    try {
+      result = await api.getScore(runId, Math.min(10000, remaining));
+    } catch (err) {
+      if (performance.now() < deadline) throw err;
+      break;
+    }
     const status = result && (result.status || result.run?.status || result.task?.status);
     if (["done", "complete", "completed", "partial"].includes(status)) return result;
     if (!["queued", "pending", "running"].includes(status)) {
       throw new Error("Snapshot ended without a report.");
     }
+    const delay = Math.min(2000, deadline - performance.now());
+    if (delay > 0) await api._delay(delay);
   }
-  throw new Error("Snapshot polling timed out.");
+  const err = new Error("Snapshot polling timed out.");
+  err.detail = "The snapshot didn’t finish within 5 minutes. Check your report before running another snapshot.";
+  throw err;
 }
 
 async function runSnapshot() {
@@ -3636,7 +3654,8 @@ async function runSnapshot() {
   const pointsEstimate = document.getElementById("runPointsEstimate");
   pointsEstimate.hidden = true;
   fill.style.width = "0%";
-  window.__runWait = window.__waitStart ? window.__waitStart(prog, "Running your snapshot.", "about 1\u20132 minutes", rows) : { stop: function () {} };
+  const eta = api.mode === "http" ? "up to 5 minutes" : "about 1–2 minutes";
+  window.__runWait = window.__waitStart ? window.__waitStart(prog, "Running your snapshot.", eta, rows) : { stop: function () {} };
 
   if (api.mode !== "http") {
   const engines = MOCK.snapshot.engines;
