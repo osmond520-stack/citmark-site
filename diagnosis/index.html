@@ -16,6 +16,7 @@
 :root{
   --bg:#F4F1EA; --paper:#FBF9F4; --card:#fff; --ink:#141311; --mut:#635B50;
   --line:#DCD3C3; --line2:#B9AE9A; --or:#E8541E; --or-ink:#A8360D;
+  --band-line:#5B554B; --band-copy:#E5DED0;
   --scrim:rgb(20 19 17 / .72);
   --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
   --f-serif:"Instrument Serif",Georgia,serif;
@@ -33,31 +34,45 @@ h1,h2,h3{min-width:0;overflow-wrap:break-word}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--or-ink);color:var(--card);font:700 15px/1.5 var(--f-sans);text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--ink)}
 .btn[disabled]{opacity:.55;cursor:wait}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);align-items:center;gap:clamp(36px,6vw,84px);padding-block:64px 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);align-items:center;gap:clamp(36px,6vw,84px);padding-block:56px 40px}
 .hero h1{font:400 clamp(48px,5.5vw,78px)/.99 var(--f-serif);letter-spacing:-.02em;margin:0 0 20px;max-width:13ch}
 .lede{color:var(--mut);margin:0;max-width:42ch}
 .method{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);max-width:42ch}
 .method strong{display:block;font-weight:750}
-.method span{display:block;color:var(--mut);font-size:14px;margin-top:4px}
-.order{background:var(--paper);border-top:3px solid var(--or);padding:28px 30px}
-.order h2{font-size:20px;margin:0}
+.engine-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;list-style:none;margin:12px 0 0;padding:0;color:var(--mut);font-size:15px}
+.hero-copy{min-width:0}
+.hero-order{min-width:0;position:relative}
+@media(min-width:1024px){.hero-order::before{content:"";position:absolute;inset-block:0;left:calc(-1 * clamp(18px,3vw,42px));border-inline-start:1px solid var(--line)}}
+.order{background:var(--paper);border-top:2px solid var(--or);border-radius:0 0 8px 8px;padding:26px 28px}
+.order h2{font:400 40px/1 var(--f-serif);margin:0 0 12px}
 .amount{display:flex;align-items:baseline;gap:12px;margin:10px 0 14px;font:400 76px/.9 var(--f-serif)}
+.amount strong{font-weight:400;color:var(--or-ink)}
 .amount small{font:600 14px/1.4 var(--f-sans);color:var(--mut)}
-.order p{margin:0 0 14px;color:var(--mut);font-size:14px}
-.order .btn{display:flex;width:100%;margin-block:20px 12px;background:var(--or-ink);color:var(--card)}
-.order .btn:hover{background:var(--ink)}
+.order > p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.order .btn{display:flex;width:100%;margin-block:20px 12px;background:var(--or);color:var(--ink)}
+.order .btn:hover{background:var(--ink);color:var(--card)}
 .order .checkout-note{margin:0;text-align:center;font-size:13px}
-.page-section{padding-block:32px;border-top:1px solid var(--line)}
+.page-section{padding-block:32px}
 .page-section h2{font:400 clamp(34px,4vw,50px)/1.05 var(--f-serif);margin:0 0 16px}
 .page-section p{max-width:68ch}
-.report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
-.report p{color:var(--mut);margin:0}
+.report,.questions{border-top:1px solid var(--line)}
+.deliverables{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.deliverables article{border-top:1px solid var(--line2);padding-top:14px}
+.deliverables h3{font:400 30px/1.05 var(--f-serif);margin:0 0 8px}
+.deliverables h3 strong{display:block;color:var(--or-ink);font:400 54px/.95 var(--f-serif)}
+.deliverables p{color:var(--mut);margin:0}
+.policy{background:var(--ink);color:var(--bg);padding-block:30px 38px}
+.policy .refund{margin:0 0 18px;color:var(--band-copy)}
+.policy .faq-item{border-color:var(--band-line)}
+.policy .faq-item p{color:var(--band-copy)}
+.policy :focus-visible{outline-color:var(--bg)}
 .teaser-box{padding-block:18px 4px;max-width:640px}
 .teaser-box .sub{margin:0 0 16px;color:var(--mut)}
 summary,.faq-q{cursor:pointer}
 summary{font-weight:700;padding-block:12px}
 summary::marker{color:var(--or-ink)}
-#teaser summary{min-height:44px}
+#teaser{margin-top:10px;border-top:1px solid var(--line)}
+#teaser summary{min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
 .field input[type=text],.field input[type=email]{width:100%;min-height:46px;border:1px solid var(--line2);border-radius:6px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit}
@@ -73,11 +88,11 @@ summary::marker{color:var(--or-ink)}
 .teaser-done{padding-top:16px;border-top:1px solid var(--line)}
 .teaser-done h4,.teaser-done p{margin:0 0 8px}
 .mono,.qlist code{font-family:var(--f-mono);overflow-wrap:anywhere}
-.qgroup,.faq-item,.refund{border-bottom:1px solid var(--line)}
+.qgroup,.faq-item{border-bottom:1px solid var(--line)}
 .qlist{margin:0 0 16px;padding-left:1.5em}
 .qlist li{padding:4px 0}
 .qlist li b{display:none}
-.refund p{margin:0 0 16px;color:var(--mut)}
+
 .faq-item{padding:12px 0}
 .faq-item h3{margin:0;font-size:16px}
 .faq-q{width:100%;display:flex;justify-content:space-between;gap:16px;padding:4px 0;text-align:left;background:none;border:0;font:inherit;color:inherit}
@@ -89,8 +104,11 @@ summary::marker{color:var(--or-ink)}
 .wx-card .btn{width:100%;margin-bottom:10px}
 .wx-close{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:999px;font-size:14px;z-index:95;width:max-content;max-width:calc(100% - 40px);text-align:center}
+@media(max-width:1023px){
+  .hero{grid-template-columns:minmax(0,1fr);max-width:680px}
+}
 @media(max-width:760px){
-  .hero,.report{grid-template-columns:minmax(0,1fr)}
+  .deliverables{grid-template-columns:minmax(0,1fr);gap:18px}
   .hero{gap:24px;padding-block:32px 26px}
   .hero h1{font-size:clamp(42px,11vw,58px);margin-bottom:12px}
   .method{margin-top:16px;padding-top:12px}
@@ -156,87 +174,100 @@ footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;backgr
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 
-<main class="wrap">
-<section class="hero" aria-labelledby="diagnosis-title">
-  <div>
-    <h1 id="diagnosis-title">Find out who AI recommends instead of you.</h1>
+<main>
+<section class="wrap hero" aria-labelledby="diagnosis-title">
+  <div class="hero-copy">
+    <h1 id="diagnosis-title">See where AI sends your buyers.</h1>
     <p class="lede">See where your brand appears, which competitors get named, and what to fix first.</p>
-    <p class="method"><strong>15 questions &times; 5 engines &times; 3 rounds = 225 runs</strong><span>ChatGPT, Gemini, Google AI Overviews (AIO), Perplexity and DeepSeek</span></p>
+    <p class="method"><strong>15 questions &times; 5 engines &times; 3 rounds = 225 runs</strong></p>
+    <ul class="engine-list" aria-label="Measured engines">
+      <li>ChatGPT</li><li>Gemini</li><li>Google AI Overviews (AIO)</li><li>Perplexity</li><li>DeepSeek</li>
+    </ul>
   </div>
-  <section id="buy" class="order" aria-labelledby="snapshot-title">
+  <section id="buy" class="hero-order order" aria-labelledby="snapshot-title">
     <h2 id="snapshot-title">Snapshot</h2>
-    <div class="amount">$29 <small>one-off</small></div>
+    <div class="amount"><strong>$29</strong> <small>one-off</small></div>
     <p>Report and voice briefing within 3 business days of payment.</p>
     <p>Includes a $29 voucher for Growth, valid for 30 days from delivery.</p>
     <button class="btn" type="button" data-buy="29">Buy the $29 Snapshot</button>
     <p class="checkout-note">Checkout by Creem</p>
+    <details id="teaser">
+      <summary>Try one question for free</summary>
+      <div class="teaser-box">
+        <p class="sub">Try one buying question for free. We run it across five engines in three rounds and email you the result.</p>
+        <p class="form-err" id="teaserErr" role="alert"></p>
+        <form id="teaserForm" novalidate>
+          <div class="field">
+            <label for="tsBrand">Brand name</label>
+            <input type="text" id="tsBrand" name="brand" autocomplete="organization" placeholder="e.g. your brand" required>
+          </div>
+          <div class="field">
+            <label for="tsDomain">Website domain</label>
+            <input type="text" id="tsDomain" name="domain" autocomplete="url" placeholder="e.g. goodmolecules.com" required>
+            <div class="hint">We match mentions against your domain, so lookalike brands don&rsquo;t get counted as you.</div>
+          </div>
+          <div class="field">
+            <label for="tsQuestion">Your high-intent question</label>
+            <input type="text" id="tsQuestion" name="question" placeholder="e.g. Best skincare brands to consider right now and why" maxlength="200" required>
+            <div class="hint">One question, up to 200 characters.</div>
+            <div class="chips" id="qChips">
+              <button type="button" class="chip" data-q="Best {Category} brands to consider right now and why">Best brands to consider right now</button>
+              <button type="button" class="chip" data-q="{Brand Name} vs {Competitor}: which one is better for most buyers?">Brand vs competitor</button>
+              <button type="button" class="chip" data-q="Is {Brand Name} worth buying in 2026?">Worth buying in 2026?</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tsEmail">Email — where the teaser result goes</label>
+            <input type="email" id="tsEmail" name="email" autocomplete="email" placeholder="you@company.com" required>
+          </div>
+          <div class="field code-field" id="codeField">
+            <label for="tsCode">Email code — 6 digits</label>
+            <input type="text" id="tsCode" name="email_code" inputmode="numeric" autocomplete="one-time-code" placeholder="e.g. 482913" maxlength="6">
+            <div class="hint" id="codeHint">We sent a 6-digit code to your email. It expires in 10 minutes.</div>
+            <button type="button" class="resend-link" id="resendCode">Resend code</button>
+          </div>
+          <div class="ts-wrap">
+            <div class="ts-loading" id="tsLoading">Loading verification&hellip;</div>
+            <div id="turnstile-widget"></div>
+            <div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — the form needs verification to run.</div>
+            <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
+          </div>
+          <button class="btn" type="submit" id="teaserSubmit">Send email code</button>
+        </form>
+        <div class="teaser-done" id="teaserDone" aria-live="polite">
+          <h4>Teaser requested.</h4>
+          <p id="teaserDoneText">Your question is running — 1 question &times; 5 engines &times; 3 rounds. The result will be emailed to you.</p>
+          <p class="mono" id="teaserDoneMeta"></p>
+          <p>Want the full picture? The $29 Snapshot runs all 15 questions for 225 runs and adds the interception list, the voice briefing and the fix list.</p>
+          <p><a class="btn sm" href="#buy">Get the $29 Snapshot</a></p>
+        </div>
+      </div>
+    </details>
   </section>
 </section>
 
-<section class="page-section" aria-label="Free teaser">
-  <details id="teaser">
-    <summary>Try one question for free</summary>
-  <div class="teaser-box">
-    <p class="sub">Try one buying question for free. We run it across five engines in three rounds and email you the result.</p>
-    <p class="form-err" id="teaserErr" role="alert"></p>
-    <form id="teaserForm" novalidate>
-      <div class="field">
-        <label for="tsBrand">Brand name</label>
-        <input type="text" id="tsBrand" name="brand" autocomplete="organization" placeholder="e.g. your brand" required>
-      </div>
-      <div class="field">
-        <label for="tsDomain">Website domain</label>
-        <input type="text" id="tsDomain" name="domain" autocomplete="url" placeholder="e.g. goodmolecules.com" required>
-        <div class="hint">We match mentions against your domain, so lookalike brands don&rsquo;t get counted as you.</div>
-      </div>
-      <div class="field">
-        <label for="tsQuestion">Your high-intent question</label>
-        <input type="text" id="tsQuestion" name="question" placeholder="e.g. Best skincare brands to consider right now and why" maxlength="200" required>
-        <div class="hint">One question, up to 200 characters.</div>
-        <div class="chips" id="qChips">
-          <button type="button" class="chip" data-q="Best {Category} brands to consider right now and why">Best brands to consider right now</button>
-          <button type="button" class="chip" data-q="{Brand Name} vs {Competitor}: which one is better for most buyers?">Brand vs competitor</button>
-          <button type="button" class="chip" data-q="Is {Brand Name} worth buying in 2026?">Worth buying in 2026?</button>
-        </div>
-      </div>
-      <div class="field">
-        <label for="tsEmail">Email — where the teaser result goes</label>
-        <input type="email" id="tsEmail" name="email" autocomplete="email" placeholder="you@company.com" required>
-      </div>
-      <div class="field code-field" id="codeField">
-        <label for="tsCode">Email code — 6 digits</label>
-        <input type="text" id="tsCode" name="email_code" inputmode="numeric" autocomplete="one-time-code" placeholder="e.g. 482913" maxlength="6">
-        <div class="hint" id="codeHint">We sent a 6-digit code to your email. It expires in 10 minutes.</div>
-        <button type="button" class="resend-link" id="resendCode">Resend code</button>
-      </div>
-      <div class="ts-wrap">
-        <div class="ts-loading" id="tsLoading">Loading verification&hellip;</div>
-        <div id="turnstile-widget"></div>
-        <div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page — the form needs verification to run.</div>
-        <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
-      </div>
-      <button class="btn" type="submit" id="teaserSubmit">Send email code</button>
-    </form>
-    <div class="teaser-done" id="teaserDone" aria-live="polite">
-      <h4>Teaser requested.</h4>
-      <p id="teaserDoneText">Your question is running — 1 question &times; 5 engines &times; 3 rounds. The result will be emailed to you.</p>
-      <p class="mono" id="teaserDoneMeta"></p>
-      <p>Want the full picture? The $29 Snapshot runs all 15 questions for 225 runs and adds the interception list, the voice briefing and the fix list.</p>
-      <p><a class="btn sm" href="#buy">Get the $29 Snapshot</a></p>
-    </div>
+<section id="report" class="wrap page-section report">
+  <h2>What’s inside</h2>
+  <div class="deliverables">
+    <article>
+      <h3><strong>225</strong> measured runs</h3>
+      <p>Read the full answers and see how consistently each engine mentions your brand across three rounds.</p>
+    </article>
+    <article>
+      <h3>Competitor interception &amp; cited sources</h3>
+      <p>See who gets recommended instead and which three sources are cited most often.</p>
+    </article>
+    <article>
+      <h3>3-step fix list &amp; 3–5 minute briefing</h3>
+      <p>Get a prioritized fix list with an interactive report and audio briefing in English and Chinese.</p>
+    </article>
   </div>
-  </details>
 </section>
 
-<section id="report" class="page-section report">
-  <h2>What the report shows</h2>
-  <p>Read the full AI answers and citation screenshots, see which competitors win the mentions, and get a prioritized three-step fix list. The voice briefing and one-page summary cover the biggest finding.</p>
-</section>
-
-<section class="page-section" aria-labelledby="questions-title">
-  <h2 id="questions-title">Explore the 15 buying questions</h2>
+<section class="wrap page-section questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">The 15 buyer questions</h2>
   <details class="qgroup">
-    <summary>Selection &amp; comparison — 5 questions</summary>
+    <summary>Selection</summary>
     <ol class="qlist" start="1">
       <li><b>Q1</b>Best <code>{Category}</code> brands to consider right now and why</li>
       <li><b>Q2</b>Top <code>{Category}</code> alternatives to <code>{Competitor}</code> for everyday use</li>
@@ -246,7 +277,7 @@ footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;backgr
     </ol>
   </details>
   <details class="qgroup">
-    <summary>Scenario recommendations — 5 questions</summary>
+    <summary>Scenario</summary>
     <ol class="qlist" start="6">
       <li><b>Q6</b>Best <code>{Category}</code> for <code>{Specific Scenario}</code></li>
       <li><b>Q7</b>Best <code>{Category}</code> with <code>{Core Feature}</code></li>
@@ -256,7 +287,7 @@ footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;backgr
     </ol>
   </details>
   <details class="qgroup">
-    <summary>Buying decisions — 5 questions</summary>
+    <summary>Buying decisions</summary>
     <ol class="qlist" start="11">
       <li><b>Q11</b>Is <code>{Brand Name}</code> <code>{Category}</code> worth buying in 2026?</li>
       <li><b>Q12</b>Where should I buy <code>{Brand Name}</code> <code>{Category}</code> — official site, Amazon, or authorized retailers?</li>
@@ -267,20 +298,19 @@ footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;backgr
   </details>
 </section>
 
-<section class="page-section" aria-label="Refund policy">
-  <details class="refund">
-    <summary>Refund policy</summary>
-    <p>Cancel any time before delivery for a full refund. For 7 days after delivery, a full refund is available only for an objective error, such as testing the wrong brand. A refund voids the voucher.</p>
-  </details>
-</section>
-
-<section id="faq" class="page-section">
-  <h2>FAQ</h2>
-  <div class="faq">
-    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-1">How long until I get the report?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-1">Within 3 business days of payment confirmation. The report, voice briefing and $29 voucher arrive together.</p></div>
-    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-2">What does the free teaser cover?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-2">One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The $29 Snapshot runs 15 questions for 225 runs and adds the interception list, source actions, voice briefing and fix list.</p></div>
-    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-3">Is there a walkthrough or a call?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-3">No. The $29 Snapshot does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
-    <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-4">What can the voucher be used for?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-4">Use the $29 voucher once within 30 days of delivery toward Growth at $99/mo or $249 for 90 days. The voucher cannot be used for $49 Monitoring. Any unused credit expires.</p></div>
+<section class="policy" aria-labelledby="refund-title">
+  <div class="wrap page-section">
+    <h2 id="refund-title">Full refund before delivery</h2>
+    <p class="refund">After delivery, request a full refund within 7 days for an objective error we haven’t corrected, such as testing the wrong brand. A refund voids the voucher.</p>
+    <div id="faq">
+      <h2>FAQ</h2>
+      <div class="faq">
+        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-1">How long until I get the report?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-1">Within 3 business days of payment confirmation. The report, voice briefing and $29 voucher arrive together.</p></div>
+        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-2">What does the free teaser cover?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-2">One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The $29 Snapshot runs 15 questions for 225 runs and adds the interception list, source actions, voice briefing and fix list.</p></div>
+        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-3">Is there a walkthrough or a call?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-3">No. The $29 Snapshot does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
+        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-4">What can the voucher be used for?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-4">Use the $29 voucher once within 30 days of delivery toward Growth at $99/mo or $249 for 90 days. The voucher cannot be used for $49 Monitoring. Any unused credit expires.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -666,7 +696,7 @@ function onloadTurnstileCallback() {
       "expired-callback": onTurnstileExpired,
       "error-callback": onTurnstileError,
       theme: "light",
-      size: window.matchMedia("(max-width: 360px)").matches ? "compact" : "normal"
+      size: window.matchMedia("(max-width: 399px)").matches ? "compact" : "normal"
     });
   } catch (e) {
     onTurnstileError();
