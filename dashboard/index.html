@@ -258,6 +258,14 @@ a.wordmark { color: inherit; text-decoration: none; }
 .bar-row .pc { width: 64px; flex: none; text-align: right; font-weight: 800;
   font-family: "Bricolage Grotesque", sans-serif; font-size: 15px; }
 
+#reportEngines .run-row { gap: 10px; }
+#reportEngines .run-row .st { text-align: right; }
+#reportEngines .run-row .nm,
+#reportEngines .desc { overflow-wrap: anywhere; }
+#reportEngines details { margin: 0 0 12px; }
+#reportEngines summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+#reportEngines li { margin-top: 8px; }
+
 /* report matrix */
 .matrix { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 #matrixTable { table-layout: fixed; }
@@ -1492,6 +1500,12 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
           <p class="state-title">We couldn’t load this report. Refresh the page, or email support@citmark.com if it keeps happening.</p>
           <div class="state-actions"><button class="btn" type="button" data-brand-retry>Try again</button></div>
         </div>
+        <div class="card" id="reportEngines" hidden>
+          <h2>By engine</h2>
+          <p class="desc" id="reportPoints" hidden></p>
+          <div id="reportEngineRows"></div>
+          <button class="btn small ghost" type="button" id="reportRunBtn" data-state-run hidden>Run snapshot</button>
+        </div>
         <div id="reportBody" style="display:none;">
           <div class="card">
             <h2>Report</h2>
@@ -1879,6 +1893,20 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <style id="run-nocfg-fix">#runBtn[hidden]{display:none!important}</style>
 <style id="cfg-nav-fix">.cfg-nav .btn[hidden]{display:none!important}</style>
 <!-- run drawer -->
+<style>
+#runConfig #cfgClaudeSettings .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px}
+#runConfig #cfgClaudeSettings .switch-row p{margin:2px 0 0;color:var(--muted);font-size:13px}
+#runConfig .notif-toggle{width:48px;height:28px;border:0;border-radius:999px;background:#cbd5e1;position:relative;flex:none;padding:0;cursor:pointer}
+#runConfig .notif-toggle .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s ease}
+#runConfig .notif-toggle.on{background:var(--skin-accent)}
+#runConfig .notif-toggle.on .knob{left:23px}
+#runConfig .notif-toggle:focus-visible{outline:2px solid var(--skin-accent);outline-offset:2px}
+#runConfig .notif-toggle:disabled{cursor:default;opacity:.65}
+#runConfirm #runClaudeChoice{margin:10px 0}
+#runConfirm #runClaudeChoice[hidden]{display:none}
+#reportRunBtn{margin-top:12px}
+#runConfirm:has(#runClaude:checked) #runPoolShortNote{display:none}
+</style>
 <div class="drawer" id="runDrawer">
   <div class="scrim" id="runScrim"></div>
   <div class="panel">
@@ -1887,6 +1915,10 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       <h3>Run a snapshot</h3>
       <p class="qtext" id="runConfirmNote">Runs with your last configuration. Change it any time.</p>
       <div class="run-summary" id="runSummary"></div><div id="runPool" data-live-layer hidden><p id="runPoolLine"></p><p class="pool-note" id="runPoolShortNote" hidden></p><div id="runTopupRow" hidden><span id="runTopupBtns"></span><p class="pool-note" id="runBuyErr" hidden></p></div></div>
+      <label class="cfg-checklabel" id="runClaudeChoice" hidden>
+        <input type="checkbox" id="runClaude" disabled><span>Include Claude (Haiku)</span>
+      </label>
+      <p class="cfg-quota" id="runClaudeEstimate" role="status" hidden></p>
       <div id="runErr"></div>
       <button class="btn" id="runBtn" style="width:100%;">Run snapshot</button>
       <button class="btn ghost" id="runConfigBtn" style="width:100%;margin-top:10px;">Edit setup</button>
@@ -1894,6 +1926,15 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     <div id="runConfig" style="display:none;">
       <h3>Snapshot setup</h3>
       <p class="cfg-quota" id="cfgQuota" hidden></p>
+      <div id="cfgClaudeSettings" hidden>
+        <div class="switch-row">
+          <div><b id="cfgClaudeLabel">Claude (Haiku)</b><p id="cfgClaudeCost"></p></div>
+          <button class="notif-toggle" id="cfgClaudeToggle" type="button" role="switch" aria-checked="false"
+            aria-labelledby="cfgClaudeLabel" aria-describedby="cfgClaudeCost" disabled><span class="knob"></span></button>
+        </div>
+        <p class="cfg-quota" id="cfgClaudeEstimate" role="status"></p>
+      </div>
+      <p class="cfg-quota" id="cfgClaudeStatus" role="status" hidden></p>
       <div class="cfg-step" id="cfgStep1">
         <p class="cfg-label">Step 1 of 3 · Your brand</p>
         <label class="cfg-field">Brand name<input id="cfgBrand" autocomplete="off" placeholder="Your brand"></label>
@@ -1937,6 +1978,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     </div>
     <div id="runProgress" style="display:none;">
       <h3>Running snapshot</h3>
+      <p class="cfg-quota" id="runPointsEstimate" role="status" hidden></p>
       <div id="runRows"></div>
       <div class="progress"><i id="progFill"></i></div>
     </div>
@@ -2087,7 +2129,11 @@ const ENGINE_META = {
   perplexity: { name: "Perplexity", short: "PPLX" },
   gemini:     { name: "Gemini",     short: "GEM" },
   deepseek:   { name: "DeepSeek",   short: "DSK" },
+  aio:        { name: "AIO",        short: "AIO" },
+  ai_mode:    { name: "AI Mode",    short: "AIM" },
+  claude:     { name: "Claude (Haiku)", short: "CLD" },
 };
+const STANDARD_ENGINES = ["chatgpt", "gemini", "perplexity", "aio", "ai_mode"];
 
 // Presentation fallback: an engine key outside the registry renders as the
 // key itself instead of throwing (registry covers every engine a run can carry).
@@ -2301,12 +2347,14 @@ const MOCK = {
 /* Batch 1b (#178 A3/A4): fetch deadline helper. Every dashboard fetch gets
    a deadline; a timed-out fetch rejects (AbortError) so the calling chain's
    existing .catch fail-closed path runs instead of hanging forever. */
-function __fetchTO(url, opts, ms) {
+function __fetchTO(url, opts, ms, readResponse) {
   var ctrl = new AbortController();
   var t = setTimeout(function () { ctrl.abort(); }, ms || 10000);
   var o = opts || {};
   o.signal = ctrl.signal;
-  return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  var request = fetch(url, o);
+  if (readResponse) request = request.then(readResponse);
+  return request.finally(function () { clearTimeout(t); });
 }
 const api = {
   mode: "http",   // "mock" | "http"
@@ -2315,7 +2363,7 @@ const api = {
 
   async createSnapshot(req) {
     if (this.mode === "http") {
-      const r = await fetch(this.baseUrl + "/snapshots", {
+      const r = await __fetchTO(this.baseUrl + "/snapshots", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(req),
       });
@@ -2331,11 +2379,12 @@ const api = {
     return { id: MOCK.snapshot.id, status: "running" };
   },
 
-  async getScore(id) {
+  async getScore(id, timeoutMs = 10000) {
     if (this.mode === "http") {
-      const r = await __fetchTO(this.baseUrl + "/snapshots/" + id, {}, 10000);
-      if (!r.ok) throw new Error("The request could not be completed.");
-      return r.json();
+      return __fetchTO(this.baseUrl + "/snapshots/" + encodeURIComponent(id), {}, timeoutMs, r => {
+        if (!r.ok) throw new Error("The request could not be completed.");
+        return r.json();
+      });
     }
     await this._delay(300);
     return MOCK.score;
@@ -2343,7 +2392,7 @@ const api = {
 
   async getAnswers(id) {
     if (this.mode === "http") {
-      const r = await __fetchTO(this.baseUrl + "/snapshots/" + id + "/answers", {}, 10000);
+      const r = await __fetchTO(this.baseUrl + "/snapshots/" + encodeURIComponent(id) + "/answers", {}, 10000);
       if (!r.ok) throw new Error("The request could not be completed.");
       return r.json();
     }
@@ -2420,6 +2469,7 @@ function go(view) {
   if (view === "notfound") { var __nf = document.getElementById("nfPath"); if (__nf) __nf.textContent = window.__nfPath || ""; }
   document.querySelectorAll("[data-view]").forEach(b =>
     b.classList.toggle("active", b.dataset.view === view));
+  if (view === "report") loadReportEngines();
   window.scrollTo({ top: 0 });
 }
 /* Standalone back: browser/gesture back from a standalone page returns to Settings. */
@@ -2492,7 +2542,7 @@ function normAnswer(a) {
     mention_type: a.mention_type || (sm ? sm.mention_type : null),
     sentiment: a.sentiment || (sm ? sm.sentiment : null),
     needs_review: (typeof a.needs_review === "boolean") ? a.needs_review : (sm ? sm.mention_type === "implicit" : false),
-    text: a.text || a.answer_text || a.answer_excerpt || ""
+    text: a.engine === "ai_mode" ? "" : (a.text || a.answer_text || a.answer_excerpt || "")
   };
 }
 function normAnswers(list) {
@@ -3009,8 +3059,7 @@ function __cfgRenderLists() {
    per run). Texts resolve from the working lists, then from the last run's
    questions. Returns null when no question resolves — the caller opens the
    wizard instead of running. */
-function __cfgRunPayload(selBrand) {
-  var tier = document.documentElement.dataset.skin || "starter";
+function __cfgRunPayload(selBrand, tier) {
   var brand = { name: selBrand.name, domain: selBrand.domain };
   var comps = [];
   try { comps = Array.from(cfg.competitors || []); } catch (e) { comps = []; }
@@ -3151,6 +3200,7 @@ function applyCfg() {
     cfg.questions = new Set(checkedQs);
     try { w.category = __cfgCategory().key; } catch (e) {}
     renderRunSummary();
+    paintClaudeSettings();
     return true;
   }
   if (!httpMode) return Promise.resolve(save(null));
@@ -3184,7 +3234,10 @@ function showCfgStep(n) {
   __cfgSyncDoneState();
 }
 function openRunDrawer() {
-  if (state.running) return;
+  if (state.running || document.getElementById("runDrawer").classList.contains("open")) return;
+  runClaudeInput.checked = false;
+  document.getElementById("runErr").textContent = "";
+  loadClaudeSettings();
   document.getElementById("runConfirm").style.display = "block";
   document.getElementById("runConfig").style.display = "none";
   document.getElementById("runProgress").style.display = "none";
@@ -3222,6 +3275,7 @@ document.getElementById("runConfigBtn").addEventListener("click", () => {
     });
   }
   __cfgPaintQuota();
+  loadClaudeSettings(true);
   buildCfgLists();
   showCfgStep(1);
   document.getElementById("runConfirm").style.display = "none";
@@ -3360,7 +3414,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeRunDraw
 async function resolveRunBrand() {
   if (window.__bsCurrentBrand && window.__bsCurrentBrand.name) return window.__bsCurrentBrand;
   try {
-    const r = await fetch("/brands", { credentials: "same-origin" });
+    const r = await __fetchTO("/brands", { credentials: "same-origin" });
     if (!r.ok) return null;
     const resp = await r.json();
     const list = Array.isArray(resp) ? resp : ((resp && resp.brands) || []);
@@ -3372,10 +3426,11 @@ async function resolveRunBrand() {
     return list[0];
   } catch (e) { return null; }
 }
-function runRowMeta(e) { return ENGINE_META[e] || { short: String(e).slice(0, 3).toUpperCase(), name: String(e) }; }
 
 function detailForUser(d) {
   if (!d || typeof d !== "string") return null;
+  if (d === "claude_not_enabled") return "Claude (Haiku) is off for this workspace. Ask the workspace owner to enable it in Snapshot setup.";
+  if (d === "claude_requires_growth_or_teams") return "Claude (Haiku) is available on Growth and Team plans.";
   if (d.indexOf("capability denied:") === 0) {
     var m = /^capability denied:\s*([a-z_]+)\s*\((\w+)\)/.exec(d);
     var action = m ? m[1] : "", reason = m ? m[2] : "";
@@ -3391,9 +3446,189 @@ function detailForUser(d) {
   }
   return d;
 }
+async function readRunIdentity() {
+  const response = await __fetchTO("/auth/me", { credentials: "same-origin", cache: "no-store" });
+  if (response.status === 401 && window.__p1ShowGate) window.__p1ShowGate();
+  if (!response.ok) throw new Error("Could not refresh the current plan.");
+  return response.json();
+}
+
+function runTier(me) {
+  return String(me?.tier || "").trim().toLowerCase();
+}
+
+function claudePlan(tier) {
+  return ["growth", "growth-90", "team", "teams"].includes(tier);
+}
+
+const runClaudeInput = document.getElementById("runClaude");
+const claudeToggle = document.getElementById("cfgClaudeToggle");
+const claudeStatus = document.getElementById("cfgClaudeStatus");
+let claudeSettings = null;
+let claudeTeam = null;
+let claudeOwner = false;
+let claudeSettingsRead = 0;
+let claudeSaving = false;
+
+function paintClaudeSettings() {
+  const eligible = claudeSettings?.can_enable === true;
+  const enabled = eligible && claudeSettings.claude_haiku_enabled === true;
+  const multiplier = claudeSettings?.claude_haiku_multiplier;
+  const hasMultiplier = Number.isFinite(multiplier);
+  const standardEstimate = "Standard snapshot · 1× run allowance";
+  const pendingEstimate = "Claude (Haiku) selected · Estimate available after starting";
+  document.getElementById("cfgClaudeSettings").hidden = !eligible;
+  claudeToggle.disabled = !claudeOwner || claudeSaving;
+  claudeToggle.classList.toggle("on", enabled);
+  claudeToggle.setAttribute("aria-checked", String(enabled));
+  document.getElementById("cfgClaudeCost").textContent = hasMultiplier
+    ? "Each run with Claude uses " + multiplier + " runs of your allowance." : "";
+  document.getElementById("cfgClaudeEstimate").textContent = enabled
+    ? (hasMultiplier ? "With Claude selected · " + multiplier + "× run allowance" : "Claude (Haiku) is enabled.")
+    : standardEstimate;
+
+  const showChoice = enabled && !!cfg.brand.name;
+  document.getElementById("runClaudeChoice").hidden = !showChoice;
+  runClaudeInput.disabled = !showChoice;
+  if (!showChoice) runClaudeInput.checked = false;
+  const estimate = document.getElementById("runClaudeEstimate");
+  estimate.hidden = !showChoice;
+  estimate.textContent = runClaudeInput.checked
+    ? (hasMultiplier ? "With Claude · " + multiplier + "× run allowance" : pendingEstimate)
+    : standardEstimate;
+}
+
+function claudeSettingsPath(team) {
+  return "/teams/" + encodeURIComponent(team) + "/settings";
+}
+
+async function readClaudeSettings(team) {
+  const response = await __fetchTO(claudeSettingsPath(team), { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok) throw new Error("Couldn’t load Claude settings.");
+  return response.json();
+}
+
+async function loadClaudeSettings(forSetup = false) {
+  if (api.mode !== "http" || claudeSaving) return;
+  const read = ++claudeSettingsRead;
+  claudeSettings = null;
+  claudeTeam = null;
+  claudeOwner = false;
+  claudeStatus.hidden = true;
+  paintClaudeSettings();
+  try {
+    const me = await readRunIdentity();
+    if (!me?.team_id || !claudePlan(runTier(me))) return;
+    const settings = await readClaudeSettings(me.team_id);
+    if (read !== claudeSettingsRead) return;
+    claudeSettings = settings;
+    claudeTeam = me.team_id;
+    paintClaudeSettings();
+    if (!forSetup || settings.can_enable !== true) return;
+    const response = await __fetchTO("/teams/" + encodeURIComponent(me.team_id) + "/members", {
+      credentials: "same-origin", cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Couldn’t check who can edit Claude settings.");
+    const data = await response.json();
+    if (read !== claudeSettingsRead) return;
+    claudeOwner = (data.members || []).some(member =>
+      member.role === "owner" && (member.user_id
+        ? member.user_id === me.user_id
+        : !!me.email && member.email?.toLowerCase() === me.email.toLowerCase()));
+    paintClaudeSettings();
+    if (!claudeOwner) {
+      claudeStatus.textContent = "Only the workspace owner can change this setting.";
+      claudeStatus.hidden = false;
+    }
+  } catch (err) {
+    if (!forSetup || read !== claudeSettingsRead) return;
+    claudeStatus.textContent = "Couldn’t load Claude setup. Reopen Snapshot setup to try again.";
+    claudeStatus.hidden = false;
+  }
+}
+
+claudeToggle.addEventListener("click", async () => {
+  if (!claudeOwner || claudeSaving || claudeSettings?.can_enable !== true) return;
+  claudeSaving = true;
+  claudeStatus.hidden = true;
+  paintClaudeSettings();
+  try {
+    const response = await __fetchTO(claudeSettingsPath(claudeTeam), {
+      method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ claude_haiku_enabled: !claudeSettings.claude_haiku_enabled }),
+    });
+    if (response.status === 403) {
+      claudeOwner = false;
+      throw new Error("Only the workspace owner can change this setting.");
+    }
+    if (response.status === 422) {
+      claudeSettings = null;
+      throw new Error(detailForUser("claude_requires_growth_or_teams"));
+    }
+    if (!response.ok) throw new Error("Couldn’t save Claude settings. Try again.");
+    const settings = await response.json().catch(() => null);
+    claudeSettings = settings?.can_enable !== undefined ? settings : await readClaudeSettings(claudeTeam);
+  } catch (err) {
+    claudeStatus.textContent = err.message || "Couldn’t save Claude settings. Try again.";
+    claudeStatus.hidden = false;
+  } finally {
+    claudeSaving = false;
+    paintClaudeSettings();
+  }
+});
+runClaudeInput.addEventListener("change", paintClaudeSettings);
+
+function snapshotPointsText(points, multiplier, label) {
+  if (!Number.isFinite(points)) return "";
+  const runs = points === 1 ? " run" : " runs";
+  return label + " " + points.toLocaleString("en-US") + runs +
+    (Number.isFinite(multiplier) ? " · " + multiplier + "×" : "");
+}
+
+function checkRunPlan(me, includeClaude) {
+  const tier = runTier(me);
+  if (includeClaude && (!claudePlan(tier) || me.claude_haiku_enabled !== true || me.team_id !== claudeTeam)) {
+    const err = new Error("Claude is unavailable.");
+    err.detail = claudePlan(tier) ? "claude_not_enabled" : "claude_requires_growth_or_teams";
+    throw err;
+  }
+  if (!tier || tier === "noplan") {
+    const err = new Error("No current plan.");
+    err.detail = "capability denied: run_snapshot (tier_locked)";
+    throw err;
+  }
+  return tier;
+}
+
+async function waitForSnapshot(runId) {
+  const deadline = performance.now() + 5 * 60 * 1000;
+  while (true) {
+    const remaining = Math.ceil(deadline - performance.now());
+    if (remaining <= 0) break;
+    let result;
+    try {
+      result = await api.getScore(runId, Math.min(10000, remaining));
+    } catch (err) {
+      if (performance.now() < deadline) throw err;
+      break;
+    }
+    const status = result && (result.status || result.run?.status || result.task?.status);
+    if (["done", "complete", "completed", "partial"].includes(status)) return result;
+    if (!["queued", "pending", "running"].includes(status)) {
+      throw new Error("Snapshot ended without a report.");
+    }
+    const delay = Math.min(2000, deadline - performance.now());
+    if (delay > 0) await api._delay(delay);
+  }
+  const err = new Error("Snapshot polling timed out.");
+  err.detail = "The snapshot didn’t finish within 5 minutes. Check your report before running another snapshot.";
+  throw err;
+}
+
 async function runSnapshot() {
   if (state.running) return;
   state.running = true;
+  const includeClaude = !runClaudeInput.disabled && runClaudeInput.checked;
   const btn = document.getElementById("runBtn");
   btn.disabled = true; btn.textContent = "Running\u2026";
   const errBox = document.getElementById("runErr");
@@ -3416,8 +3651,11 @@ async function runSnapshot() {
   const rows = document.getElementById("runRows");
   const fill = document.getElementById("progFill");
   prog.style.display = "block";
+  const pointsEstimate = document.getElementById("runPointsEstimate");
+  pointsEstimate.hidden = true;
   fill.style.width = "0%";
-  window.__runWait = window.__waitStart ? window.__waitStart(prog, "Running your snapshot.", "about 1\u20132 minutes", rows) : { stop: function () {} };
+  const eta = api.mode === "http" ? "up to 5 minutes" : "about 1–2 minutes";
+  window.__runWait = window.__waitStart ? window.__waitStart(prog, "Running your snapshot.", eta, rows) : { stop: function () {} };
 
   if (api.mode !== "http") {
   const engines = MOCK.snapshot.engines;
@@ -3471,7 +3709,9 @@ async function runSnapshot() {
        competitors by name, and the first 3 checked questions (the backend
        takes at most 3 per run; step 3 says so). No resolvable question
        means the setup is not done — open the wizard instead of running. */
-    var __runCfg = __cfgRunPayload(selBrand);
+    const me = await readRunIdentity();
+    const tier = checkRunPlan(me, includeClaude);
+    var __runCfg = __cfgRunPayload(selBrand, tier);
     if (!__runCfg) {
       prog.style.display = "none";
       var __dh = document.getElementById("cfgDoneHint");
@@ -3481,53 +3721,42 @@ async function runSnapshot() {
       showCfgStep(3);
       return;
     }
+    if (includeClaude) __runCfg.include_claude = true;
     const created = await api.createSnapshot(__runCfg);
-    const runId = created && (created.snapshot_id || created.id || created.run_id);
-    if (!runId) throw new Error("no run id returned");
-    /* Batch 1b (#178 A2 follow-up): prefer the history detail face — its
-       projected score carries by_engine, so the bars/matrix render without
-       a reload. If the detail face is not ready yet (async queue), fall
-       back to the stored score + answers exactly as before. */
-    var detail = null;
-    try {
-      var dr = await __fetchTO("/snapshots/history/" + encodeURIComponent(runId), { credentials: "same-origin" }, 10000);
-      if (dr.ok) detail = await dr.json();
-    } catch (e) { detail = null; }
-    var score, answers, engines;
-    if (detail && detail.run && detail.score) {
-      score = detail.score; answers = detail.answers || [];
-      engines = Array.isArray(detail.run.engines) ? detail.run.engines : [];
-    } else {
-      var __pair = await Promise.all([api.getScore(runId), api.getAnswers(runId)]);
-      score = (__pair[0] && __pair[0].score) ? __pair[0].score : __pair[0];
-      answers = __pair[1];
-      engines = (__pair[0] && __pair[0].run && Array.isArray(__pair[0].run.engines)) ? __pair[0].run.engines : [];
-    }
-    if (window.__runWait) window.__runWait.stop();
-    const n = score && (score.n_valid || score.n);
-    rows.innerHTML = engines.map(e => {
-      const m = runRowMeta(e);
-      return `
-    <div class="run-row" id="rr-${e}">
-      <div class="engine-ico">${m.short}</div>
-      <div class="nm">${m.name}</div>
-      <div class="st"><span class="spin"></span><span>waiting\u2026</span></div>
-    </div>`;
-    }).join("");
-    for (let i = 0; i < engines.length; i++) {
-      const e = engines[i];
-      const row = document.getElementById("rr-" + e);
-      row.querySelector(".st").innerHTML = `<span class="spin"></span><span>running${n ? " " + n + " questions" : ""}\u2026</span>`;
-      await new Promise(r => setTimeout(r, 900 + Math.random() * 700));
-      row.querySelector(".st").innerHTML = `<span class="st-ok">\u2713 done</span>`;
-      fill.style.width = Math.round(((i + 1) / engines.length) * 100) + "%";
-    }
+    pointsEstimate.textContent = snapshotPointsText(created?.points_estimate, created?.points_multiplier, "Estimated cost");
+    pointsEstimate.hidden = !pointsEstimate.textContent;
+    const id = created && (created.snapshot_id || created.id || created.run_id);
+    if (!id) throw new Error("no run id returned");
+    const runId = String(id);
+    const result = await waitForSnapshot(runId);
+    /* History detail carries the projected scores and answer summaries.
+       The stored score/answers remain a fallback if that read is unavailable. */
+    const [detailRead, answerRead] = await Promise.allSettled([
+      __fetchTO("/snapshots/history/" + encodeURIComponent(runId), { credentials: "same-origin" })
+        .then(r => r.ok ? r.json() : null),
+      api.getAnswers(runId),
+    ]);
+    const detail = detailRead.status === "fulfilled" ? detailRead.value : null;
+    const detailAnswers = detail && Array.isArray(detail.answers) ? detail.answers : [];
+    const rawAnswers = answerRead.status === "fulfilled" ? answerRead.value : null;
+    const fallbackAnswers = Array.isArray(rawAnswers) ? rawAnswers : rawAnswers && rawAnswers.answers;
+    const answers = detailAnswers.length ? detailAnswers : fallbackAnswers;
+    if (!Array.isArray(answers)) throw new Error("Snapshot answers are unavailable.");
+    const score = (detail && detail.score) || result.score || result;
+    const engines = detail?.run?.engines || result.run?.engines || result.engines || created.engines || [];
+    const points = {
+      points_charged: detail?.points_charged ?? detail?.run?.points_charged ?? result.points_charged ?? result.run?.points_charged,
+      points_multiplier: detail?.points_multiplier ?? detail?.run?.points_multiplier ?? result.points_multiplier ??
+        result.run?.points_multiplier ?? created.points_multiplier,
+    };
+    fill.style.width = "100%";
     if (detail && detail.run) {
       /* fillFromDetail lives in the boot block — only its global
          __dlFillFromDetail is visible from runSnapshot's block. */
-      window.__dlFillFromDetail(detail.run, detail);
+      window.__dlFillFromDetail({ ...detail.run, engines }, { ...detail, ...points, score, answers });
     } else {
-      state.snapshot = { id: runId, brand: { name: selBrand.name, domain: selBrand.domain }, engines: engines, competitors: [], created_at: new Date().toISOString() };
+      if (window.__gateUpgrade) window.__gateUpgrade();
+      state.snapshot = { id: runId, brand: { name: selBrand.name, domain: selBrand.domain }, engines, competitors: [], created_at: new Date().toISOString(), ...points };
       var norm = normScore(score, answers);
       state.score = norm.score; state.answers = norm.answers; state.questions = norm.questions;
       try { renderOverview(); renderScore(); renderReport(); } catch (e) { console.error("[dashboard] runSnapshot render failed", e); }
@@ -3545,6 +3774,10 @@ async function runSnapshot() {
     errBox.className = "state-err";
     errBox.style.marginBottom = "12px";
     errBox.textContent = detailForUser(err.detail) || "Snapshot failed. Please retry.";
+    if (err.detail === "claude_not_enabled" || err.detail === "claude_requires_growth_or_teams") {
+      runClaudeInput.checked = false;
+      loadClaudeSettings();
+    }
   } finally {
     if (window.__runWait) window.__runWait.stop();
     state.running = false;
@@ -3637,7 +3870,125 @@ function renderScore() {
 }
 
 /* ---------------- report view ---------------- */
+let reportEngineRead = null;
+
+function paintReportEngines(read) {
+  const rows = document.getElementById("reportEngineRows");
+  const points = document.getElementById("reportPoints");
+  points.textContent = snapshotPointsText(read.points?.points_charged, read.points?.points_multiplier, "Charged");
+  points.hidden = !points.textContent;
+  const engines = read.engines.has("claude") ? [...STANDARD_ENGINES, "claude"] : STANDARD_ENGINES;
+  rows.innerHTML = engines.map(engine => {
+    const meta = engineMeta(engine);
+    const item = read.engines.get(engine);
+    const run = item && item.run;
+    const answers = item && item.answers || [];
+    const status = run && run.status;
+    const mentions = answers.filter(a => a.status !== "error" && typeof a.summary?.brand_mentioned === "boolean");
+    const hits = mentions.filter(a => a.summary.brand_mentioned).length;
+    const label = read.failed.has(engine) ? "Couldn’t load"
+      : status === "running" ? "Running"
+      : status === "failed" ? "Failed"
+      : status === "partial" ? "Partial"
+      : mentions.length ? hits + "/" + mentions.length + " mentions"
+      : run ? "No answer data"
+      : read.loading ? "Loading…" : "No data";
+    const multiplier = engine === "claude" ? read.points?.points_multiplier : 1;
+    const heading = `
+      <div class="run-row">
+        <div class="engine-ico" aria-hidden="true">${meta.short}</div>
+        <div class="nm">${meta.name}</div>
+        <div class="st">${label}${Number.isFinite(multiplier) ? " · " + multiplier + "x" : ""}</div>
+      </div>`;
+    if (!run) return heading;
+    const stamp = [run.started_at, run.finished_at].filter(Boolean).map(value => {
+      const date = new Date(value);
+      return isNaN(date) ? "" : `<time datetime="${escapeHtml(value)}">${date.toLocaleString()}</time>`;
+    }).filter(Boolean).join(" – ");
+    const notes = [run.failure_reason, run.missing_note].filter(Boolean);
+    if (!stamp && !notes.length && !answers.length) return heading;
+    return heading + `<details>
+      <summary>Run details</summary>
+      ${stamp ? '<p class="desc">' + stamp + '</p>' : ''}
+      ${notes.map(note => '<p class="desc">' + escapeHtml(note) + '</p>').join("")}
+      ${answers.length ? '<ul class="desc">' + answers.map(answer => {
+        const known = answer.summary?.brand_mentioned;
+        const hosts = Array.isArray(answer.summary?.citation_hostnames) ? answer.summary.citation_hostnames : [];
+        const outcome = answer.status === "error" ? answer.error_code || "Answer failed"
+          : known === true ? "Mentioned" : known === false ? "Not mentioned" : "Mention unavailable";
+        return `<li>${escapeHtml(answer.question_text || answer.slot || "Question")} · ${escapeHtml(outcome)}<br>
+          Citation domains: ${hosts.length ? hosts.map(escapeHtml).join(", ") : "—"}</li>`;
+      }).join("") + '</ul>' : ''}
+    </details>`;
+  }).join("");
+}
+
+async function loadReportEngines() {
+  const card = document.getElementById("reportEngines");
+  const brand = window.__dlState?.brand || window.__bsCurrentId;
+  if (api.mode !== "http" || !brand) {
+    card.hidden = true;
+    reportEngineRead = null;
+    return;
+  }
+
+  card.hidden = false;
+  const selectedRun = state.snapshot?.id || window.__dlState?.object || "";
+  if (reportEngineRead?.brand === brand && reportEngineRead.selectedRun === selectedRun &&
+      !reportEngineRead.failed.size) return;
+  const read = { brand, selectedRun, loading: true, engines: new Map(), failed: new Set(), points: null };
+  reportEngineRead = read;
+  paintReportEngines(read);
+  try {
+    const response = await __fetchTO("/snapshots/history?brand=" + encodeURIComponent(brand), { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Could not load run history.");
+    const { runs } = await response.json();
+    if (!Array.isArray(runs)) throw new Error("Run history is unavailable.");
+    const isStandalone = (run, engine) => run.engines?.length === 1 && run.engines[0] === engine;
+    const mainRuns = runs.filter(run => !isStandalone(run, "ai_mode") && !isStandalone(run, "aio"));
+    const main = mainRuns.find(run => run.run_id === selectedRun) || mainRuns[0];
+    const standaloneAio = runs.find(run => isStandalone(run, "aio"));
+    const standaloneMode = runs.find(run => isStandalone(run, "ai_mode"));
+    const byRun = new Map();
+    [...STANDARD_ENGINES, "claude"].forEach(engine => {
+      const run = main?.engines?.includes(engine) ? main
+        : engine === "ai_mode" ? standaloneMode : engine === "aio" ? standaloneAio : null;
+      if (!run) return;
+      if (!byRun.has(run)) byRun.set(run, []);
+      byRun.get(run).push(engine);
+    });
+    await Promise.all(Array.from(byRun, async ([run, engines]) => {
+      try {
+        const response = await __fetchTO("/snapshots/history/" + encodeURIComponent(run.run_id), { credentials: "same-origin" });
+        if (!response.ok) throw new Error("Could not load the run.");
+        const detail = await response.json();
+        if (!detail?.run || (run === standaloneMode && detail.run.surface !== "ai_mode")) {
+          throw new Error("Could not verify the run.");
+        }
+        if (run === main) {
+          const current = state.snapshot?.id === run.run_id ? state.snapshot : null;
+          read.points = {
+            points_charged: detail.points_charged ?? detail.run.points_charged ?? current?.points_charged,
+            points_multiplier: detail.points_multiplier ?? detail.run.points_multiplier ?? current?.points_multiplier,
+          };
+        }
+        const answers = Array.isArray(detail.answers) ? detail.answers : [];
+        engines.forEach(engine => {
+          read.engines.set(engine, { run: detail.run, answers: answers.filter(answer => answer.engine === engine) });
+        });
+      } catch (err) {
+        engines.forEach(engine => read.failed.add(engine));
+      }
+    }));
+  } catch (err) {
+    STANDARD_ENGINES.forEach(engine => read.failed.add(engine));
+  }
+  read.loading = false;
+  if (reportEngineRead === read) paintReportEngines(read);
+}
+
 function renderReport() {
+  if (document.getElementById("view-report").classList.contains("active")) loadReportEngines();
   const s = state.score, snap = state.snapshot;
   if (!s || !snap) return;
   document.getElementById("reportEmpty").style.display = "none";
@@ -4707,6 +5058,7 @@ fetch('/notifications/prefs', { credentials: 'same-origin' })
     var tierKey = me.tier ? String(me.tier).toLowerCase() : null;
     if (!NAMES[tierKey]) tierKey = null;
     window.__p1.tier = tierKey;
+    $('reportRunBtn').hidden = !claudePlan(runTier(me));
     document.documentElement.dataset.skin = tierKey || 'noplan';
     document.documentElement.setAttribute('data-identity', 'set');
     var nameEl = document.querySelector('#acctMenu .acct-name');
@@ -5493,7 +5845,8 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
     window.__dlBoot = { run_id: run.run_id, brand: st.brand, score: detail.score || null, object: run.run_id };
     try {
       var norm = normScore(detail.score, detail.answers);
-      state.snapshot = { id: run.run_id, brand: { name: run.brand_name, domain: run.brand_domain }, engines: run.engines || [], competitors: [], created_at: run.started_at };
+      state.snapshot = { id: run.run_id, brand: { name: run.brand_name, domain: run.brand_domain }, engines: run.engines || [], competitors: [], created_at: run.started_at,
+        points_charged: detail.points_charged ?? run.points_charged, points_multiplier: detail.points_multiplier ?? run.points_multiplier };
       state.score = norm.score;
       state.answers = norm.answers;
       state.questions = norm.questions;
@@ -5718,6 +6071,7 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
       ? '<span>No active plan.</span><span class="bs-upg-link">Upgrade</span>'
       : '<span>' + esc(tierLabel()) + " includes " + cap + (cap === 1 ? " brand" : " brands") + '.</span><span class="bs-upg-link">Upgrade</span>';
     window.__bsLoaded = true;
+    if (document.getElementById("view-report").classList.contains("active")) loadReportEngines();
   }
   function openMenu() { if (failed || !brands) return; render(); menu.hidden = false; head.setAttribute("aria-expanded", "true"); }
   function closeMenu() { menu.hidden = true; head.setAttribute("aria-expanded", "false"); }
