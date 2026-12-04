@@ -928,7 +928,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 }
 #home-pricing .hp-ticket{grid-column:1;grid-row:1}
 #home-pricing .hp-plans{grid-column:2;grid-row:1;min-width:0}
-#home-pricing .hp-cap{grid-column:2;grid-row:2}
+#home-pricing .hp-note{grid-column:2;grid-row:2;min-width:0}
 #home-pricing .hp-ticket{
   display:flex;flex-direction:column;height:100%;min-width:0;
   background:var(--paper);border:2px solid var(--ink);padding:var(--hp-pad);
@@ -1043,7 +1043,11 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   max-width:100%;white-space:normal;text-align:center;line-height:1.25;
   min-height:44px;height:auto;padding:10px 14px;
 }
-#home-pricing .hp-cap{margin:0;font-size:13px;line-height:1.5;color:var(--ink-3);max-width:68ch;text-wrap:balance}
+#home-pricing .hp-note-top{display:flex;flex-wrap:nowrap;align-items:center;gap:10px 12px;min-width:0}
+#home-pricing .hp-note-h{margin:0;flex:none;font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--ink);white-space:nowrap;text-wrap:balance}
+#home-pricing .hp-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;padding:0;list-style:none;min-width:0}
+#home-pricing .hp-pills li{display:inline-flex;align-items:center;margin:0;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;box-shadow:none;color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
+#home-pricing .hp-note-body{margin:10px 0 0;font-size:14px;font-weight:500;line-height:1.5;color:var(--ink-2);text-wrap:balance}
 #home-pricing .hp-compare{margin-top:40px;padding-top:28px;border-top:2px solid var(--ink)}
 #home-pricing .hp-compare h3{
   margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--ink);
@@ -1086,7 +1090,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   #home-pricing .hp-stage{grid-template-columns:minmax(0,1fr);column-gap:40px;row-gap:14px}
   #home-pricing .hp-ticket,
   #home-pricing .hp-plans,
-  #home-pricing .hp-cap{grid-column:1;grid-row:auto}
+  #home-pricing .hp-note{grid-column:1;grid-row:auto}
   #home-pricing .hp-plans{margin-top:26px}
 }
 @media (max-width:900px){
@@ -1095,6 +1099,9 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   #home-pricing .hp-col.is-growth{margin-right:0;padding:18px 16px 16px}
   #home-pricing .hp-footcol{margin-top:12px}
   #home-pricing .hp-bill{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+@media (max-width:640px){
+  #home-pricing .hp-note-top{flex-direction:column;align-items:flex-start;flex-wrap:wrap;gap:8px}
 }
 @media (max-width:600px){
   #home-pricing .hp-dollar{font-size:clamp(88px,26vw,112px)}
@@ -1334,7 +1341,17 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
     <div class="hp-footcol"><div class="hp-cta"><a class="btn ghost" href="/contact/">Reserve a spot →</a></div></div>
    </div>
   </div>
-  <p class="hp-cap">Weekly prompt figures are capacity on five engines, not a promise of automatic daily checks. Frequency is yours to set — weekly, daily on core terms, or on-demand — from one shared run pool.</p>
+  <div class="hp-note">
+   <div class="hp-note-top">
+    <p class="hp-note-h">You set the frequency</p>
+    <ul class="hp-pills">
+     <li>Weekly</li>
+     <li>Daily on core terms</li>
+     <li>On demand</li>
+    </ul>
+   </div>
+   <p class="hp-note-body">Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</p>
+  </div>
  </div>
  <div class="hp-compare">
   <h3>$99 includes all five engines. A typical ~$95/mo entry plan includes three engines.</h3>
