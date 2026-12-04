@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQPage schema generator — CitMark</title>
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://citmark.com/tools/faq-schema-generator/">
+<meta name="description" content="Turn a list of questions and answers into FAQPage JSON-LD you can copy. The script is built in the browser.">
+<meta property="og:title" content="FAQPage schema generator — CitMark">
+<meta property="og:description" content="Turn a list of questions and answers into FAQPage JSON-LD you can copy. The script is built in the browser.">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/citmark.css">
+<style>
+  body.guide-page .hero,
+  body.guide-page .hero.sub{display:block;min-height:0;grid-template-columns:minmax(0,1fr)}
+  body.guide-page .article{max-width:760px}
+  body.guide-page .article p,
+  body.guide-page .display,
+  body.guide-page .h2,
+  body.guide-page .lead,
+  body.guide-page pre,
+  body.guide-page textarea{overflow-wrap:anywhere}
+  body.guide-page textarea{width:100%;min-height:88px;font:15px/1.5 inherit;padding:12px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+  body.guide-page .pair{padding:16px 0;border-top:1px solid var(--line)}
+  body.guide-page .tool-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+  body.guide-page #out{min-height:180px;font-family:ui-monospace,monospace;font-size:13px}
+  @media (max-width:1100px){body.guide-page .nav-links{display:none}}
+  @media (max-width:980px){
+    body.guide-page .foot-g{grid-template-columns:1fr 1fr}
+    body.guide-page .foot-g>:first-child{grid-column:1 / -1}
+    body.guide-page .foot-b{display:block}
+    body.guide-page .foot-b span{display:block;margin-top:8px}
+  }
+</style>
+</head>
+<body class="guide-page">
+<header class="wrap nav">
+  <a class="logo" href="/">CitMark<i>.</i></a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/tools/" class="on">Tools</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="/diagnosis/">Diagnosis</a>
+    <a href="/about/">About</a>
+  </nav>
+  <div class="nav-r"><a class="btn" href="/diagnosis/">Get started</a></div>
+</header>
+<section class="wrap hero sub">
+  <div>
+    <span class="label">— Free tool</span>
+    <h1 class="display" style="margin-top:20px">Generate FAQPage JSON-LD from the answers you show</h1>
+    <p class="lead">Type the questions and answers a reader can see. Copy a FAQPage script that matches them. The page does not send the text anywhere.</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap guide-col article">
+    <h2 class="h2">Questions and answers</h2>
+    <p>Use the same words as the visible FAQ. Markup does not create a citation in ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, or DeepSeek by itself.</p>
+    <div id="pairs"></div>
+    <div class="tool-row">
+      <button class="btn" id="add" type="button">Add a question</button>
+      <button class="btn" id="build" type="button">Generate JSON-LD</button>
+      <button class="btn" id="copy" type="button">Copy script</button>
+    </div>
+    <p id="status" role="status"></p>
+    <label for="out">FAQPage script</label>
+    <textarea id="out" readonly spellcheck="false" aria-label="FAQPage script"></textarea>
+  </div>
+</section>
+<section class="sec paper">
+  <div class="wrap guide-col article">
+    <h2 class="h2">Then measure the question you wrote</h2>
+    <p>A FAQPage script is a container. A $29 deep diagnosis asks 15 buyer questions across ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek, then repeats them for three rounds. The report shows Top 3 source domains. Full source URLs belong to Growth and Team, not to this generator and not to Monitoring.</p>
+    <p>Every claim links to the exact AI answer.</p>
+    <p style="margin-top:18px"><a class="btn" href="/diagnosis/">Start a diagnosis</a></p>
+  </div>
+</section>
+<footer class="wrap foot">
+  <div class="foot-g">
+    <div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div>
+    <div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/diagnosis/">Diagnosis</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+    <div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+    <div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div>
+  </div>
+  <div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></span></div>
+</footer>
+<script type="module">
+import { buildFaqPage, faqScript } from "./schema.mjs";
+const pairs = document.getElementById("pairs");
+const out = document.getElementById("out");
+const status = document.getElementById("status");
+
+function addRow(question, answer) {
+  const wrap = document.createElement("div");
+  wrap.className = "pair";
+  const q = document.createElement("textarea");
+  q.className = "q";
+  q.placeholder = "Question";
+  q.setAttribute("aria-label", "Question");
+  q.value = question || "";
+  const a = document.createElement("textarea");
+  a.className = "a";
+  a.placeholder = "Answer";
+  a.setAttribute("aria-label", "Answer");
+  a.value = answer || "";
+  wrap.append(q, a);
+  pairs.append(wrap);
+}
+
+addRow("", "");
+document.getElementById("add").addEventListener("click", () => addRow("", ""));
+document.getElementById("build").addEventListener("click", () => {
+  const data = [...pairs.querySelectorAll(".pair")].map((row) => ({
+    question: row.querySelector(".q").value,
+    answer: row.querySelector(".a").value,
+  })).filter((row) => row.question.trim() || row.answer.trim());
+  try {
+    out.value = faqScript(buildFaqPage(data));
+    status.textContent = "Script ready.";
+  } catch (error) {
+    out.value = "";
+    status.textContent = error.message;
+  }
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  if (!out.value) {
+    status.textContent = "Generate a script first.";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(out.value);
+    status.textContent = "Copied.";
+  } catch (error) {
+    out.focus();
+    out.select();
+    status.textContent = "Select the script and copy it.";
+  }
+});
+</script>
+</body>
+</html>
