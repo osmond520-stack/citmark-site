@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- CitMark editorial rev3 report reader, adapted from backend 994c3d8. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/diagnosis-report.css">
+<link rel="stylesheet" href="/assets/diagnosis-report-mode.css">
+<title>深度诊断报告 — CitMark</title>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="report-notice" role="status" class="report-notice">
+    <p class="kicker">CitMark · Deep Diagnosis</p>
+    <h1 id="report-notice-title">正在打开报告…</h1>
+    <p id="report-notice-copy"></p>
+  </div>
+  <main id="report-content" hidden>
+  <p class="report-mode" id="report-mode"></p>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="kicker"><span>CitMark · <span class="kicker-deep">Deep </span>Diagnosis Brief</span><span class="lang-switch" id="langSwitch"><button type="button" data-lang="zh" class="active">中文</button><span class="lang-sep">/</span><button type="button" data-lang="en">EN</button></span></div>
+    <h1 id="reportTitle">AI 搜索可见度深度诊断</h1>
+    <div class="meta-row" id="reportMeta"></div>
+    <div class="meta-note" data-i18n="meta_note">通常 3 个工作日内交付 · 本次交付为标准自助诊断报告，不含 1 对 1 讲读与咨询。</div>
+  </header>
+
+  <div id="report-buyer"></div>
+
+  <!-- 01 · 一页结论 -->
+  <section class="sec" id="sec-conclusion">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div class="sec-title-wrap">
+        <div class="sec-eyebrow">Executive Summary</div>
+        <h2 data-i18n="s01_title">一页结论</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="kpi-grid" id="conclusionStats"></div>
+      <ul class="takeaway-list" id="conclusionBody"></ul>
+    </div>
+  </section>
+
+  <!-- 02 · AI 语音精讲（置顶第二屏） -->
+  <section class="sec" id="sec-voice">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div class="sec-title-wrap">
+        <div class="sec-eyebrow">Audio Briefing</div>
+        <h2 data-i18n="s02_title">AI 语音精讲</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p style="margin:0;color:var(--ink-soft);" data-i18n="s02_intro">边听边看原题与证据。语音依次说明最大缺口、头号竞品页面和本周优先动作。</p>
+      <div class="audio-editorial">
+        <audio id="voicePlayer" preload="metadata"></audio>
+        <div class="audio-top">
+          <button class="play-btn" id="playBtn" type="button" aria-label="播放或暂停语音">
+            <svg id="playIcon" viewBox="0 0 16 16"><polygon points="4,2 14,8 4,14"></polygon></svg>
+          </button>
+          <div class="audio-track-wrap">
+            <div class="audio-title">
+              <span id="voiceLabel">中文语音精讲</span>
+              <span class="audio-time" id="audioTime">00:00 / 00:00</span>
+            </div>
+            <div class="progress-rail" id="progressRail" aria-hidden="true">
+              <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+          </div>
+          <button class="speed-btn" id="speedBtn" type="button">1.0x</button>
+        </div>
+        <div class="audio-status" id="audioStatus"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · 竞品截胡榜与词份额 -->
+  <section class="sec" id="sec-share">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div class="sec-title-wrap">
+        <div class="sec-eyebrow">Share of Voice &amp; Competitor Intercept</div>
+        <h2 data-i18n="s03_title">谁在抢你的核心下单词</h2>
+      </div>
+    </div>
+    <div class="sec-body" id="shareBody"></div>
+  </section>
+
+  <!-- 04 · Top 3 高频信源 + 四类动作卡 -->
+  <section class="sec" id="sec-sources">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div class="sec-title-wrap">
+        <div class="sec-eyebrow">Citation Intelligence</div>
+        <h2 data-i18n="s04_title">AI 在引用谁，你就该去哪里</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p style="margin:0 0 18px;color:var(--ink-soft);" data-i18n="s04_intro">基于本次已取得的回答统计高频外部信源域名。完整原文 URL 导出为 Growth 增长版权益，本次快照展示 Top 3 预览。</p>
+      <div id="sourceTop3"></div>
+      <div class="action-grid" id="actionCards"></div>
+    </div>
+  </section>
+
+  <!-- 05 · 本周 3 步修复清单 -->
+  <section class="sec" id="sec-fixes">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div class="sec-title-wrap">
+        <div class="sec-eyebrow">Action Plan · This Week</div>
+        <h2 data-i18n="s05_title">本周修复清单</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <ol class="fix-list" id="fixList"></ol>
+    </div>
+  </section>
+
+  <!-- 06 · 225 条实测底稿（点阵可视化 + 下沉折叠） -->
+  <section class="sec" id="sec-records" style="border-bottom:none;padding-bottom:12px;">
+    <div class="sec-head">
+      <div class="sec-num">06</div>
+      <div class="sec-title-wrap">
+        <div class="sec-eyebrow">Full Evidence Matrix</div>
+        <h2 data-i18n="s06_title">实测底稿</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="matrix-controls">
+        <div class="filter-tabs" id="filterTabs">
+          <button class="ftab active" data-filter="all" type="button" data-i18n="tab_all">全部题目</button>
+          <button class="ftab" data-filter="absent" type="button" data-i18n="tab_absent">已取回答未提及</button>
+          <button class="ftab" data-filter="0" type="button" data-i18n="tab_0">选型对比</button>
+          <button class="ftab" data-filter="1" type="button" data-i18n="tab_1">场景推荐</button>
+          <button class="ftab" data-filter="2" type="button" data-i18n="tab_2">购买决策</button>
+        </div>
+        <span class="pain-badge" id="painBadge"></span>
+        <div class="dot-legend">
+          <span data-i18n="legend_on"><i class="dot on"></i> 上榜</span>
+          <span data-i18n="legend_off"><i class="dot off"></i> 未上榜</span>
+          <span data-i18n="legend_hint">点击任意题展开实测记录</span>
+        </div>
+      </div>
+
+      <div class="matrix-head" id="matrixHead"></div>
+      <div id="questionList"></div>
+    </div>
+  </section>
+
+  <!-- Colophon -->
+  <footer class="colophon">
+    <div id="reportFoot" data-i18n="colophon">CitMark 深度诊断 · 报告基于 AI 引擎公开回答整理，仅供参考。</div>
+  </footer>
+  </main>
+
+</div>
+<script type="module" src="/assets/diagnosis-report-mode.js"></script>
+</body>
+</html>

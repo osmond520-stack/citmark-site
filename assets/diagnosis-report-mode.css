@@ -1,0 +1,69 @@
+[hidden] { display: none !important; }
+.report-mode, .report-notice {
+  border-top: 2px solid var(--ink);
+  overflow-wrap: anywhere;
+}
+.report-mode { margin: 0 0 20px; padding-top: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.report-notice { margin-top: clamp(20px, 8vw, 100px); padding-top: 24px; }
+.report-notice h1 { margin: 12px 0 0; line-height: 1.15; }
+.report-notice p { margin: 8px 0; }
+.report-owner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  margin: 24px 0 8px;
+}
+.report-owner-card {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  background: #FBF9F4;
+  padding: clamp(14px, 3vw, 22px);
+  overflow-wrap: anywhere;
+}
+.report-owner-card h2 { margin: 0; font-size: 19px; line-height: 1.3; }
+.report-owner-card p { margin: 8px 0; }
+.report-owner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.report-owner-card button {
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.report-owner-card .primary { background: var(--accent); }
+.report-owner-card button:disabled { opacity: .65; cursor: wait; }
+.report-owner-card input {
+  font: 13px var(--mono);
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  margin-top: 8px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--muted);
+}
+.report-owner-card [role="status"]:empty { display: none; }
+.report-voucher-code {
+  display: inline-block;
+  font: 700 16px var(--mono);
+  color: var(--ink);
+  letter-spacing: .03em;
+  background: var(--accent-dim);
+  padding: 6px 9px;
+}
+.report-footer-note { overflow-wrap: anywhere; }
+.wrap :focus-visible { outline: 2px solid #AD3715; outline-offset: 3px; }
+.meta-row, .q-main, .bar-name, .source-domain, .ed-table th, .ed-table td, .rec-table th, .rec-table td {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .report-owner-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media print { .report-owner-grid, .lang-switch { display: none; } }
