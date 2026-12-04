@@ -238,7 +238,7 @@ button.btn{border:0;font-family:inherit;cursor:pointer}
 
 /* ---------- 18. Final CTA (dark) ---------- */
 .final{background:var(--dark);color:var(--on-dark);position:relative;overflow:hidden;text-align:center;padding:96px 0}
-.final .rings{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.final .rings{position:absolute;inset:0;width:100%;height:100%;transform:none;pointer-events:none}
 .final .in{position:relative}
 .final h2{font-size:58px;line-height:1.03;letter-spacing:-.045em;font-weight:800;max-width:880px;margin:16px auto 0}
 .final h2 .serif{color:var(--or-2)}
@@ -454,3 +454,12 @@ button.btn{border:0;font-family:inherit;cursor:pointer}
 .final .field-cta input::placeholder{color:#77726A}
 @media (max-width:600px){ .field-cta input{padding:14px 12px} }
 .faq .q:not(.open) p{display:none}
+
+/* Instrument charts: a slow sweep and a soft centre pulse. The sweep stays off when motion is reduced. */
+.scope-sweep{opacity:0}
+@media (prefers-reduced-motion: no-preference){
+  .scope-sweep{opacity:1;transform-box:fill-box;transform-origin:center;animation:scopeSweep 18s linear infinite}
+  .scope-pulse{transform-box:fill-box;transform-origin:center;animation:scopePulse 3.6s ease-in-out infinite}
+  @keyframes scopeSweep{to{transform:rotate(360deg)}}
+  @keyframes scopePulse{0%,100%{opacity:.28}50%{opacity:.9}}
+}
