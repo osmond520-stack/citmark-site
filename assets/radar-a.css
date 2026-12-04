@@ -1,0 +1,256 @@
+/* Direction A — soft-edge radar.
+   Blends into the page with var(--bg) / var(--paper). No tick bezel,
+   no crosshair, no carved label gaps, no heavy dots.
+   Motion: homepage sweep lands on the leading brand then fades (7.5s);
+   center glow pulses; pricing selected ring breathes; CTA rings drift
+   very slowly. Everything stops under prefers-reduced-motion. */
+
+.da-home,
+.da-price{container-type:inline-size;max-width:100%}
+
+/* Readable fallback first. The full chart replaces it only once the
+   box is wide enough for every on-chart label to stay at least 12px. */
+.da-home .dsk,.da-price .dsk{display:none}
+.da-home .mob,.da-price .mob{display:block}
+@container (min-width:580px){
+  .da-home .dsk{display:block}
+  .da-home .mob{display:none}
+}
+@container (min-width:500px){
+  .da-price .dsk{display:block}
+  .da-price .mob{display:none}
+}
+
+.da-home svg,.da-price svg{display:block;width:100%;height:auto;overflow:visible}
+.da-price{width:min(500px,100%);margin-inline:auto}
+
+/* ---- Homepage chart type ---- */
+.da-home svg .nm{font-family:var(--f-sans);font-weight:650}
+.da-home svg .nm.w{font-weight:750}
+.da-home svg .sc,
+.da-home svg .mn,
+.da-home svg .tk{font-family:var(--f-mono)}
+.da-home svg .nm,
+.da-home svg .sc,
+.da-home svg .mn,
+.da-home svg .tk{
+  paint-order:stroke;
+  stroke:var(--bg);
+  stroke-width:4px;
+  stroke-linejoin:round;
+}
+
+/* ---- Pricing chart type: names sit on the rings, halo not a cutout ---- */
+.da-price svg .planlabel,
+.da-price svg .centerlabel{
+  font-family:var(--f-mono);
+  paint-order:stroke;
+  stroke:var(--bg);
+  stroke-width:5px;
+  stroke-linejoin:round;
+}
+.da-price svg .da-engine{
+  font-family:var(--f-sans);
+  font-weight:650;
+  fill:var(--ink);
+  paint-order:stroke;
+  stroke:var(--bg);
+  stroke-width:5px;
+  stroke-linejoin:round;
+}
+.da-price svg .da-ring{fill:none;stroke:var(--ink);stroke-width:1;stroke-opacity:.28}
+.da-price svg .da-ring[data-tier="team"]{stroke-opacity:.18}
+/* Labels and the soft glow stay visible without waiting for the
+   entrance observer. The selected ring's breathe is the motion. */
+.da-price svg .planlabel,
+.da-price svg .centerlabel,
+.da-price svg .filldisc{opacity:1 !important}
+.da-price svg .da-spoke{stroke:var(--ink);stroke-opacity:.08;stroke-width:1}
+.da-price svg .da-dots circle{fill:var(--ink);fill-opacity:.28}
+
+.da-price svg[data-sel="free"] .da-ring[data-tier="free"],
+.da-price svg[data-sel="diagnosis"] .da-ring[data-tier="diagnosis"],
+.da-price svg[data-sel="monitoring"] .da-ring[data-tier="monitoring"],
+.da-price svg[data-sel="growth"] .da-ring[data-tier="growth"],
+.da-price svg[data-sel="growth-90"] .da-ring[data-tier="growth-90"],
+.da-price svg[data-sel="team"] .da-ring[data-tier="team"]{
+  stroke:var(--or);
+  stroke-width:1.8;
+  stroke-opacity:.85;
+  fill:var(--or);
+  fill-opacity:.08;
+}
+.da-price svg[data-sel="free"] .planlabel[data-tier="free"],
+.da-price svg[data-sel="diagnosis"] .planlabel[data-tier="diagnosis"],
+.da-price svg[data-sel="monitoring"] .planlabel[data-tier="monitoring"],
+.da-price svg[data-sel="growth"] .planlabel[data-tier="growth"],
+.da-price svg[data-sel="growth-90"] .planlabel[data-tier="growth-90"],
+.da-price svg[data-sel="team"] .planlabel[data-tier="team"]{
+  fill:var(--or);
+  font-weight:700;
+}
+.da-price svg[data-sel="free"] .da-dots[data-tier="free"] circle,
+.da-price svg[data-sel="diagnosis"] .da-dots[data-tier="diagnosis"] circle,
+.da-price svg[data-sel="monitoring"] .da-dots[data-tier="monitoring"] circle,
+.da-price svg[data-sel="growth"] .da-dots[data-tier="growth"] circle,
+.da-price svg[data-sel="growth-90"] .da-dots[data-tier="growth-90"] circle,
+.da-price svg[data-sel="team"] .da-dots[data-tier="team"] circle{
+  fill:var(--or);
+  fill-opacity:.95;
+  r:3.2px;
+}
+
+/* Narrow pricing: plan names leave the rings (they collide below 12px)
+   and sit in a real type list. Engine names stay outside the outer ring. */
+.da-planlist{
+  list-style:none;
+  margin:14px auto 0;
+  padding:0;
+  width:100%;
+  max-width:280px;
+  display:grid;
+  gap:7px;
+}
+.da-planlist li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:22px;
+  font-family:var(--f-mono);
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:.08em;
+  line-height:1.2;
+  color:var(--ink-2);
+}
+.da-planlist li::before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  border:1.5px solid var(--ink-3);
+  flex:none;
+}
+.da-price svg[data-sel="free"] + .da-planlist [data-tier="free"],
+.da-price svg[data-sel="diagnosis"] + .da-planlist [data-tier="diagnosis"],
+.da-price svg[data-sel="monitoring"] + .da-planlist [data-tier="monitoring"],
+.da-price svg[data-sel="growth"] + .da-planlist [data-tier="growth"],
+.da-price svg[data-sel="growth-90"] + .da-planlist [data-tier="growth-90"],
+.da-price svg[data-sel="team"] + .da-planlist [data-tier="team"]{
+  color:var(--or-ink);
+  font-weight:700;
+}
+.da-price svg[data-sel="free"] + .da-planlist [data-tier="free"]::before,
+.da-price svg[data-sel="diagnosis"] + .da-planlist [data-tier="diagnosis"]::before,
+.da-price svg[data-sel="monitoring"] + .da-planlist [data-tier="monitoring"]::before,
+.da-price svg[data-sel="growth"] + .da-planlist [data-tier="growth"]::before,
+.da-price svg[data-sel="growth-90"] + .da-planlist [data-tier="growth-90"]::before,
+.da-price svg[data-sel="team"] + .da-planlist [data-tier="team"]::before{
+  background:var(--or);
+  border-color:var(--or);
+}
+
+/* Homepage rank list — the readable record when the chart only labels leaders. */
+.da-rank{
+  list-style:none;
+  margin:14px auto 0;
+  padding:0;
+  width:100%;
+  max-width:420px;
+  border-top:1.5px solid var(--ink);
+}
+.da-rank li{
+  display:grid;
+  grid-template-columns:26px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  padding:8px 2px;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+  line-height:1.3;
+}
+.da-rank .rn{
+  font-family:var(--f-mono);
+  font-weight:700;
+  font-size:12px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:var(--ink);
+  color:var(--bg);
+  display:grid;
+  place-items:center;
+}
+.da-rank .rname{font-weight:650;min-width:0}
+.da-rank .rname em{
+  font-style:normal;
+  font-family:var(--f-mono);
+  font-size:12px;
+  letter-spacing:.06em;
+  color:var(--or-ink);
+  margin-left:8px;
+  font-weight:600;
+}
+.da-rank .rsc{font-family:var(--f-mono);font-size:13px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.da-rank .rsc small{font-size:12px;opacity:.7}
+.da-rank li.win .rn{background:var(--or);color:#fff}
+.da-rank li.win .rname,.da-rank li.win .rsc{color:var(--or-ink)}
+
+/* ---- Motion. Rest state of the sweep is invisible (no wedge parked). ---- */
+.da-sweep{opacity:0;transform-box:view-box;transform-origin:50% 50%}
+.mob .da-sweep{transform-origin:50% 48.61%}
+.da-pulse{transform-box:fill-box;transform-origin:center}
+
+@media (prefers-reduced-motion:no-preference){
+  .da-pulse{animation:daPulse 3.6s ease-in-out infinite}
+  .dsk .da-sweep{animation:daSweepD 7.5s ease-in-out infinite}
+  .mob .da-sweep{animation:daSweepM 7.5s ease-in-out infinite}
+  .da-price svg[data-sel="free"] .da-ring[data-tier="free"],
+  .da-price svg[data-sel="diagnosis"] .da-ring[data-tier="diagnosis"],
+  .da-price svg[data-sel="monitoring"] .da-ring[data-tier="monitoring"],
+  .da-price svg[data-sel="growth"] .da-ring[data-tier="growth"],
+  .da-price svg[data-sel="growth-90"] .da-ring[data-tier="growth-90"],
+  .da-price svg[data-sel="team"] .da-ring[data-tier="team"]{
+    animation:daBreathe 3.2s ease-in-out infinite;
+  }
+  .final .rings .da-drift{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:daDrift 28s linear infinite;
+  }
+}
+
+@keyframes daPulse{
+  0%,100%{opacity:.72;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.16)}
+}
+/* Wedge is drawn centered up. Desktop Roborock sits ~16deg clockwise of that center. */
+@keyframes daSweepD{
+  0%{opacity:0;transform:rotate(-78deg)}
+  16%{opacity:1;transform:rotate(-24deg)}
+  36%{opacity:1;transform:rotate(15.6deg)}
+  56%{opacity:1;transform:rotate(15.6deg)}
+  74%{opacity:0;transform:rotate(15.6deg)}
+  100%{opacity:0;transform:rotate(15.6deg)}
+}
+@keyframes daSweepM{
+  0%{opacity:0;transform:rotate(-58deg)}
+  16%{opacity:1;transform:rotate(-6deg)}
+  36%{opacity:1;transform:rotate(35.5deg)}
+  56%{opacity:1;transform:rotate(35.5deg)}
+  74%{opacity:0;transform:rotate(35.5deg)}
+  100%{opacity:0;transform:rotate(35.5deg)}
+}
+@keyframes daBreathe{
+  0%,100%{stroke-opacity:.5;fill-opacity:.04}
+  50%{stroke-opacity:1;fill-opacity:.15}
+}
+@keyframes daDrift{
+  to{transform:rotate(360deg)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .da-pulse,.da-sweep,.da-drift,.da-price svg .da-ring{animation:none !important}
+  .da-sweep{opacity:0 !important}
+}
