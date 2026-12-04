@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Diagnosis order — CitMark</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+  <link rel="stylesheet" href="/assets/citmark.css">
+  <link rel="stylesheet" href="/assets/diagnosis-intake.css">
+  <script src="/assets/diagnosis-intake.js" defer></script>
+</head>
+<body>
+  <header class="intake-shell intake-header">
+    <a class="logo" href="/">CitMark<i>.</i></a>
+    <a class="link" href="/dashboard/">Dashboard</a>
+  </header>
+  <main class="intake-shell intake-main">
+    <div class="intake-intro">
+      <p class="label">— Deep diagnosis / Order details</p>
+      <h1 class="display">Tell us what <span class="serif or">to look for.</span></h1>
+      <p class="lead">Four details help us test the questions your buyers actually ask.</p>
+    </div>
+    <div class="intake-layout">
+      <aside class="intake-context" aria-labelledby="intake-next">
+        <p class="label" id="intake-order">Diagnosis order</p>
+        <p id="intake-domain" class="intake-domain" hidden></p>
+        <h2 class="h4" id="intake-next">Add context for your diagnosis.</h2>
+        <p id="intake-next-copy">The details form is available once your order can be confirmed.</p>
+        <p id="intake-preview" class="intake-note" hidden><strong>Preview only.</strong> Use sample details. Nothing is sent or saved.</p>
+      </aside>
+      <div class="intake-panel">
+        <div id="intake-unavailable">
+          <h2 class="h4">Checking your order</h2>
+          <p>We need to confirm your paid diagnosis before you can add details.</p>
+          <p class="intake-note">If the form doesn’t appear, try the order link in your confirmation email or <a class="link" href="mailto:support@citmark.com">contact support</a>.</p>
+        </div>
+        <form id="intake-form" aria-label="Diagnosis details" hidden>
+          <div class="intake-field">
+            <label for="intake-product"><span>01</span> Core product or category</label>
+            <input id="intake-product" name="product_category" required maxlength="160" placeholder="e.g. Standing desks for home offices">
+          </div>
+          <div class="intake-field">
+            <label for="intake-competitors"><span>02</span> Main competitors</label>
+            <p class="small" id="intake-competitors-help">1–3 company names or domains, one per line.</p>
+            <textarea id="intake-competitors" name="competitors" aria-describedby="intake-competitors-help" rows="3" required maxlength="510" placeholder="e.g. Example Desk"></textarea>
+          </div>
+          <div class="intake-field">
+            <label for="intake-questions"><span>03</span> Questions your buyers ask</label>
+            <p class="small" id="intake-questions-help">1–3 questions, one per line.</p>
+            <textarea id="intake-questions" name="buyer_questions" aria-describedby="intake-questions-help" rows="3" required maxlength="910" placeholder="e.g. What is the best standing desk for a small room?"></textarea>
+          </div>
+          <fieldset class="intake-field">
+            <legend><span>04</span> Report delivery &amp; notes <small>(optional)</small></legend>
+            <label class="intake-sublabel" for="intake-email">Report email</label>
+            <p class="small" id="intake-email-help">Leave blank to use your checkout email.</p>
+            <input id="intake-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="intake-email-help" placeholder="name@example.com">
+            <label class="intake-sublabel" for="intake-notes">Anything else we should know?</label>
+            <textarea id="intake-notes" name="notes" rows="2" maxlength="1000" placeholder="e.g. Focus on the US market"></textarea>
+          </fieldset>
+          <div class="intake-actions">
+            <button type="submit" class="btn">Save diagnosis details</button>
+            <a class="link" href="/dashboard/">Skip for now</a>
+          </div>
+        </form>
+        <p id="intake-status" role="status" aria-atomic="true"></p>
+        <p id="intake-error" role="alert" aria-atomic="true"></p>
+        <div id="intake-done" hidden>
+          <h2 class="h4" tabindex="-1">Details received</h2>
+          <p id="intake-done-copy">We’ll use your details to guide the diagnosis and email you when the report is ready.</p>
+          <a class="link" href="/dashboard/">Back to dashboard</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="intake-shell intake-footer small">
+    <span>CitMark · Deep diagnosis</span>
+    <a class="link" href="mailto:support@citmark.com">support@citmark.com</a>
+  </footer>
+</body>
+</html>

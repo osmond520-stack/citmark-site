@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep diagnosis — See Where AI Sends Your Buyers — CitMark</title>
+<link rel="icon" href="data:,">
 <link rel="canonical" href="https://citmark.com/diagnosis/">
 <meta name="description" content="A one-time $29 Deep diagnosis with 225 runs across ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek.">
 <meta name="robots" content="noindex">
@@ -342,6 +343,7 @@ section{scroll-margin-top:24px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.faq-q .chev{transition:none}}
 .checkout-return{padding:12px;border:1px solid var(--line);margin-top:14px}
+.checkout-return .link{display:inline-block;margin-top:6px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
 .field input[type=text],.field input[type=email]{width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:6px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
@@ -376,7 +378,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid curre
   <span class="label">— Deep diagnosis · One-time · $29</span>
   <h1 class="display">See exactly where AI sends your buyers <span class="serif dim">— and why it isn’t you.</span></h1>
   <p class="lead">15 high-intent buying questions × 5 AI engines × 3 rounds = <b>225 measured runs</b>. The raw evidence, the competitors intercepting your buyers, a 3–5 minute English or Chinese voice briefing, and a 3-step fix list.</p>
-  <p class="checkout-return" id="checkoutReturn" role="status" hidden>Returning from checkout? Check your confirmation email for the next step to complete your brand details.</p>
+  <div class="checkout-return" id="checkoutReturn" hidden>Returning from checkout? Add optional details once your payment is confirmed.<br><a class="link" id="checkoutIntake" href="/dashboard/diagnosis-order/">Open your diagnosis order →</a></div>
   <div class="domain-tag"><b>1</b> Start with your domain — details come after checkout</div>
   <form class="field-cta" data-diagnosis-checkout><label style="position:absolute;left:-9999px" for="dom-hero">Website domain</label><input id="dom-hero" class="ph" type="text" name="brand_domain" inputmode="url" required maxlength="253" placeholder="yourbrand.com" autocomplete="url"><button class="btn" type="submit">Get the diagnosis — $29</button></form>
   <p class="fine">Checkout by Creem — Alipay, card, and Apple Pay accepted. <span class="nw">通常 3 个工作日内交付</span> (usually delivered within 3 business days).</p>
@@ -726,6 +728,10 @@ function trackEvent(name, payload) {
   var q = new URLSearchParams(window.location.search);
   var v = q.get("diag_paid");
   if (v !== "29") return;
+  var orderUuid = q.get("order_uuid") || "";
+  if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(orderUuid)) {
+    document.getElementById("checkoutIntake").search = "?order_uuid=" + encodeURIComponent(orderUuid);
+  }
   document.getElementById("checkoutReturn").hidden = false;
   try {
     if (sessionStorage.getItem("diag_paid_fired") === v) return;
