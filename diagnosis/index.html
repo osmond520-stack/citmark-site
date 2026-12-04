@@ -899,6 +899,16 @@ document.getElementById("buy-final").addEventListener("submit", function (e) {
   e.preventDefault();
   startDiagnosis(document.getElementById("dom-final").value, "err-final", e.target.querySelector("button"));
 });
+/* Back from checkout restores this document from the back-forward cache with
+   the in-flight lock still set. Unlock unless orders are paused. */
+window.addEventListener("pageshow", function (ev) {
+  if (!ev.persisted) return;
+  buyBusy = false;
+  if (document.body.classList.contains("paused")) return;
+  document.querySelectorAll("#buy-hero button, #buy-final button").forEach(function (b) {
+    b.removeAttribute("disabled");
+  });
+});
 
 var teaserForm = document.getElementById("teaserForm");
 var teaserErr = document.getElementById("teaserErr");
