@@ -1,0 +1,10 @@
+# Share links keep /r/<token> in the browser and serve the static shell.
+# Status 200 is a rewrite, not a redirect. force stays false so an existing
+# file under /r/ still wins. Same rule as _redirects; Netlify uses the first match.
+# No [build] block: leave the site's existing publish settings unchanged.
+
+[[redirects]]
+  from = "/r/*"
+  to = "/r/index.html"
+  status = 200
+  force = false
