@@ -1,6 +1,6 @@
 # CitMark
 
-> CitMark is AI visibility measurement for small, independent brands. It asks ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode the questions your buyers ask, records whether your brand is mentioned, whether your pages are cited as sources, and which competitors appear instead — then returns a plain-English report with what to fix. Every check is started manually today; automatic re-checks are coming soon. DeepSeek is a comparison view on Growth and above, not a monitored engine. CitMark is operated by Tao Yu.
+> CitMark is AI visibility measurement for small, independent brands. It asks ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode the questions your buyers ask, records whether your brand is mentioned, whether your pages are cited as sources, and which competitors appear instead — then returns a plain-English report with what to fix. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. DeepSeek is a comparison view on Growth and above, not a monitored engine. CitMark is operated by Tao Yu.
 
 ## Product
 
@@ -21,7 +21,7 @@ Source of truth: the pricing page (https://citmark.com/pricing/).
 - Add-on packs, one-off, for subscribers only: 1,000 runs for $19 or 3,000 runs for $55.
 - Not charged per seat.
 - Every plan measures the same five engines: ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode.
-- Checks are started manually today. Automatic re-checks are coming soon and are not live yet. API and MCP access are under construction and not available today.
+- You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. API and MCP access are under construction and not available today.
 - Subscriptions: cancel anytime. Full refund within 48 hours of first activation if usage is below the plan's threshold (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel. Add-on packs are refundable until runs start to be deducted. The $29 deep diagnosis is refundable before delivery, and within 7 days after delivery only for an objective error such as a mis-identified brand. Full terms: https://citmark.com/terms/
 
 ## Key pages in Markdown

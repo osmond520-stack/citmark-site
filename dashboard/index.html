@@ -63,7 +63,7 @@ html[data-state="loading"] [data-skel]{display:block!important}
 :root {
   --bg: #f4f4f1; --bg-raise: #ffffff; --bg-sink: #ececea;
   --ink: #141519; --ink-2: #3c4048; --muted: #62666e;
-  --line: #e3e1d9; --line-strong: #c6c3b8;
+  --line: #dcdad2; --line-strong: #c6c3b8;
   --accent: #e8490f; --accent-deep: #c23a08;
   --good: #1d7a3a; --good-soft: #e4f3e9;
   --bad: #b3261e; --bad-soft: #fbe9e7;
@@ -1573,7 +1573,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div class="card">
 <h3>Question templates</h3>
 <p class="desc">Templates let you reuse question patterns like "best {product} for {use}".</p>
-<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Template editing is coming soon.</h4></div></div></div>
+<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Templates are examples on this screen.</h4></div></div></div>
 </div>
 
 <div class="card">
@@ -1799,9 +1799,9 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div>
 <div class="card" id="poolCard" data-live-layer hidden><h3>Runs</h3><div id="poolLots"></div><p class="pool-note">Runs are used only when a snapshot finishes and produces a report.</p><div id="poolTopup"><p class="pool-note">Top up</p><span id="poolTopupBtns"></span><p class="pool-note" id="poolBuyErr" hidden></p></div></div><div class="card" id="upgradeCard"><button class="cp-toggle" type="button" id="changePlanToggle" aria-expanded="false" aria-controls="changePlanBody"><span class="cp-toggle-title">Change plan</span><span class="cp-chevron" aria-hidden="true">▾</span></button><div class="cp-body" id="changePlanBody"><div class="cp-body-inner">
 <p class="drawer-note" style="color:var(--muted);font-size:13px;margin:0 0 12px">Or get a one-off deep diagnosis — $29, 225 runs across five engines. <a href="/diagnosis/">Get diagnosed →</a></p>
-<button class="drawer-tier-card" type="button" data-tier="monitoring" data-name="Monitoring" data-promo="$49/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Monitoring</span><span class="dtc-pos">For brands that want steady, repeatable measurement. 3,000 runs a month, with a Top 3 source preview. Checks run on demand today.</span><span class="dtc-price"><b>$49/mo</b></span><span class="dtc-meta">3,000 runs/mo · 5 engines · Weekly auto-retest · Coming soon</span></button>
-<button class="drawer-tier-card" type="button" data-tier="growth" data-name="Growth" data-promo="$99/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth</span><span class="dtc-pos">6,000 runs a month, checked on demand today (daily auto-retest coming soon) — full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.</span><span class="dtc-price"><b>$99/mo</b></span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily auto-retest · Coming soon</span></button>
-<button class="drawer-tier-card" type="button" data-tier="growth-90" data-name="Growth · 90 days" data-promo="$249 / 90 days" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth · 90 days</span><span class="dtc-pos">Everything in Growth, for a full 90 days. $83/mo equivalent.</span><span class="dtc-price"><b>$249</b> / 90 days</span><span class="dtc-meta">6,000 runs/mo · 5 engines · Daily auto-retest · Coming soon</span></button>
+<button class="drawer-tier-card" type="button" data-tier="monitoring" data-name="Monitoring" data-promo="$49/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Monitoring</span><span class="dtc-pos">For brands that want steady, repeatable measurement. 3,000 runs a month, with a Top 3 source preview. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</span><span class="dtc-price"><b>$49/mo</b></span><span class="dtc-meta">3,000 runs/mo · 5 engines · You set the frequency</span></button>
+<button class="drawer-tier-card" type="button" data-tier="growth" data-name="Growth" data-promo="$99/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth</span><span class="dtc-pos">6,000 runs a month. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. Full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.</span><span class="dtc-price"><b>$99/mo</b></span><span class="dtc-meta">6,000 runs/mo · 5 engines · You set the frequency</span></button>
+<button class="drawer-tier-card" type="button" data-tier="growth-90" data-name="Growth · 90 days" data-promo="$249 / 90 days" data-standard="" aria-pressed="false"><span class="dtc-tier">Growth · 90 days</span><span class="dtc-pos">Everything in Growth, for a full 90 days. You set the frequency. $83/mo equivalent.</span><span class="dtc-price"><b>$249</b> / 90 days</span><span class="dtc-meta">6,000 runs/mo · 5 engines · You set the frequency</span></button>
 <button class="drawer-tier-card" type="button" data-tier="team" data-name="Team" data-promo="$299/mo" data-standard="" aria-pressed="false"><span class="dtc-tier">Team</span><span class="dtc-pos">For multi-brand teams: everything in Growth, plus a shared 15,000-run pool across 3–5 brands and read-only reporting. By reservation.</span><span class="dtc-price"><b>$299/mo</b></span><span class="dtc-meta">15,000 runs/mo · 5 engines · 3–5 brands</span></button>
 <div id="drawerConfirmArea" style="display:none;margin:0 0 12px"><button class="btn small" type="button" id="drawerConfirmBtn">Confirm</button></div></div></div></div>
 <div class="card" id="cancelCard"><h3>Cancel plan</h3><p id="cancelNote" style="color:var(--muted);font-size:13px;margin:0 0 12px">You keep access until the end of your current period. Your plan won’t renew after that.</p><button class="btn small danger" type="button" id="cancelBtn">Cancel plan</button></div>
@@ -1810,10 +1810,10 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div>
 </section>
 
-<section class="view" id="view-pricing-cards"><button class="back-btn" type="button" id="pricingBackBtn" aria-label="Back to Change plan">← Back to Change plan</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Pricing</h2><p class="desc">Compare all plans. No purchase is made from this page.</p></div>
-<div class="card"><h3>Monitoring</h3><p>$49/mo</p><p>Runs: 3,000/month</p><p>Engines: 5</p><p>Weekly auto-retest · Coming soon</p><p>Top 3 source preview</p><p>White-label reports: No</p></div>
-<div class="card"><h3>Growth</h3><p>$99/mo</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily auto-retest · Coming soon</p><p>Full source URLs · DeepSeek comparison · Monthly voice · English rewrite drafts</p><p>White-label reports: No</p></div>
-<div class="card"><h3>Growth · 90 days</h3><p>$249 for 90 days ($83/mo equivalent)</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>Daily auto-retest · Coming soon</p><p>Same full benefits as Growth</p><p>White-label reports: No</p></div>
+<section class="view" id="view-pricing-cards"><button class="back-btn" type="button" id="pricingBackBtn" aria-label="Back to Change plan">← Back to Change plan</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Pricing</h2><p class="desc">Compare all plans. No purchase is made from this page. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</p></div>
+<div class="card"><h3>Monitoring</h3><p>$49/mo</p><p>Runs: 3,000/month</p><p>Engines: 5</p><p>You set the frequency</p><p>Top 3 source preview</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Growth</h3><p>$99/mo</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>You set the frequency</p><p>Full source URLs · DeepSeek comparison · Monthly voice · English rewrite drafts</p><p>White-label reports: No</p></div>
+<div class="card"><h3>Growth · 90 days</h3><p>$249 for 90 days ($83/mo equivalent)</p><p>Runs: 6,000/month</p><p>Engines: 5</p><p>You set the frequency</p><p>Same full benefits as Growth</p><p>White-label reports: No</p></div>
 <div class="card"><h3>Team</h3><p>$299/mo · by reservation</p><p>Runs: 15,000/month</p><p>Engines: 5</p><p>3–5 brand shared pool</p><p>Read-only reporting</p><p>White-label reports: Yes</p></div>
 <div class="card"><h3>Deep diagnosis</h3><p>$29 one-off</p><p>15 questions × 5 engines × 3 rounds — 225 runs</p><p>Voice briefing + 3-step fix list</p><p>Delivered usually within 3 business days</p><p>Includes a 30-day voucher toward Growth ($99) or Growth · 90 days ($249); not valid on Monitoring</p></div>
 <div class="card"><h3>Free teaser</h3><p>$0</p><p>1 question × 5 engines × 3 rounds — 15 runs</p></div>
@@ -4430,7 +4430,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     var upEmpty = document.getElementById('upEmpty');
     if (upEmpty) upEmpty.style.display = skin === 'teams' ? '' : 'none';
     var spT = document.getElementById('spTitle'); var spD = document.getElementById('spDesc'); var spM = document.getElementById('spMeter');
-  var SP = { growth: ['Growth', '6,000 runs/mo \u00b7 5 engines \u00b7 Daily auto-retest \u00b7 Coming soon', 62], monitoring: ['Monitoring', '3,000 runs/mo \u00b7 5 engines \u00b7 Weekly auto-retest \u00b7 Coming soon', 8], 'growth-90': ['Growth \u00b7 90 days', '6,000 runs/mo \u00b7 5 engines \u00b7 Daily auto-retest \u00b7 Coming soon', 62], team: ['Team', '15,000 runs/mo \u00b7 5 engines \u00b7 3–5 brands', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
+  var SP = { growth: ['Growth', '6,000 runs/mo \u00b7 5 engines \u00b7 You set the frequency', 62], monitoring: ['Monitoring', '3,000 runs/mo \u00b7 5 engines \u00b7 You set the frequency', 8], 'growth-90': ['Growth \u00b7 90 days', '6,000 runs/mo \u00b7 5 engines \u00b7 You set the frequency', 62], team: ['Team', '15,000 runs/mo \u00b7 5 engines \u00b7 3–5 brands', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
   var spv = SP[skin] || SP.noplan; if (spT) spT.textContent = spv[0]; if (spD) spD.textContent = spv[1]; if (spM) spM.style.width = spv[2] + '%';
   var wsT = document.getElementById('wsTier');
     var bl = document.getElementById('billingLinkStatus');
@@ -4439,7 +4439,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (bl) bl.textContent = PRICES[skin] || 'No active plan';
     if (ts) ts.textContent = '';
     var pn = document.getElementById('planName');
-    var PLAN_POS = { growth: '6,000 runs a month, checked on demand today (daily auto-retest coming soon) — full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', monitoring: 'For brands that want steady, repeatable measurement — 3,000 runs a month, with a Top 3 source preview. Checks run on demand today.', 'growth-90': 'Everything in Growth, for a full 90 days — checked on demand today (daily auto-retest coming soon), full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', team: 'For multi-brand teams: everything in Growth, plus a shared 15,000-run pool across 3–5 brands and read-only reporting. By reservation.' };
+    var PLAN_POS = { growth: '6,000 runs a month. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. Full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', monitoring: 'For brands that want steady, repeatable measurement — 3,000 runs a month, with a Top 3 source preview. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.', 'growth-90': 'Everything in Growth, for a full 90 days. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. Full source URLs, DeepSeek comparison, monthly voice and English rewrite drafts.', team: 'For multi-brand teams: everything in Growth, plus a shared 15,000-run pool across 3–5 brands and read-only reporting. By reservation.' };
     var PLAN_PROMO = { growth: '$99/mo', monitoring: '$49/mo', 'growth-90': '$249 / 90 days', team: '$299/mo' };
     var PLAN_STD = {};
     if (pn) pn.textContent = NAMES[skin] || 'No plan';
@@ -8186,9 +8186,9 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 /* Dashboard package system (extraction table 2026-11-24): tokens, shell, type, components.
    Dashboard family only; values per package dashboard.css. */
 :root{
-  --bg:#F4F1EA; --bg-raise:#FBF9F4; --bg-sink:#ECE7DB;
+  --bg:#F4F4F1; --bg-raise:#FFFFFF; --bg-sink:#ECECEA;
   --ink:#141311; --ink-2:#4B463C; --muted:#6F685C;
-  --line:#E2DBCD; --line-strong:#CFC6B5;
+  --line:#DCDAD2; --line-strong:#C6C3B8;
   --accent:#E8541E; --accent-deep:#C2410C;
   --skin-accent:#E8541E; --skin-accent-deep:#C2410C;
   --skin-hero-wash:linear-gradient(180deg, rgba(232,84,30,.08), rgba(232,84,30,0) 70%);
@@ -8198,7 +8198,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 }
 .sidebar{background:var(--bg)}
 .nav .nav-group{font-family:"JetBrains Mono", ui-monospace, monospace;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
-.topbar{background:rgba(244,241,234,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.topbar{background:rgba(244,244,241,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .topbar-in{height:64px;padding:0 40px}
 .content{padding:36px 40px 72px}
 .card{box-shadow:none}
@@ -8206,11 +8206,11 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 .pg-head{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 4px!important}
 .pg-head h2{font-size:34px!important;font-weight:800;letter-spacing:-.04em;line-height:1.08}
 .score-hero{background:#fff;border:2px solid var(--ink);border-radius:4px;box-shadow:var(--shadow-ink)}
-.state-card{background:transparent;border:1px dashed #CFC6B5;border-radius:6px;padding:28px;box-shadow:none}
+.state-card{background:transparent;border:1px dashed #C6C3B8;border-radius:6px;padding:28px;box-shadow:none}
 .state-card.fail{border:1px solid var(--line-strong)}
-.card .empty{border:1px dashed #CFC6B5;border-radius:6px;padding:28px;background:transparent}
-.content input:not([type="checkbox"]):not([type="radio"]), .content select{height:42px;border:1px solid #CFC6B5;border-radius:6px;background:#fff;font-size:14px;padding:0 14px}
-.content textarea{border:1px solid #CFC6B5;border-radius:6px;background:#fff;font-size:14px}
+.card .empty{border:1px dashed #C6C3B8;border-radius:6px;padding:28px;background:transparent}
+.content input:not([type="checkbox"]):not([type="radio"]), .content select{height:42px;border:1px solid #C6C3B8;border-radius:6px;background:#fff;font-size:14px;padding:0 14px}
+.content textarea{border:1px solid #C6C3B8;border-radius:6px;background:#fff;font-size:14px}
 .content input:focus, .content select:focus, .content textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,19,17,.08);outline:none}
 #view-questions th, #view-competitors th, #view-sources th, #view-tools th, #view-settings th{font-family:"JetBrains Mono", ui-monospace, monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:500}
 .content table{font-size:14px}
@@ -8269,7 +8269,7 @@ html:not([data-identity="set"]):not([data-state="demo"]) #sidePlan{visibility:hi
 #view-questions .card.state-card, #view-competitors .card.state-card, #view-sources .card.state-card, #view-tools .card.state-card, #view-settings .card.state-card, #view-billing .card.state-card, #view-team .card.state-card, #view-connections .card.state-card, #view-developer .card.state-card, #view-security-password .card.state-card, #view-security-logins .card.state-card, #view-help .card.state-card, #view-brand-edit .card.state-card{padding:28px!important}
 
 /* P1-1/P1-3 devfix 20261125: package .empty structure + unified input radius */
-.empty[data-empty-slot]{padding:28px;border:1px dashed #CFC6B5;border-radius:6px;background:transparent}
+.empty[data-empty-slot]{padding:28px;border:1px dashed #C6C3B8;border-radius:6px;background:transparent}
 .empty-in{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;text-align:left}
 .empty .rg{width:56px;height:56px;display:block}
 .empty h4{font-size:16px;font-weight:750;letter-spacing:-.01em;color:var(--ink);margin:0}

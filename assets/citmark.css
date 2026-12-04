@@ -8,9 +8,9 @@
 /* ---------- 1. Tokens ---------- */
 :root{
   /* color */
-  --bg:#F4F1EA;        /* page base, off-white */
-  --paper:#FBF9F4;     /* raised surface / alternate section */
-  --line:#E2DBCD;      /* hairlines on light */
+  --bg:#F4F4F1;        /* page base, off-white */
+  --paper:#FFFFFF;     /* raised surface / alternate section */
+  --line:#DCDAD2;      /* hairlines on light */
   --ink:#141311;       /* primary text, strong rules */
   --ink-2:#4B463C;     /* body text */
   --ink-3:#6F685C;     /* secondary text (AA on bg) */
@@ -22,7 +22,7 @@
   --dark:#12110F;      /* report band + final CTA only */
   --dark-2:#1C1A17;    /* surface on dark */
   --dark-line:#2C2925;
-  --on-dark:#F4F1EA;
+  --on-dark:#F4F4F1;
   --on-dark-2:#B8B3A7;
   /* type */
   --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
@@ -178,8 +178,8 @@ button.btn{border:0;font-family:inherit;cursor:pointer}
 .ticket .l{margin-top:16px;font-size:16px;line-height:1.5}
 .ticket .l .label{display:block;margin-bottom:4px;font-size:11px}
 .ticket .l s{color:var(--ink-3);text-decoration-color:var(--or);text-decoration-thickness:2px}
-.ticket .dr{background:#F6F2EA;padding:12px 14px;border-left:4px solid var(--or)}
-.ticket .st{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:2px dashed #DDD6C8;font-size:14px;font-weight:650}.ticket .st b{color:var(--or-ink)}
+.ticket .dr{background:var(--bg);padding:12px 14px;border-left:4px solid var(--or)}
+.ticket .st{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:2px dashed var(--line);font-size:14px;font-weight:650}.ticket .st b{color:var(--or-ink)}
 
 /* ---------- 13. Steps strip ---------- */
 .steps{display:flex;border:2px solid var(--ink);margin-top:var(--s6)}
