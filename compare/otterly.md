@@ -112,7 +112,7 @@ The workload: one brand's 30 questions, checked every day for a month. Otterly's
 
 ### CitMark Growth — $99/mo
 
-6,000 runs a month · 5 engines. The pricing page publishes the allowance per plan; this page does not claim how many runs a check uses. Checks are started manually today; daily automatic re-checks on Growth are coming soon.
+6,000 runs a month · 5 engines. The pricing page publishes the allowance per plan; this page does not claim how many runs a check uses. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.
 
 The units differ — prompts × engines × days in credits there, a monthly run allowance here; both are published in full on the pricing pages. At this workload the difference is €189 against $99, and what it buys is engine breadth (conceded above), not the fix.
 
