@@ -63,7 +63,7 @@ html[data-state="loading"] [data-skel]{display:block!important}
 :root {
   --bg: #f4f4f1; --bg-raise: #ffffff; --bg-sink: #ececea;
   --ink: #141519; --ink-2: #3c4048; --muted: #62666e;
-  --line: #e3e1d9; --line-strong: #c6c3b8;
+  --line: #dcdad2; --line-strong: #c6c3b8;
   --accent: #e8490f; --accent-deep: #c23a08;
   --good: #1d7a3a; --good-soft: #e4f3e9;
   --bad: #b3261e; --bad-soft: #fbe9e7;
@@ -8186,9 +8186,9 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 /* Dashboard package system (extraction table 2026-11-24): tokens, shell, type, components.
    Dashboard family only; values per package dashboard.css. */
 :root{
-  --bg:#F4F1EA; --bg-raise:#FBF9F4; --bg-sink:#ECE7DB;
+  --bg:#F4F4F1; --bg-raise:#FFFFFF; --bg-sink:#ECECEA;
   --ink:#141311; --ink-2:#4B463C; --muted:#6F685C;
-  --line:#E2DBCD; --line-strong:#CFC6B5;
+  --line:#DCDAD2; --line-strong:#C6C3B8;
   --accent:#E8541E; --accent-deep:#C2410C;
   --skin-accent:#E8541E; --skin-accent-deep:#C2410C;
   --skin-hero-wash:linear-gradient(180deg, rgba(232,84,30,.08), rgba(232,84,30,0) 70%);
@@ -8198,7 +8198,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 }
 .sidebar{background:var(--bg)}
 .nav .nav-group{font-family:"JetBrains Mono", ui-monospace, monospace;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
-.topbar{background:rgba(244,241,234,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.topbar{background:rgba(244,244,241,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .topbar-in{height:64px;padding:0 40px}
 .content{padding:36px 40px 72px}
 .card{box-shadow:none}
@@ -8206,11 +8206,11 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 .pg-head{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 4px!important}
 .pg-head h2{font-size:34px!important;font-weight:800;letter-spacing:-.04em;line-height:1.08}
 .score-hero{background:#fff;border:2px solid var(--ink);border-radius:4px;box-shadow:var(--shadow-ink)}
-.state-card{background:transparent;border:1px dashed #CFC6B5;border-radius:6px;padding:28px;box-shadow:none}
+.state-card{background:transparent;border:1px dashed #C6C3B8;border-radius:6px;padding:28px;box-shadow:none}
 .state-card.fail{border:1px solid var(--line-strong)}
-.card .empty{border:1px dashed #CFC6B5;border-radius:6px;padding:28px;background:transparent}
-.content input:not([type="checkbox"]):not([type="radio"]), .content select{height:42px;border:1px solid #CFC6B5;border-radius:6px;background:#fff;font-size:14px;padding:0 14px}
-.content textarea{border:1px solid #CFC6B5;border-radius:6px;background:#fff;font-size:14px}
+.card .empty{border:1px dashed #C6C3B8;border-radius:6px;padding:28px;background:transparent}
+.content input:not([type="checkbox"]):not([type="radio"]), .content select{height:42px;border:1px solid #C6C3B8;border-radius:6px;background:#fff;font-size:14px;padding:0 14px}
+.content textarea{border:1px solid #C6C3B8;border-radius:6px;background:#fff;font-size:14px}
 .content input:focus, .content select:focus, .content textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,19,17,.08);outline:none}
 #view-questions th, #view-competitors th, #view-sources th, #view-tools th, #view-settings th{font-family:"JetBrains Mono", ui-monospace, monospace;font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:500}
 .content table{font-size:14px}
@@ -8269,7 +8269,7 @@ html:not([data-identity="set"]):not([data-state="demo"]) #sidePlan{visibility:hi
 #view-questions .card.state-card, #view-competitors .card.state-card, #view-sources .card.state-card, #view-tools .card.state-card, #view-settings .card.state-card, #view-billing .card.state-card, #view-team .card.state-card, #view-connections .card.state-card, #view-developer .card.state-card, #view-security-password .card.state-card, #view-security-logins .card.state-card, #view-help .card.state-card, #view-brand-edit .card.state-card{padding:28px!important}
 
 /* P1-1/P1-3 devfix 20261125: package .empty structure + unified input radius */
-.empty[data-empty-slot]{padding:28px;border:1px dashed #CFC6B5;border-radius:6px;background:transparent}
+.empty[data-empty-slot]{padding:28px;border:1px dashed #C6C3B8;border-radius:6px;background:transparent}
 .empty-in{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;text-align:left}
 .empty .rg{width:56px;height:56px;display:block}
 .empty h4{font-size:16px;font-weight:750;letter-spacing:-.01em;color:var(--ink);margin:0}
