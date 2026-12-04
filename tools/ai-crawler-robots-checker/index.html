@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI crawler robots.txt checker — CitMark</title>
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://citmark.com/tools/ai-crawler-robots-checker/">
+<meta name="description" content="Paste robots.txt and see if GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is blocked at the root.">
+<meta property="og:title" content="AI crawler robots.txt checker — CitMark">
+<meta property="og:description" content="Paste robots.txt and see if GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is blocked at the root.">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/citmark.css">
+<style>
+  body.guide-page .hero,
+  body.guide-page .hero.sub{display:block;min-height:0;grid-template-columns:minmax(0,1fr)}
+  body.guide-page .article{max-width:760px}
+  body.guide-page .article p,
+  body.guide-page .article li,
+  body.guide-page .display,
+  body.guide-page .h2,
+  body.guide-page .lead,
+  body.guide-page pre,
+  body.guide-page code{overflow-wrap:anywhere}
+  body.guide-page pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:14px;font-size:13px}
+  body.guide-page textarea{width:100%;min-height:220px;font:14px/1.5 ui-monospace,monospace;padding:12px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+  body.guide-page .tool-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+  body.guide-page .result{margin-top:22px}
+  body.guide-page .result li{padding:12px 0;border-top:1px solid var(--ink)}
+  @media (max-width:1100px){body.guide-page .nav-links{display:none}}
+  @media (max-width:980px){
+    body.guide-page .foot-g{grid-template-columns:1fr 1fr}
+    body.guide-page .foot-g>:first-child{grid-column:1 / -1}
+    body.guide-page .foot-b{display:block}
+    body.guide-page .foot-b span{display:block;margin-top:8px}
+  }
+</style>
+</head>
+<body class="guide-page">
+<header class="wrap nav">
+  <a class="logo" href="/">CitMark<i>.</i></a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/tools/" class="on">Tools</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="/diagnosis/">Diagnosis</a>
+    <a href="/about/">About</a>
+  </nav>
+  <div class="nav-r"><a class="btn" href="/diagnosis/">Get started</a></div>
+</header>
+<section class="wrap hero sub">
+  <div>
+    <span class="label">— Free tool</span>
+    <h1 class="display" style="margin-top:20px">See if robots.txt blocks the AI crawlers</h1>
+    <p class="lead">Paste a robots.txt file. The check runs in your browser and reports whether GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is disallowed at the root.</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap guide-col article">
+    <h2 class="h2">Paste the file</h2>
+    <p>A specific group wins over <code>User-agent: *</code>. An empty Disallow does not block. Disallow of a single folder does not count as blocking the whole site. Nothing is uploaded.</p>
+    <label for="robots">robots.txt</label>
+    <textarea id="robots" spellcheck="false" aria-label="robots.txt"></textarea>
+    <div class="tool-row"><button class="btn" id="check" type="button">Check crawlers</button><span id="status" role="status"></span></div>
+    <div class="result" id="result"></div>
+  </div>
+</section>
+<section class="sec paper">
+  <div class="wrap guide-col article">
+    <h2 class="h2">A robots file is not a measurement</h2>
+    <p>Opening or closing a crawler does not tell you whether ChatGPT, Gemini, Perplexity, or DeepSeek names the brand. Google AIO and AI Mode are separate rows from the file you pasted. A $29 deep diagnosis asks 15 buyer questions across those engines, three rounds each, and shows Top 3 source domains. Full source URLs belong to Growth and Team, not to this checker and not to Monitoring.</p>
+    <p>Every claim links to the exact AI answer. This page only reads the text you pasted.</p>
+    <p style="margin-top:18px"><a class="btn" href="/diagnosis/">Start a diagnosis</a></p>
+  </div>
+</section>
+<footer class="wrap foot">
+  <div class="foot-g">
+    <div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div>
+    <div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/diagnosis/">Diagnosis</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+    <div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+    <div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div>
+  </div>
+  <div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></span></div>
+</footer>
+<script type="module">
+import { checkRobots } from "./check.mjs";
+const input = document.getElementById("robots");
+const result = document.getElementById("result");
+const status = document.getElementById("status");
+document.getElementById("check").addEventListener("click", () => {
+  const rows = checkRobots(input.value);
+  status.textContent = rows.some((row) => row.blocked) ? "At least one crawler is blocked at the root." : "None of the five crawlers is blocked at the root.";
+  const items = rows.map((row) => {
+    const fix = row.fix ? `<pre>${row.fix.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]))}</pre>` : "";
+    return `<li><b>${row.bot}</b> ${row.blocked ? "Blocked at /" : "Not blocked at /"}${fix}</li>`;
+  }).join("");
+  result.innerHTML = `<ul class="checks">${items}</ul>`;
+});
+</script>
+</body>
+</html>
