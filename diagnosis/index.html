@@ -1,84 +1,353 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Visibility Snapshot — See Where AI Sends Your Buyers — CitMark</title>
+<title>Deep diagnosis — See Where AI Sends Your Buyers — CitMark</title>
 <link rel="canonical" href="https://citmark.com/diagnosis/">
-
-<meta name="description" content="A one-time $29 Snapshot. 225 runs across ChatGPT, Gemini, Google AI Overviews (AIO), Perplexity and DeepSeek. Delivered within 3 business days.">
+<meta name="description" content="A one-time $29 Deep diagnosis with 225 runs across ChatGPT, Gemini, Perplexity, Google AI Overviews, and Google AI Mode.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://citmark.com/assets/fonts/fonts-v2.css">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&amp;render=explicit" defer></script>
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/citmark.css">
+<link rel="stylesheet" href="/assets/forms-fix.css">
+<link rel="stylesheet" href="/assets/buttons-fix.css">
 <style>
-/* Hallmark v2.0.0 | Editorial checkout | CitMark paper and orange | Signature: the $29 order slip */
-/* Critique: Put the price and purchase together above the fold, with the method and terms below. */
-:root{
-  --bg:#F4F1EA; --paper:#FBF9F4; --card:#fff; --ink:#141311; --mut:#635B50;
-  --line:#DCD3C3; --line2:#B9AE9A; --or:#E8541E; --or-ink:#A8360D;
-  --band-line:#5B554B; --band-copy:#E5DED0;
-  --scrim:rgb(20 19 17 / .72);
-  --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
-  --f-serif:"Instrument Serif",Georgia,serif;
-  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+/* ---------- page-local diagnosis ---------- */
+:root{--line-strong:#D9CFB6}
+.nav{position:relative;z-index:60}
+.mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px}
+.mmenu.open{display:block}
+.mmenu a{display:block;padding:11px 2px;font-weight:600;font-size:16px;color:var(--ink);border-bottom:1px solid var(--line)}
+.mmenu a:last-child{border-bottom:none}
+.num{font-family:var(--f-num)}
+.kick{display:block;margin-bottom:var(--s4)}
+section{scroll-margin-top:24px}
+
+/* HERO */
+.dx-hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:72px;align-items:start;padding-top:56px;padding-bottom:96px}
+.dx-hero h1{max-width:13.5ch}
+.dx-hero .lead{margin-top:20px;max-width:560px}
+.dx-hero .field-cta{margin-top:28px}
+.dx-hero .fine{margin-top:12px;max-width:540px;line-height:1.55}
+.dx-hero .alt{margin-top:18px;font-size:15px;font-weight:600}
+.dx-hero .alt a{border-bottom:1.5px solid var(--or);padding-bottom:1px}
+.domain-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-top:28px}
+.domain-tag b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:600;font-size:11px;letter-spacing:0}
+.domain-tag + .field-cta{margin-top:10px}
+
+/* ticket (homepage .card.feature) */
+.ticket{position:relative;margin-top:8px;padding:0!important}
+.ticket .t-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 26px;border-bottom:2px solid var(--ink)}
+.ticket .t-head .label{margin:0}
+.ticket .t-price{padding:22px 26px 18px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ticket .t-price .num{font-size:96px;line-height:.82;font-weight:800;letter-spacing:-.05em}
+.ticket .t-price small{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding-bottom:6px}
+.ticket .t-eq{margin:0 26px;padding:14px 0;border-top:1px dashed var(--ink);border-bottom:1px dashed var(--ink);font-family:var(--f-mono);font-size:13px;color:var(--ink);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.ticket .t-eq b{color:var(--or-ink);font-weight:700}
+.ticket ul{list-style:none;padding:12px 26px 6px}
+.ticket li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:9px 0;font-size:14.5px;line-height:1.45;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.ticket li:last-child{border-bottom:0}
+.ticket li i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--or-ink);padding-top:3px}
+.ticket .t-foot{padding:14px 26px 18px;border-top:2px solid var(--ink);font-size:13px;line-height:1.5;color:var(--ink-3);background:var(--paper)}
+.ticket .stub{position:absolute;right:-2px;top:58px;width:14px;height:28px;background:var(--bg);border:2px solid var(--ink);border-right:0;border-radius:14px 0 0 14px}
+
+/* EQUATION BAND */
+.eqband{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--paper)}
+.eqrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.2fr);align-items:stretch}
+.eqcell{padding:34px 24px 30px;border-right:1px solid var(--ink);min-width:0}
+.eqcell:first-child{padding-left:0}
+.eqcell .num{display:block;font-size:84px;line-height:.9;font-weight:800;letter-spacing:-.05em}
+.eqcell .num sup{font-family:var(--f-mono);font-size:14px;font-weight:500;letter-spacing:0;vertical-align:top;margin-left:6px;color:var(--ink-3)}
+.eqcell .cap{display:block;margin-top:12px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.eqcell p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.eqop{display:grid;place-items:center;padding:0 18px;border-right:1px solid var(--ink);font-family:var(--f-mono);font-size:22px;color:var(--ink-3)}
+.eqcell.total{border-right:0;background:var(--ink);color:var(--bg);padding-left:32px;padding-right:32px}
+.eqcell.total .num{color:var(--or-2)}
+.eqcell.total .cap{color:var(--on-dark-2)}
+.eqcell.total p{color:var(--on-dark-2)}
+.eqnote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;padding:40px 0 44px;border-top:1px solid var(--ink)}
+.eqnote h2{font-size:34px;line-height:1.08;letter-spacing:-.035em;font-weight:800}
+.eqnote h2 .serif{font-size:1.1em}
+.eqnote ul{list-style:none}
+.eqnote li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line-strong);font-size:15.5px;color:var(--ink-2);line-height:1.5}
+.eqnote li:first-child{border-top:1px solid var(--line-strong)}
+.eqnote li b{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600;padding-top:3px}
+.engines{padding:16px 0;border-top:1px solid var(--ink);font-size:14px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.engines .label{margin:0}
+.engines span.e{color:var(--ink);font-weight:600}
+
+/* ANATOMY */
+.dx-sec{padding:120px 0 0}
+.dx-head{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:end;margin-bottom:56px}
+.dx-head .h2{max-width:17ch}
+.dx-head p{color:var(--ink-2);font-size:17px;line-height:1.6}
+.anat{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:start}
+.spec{position:relative;background:#fff;border:2px solid var(--ink);box-shadow:var(--shadow-ink);padding:0}
+.spec .bar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 18px;border-bottom:2px solid var(--ink);font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.spec .bar b{color:var(--ink);font-weight:600}
+.spec .blk{position:relative;padding:18px 18px 18px 58px;border-bottom:1px solid var(--line)}
+.spec .blk:last-child{border-bottom:0}
+.spec .pin{position:absolute;left:16px;top:16px;width:26px;height:26px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-family:var(--f-mono);font-size:11px;font-weight:600}
+.spec .blk h4{font-size:14px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+/* skeleton marks = illustration only, no data */
+.sk{display:block;height:8px;background:#E9E3D6;border-radius:2px;margin-top:7px}
+.sk.or{background:var(--or)}
+.sk.ink{background:var(--ink)}
+.dotsrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.dotsrow span{display:inline-flex;gap:3px;align-items:center;font-family:var(--f-mono);font-size:10.5px;color:var(--ink-3)}
+.dotsrow i{width:8px;height:8px;border-radius:50%;border:1.3px solid var(--ink)}
+.dotsrow i.f{background:var(--ink)}
+.bars3{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px 10px;align-items:center;font-family:var(--f-mono);font-size:10.5px;color:var(--ink-3)}
+.bars3 .sk{margin:0}
+.wave{display:flex;align-items:center;gap:3px;height:26px}
+.wave i{display:block;width:3px;background:var(--ink);border-radius:2px}
+.fix3{counter-reset:f;display:grid;gap:6px}
+.fix3 span{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;font-family:var(--f-mono);font-size:10.5px;color:var(--ink-3)}
+.spec .illus{position:absolute;right:14px;bottom:10px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.deliv{list-style:none;counter-reset:d}
+.deliv li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--ink)}
+.deliv li:last-child{border-bottom:1px solid var(--ink)}
+.deliv .n{font-family:var(--f-mono);font-size:12px;color:var(--or-ink);letter-spacing:.1em;padding-top:5px}
+.deliv h3{font-size:21px;line-height:1.25;letter-spacing:-.02em;font-weight:700}
+.deliv p{margin-top:6px;font-size:15.5px;line-height:1.55;color:var(--ink-2)}
+.deliv .tag{display:inline-block;margin-top:8px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.anat-foot{margin-top:28px;font-size:14px;color:var(--ink-3);line-height:1.55}
+
+/* TIMELINE */
+.rail{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+.step{position:relative;padding:28px 22px 30px 0;min-width:0}
+.step + .step{padding-left:22px;border-left:1px solid var(--line-strong)}
+.step .who{display:inline-block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1.3px solid var(--ink);color:var(--ink)}
+.step .who.us{background:var(--ink);color:var(--bg)}
+.step .sn{display:block;margin-top:18px;font-family:var(--f-num);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.04em}
+.step:nth-child(5) .sn{color:var(--or)}
+.step h3{margin-top:10px;font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.step p{margin-top:8px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.step .tick{position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.step + .step .tick{left:-7px}
+.step:nth-child(5) .tick{background:var(--or);border-color:var(--or)}
+.deliver{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:40px;border:2px solid var(--ink);background:#fff}
+.deliver > div{padding:24px 26px;min-width:0}
+.deliver > div + div{border-left:1px solid var(--ink)}
+.deliver .label{margin-bottom:10px}
+.deliver h4{font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.015em}
+.deliver p{margin-top:6px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.deliver .when{background:var(--ink);color:var(--bg)}
+.deliver .when .label{color:var(--or-2)}
+.deliver .when p{color:var(--on-dark-2)}
+.deliver .when .zh{display:block;font-size:22px;font-weight:700;margin-top:2px;letter-spacing:0}
+
+/* SAMPLE (band-dark is allowed: sample report) */
+.dx-sample{background:var(--dark);color:var(--on-dark);margin-top:120px;padding:104px 0 72px}
+.dx-sample .label{color:var(--or-2)}
+.smp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:start}
+.smp h2{font-size:44px;line-height:1.06;letter-spacing:-.04em;font-weight:800}
+.smp h2 .serif{color:var(--or-2);font-size:1.1em}
+.smp .vs2{display:flex;gap:40px;margin-top:32px;flex-wrap:wrap}
+.smp .vs2 .num{font-size:72px;line-height:.9;font-weight:800;letter-spacing:-.05em}
+.smp .vs2 .num small{font-family:var(--f-mono);font-size:14px;font-weight:500;letter-spacing:0;color:var(--on-dark-2);margin-left:4px}
+.smp .vs2 .cap{margin-top:8px;font-size:14px;color:var(--on-dark-2)}
+.smp .vs2 .cap b{color:var(--on-dark)}
+.smp .vs2 > div:first-child .num{color:var(--or-2)}
+.smp .scale{margin-top:32px;padding:16px 18px;border:1px dashed #4A453E;font-size:14px;line-height:1.55;color:var(--on-dark-2)}
+.smp .scale b{color:var(--on-dark);font-family:var(--f-mono);font-weight:500;font-size:13px}
+.smp .more{display:inline-flex;margin-top:28px;font-weight:700;font-size:15px;color:var(--on-dark);border-bottom:1.5px solid var(--or-2);padding-bottom:2px}
+.stbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.stbl th{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-2);font-weight:500;text-align:left;padding:0 8px 12px;border-bottom:1px solid var(--dark-line)}
+.stbl td{padding:12px 8px;border-bottom:1px solid var(--dark-line);white-space:nowrap}
+.stbl th:first-child,.stbl td:first-child{padding-left:0}
+.stbl th:last-child,.stbl td:last-child{padding-right:0;text-align:right}
+.stbl tr.you td:first-child{color:var(--or-2);font-weight:700}
+.stbl .k{font-family:var(--f-mono);font-size:12px;color:var(--on-dark-2)}
+.stbl .dots{display:inline-flex;gap:3px;margin-right:7px;vertical-align:-1px}
+.stbl .dots i{width:8px;height:8px;border-radius:50%;border:1.2px solid #8C877C}
+.stbl .dots i.f{background:var(--on-dark);border-color:var(--on-dark)}
+.stbl .sc{font-family:var(--f-num);font-weight:800;font-size:19px;letter-spacing:-.02em}
+.stbl .sc small{font-family:var(--f-mono);font-weight:400;font-size:11px;color:var(--on-dark-2);margin-left:2px}
+.smp-src{margin-top:18px;font-size:12.5px;line-height:1.6;color:#8C877C}
+
+/* LIMITS */
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.ledger > div{padding:28px 0 32px;min-width:0}
+.ledger > div + div{border-left:1px solid var(--ink);padding-left:40px}
+.ledger > div:first-child{padding-right:40px}
+.ledger .label{margin-bottom:14px}
+.ledger ul{list-style:none}
+.ledger li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:13px 0;border-top:1px solid var(--line-strong);font-size:15.5px;line-height:1.5;color:var(--ink-2)}
+.ledger li b{color:var(--ink);font-weight:700}
+.ledger li .m{font-family:var(--f-mono);font-size:14px;font-weight:600;line-height:1.5}
+.ledger .is .m{color:var(--or-ink)}
+.ledger .isnt .m{color:var(--ink-3)}
+
+
+/* REFUND (verbatim live copy) */
+.refund{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.refund h2{font-size:44px;line-height:1.06;letter-spacing:-.04em;font-weight:800}
+.refund .p{margin-top:18px;font-size:16px;line-height:1.6;color:var(--ink-2)}
+.refund .zh{margin-top:12px;font-size:15px;line-height:1.7;color:var(--ink-3)}
+.rules{border:2px solid var(--ink);background:#fff}
+.rules .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.rules .r:last-child{border-bottom:0}
+.rules .r b{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);font-weight:600;padding-top:3px;line-height:1.5}
+.rules .r span{font-size:15px;line-height:1.55;color:var(--ink-2)}
+.rules .r:first-child{background:var(--or-wash)}
+.voucher{margin-top:24px;padding:20px 22px;border:1px dashed var(--ink);font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.voucher .label{display:block;margin-bottom:8px}
+
+/* FAQ (homepage pattern) */
+#faq{padding:120px 0 0}
+.faq-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:48px;align-items:start}
+.faq-side h2{font-size:52px;line-height:1.04;letter-spacing:-.042em;font-weight:800}
+.faq-support{border:1px solid var(--line-strong);border-radius:4px;background:#FBF8F1;padding:22px 24px;margin-top:26px}
+.faq-support h3{font-size:19px;margin-bottom:8px}
+.faq-support p{color:var(--ink-3);font-size:15px;margin-bottom:10px}
+.faq-support p:last-child{margin-bottom:0}
+.faq-support a{color:var(--or-ink);font-weight:600}
+.faq-list{width:100%}
+.faq-item{border-bottom:1px solid var(--line-strong)}
+.faq-item:first-child{border-top:1px solid var(--line-strong)}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;background:none;border:none;cursor:pointer;text-align:left;font:inherit;font-weight:600;font-size:17px;color:var(--ink);padding:16px 12px 16px 4px}
+.faq-q .chev{font-family:var(--f-mono);color:var(--or-ink);font-size:20px;flex:none;transition:transform .2s}
+.faq-item.open .faq-q .chev{transform:rotate(45deg)}
+.faq-a{display:none;padding:0 4px 20px;color:var(--ink-2);font-size:16px;max-width:680px}
+.faq-item.open .faq-a{display:block}
+.faq-q .new{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;color:var(--or-ink);border:1px solid var(--or-ink);border-radius:999px;padding:1px 7px;margin-left:8px;vertical-align:2px}
+
+/* FINAL */
+.final{margin-top:120px}
+.final .fine{max-width:640px;margin:14px auto 0;line-height:1.55}
+.foot{margin-top:0}
+
+/* ---------- responsive ---------- */
+@media (max-width:1272px){
+  .dx-hero{grid-template-columns:minmax(0,1fr) 400px;gap:48px}
+  .eqcell .num{font-size:68px}
 }
-*{box-sizing:border-box}
-html,body{overflow-x:clip}
-html{scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-sans)}
-a{color:inherit}
-main a:not(.btn){color:var(--or-ink)}
-:where(a,button,input,summary):focus-visible{outline:2px solid var(--or-ink);outline-offset:4px}
-h1,h2,h3{min-width:0;overflow-wrap:break-word}
-.wrap{width:min(100%,1080px);margin-inline:auto;padding-inline:24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--or-ink);color:var(--card);font:700 15px/1.5 var(--f-sans);text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--ink)}
-.btn[disabled]{opacity:.55;cursor:wait}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);align-items:center;gap:clamp(36px,6vw,84px);padding-block:56px 40px}
-.hero h1{font:400 clamp(48px,5.5vw,78px)/.99 var(--f-serif);letter-spacing:-.02em;margin:0 0 20px;max-width:13ch}
-.lede{color:var(--mut);margin:0;max-width:42ch}
-.method{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);max-width:42ch}
-.method strong{display:block;font-weight:750}
-.engine-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;list-style:none;margin:12px 0 0;padding:0;color:var(--mut);font-size:15px}
-.hero-copy{min-width:0}
-.hero-order{min-width:0;position:relative}
-@media(min-width:1024px){.hero-order::before{content:"";position:absolute;inset-block:0;left:calc(-1 * clamp(18px,3vw,42px));border-inline-start:1px solid var(--line)}}
-.order{background:var(--paper);border-top:2px solid var(--or);border-radius:0 0 8px 8px;padding:26px 28px}
-.order h2{font:400 40px/1 var(--f-serif);margin:0 0 12px}
-.amount{display:flex;align-items:baseline;gap:12px;margin:10px 0 14px;font:400 76px/.9 var(--f-serif)}
-.amount strong{font-weight:400;color:var(--or-ink)}
-.amount small{font:600 14px/1.4 var(--f-sans);color:var(--mut)}
-.order > p{margin:0 0 14px;color:var(--mut);font-size:14px}
-.order .btn{display:flex;width:100%;margin-block:20px 12px;background:var(--or);color:var(--ink)}
-.order .btn:hover{background:var(--ink);color:var(--card)}
-.order .checkout-note{margin:0;text-align:center;font-size:13px}
-.page-section{padding-block:32px}
-.page-section h2{font:400 clamp(34px,4vw,50px)/1.05 var(--f-serif);margin:0 0 16px}
-.page-section p{max-width:68ch}
-.report,.questions{border-top:1px solid var(--line)}
-.deliverables{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
-.deliverables article{border-top:1px solid var(--line2);padding-top:14px}
-.deliverables h3{font:400 30px/1.05 var(--f-serif);margin:0 0 8px}
-.deliverables h3 strong{display:block;color:var(--or-ink);font:400 54px/.95 var(--f-serif)}
-.deliverables p{color:var(--mut);margin:0}
-.policy{background:var(--ink);color:var(--bg);padding-block:30px 38px}
-.policy .refund{margin:0 0 18px;color:var(--band-copy)}
-.policy .faq-item{border-color:var(--band-line)}
-.policy .faq-item p{color:var(--band-copy)}
-.policy :focus-visible{outline-color:var(--bg)}
-.teaser-box{padding-block:18px 4px;max-width:640px}
-.teaser-box .sub{margin:0 0 16px;color:var(--mut)}
-summary,.faq-q{cursor:pointer}
-summary{font-weight:700;padding-block:12px}
-summary::marker{color:var(--or-ink)}
-#teaser{margin-top:10px;border-top:1px solid var(--line)}
-#teaser summary{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1100px){
+  .eqrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .eqop{display:none}
+  .eqcell:nth-child(5){border-right:0}
+  .eqcell.total{grid-column:1/-1;padding:26px 28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 28px;align-items:center}
+  .eqcell.total .num,.eqcell.total .cap{grid-column:1}
+  .eqcell.total p{grid-column:2;grid-row:1/3;margin:0}
+  .rail{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step:nth-child(4){padding-left:0;border-left:0}
+  .step:nth-child(4) .tick{left:0}
+}
+@media (max-width:1023px){
+  :root{--gutter:40px}
+  .nav-links{display:none}
+  .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%;background:transparent}
+  .dx-hero{display:block;padding-top:32px}
+  .dx-hero h1{max-width:16ch}
+  .ticket{margin-top:56px;max-width:560px}
+  .dx-head{display:block}
+  .dx-head p{margin-top:16px;max-width:620px}
+  .anat{grid-template-columns:minmax(0,1fr);gap:48px}
+  .spec{max-width:620px}
+  .eqnote{grid-template-columns:minmax(0,1fr);gap:28px}
+  .smp{grid-template-columns:minmax(0,1fr);gap:48px}
+  .refund{grid-template-columns:minmax(0,1fr);gap:36px}
+  .faq-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .deliver{grid-template-columns:minmax(0,1fr)}
+  .deliver > div + div{border-left:0;border-top:1px solid var(--ink)}
+}
+@media (max-width:760px){
+  .rail{grid-template-columns:minmax(0,1fr);border-top:0;border-left:2px solid var(--ink);margin-left:7px}
+  .step,.step + .step{padding:0 0 28px 28px;border-left:0}
+  .step .tick,.step + .step .tick,.step:nth-child(4) .tick{left:-8px;top:2px}
+  .step .sn{margin-top:12px;font-size:36px}
+  .ledger{grid-template-columns:minmax(0,1fr)}
+  .ledger > div + div{border-left:0;padding-left:0;border-top:1px solid var(--ink)}
+  .ledger > div:first-child{padding-right:0}
+}
+@media (max-width:600px){
+  .dx-hero{padding-top:20px;padding-bottom:64px}
+  .dx-hero .lead{margin-top:16px}
+  .domain-tag{margin-top:22px}
+  .ticket .t-head{padding:14px 18px}
+  .ticket .t-price{padding:18px 18px 14px}
+  .ticket .t-price .num{font-size:76px}
+  .ticket .t-eq{margin:0 18px;font-size:12px}
+  .ticket ul{padding:8px 18px 4px}
+  .ticket .t-foot{padding:12px 18px 16px}
+  .card.feature.ticket{box-shadow:6px 6px 0 var(--or)}
+  .eqrow{grid-template-columns:minmax(0,1fr)}
+  .eqcell,.eqcell:first-child{padding:22px 0 20px;border-right:0;border-bottom:1px solid var(--ink);display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 16px;align-items:baseline}
+  .eqcell .num{font-size:56px;grid-row:1/3}
+  .eqcell .cap{margin-top:0}
+  .eqcell p{margin-top:0;grid-column:2}
+  .eqcell.total{border-bottom:0;margin:0 calc(-1 * var(--gutter));padding:22px var(--gutter);grid-template-columns:96px minmax(0,1fr);gap:2px 16px}
+  .eqcell.total .num,.eqcell.total .cap{grid-column:auto}
+  .eqcell.total .num{grid-row:1/3}
+  .eqcell.total p{grid-column:2;grid-row:auto}
+  .eqnote{padding:32px 0 36px}
+  .eqnote h2{font-size:28px}
+  .eqnote li{grid-template-columns:minmax(0,1fr);gap:4px}
+  .dx-sec,#faq{padding-top:80px}
+  .dx-head{margin-bottom:36px}
+  .spec .blk{padding:16px 14px 16px 50px}
+  .spec .pin{left:12px;top:14px}
+  .deliv li{grid-template-columns:40px minmax(0,1fr);gap:10px}
+  .deliv h3{font-size:19px}
+  .deliver > div{padding:20px}
+  .dx-sample{margin-top:80px;padding:64px 0 52px}
+  .smp h2,.refund h2{font-size:32px}
+  .smp .vs2{gap:28px}
+  .smp .vs2 .num{font-size:56px}
+  .stbl{font-size:13.5px}
+  .stbl th,.stbl td{padding-left:4px;padding-right:4px}
+  .stbl .dots{display:none}
+  .rules .r{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 18px}
+  .faq-side h2{font-size:34px}
+  .faq-q{font-size:16px}
+  .final{margin-top:80px}
+}
+@media (max-width:380px){
+  .eqcell,.eqcell:first-child,.eqcell.total{grid-template-columns:80px minmax(0,1fr)}
+  .eqcell .num{font-size:48px}
+  .smp .vs2 .num{font-size:48px}
+  .ticket .t-price .num{font-size:68px}
+  .stbl .k{font-size:11px}
+}
+
+.stbl .mo{display:none}
+@media (max-width:900px){.foot-g{grid-template-columns:1fr 1fr;gap:28px}.foot-g>:first-child{grid-column:1/-1}}
+@media (max-width:1272px){.step h3{font-size:17px}}
+@media (max-width:480px){.stbl .eg{display:none}.stbl .mo{display:table-cell}}
+
+.nw{white-space:nowrap}
+.spec .bar em{font-style:normal}
+.spec .illus{position:static;display:block;padding:10px 18px;border-top:2px solid var(--ink);background:var(--paper);text-align:right}
+.smp h2,.refund h2,.dx-head .h2,.eqnote h2,.final h2{text-wrap:balance}
+@media (max-width:600px){
+ .ticket .t-head .label.ink{display:none}
+ .smp .vs2{gap:24px;flex-wrap:nowrap}
+ .smp .vs2 .num{font-size:46px}
+ .smp .vs2 .num small{font-size:12px}
+}
+@media (max-width:420px){.spec .bar .dm{display:none}}
+@media (max-width:380px){.smp .vs2 .num{font-size:40px}}
+
+#teaser:not([open]):not(:target){display:none}
+#teaser{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;border:1px solid var(--ink);padding:clamp(14px,4vw,28px);background:var(--bg);color:var(--ink)}
+#teaser:target:not([open]){display:block;margin:20px auto}
+#teaser::backdrop{background:var(--scrim)}
+#teaser .teaser-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#teaser .teaser-head h2{font-size:clamp(19px,5vw,25px);margin:0}
+#teaser .teaser-box .sub{margin:0 0 16px}
+#teaser .teaser-done .mono{overflow-wrap:anywhere}
+#teaser form[method=dialog]{margin:0}
+:root{--scrim:rgb(20 19 17 / .72)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.faq-q .chev{transition:none}}
+.checkout-return{padding:12px;border:1px solid var(--line);margin-top:14px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
-.field input[type=text],.field input[type=email]{width:100%;min-height:46px;border:1px solid var(--line2);border-radius:6px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit}
-.hint,.ts-loading,.ts-failed,.form-err{font-size:14px;color:var(--mut)}
+.field input[type=text],.field input[type=email]{width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:6px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
+.hint,.ts-loading,.ts-failed,.form-err{font-size:14px;color:var(--ink-3)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chip{font:inherit;border:1px solid var(--line2);border-radius:999px;background:var(--paper);color:var(--ink);padding:6px 12px;font-size:13px;text-align:left;cursor:pointer}
+.chip{font:inherit;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg);color:var(--ink);padding:6px 12px;font-size:13px;text-align:left;cursor:pointer}
 .chip:hover{border-color:var(--ink)}
 .ts-wrap{margin:4px 0 16px}
 .ts-failed,.form-err,.code-field,.teaser-done{display:none}
@@ -87,113 +356,250 @@ summary::marker{color:var(--or-ink)}
 .resend-link{background:none;border:0;padding:4px 0;color:var(--or-ink);text-decoration:underline;cursor:pointer}
 .teaser-done{padding-top:16px;border-top:1px solid var(--line)}
 .teaser-done h4,.teaser-done p{margin:0 0 8px}
-.mono,.qlist code{font-family:var(--f-mono);overflow-wrap:anywhere}
-.qgroup,.faq-item{border-bottom:1px solid var(--line)}
-.qlist{margin:0 0 16px;padding-left:1.5em}
-.qlist li{padding:4px 0}
-.qlist li b{display:none}
-
-.faq-item{padding:12px 0}
-.faq-item h3{margin:0;font-size:16px}
-.faq-q{width:100%;display:flex;justify-content:space-between;gap:16px;padding:4px 0;text-align:left;background:none;border:0;font:inherit;color:inherit}
-.faq-item p{margin:6px 0 0;color:var(--mut)}
 .wx-overlay[hidden],.toast[hidden]{display:none!important}
 .wx-overlay{position:fixed;inset:0;background:var(--scrim);z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:18vh 20px 20px}
-.wx-card{background:var(--paper);max-width:420px;width:100%;padding:28px;text-align:center}
+.wx-card{background:var(--bg);max-width:420px;width:100%;padding:28px;text-align:center}
 .wx-card h3,.wx-card p{margin:0 0 12px}
 .wx-card .btn{width:100%;margin-bottom:10px}
-.wx-close{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:999px;font-size:14px;z-index:95;width:max-content;max-width:calc(100% - 40px);text-align:center}
-@media(max-width:1023px){
-  .hero{grid-template-columns:minmax(0,1fr);max-width:680px}
-}
-@media(max-width:760px){
-  .deliverables{grid-template-columns:minmax(0,1fr);gap:18px}
-  .hero{gap:24px;padding-block:32px 26px}
-  .hero h1{font-size:clamp(42px,11vw,58px);margin-bottom:12px}
-  .method{margin-top:16px;padding-top:12px}
-  .order{padding:20px}
-  .amount{font-size:62px}
-}
-@media(max-width:480px){.wrap{padding-inline:20px}}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
-}
+.wx-close{background:none;border:0;color:var(--ink-3);text-decoration:underline;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;z-index:95;width:max-content;max-width:calc(100% - 40px);text-align:center}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style id="marketing-shell">
-header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:var(--f-sans);line-height:1.6}
-header.nav{padding-block:0;display:flex;align-items:center;justify-content:space-between;height:76px;white-space:nowrap;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4);border:0}
-header.nav .logo,footer.foot .logo{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
-header.nav .logo i,footer.foot .logo i{color:var(--or);font-style:normal}
-header.nav .nav-links{display:flex;gap:36px;border:0;font-size:15px;font-weight:500}
-header.nav .nav-links a{color:var(--ink-2,var(--ink));padding:6px 0;text-decoration:none}
-header.nav .nav-r{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
-header.nav .nav-r>a:first-child{color:var(--ink);text-decoration:none}
-header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 var(--f-sans);text-decoration:none;background:var(--or);color:var(--card)}
-header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cursor:pointer}
-.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
-.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
-.nav-menu[aria-expanded="true"] .mb2{opacity:0}
-.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
-nav.mmenu{display:none;position:sticky;top:76px;z-index:59;padding:8px 20px 14px;background:var(--bg);border-bottom:1px solid var(--line);font:600 16px/1.6 var(--f-sans)}
-nav.mmenu a{display:block;padding:11px 2px;color:var(--ink);text-decoration:none;border:0;border-bottom:1px solid var(--line)}
-nav.mmenu a:last-child{border-bottom:0}
-footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;background:var(--bg)}
-.foot .foot-g{display:grid;grid-template-columns:1fr repeat(3,160px);gap:32px}
-.foot .tag{font-size:15px;color:var(--ink-2,var(--ink));margin:12px 0 0;max-width:320px}
-.foot h5{font:500 11.5px/1.6 var(--f-sans);color:var(--ink-3,var(--mut));margin:0 0 14px}
-.foot ul{margin:0;padding:0}
-.foot li{list-style:none;font-size:15px;margin-bottom:10px}
-.foot a{color:var(--ink);text-decoration:none}
-.foot .foot-b{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3,var(--mut))}
-@media (max-width:1024px){header.wrap.nav,footer.wrap.foot{padding-inline:40px}header.nav .nav-links{gap:20px}header.nav .nav-r{gap:12px}}
-@media (max-width:900px){
-  header.nav .nav-links{display:none}
-  header.nav .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
-  nav.mmenu.open{display:block}
-  .foot .foot-g{grid-template-columns:1fr 1fr;gap:28px}
-  .foot .foot-g>:first-child{grid-column:1/-1}
-}
-@media (max-width:600px){
-  header.wrap.nav,footer.wrap.foot{padding-inline:20px}
-  header.nav{height:64px}
-  nav.mmenu{top:64px}
-  header.nav .logo{font-size:22px}
-  header.nav .nav-r{font-size:14px}
-  header.nav .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
-  .foot .foot-b{flex-direction:column;gap:8px}
-}
-@media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
-@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
-</style>
-<link rel="stylesheet" href="/assets/motion.css">
-
 </head>
 <body>
 
-<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burgerBtn" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div></header>
-<nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
+<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
+<nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 
-<main>
-<section class="wrap hero" aria-labelledby="diagnosis-title">
-  <div class="hero-copy">
-    <h1 id="diagnosis-title">See where AI sends your buyers.</h1>
-    <p class="lede">See where your brand appears, which competitors get named, and what to fix first.</p>
-    <p class="method"><strong>15 questions &times; 5 engines &times; 3 rounds = 225 runs</strong></p>
-    <ul class="engine-list" aria-label="Measured engines">
-      <li>ChatGPT</li><li>Gemini</li><li>Google AI Overviews (AIO)</li><li>Perplexity</li><li>DeepSeek</li>
-    </ul>
+<!-- 1 · HERO -->
+<section class="wrap dx-hero" id="buy">
+ <div class="copy">
+  <span class="label">— Deep diagnosis · One-time · $29</span>
+  <h1 class="display">See exactly where AI sends your buyers <span class="serif dim">— and why it isn’t you.</span></h1>
+  <p class="lead">15 high-intent buying questions × 5 AI engines × 3 rounds = <b>225 measured runs</b>. The raw evidence, the competitors intercepting your buyers, a 3–5 minute English or Chinese voice briefing, and a 3-step fix list.</p>
+  <p class="checkout-return" id="checkoutReturn" role="status" hidden>Returning from checkout? Check your confirmation email for the next step to complete your brand details.</p>
+  <div class="domain-tag"><b>1</b> Start with your domain — details come after checkout</div>
+  <form class="field-cta" data-diagnosis-checkout><label style="position:absolute;left:-9999px" for="dom-hero">Website domain</label><input id="dom-hero" class="ph" type="text" name="brand_domain" inputmode="url" required maxlength="253" placeholder="yourbrand.com" autocomplete="url"><button class="btn" type="submit">Get the diagnosis — $29</button></form>
+  <p class="fine">Checkout by Creem — Alipay, card, and Apple Pay accepted. <span class="nw">通常 3 个工作日内交付</span> (usually delivered within 3 business days).</p>
+  <p class="alt">Not ready? <a href="#teaser" id="teaserLink">Try 1 question free →</a></p>
+ </div>
+
+ <aside class="card feature ticket" aria-label="Order summary">
+  <div class="t-head"><span class="label">Order · Deep diagnosis</span><span class="label ink">One-time</span></div>
+  <div class="t-price"><span class="num">$29</span><small>one-time · no subscription</small></div>
+  <div class="t-eq"><span>15 questions</span>×<span>5 engines</span>×<span>3 rounds</span>=<b>225 runs</b></div>
+  <ul>
+   <li><i>01</i><span>Raw evidence, with a stability mark on every question</span></li>
+   <li><i>02</i><span>Intent share &amp; interception list</span></li>
+   <li><i>03</i><span>Top 3 source preview + 4 action cards</span></li>
+   <li><i>04</i><span>3–5 minute English or Chinese voice briefing</span></li>
+   <li><i>05</i><span>This week’s 3-step fix list</span></li>
+  </ul>
+  <div class="t-foot">After delivery: a $29 voucher — 30 days, one use, toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). Not valid on Monitoring.</div>
+ </aside>
+</section>
+
+<!-- 2 · THE EQUATION / POSITIONING -->
+<section class="eqband" aria-label="What 225 runs means">
+ <div class="wrap">
+  <div class="eqrow">
+   <div class="eqcell"><span class="num">15</span><span class="cap">Buying questions</span><p>The same standard bank for every brand — selection, scenario, decision.</p></div>
+   <div class="eqop" aria-hidden="true">×</div>
+   <div class="eqcell"><span class="num">5</span><span class="cap">Core AI engines</span><p>US / English. The engines your buyers actually use.</p></div>
+   <div class="eqop" aria-hidden="true">×</div>
+   <div class="eqcell"><span class="num">3</span><span class="cap">Sampling rounds</span><p>Staggered in time, so a one-off answer can’t fake a result.</p></div>
+   <div class="eqcell total"><span class="num">225</span><span class="cap">Measured runs</span><p>Every one kept as evidence — answer text and citation screenshots.</p></div>
   </div>
-  <section id="buy" class="hero-order order" aria-labelledby="snapshot-title">
-    <h2 id="snapshot-title">Snapshot</h2>
-    <div class="amount"><strong>$29</strong> <small>one-off</small></div>
-    <p>Report and voice briefing within 3 business days of payment.</p>
-    <p>Includes a $29 voucher for Growth, valid for 30 days from delivery.</p>
-    <button class="btn" type="button" data-buy="29">Buy the $29 Snapshot</button>
-    <p class="checkout-note">Checkout by Creem</p>
-    <details id="teaser">
-      <summary>Try one question for free</summary>
-      <div class="teaser-box">
+  <div class="eqnote">
+   <h2>We don’t race on engine count. We measure <span class="serif">what holds.</span></h2>
+   <ul>
+    <li><b>Stability</b><span>Each question is asked three times. 3/3 means steady; 1/3 means occasional — you see which is which.</span></li>
+    <li><b>Honest gaps</b><span>If an engine fails or times out on a run, we mark the gap instead of filling it.</span></li>
+    <li><b>English fixes</b><span>The 3-step fix list is written to hand straight into English rewrites.</span></li>
+   </ul>
+  </div>
+  <div class="engines"><span class="label ink">Measured across</span><span class="e">ChatGPT</span><span class="e">Gemini</span><span class="e">Perplexity</span><span class="e">Google AI Overviews</span><span class="e">Google AI Mode</span></div>
+ </div>
+</section>
+
+<!-- 3 · WHAT YOU GET -->
+<section class="dx-sec" id="deliverables">
+ <div class="wrap">
+  <div class="dx-head">
+   <div><span class="label kick">— What the $29 diagnosis delivers</span><h2 class="h2">Five things, all in <span class="serif">one report.</span></h2></div>
+   <p>One HTML report page, readable on phone and inside WeChat. A 3–5 minute English or Chinese voice briefing is included — no walkthrough, no 1-on-1 call.</p>
+  </div>
+  <div class="anat">
+   <figure class="spec" aria-label="Report anatomy (illustration)">
+    <div class="bar"><span><b>Your report</b><em class="dm"> · yourbrand.com</em></span><span class="nw">225 runs</span></div>
+    <div class="blk"><span class="pin">01</span><h4>Raw evidence · 225 records</h4>
+     <div class="dotsrow"><span><i class="f"></i><i class="f"></i><i class="f"></i>&nbsp;3/3 steady</span><span><i class="f"></i><i class="f"></i><i></i>&nbsp;2/3</span><span><i class="f"></i><i></i><i></i>&nbsp;1/3 occasional</span></div>
+     <span class="sk" style="width:92%"></span><span class="sk" style="width:74%"></span></div>
+    <div class="blk"><span class="pin">02</span><h4>Intent share &amp; interception</h4>
+     <div class="bars3"><span>Selection</span><span class="sk ink" style="width:62%"></span><span>Scenario</span><span class="sk ink" style="width:38%"></span><span>Decision</span><span class="sk or" style="width:20%"></span></div></div>
+    <div class="blk"><span class="pin">03</span><h4>Top 3 sources + 4 action cards</h4><span class="sk" style="width:58%"></span><span class="sk" style="width:46%"></span><span class="sk" style="width:34%"></span></div>
+    <div class="blk"><span class="pin">04</span><h4>Voice briefing · 3–5 min</h4>
+     <div class="wave" aria-hidden="true"><i style="height:8px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:20px"></i><i style="height:24px"></i><i style="height:11px"></i><i style="height:17px"></i><i style="height:7px"></i><i style="height:15px"></i><i style="height:21px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:16px"></i><i style="height:23px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i></div></div>
+    <div class="blk"><span class="pin">05</span><h4>This week’s 3-step fix list</h4>
+     <div class="fix3"><span>1.<i class="sk ink" style="width:70%;margin:0"></i></span><span>2.<i class="sk" style="width:56%;margin:0"></i></span><span>3.<i class="sk" style="width:44%;margin:0"></i></span></div>
+     </div>
+    <figcaption class="illus">Illustration · no real data</figcaption>
+   </figure>
+   <div>
+    <ol class="deliv">
+     <li><span class="n">01</span><div><span class="tag">Raw evidence</span><h3>225 measured records</h3><p>15 questions × 5 engines × 3 rounds, with the full answer text and citation screenshots. Each question carries a stability mark — 3/3 steady vs 1/3 occasional.</p></div></li>
+     <li><span class="n">02</span><div><span class="tag">Share &amp; interception</span><h3>Intent share &amp; interception list</h3><p>Split by selection, scenario, and buying decision. See which 3 competitors take your core buying words, and on which questions you are absent entirely.</p></div></li>
+     <li><span class="n">03</span><div><span class="tag">Sources &amp; actions</span><h3>Top 3 source preview + 4 action cards</h3><p>The most-cited source domains, plus direct actions for review sites, Reddit threads, competitor FAQ pages, and vertical media.</p></div></li>
+     <li><span class="n">04</span><div><span class="tag">Voice briefing</span><h3>3–5 minute English or Chinese voice briefing</h3><p>A native audio briefing plus a 1-page conclusion card: the biggest gap, how the top competitor wins the spot, and what to fix first.</p></div></li>
+     <li><span class="n">05</span><div><span class="tag">Fix list</span><h3>This week’s 3-step fix list</h3><p>Three concrete changes, ranked by effort vs return — aimed at fast-indexing channels first — and a natural lead into re-testing after you fix them.</p></div></li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 · HOW IT WORKS -->
+<section class="dx-sec" id="how">
+ <div class="wrap">
+  <div class="dx-head">
+   <div><span class="label kick">— How it works</span><h2 class="h2">Domain first. <span class="serif">Then we run.</span></h2></div>
+   <p>Five steps, no calls needed. You do the first three in a few minutes; the measuring and the write-up are ours.</p>
+  </div>
+  <ol class="rail" style="list-style:none">
+   <li class="step"><span class="tick"></span><span class="who">You</span><span class="sn">01</span><h3>Enter your domain</h3><p>That’s all we ask before checkout. We match mentions against it, so lookalike brands don’t get counted as you.</p></li>
+   <li class="step"><span class="tick"></span><span class="who">You</span><span class="sn">02</span><h3>Pay $29</h3><p>Checkout by Creem — Alipay, card, and Apple Pay accepted.</p></li>
+   <li class="step"><span class="tick"></span><span class="who">You</span><span class="sn">03</span><h3>Tell us 4 things</h3><p>Brand name, common aliases, category + 2 key strengths, and 1–2 main competitors.</p></li>
+   <li class="step"><span class="tick"></span><span class="who us">Us</span><span class="sn">04</span><h3>We run 225 measurements</h3><p>15 questions × 5 engines × 3 rounds, staggered so caches can’t fake a result. Mentions are matched by domain + entity check.</p></li>
+   <li class="step"><span class="tick"></span><span class="who us">Us</span><span class="sn">05</span><h3>Report + voice briefing</h3><p>Every report passes a short human check — under 5 minutes per report — before it goes out.</p></li>
+  </ol>
+  <div class="deliver">
+   <div class="when"><span class="label">Delivery</span><span class="zh">通常 3 个工作日内交付</span><p>Usually delivered within 3 business days, counting from payment confirmation.</p></div>
+   <div><span class="label">Where you read it</span><h4>In your account — plus a share link you control.</h4><p>Log in to view the report. Share it with a link you can revoke any time; a shared link never shows your voucher code.</p></div>
+   <div><span class="label">More than one brand?</span><h4>One account, several brands.</h4><p>Run a separate diagnosis for each brand from the same login. Each brand is its own $29 order.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 · SAMPLE EXCERPT (homepage sample, figures reused verbatim) -->
+<section class="dx-sample" id="sample">
+ <div class="wrap">
+  <div class="smp">
+   <div>
+    <span class="label kick">— From a real public scan</span>
+    <h2>Roborock was named in <span class="serif">7 of 9</span> answers. Dreame, in 6.</h2>
+    <div class="vs2">
+     <div><span class="num">77.8<small>/100</small></span><div class="cap"><b>Roborock</b> · most named</div></div>
+     <div><span class="num">66.7<small>/100</small></span><div class="cap"><b>Dreame</b></div></div>
+    </div>
+    <div class="scale">This excerpt is the free public snapshot: <b>3 questions × 3 engines = 9 answers</b>. Your diagnosis runs <b>15 × 5 × 3 = 225</b> on your own brand.</div>
+    <a class="more" href="/#sample-report">See the full sample report →</a>
+   </div>
+   <div>
+    <table class="stbl">
+     <thead><tr><th>Brand</th><th class="mo">Named in</th><th class="eg">ChatGPT</th><th class="eg">Perplexity</th><th class="eg">Gemini</th><th>Score</th></tr></thead>
+     <tbody>
+      <tr class="you"><td>Roborock</td><td class="mo k">7 of 9 answers</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i></span>3/3</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i></span>3/3</td><td class="sc">77.8<small>/100</small></td></tr>
+      <tr><td>Dreame</td><td class="mo k">6 of 9 answers</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>2/3</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i></span>3/3</td><td class="sc">66.7<small>/100</small></td></tr>
+      <tr><td>iRobot Roomba</td><td class="mo k">3 of 9 answers</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>2/3</td><td class="sc">33.3<small>/100</small></td></tr>
+      <tr><td>Eufy</td><td class="mo k">3 of 9 answers</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>2/3</td><td class="sc">33.3<small>/100</small></td></tr>
+      <tr><td>Ecovacs</td><td class="mo k">2 of 9 answers</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="sc">22.2<small>/100</small></td></tr>
+      <tr><td>Narwal</td><td class="mo k">2 of 9 answers</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="k eg"><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>2/3</td><td class="sc">22.2<small>/100</small></td></tr>
+      <tr><td>MOVA</td><td class="mo k">1 of 9 answers</td><td class="k eg"><span class="dots"><i class="f"></i><i></i><i></i></span>1/3</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="k eg"><span class="dots"><i></i><i></i><i></i></span>0/3</td><td class="sc">11.1<small>/100</small></td></tr>
+     </tbody>
+    </table>
+    <p class="smp-src">A CitMark public scan of robot vacuums · 3 buyer questions × 3 engines = 9 answers · Run snap-b517e2d1 · Nov 25, 2026 · Small sample (n = 9), shown as an example report — not a verdict on any brand. Independent sample. CitMark is not affiliated with or endorsed by the brands shown.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 · WHAT IT IS / ISN'T -->
+<section class="dx-sec" id="limits">
+ <div class="wrap">
+  <div class="dx-head">
+   <div><span class="label kick">— Honest limits</span><h2 class="h2">What $29 buys — <span class="serif">and what it doesn’t.</span></h2></div>
+   <p>A diagnosis is a measured snapshot with a fix list. It is not a subscription, a call, or a promise about rankings.</p>
+  </div>
+  <div class="ledger">
+   <div class="is"><span class="label">It is</span><ul>
+    <li><span class="m">+</span><span><b>A one-time measurement</b> — 225 runs on your brand, kept as evidence.</span></li>
+    <li><span class="m">+</span><span><b>Five core engines</b>, US / English: ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode.</span></li>
+    <li><span class="m">+</span><span><b>A report you keep</b>, plus a 3–5 minute English or Chinese voice briefing.</span></li>
+    <li><span class="m">+</span><span><b>A $29 voucher</b> toward Growth if you decide to keep measuring.</span></li>
+   </ul></div>
+   <div class="isnt"><span class="label ink">It isn’t</span><ul>
+    <li><span class="m">−</span><span><b>A walkthrough or a call.</b> No 1-on-1 walkthrough or live consultation — the report and voice briefing are the deliverables.</span></li>
+    <li><span class="m">−</span><span><b>Ongoing monitoring.</b> One run of 225 measurements; re-checks over time are what the subscriptions are for.</span></li>
+    <li><span class="m">−</span><span><b>A ranking guarantee.</b> AI answers change week to week; we measure them, we don’t control them.</span></li>
+    <li><span class="m">−</span><span><b>Done-for-you publishing.</b> CitMark never publishes or contacts a source for you.</span></li>
+    <li><span class="m">−</span><span><b>A DeepSeek test.</b> DeepSeek comparison is a $99 Growth unlock, not a diagnosis engine.</span></li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 · REFUND (verbatim from live /diagnosis/) -->
+<section class="dx-sec" id="refund">
+ <div class="wrap">
+  <div class="refund">
+   <div>
+    <span class="label kick">— Refund policy</span>
+    <h2>Full refund before delivery. Clear rules after.</h2>
+    <p class="p">You can cancel and get a full refund any time before the report goes out. After delivery, a full refund is available for 7 days, but only for an objective error on our side — for example, we tested the wrong brand.</p>
+    <p class="zh">交付前可随时申请全额退款；交付后 7 天内，仅限客观失误（例如认错品牌）可全额退款。</p>
+   </div>
+   <div>
+    <div class="rules">
+     <div class="r"><b>Before delivery:</b><span>full refund, any time — cancel before the report goes out and you get everything back.</span></div>
+     <div class="r"><b>Within 7 days after delivery:</b><span>full refund only for an objective error, such as testing the wrong brand.</span></div>
+     <div class="r"><b>After 7 days, or for any other reason:</b><span>no refund. A diagnosis that finds few gaps is still a delivered diagnosis.</span></div>
+     <div class="r"><b>Refunded diagnosis:</b><span>its voucher code is voided at the same time.</span></div>
+    </div>
+    <div class="voucher"><span class="label ink">Voucher</span>Pay once, get the full report. After delivery you receive a voucher code equal to what you paid — good for 30 days, one use, toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). It cannot be used on the $49 Monitoring plan. The voucher is issued for the amount actually paid ($29). One code per order; a discount code and a diagnosis voucher cannot be combined.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 · FAQ -->
+<section id="faq">
+ <div class="wrap">
+  <div class="faq-grid">
+   <div class="faq-side">
+    <span class="label kick">— FAQ</span>
+    <h2>Questions, answered plainly.</h2>
+    <div class="faq-support"><h3>Still stuck?</h3><p>Write to <a href="mailto:support@citmark.com">support@citmark.com</a> — we answer by what your issue is, never by what you pay.</p><p><a href="/#sample-report">See the sample report →</a></p></div>
+   </div>
+   <div class="faq-list">
+    <div class="faq-item open"><button class="faq-q" type="button" aria-expanded="true">How long until I get the report?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>通常 3 个工作日内交付 — usually within 3 business days from payment confirmation. The report page, the voice briefing, and your voucher code arrive together.</p></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Why do you only ask for my domain at first?<span class="new">NEW</span></span><span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>The domain is what we match mentions against, so it is the one thing we need to hold your order. After checkout you add your brand name, common aliases, category + 2 key strengths, and 1–2 main competitors.</p></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Who can see my report?<span class="new">NEW</span></span><span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>You, after you log in. You can also create a share link for a teammate or contractor and revoke it whenever you like. A shared link never shows your voucher code.</p></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I diagnose more than one brand?<span class="new">NEW</span></span><span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>Yes. One account can hold several brands; each brand is its own $29 diagnosis.</p></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">What does the free teaser cover?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The full diagnosis runs all 15 questions and adds the interception list, the source actions, the voice briefing, and the fix list.</p></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Is there a walkthrough or a call?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>No. The $29 diagnosis does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">What can the voucher be used for?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a"><p>The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward Growth ($99/mo) or Growth · 90 days ($249 per 90-day term). It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 · FINAL CTA -->
+<section class="final">
+ <div class="wrap in">
+  <span class="label">— Deep diagnosis · $29</span>
+  <h2>Find out who AI recommends <span class="serif">instead of you.</span></h2>
+  <form class="field-cta" data-diagnosis-checkout><label style="position:absolute;left:-9999px" for="dom-final">Website domain</label><input id="dom-final" class="ph" type="text" name="brand_domain" inputmode="url" required maxlength="253" placeholder="yourbrand.com"><button class="btn" type="submit">Get the diagnosis — $29</button></form>
+  <p class="fine">One-time · 225 measured runs · <span class="nw">通常 3 个工作日内交付</span> · Full refund any time before delivery.</p>
+ </div>
+</section>
+
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
+
+<dialog id="teaser" aria-labelledby="teaserTitle">
+  <div class="teaser-head">
+    <h2 id="teaserTitle">Try one question for free</h2>
+    <form method="dialog"><button type="submit" class="btn sm">Close</button></form>
+  </div>
+  <div class="teaser-box">
         <p class="sub">Try one buying question for free. We run it across five engines in three rounds and email you the result.</p>
         <p class="form-err" id="teaserErr" role="alert"></p>
         <form id="teaserForm" novalidate>
@@ -238,86 +644,12 @@ footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;backgr
           <h4>Teaser requested.</h4>
           <p id="teaserDoneText">Your question is running — 1 question &times; 5 engines &times; 3 rounds. The result will be emailed to you.</p>
           <p class="mono" id="teaserDoneMeta"></p>
-          <p>Want the full picture? The $29 Snapshot runs all 15 questions for 225 runs and adds the interception list, the voice briefing and the fix list.</p>
-          <p><a class="btn sm" href="#buy">Get the $29 Snapshot</a></p>
+          <p>Want the full picture? The $29 Deep diagnosis runs all 15 questions for 225 runs and adds the interception list, the voice briefing and the fix list.</p>
+          <p><a class="btn sm" href="#buy" id="teaserBuy">Get the $29 Deep diagnosis</a></p>
         </div>
       </div>
-    </details>
-  </section>
-</section>
+    </dialog>
 
-<section id="report" class="wrap page-section report">
-  <h2>What’s inside</h2>
-  <div class="deliverables">
-    <article>
-      <h3><strong>225</strong> measured runs</h3>
-      <p>Read the full answers and see how consistently each engine mentions your brand across three rounds.</p>
-    </article>
-    <article>
-      <h3>Competitor interception &amp; cited sources</h3>
-      <p>See who gets recommended instead and which three sources are cited most often.</p>
-    </article>
-    <article>
-      <h3>3-step fix list &amp; 3–5 minute briefing</h3>
-      <p>Get a prioritized fix list with an interactive report and audio briefing in English and Chinese.</p>
-    </article>
-  </div>
-</section>
-
-<section class="wrap page-section questions" aria-labelledby="questions-title">
-  <h2 id="questions-title">The 15 buyer questions</h2>
-  <details class="qgroup">
-    <summary>Selection</summary>
-    <ol class="qlist" start="1">
-      <li><b>Q1</b>Best <code>{Category}</code> brands to consider right now and why</li>
-      <li><b>Q2</b>Top <code>{Category}</code> alternatives to <code>{Competitor}</code> for everyday use</li>
-      <li><b>Q3</b><code>{Brand Name}</code> vs <code>{Competitor}</code>: which one is better for most buyers?</li>
-      <li><b>Q4</b>Most reliable <code>{Category}</code> brands based on real user reviews</li>
-      <li><b>Q5</b>Pros and cons of <code>{Brand Name}</code> <code>{Category}</code> according to customers</li>
-    </ol>
-  </details>
-  <details class="qgroup">
-    <summary>Scenario</summary>
-    <ol class="qlist" start="6">
-      <li><b>Q6</b>Best <code>{Category}</code> for <code>{Specific Scenario}</code></li>
-      <li><b>Q7</b>Best <code>{Category}</code> with <code>{Core Feature}</code></li>
-      <li><b>Q8</b>What is the best <code>{Category}</code> for beginners who want something simple to set up?</li>
-      <li><b>Q9</b>Best <code>{Category}</code> for long-term durability and easy maintenance</li>
-      <li><b>Q10</b>Best compact / lightweight <code>{Category}</code> options available</li>
-    </ol>
-  </details>
-  <details class="qgroup">
-    <summary>Buying decisions</summary>
-    <ol class="qlist" start="11">
-      <li><b>Q11</b>Is <code>{Brand Name}</code> <code>{Category}</code> worth buying in 2026?</li>
-      <li><b>Q12</b>Where should I buy <code>{Brand Name}</code> <code>{Category}</code> — official site, Amazon, or authorized retailers?</li>
-      <li><b>Q13</b>Best value <code>{Category}</code> under $<code>{Price Point}</code> without sacrificing quality</li>
-      <li><b>Q14</b>What should I check before buying a <code>{Category}</code> online?</li>
-      <li><b>Q15</b>Which <code>{Category}</code> is best for gifting or first-time buyers looking for a safe pick?</li>
-    </ol>
-  </details>
-</section>
-
-<section class="policy" aria-labelledby="refund-title">
-  <div class="wrap page-section">
-    <h2 id="refund-title">Full refund before delivery</h2>
-    <p class="refund">After delivery, request a full refund within 7 days for an objective error we haven’t corrected, such as testing the wrong brand. A refund voids the voucher.</p>
-    <div id="faq">
-      <h2>FAQ</h2>
-      <div class="faq">
-        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-1">How long until I get the report?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-1">Within 3 business days of payment confirmation. The report, voice briefing and $29 voucher arrive together.</p></div>
-        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-2">What does the free teaser cover?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-2">One question of your choice, run across 5 engines in 3 rounds — 15 measured runs. It shows whether your brand appears at all, and who appears instead. The $29 Snapshot runs 15 questions for 225 runs and adds the interception list, source actions, voice briefing and fix list.</p></div>
-        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-3">Is there a walkthrough or a call?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-3">No. The $29 Snapshot does not include a 1-on-1 walkthrough or a live consultation. The report and the voice briefing are the deliverables — they are written to be forwarded straight to whoever does the fixing.</p></div>
-        <div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="diagnosis-faq-answer-4">What can the voucher be used for?<span class="pm" aria-hidden="true">–</span></button></h3><p id="diagnosis-faq-answer-4">Use the $29 voucher once within 30 days of delivery toward Growth at $99/mo or $249 for 90 days. The voucher cannot be used for $49 Monitoring. Any unused credit expires.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>Product</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>Company</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>Legal</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
-
-<!-- ============ WECHAT PAY GUIDANCE (shared snippet) ============ -->
 <!-- WECHAT-PAY-GUIDE SNIPPET — byte-identical wording/behaviour is reused on the
      report conversion page and before any Creem jump. This page uses English copy. -->
 <div class="wx-overlay" id="wxOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="wxTitle">
@@ -331,14 +663,35 @@ footer.wrap.foot{border-top:1px solid var(--line);padding-block:64px 40px;backgr
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-/* ================= config (endpoints) ================= */
-/* Turnstile site key: the live /free-snapshot/ key, reused here per TD
-   (2026-11-29). */
+var navToggle = document.getElementById("navToggle");
+var mobileMenu = document.getElementById("mobileMenu");
+function setMobileMenu(open) {
+  mobileMenu.classList.toggle("open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+}
+navToggle.addEventListener("click", function () {
+  setMobileMenu(!mobileMenu.classList.contains("open"));
+});
+mobileMenu.addEventListener("click", function (event) {
+  if (event.target.closest("a")) setMobileMenu(false);
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && mobileMenu.classList.contains("open")) {
+    setMobileMenu(false);
+    navToggle.focus();
+  }
+});
+document.querySelectorAll(".faq-q").forEach(function (button, index) {
+  var item = button.parentElement;
+  var answer = item.querySelector(".faq-a");
+  answer.id = "diagnosis-faq-answer-" + (index + 1);
+  button.setAttribute("aria-controls", answer.id);
+  button.addEventListener("click", function () {
+    button.setAttribute("aria-expanded", String(item.classList.toggle("open")));
+  });
+});
 var TURNSTILE_SITEKEY = "0x4AAAAAAFjvaQNvLskXz3cB";
-/* Backend endpoints (teaser contract TEASER-CONTRACT.md e4ddd1c9; checkout
-   per backend PR #31). They take effect once backend #33 (teaser) and
-   REL #31 (checkout) deploy — until then these calls fail and the page
-   says so honestly instead of faking success. */
+/* Existing same-origin teaser and Creem checkout contracts. */
 var TEASER_CODE_URL = "/public/teaser/code";
 var TEASER_SUBMIT_URL = "/public/teaser";
 var FUNNEL_EVENTS_URL = "/public/funnel-events";
@@ -373,6 +726,7 @@ function trackEvent(name, payload) {
   var q = new URLSearchParams(window.location.search);
   var v = q.get("diag_paid");
   if (v !== "29") return;
+  document.getElementById("checkoutReturn").hidden = false;
   try {
     if (sessionStorage.getItem("diag_paid_fired") === v) return;
     sessionStorage.setItem("diag_paid_fired", v);
@@ -435,61 +789,83 @@ function fallbackCopy(text, done) {
   if (done) done();
 }
 
-/* ================= buy buttons ================= */
-/* Checkout goes through POST /billing/checkout/diagnosis (backend PR #31):
-   {variant:"standard", success_url, cancel_url} -> 200 {checkout_url, ...}.
-   The endpoint needs a logged-in, verified account (401 logged out,
-   403 verification_required) — the page says so honestly instead of
-   pretending the buy worked. For variant "standard" the only 422 is
-   diagnosis_sold_out (sold out). Endpoints take effect after REL #31. */
+
+/* The existing checkout forwards brand_domain into Creem metadata for the paid webhook. */
+var checkoutForms = Array.from(document.querySelectorAll("[data-diagnosis-checkout]"));
 var buyBusy = false;
-Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function (btn) {
-  btn.addEventListener("click", function () {
+var savedDomain = "";
+try { savedDomain = sessionStorage.getItem("diagnosis_checkout_domain") || ""; } catch (e) {}
+
+function normalizeCheckoutDomain(value) {
+  var domain = value.trim().toLowerCase();
+  return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\.?$/.test(domain)
+    ? domain.replace(/\.$/, "") : "";
+}
+
+checkoutForms.forEach(function (form) {
+  var input = form.elements.brand_domain;
+  input.value = savedDomain;
+  input.addEventListener("input", function () { this.setCustomValidity(""); });
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
     if (buyBusy) return;
+    var domain = normalizeCheckoutDomain(input.value);
+    if (!domain) {
+      input.setCustomValidity("Enter your website domain, for example yourbrand.com.");
+      input.reportValidity();
+      return;
+    }
+    try { sessionStorage.setItem("diagnosis_checkout_domain", domain); } catch (e) {}
+    checkoutForms.forEach(function (checkoutForm) {
+      checkoutForm.elements.brand_domain.setCustomValidity("");
+      checkoutForm.elements.brand_domain.value = domain;
+      checkoutForm.querySelector("button").disabled = true;
+    });
     buyBusy = true;
-    btn.setAttribute("disabled", "");
-    var done = function () { buyBusy = false; btn.removeAttribute("disabled"); };
-    var successUrl = window.location.origin + "/diagnosis/?diag_paid=29";
-    var cancelUrl = window.location.origin + "/diagnosis/#buy";
-    fetch(CHECKOUT_URL, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ variant: "standard", success_url: successUrl, cancel_url: cancelUrl })
-    }).then(function (resp) {
-      if (resp.status === 401 || resp.status === 403) {
-        showToast("This checkout needs a logged-in account — please log in (top right), then tap Buy again.");
-        done();
-        return null;
-      }
-      if (resp.status === 422) {
-        showToast("Diagnosis orders are paused right now — please check back later.");
-        done();
-        return null;
-      }
-      if (!resp.ok) {
-        showToast("Checkout isn't available right now — please try again in a moment.");
-        done();
-        return null;
-      }
-      return resp.json();
-    }).then(function (data) {
-      if (!data) return;
-      var url = data && data.checkout_url;
-      if (!url) {
-        showToast("Checkout isn't available right now — please try again in a moment.");
-        done();
+    var navigating = false;
+    try {
+      var response = await postJson(CHECKOUT_URL, {
+        variant: "standard",
+        brand_domain: domain,
+        success_url: window.location.origin + "/diagnosis/?diag_paid=29",
+        cancel_url: window.location.origin + "/diagnosis/#buy"
+      });
+      if (response.status === 401 || response.status === 403) {
+        showToast("Log in and verify your account, then return here to check out.");
         return;
       }
-      /* WeChat first: a WeChat user cannot pay inside the webview at all. */
-      if (isWeChat()) { showWeChatGuide(url); done(); return; }
-      window.location.href = url;
-      done();
-    }).catch(function () {
-      showToast("Checkout isn't reachable right now — please try again in a moment.");
-      done();
-    });
+      if (response.status === 422) {
+        var failure = await response.json();
+        if (failure.detail === "diagnosis_sold_out") {
+          showToast("Diagnosis orders are paused right now — please check back later.");
+          return;
+        }
+      }
+      if (!response.ok) throw new Error("Checkout unavailable");
+      var data = await response.json();
+      var checkoutUrl = new URL(data.checkout_url);
+      if (checkoutUrl.protocol !== "https:") throw new Error("Invalid checkout URL");
+      if (isWeChat()) {
+        showWeChatGuide(checkoutUrl.href);
+        return;
+      }
+      window.location.assign(checkoutUrl.href);
+      navigating = true;
+    } catch (e) {
+      showToast("Checkout isn't available right now — please try again in a moment.");
+    } finally {
+      if (!navigating) {
+        buyBusy = false;
+        checkoutForms.forEach(function (checkoutForm) {
+          checkoutForm.querySelector("button").disabled = false;
+        });
+      }
+    }
   });
+});
+window.addEventListener("pageshow", function () {
+  buyBusy = false;
+  checkoutForms.forEach(function (form) { form.querySelector("button").disabled = false; });
 });
 
 /* ================= teaser form ================= */
@@ -614,7 +990,7 @@ function submitTeaser(brand, domain, question, email, code, token, submitBtn) {
     document.getElementById("teaserDoneText").textContent =
       "“" + question + "” for " + brand + " (" + domain + ") is running — 1 question × 5 engines × 3 rounds. The result will be emailed to " + email + ".";
     document.getElementById("teaserDoneMeta").textContent =
-      "Teaser ID " + teaserId + " · Snapshot: 15 questions, 225 runs.";
+      "Teaser ID " + teaserId + " · Deep diagnosis: 15 questions, 225 runs.";
     teaserForm.style.display = "none";
     teaserDone.style.display = "block";
     teaserDone.scrollIntoView({
@@ -702,51 +1078,36 @@ function onloadTurnstileCallback() {
     onTurnstileError();
   }
 }
-/* If the Turnstile script itself never loads, drop the spinner after 6s. */
-setTimeout(function () {
-  if (!tsLoaded) {
-    document.getElementById("tsLoading").style.display = "none";
-    document.getElementById("tsFailed").style.display = "block";
-  }
-}, 6000);
 
-/* ================= mobile menu ================= */
-var burgerBtn = document.getElementById("burgerBtn");
-var mmenu = document.getElementById("mmenu");
-burgerBtn.addEventListener("click", function () {
-  var open = mmenu.classList.toggle("open");
-  burgerBtn.setAttribute("aria-expanded", open ? "true" : "false");
-});
-mmenu.addEventListener("click", function (e) {
-  if (e.target.closest("a")) {
-    mmenu.classList.remove("open");
-    burgerBtn.setAttribute("aria-expanded", "false");
-  }
-});
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && mmenu.classList.contains("open")) {
-    mmenu.classList.remove("open");
-    burgerBtn.setAttribute("aria-expanded", "false");
-  }
-});
-</script>
-<script>
-document.querySelectorAll("#faq .faq-q").forEach(function (button, index) {
-  var answer = document.getElementById(button.getAttribute("aria-controls"));
-  var indicator = button.querySelector(".pm");
-  function setOpen(open) {
-    answer.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-    indicator.textContent = open ? "–" : "+";
-  }
-  setOpen(index === 0);
-  button.addEventListener("click", function () {
-    setOpen(answer.hidden);
-  });
-});
-</script>
-<script src="/assets/menu-reset.js"></script>
+var teaserDialog = document.getElementById("teaser");
+var teaserLink = document.getElementById("teaserLink");
+var turnstileRequested = false;
 
-<script src="/assets/motion.js"></script>
+function openTeaser() {
+  if (!teaserDialog.open) teaserDialog.showModal();
+  if (turnstileRequested) return;
+  turnstileRequested = true;
+  var script = document.createElement("script");
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit";
+  script.onerror = onTurnstileError;
+  document.head.appendChild(script);
+  setTimeout(function () { if (!tsLoaded) onTurnstileError(); }, 6000);
+}
+
+teaserLink.addEventListener("click", function (event) {
+  event.preventDefault();
+  openTeaser();
+});
+teaserDialog.addEventListener("close", function () {
+  if (window.location.hash === "#teaser") {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+});
+document.getElementById("teaserBuy").addEventListener("click", function () {
+  teaserDialog.close();
+  document.getElementById("dom-hero").focus();
+});
+if (window.location.hash === "#teaser") openTeaser();
+</script>
 </body>
 </html>
