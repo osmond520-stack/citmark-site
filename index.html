@@ -996,6 +996,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 #home-pricing .hp-kicker{
   margin:0;min-height:18px;font-family:var(--f-mono);font-size:11px;font-weight:500;
   letter-spacing:.12em;text-transform:uppercase;line-height:18px;color:var(--ink-3);
+  text-wrap:balance;
 }
 #home-pricing .hp-col.is-growth .hp-kicker{color:var(--or-ink)}
 #home-pricing .hp-name{
@@ -1024,51 +1025,48 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / 15 - 1.5px),var(--hp-gap,var(--bg)) calc(100% / 15 - 1.5px),var(--hp-gap,var(--bg)) calc(100% / 15));
 }
 #home-pricing .hp-col.is-growth .hp-scale{--hp-gap:var(--paper)}
+#home-pricing .hp-pos{
+  margin:2px 0 0;font-size:15px;font-weight:650;letter-spacing:-.02em;line-height:1.35;
+  color:var(--ink);text-wrap:balance;
+}
+#home-pricing .hp-free{
+  margin:8px 0 12px;padding:1px 0 1px 10px;border-left:2px solid var(--or);
+  font-size:14px;font-weight:650;line-height:1.45;color:var(--ink);text-wrap:balance;
+}
 #home-pricing .hp-perks{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.4;color:var(--ink)}
 #home-pricing .hp-perks li{margin:0 0 8px;text-wrap:balance}
 #home-pricing .hp-perks li:last-child{margin-bottom:0}
 #home-pricing .hp-perks b{font-weight:700}
-#home-pricing .hp-footcol{margin-top:auto;padding-top:12px}
-#home-pricing .hp-alt{margin:0;font-size:13px;line-height:1.35;color:var(--ink);font-weight:700;text-wrap:balance}
-#home-pricing .hp-deal{
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:2px 0 0;
-  font-family:var(--f-num);font-weight:800;font-size:16px;letter-spacing:-.03em;line-height:1.25;color:var(--ink);
+#home-pricing .hp-footcol{margin-top:auto;padding-top:14px}
+#home-pricing .hp-prepay{
+  margin:0 0 2px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:15px;font-weight:650;letter-spacing:-.015em;line-height:1.35;color:var(--ink);text-wrap:balance;
 }
-#home-pricing .hp-deal-price{white-space:nowrap}
+#home-pricing .hp-prepay-lead,#home-pricing .hp-prepay-offer{white-space:nowrap}
+#home-pricing .hp-prepay-num{
+  font-family:var(--f-num);font-weight:800;font-size:20px;letter-spacing:-.03em;white-space:nowrap;
+}
 #home-pricing .hp-save{
-  font-family:var(--f-sans);font-size:13px;color:var(--or-ink);font-weight:650;white-space:nowrap;letter-spacing:0;
+  font-family:var(--f-sans);font-size:15px;font-weight:700;color:var(--or-ink);letter-spacing:0;white-space:nowrap;
 }
-#home-pricing .hp-cta{padding-top:10px}
+#home-pricing .hp-cta{padding-top:12px}
 #home-pricing .hp-cta .btn{
-  max-width:100%;white-space:normal;text-align:center;line-height:1.25;
+  width:100%;max-width:100%;white-space:normal;text-align:center;line-height:1.25;
   min-height:44px;height:auto;padding:10px 14px;
 }
+#home-pricing .hp-pay{
+  margin:8px 0 0;font-size:13px;font-weight:500;line-height:1.45;color:var(--ink-2);text-wrap:balance;
+}
+#home-pricing .hp-pay span{white-space:nowrap}
 #home-pricing .hp-note{
-  width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:10px;
+  width:100%;box-sizing:border-box;
   background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);
-  padding:14px 12px;box-shadow:none;
+  padding:12px 14px;box-shadow:none;
 }
-#home-pricing .hp-note-main{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
-#home-pricing .hp-note-h{margin:0;flex:none;font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.3;color:var(--ink);white-space:nowrap}
-#home-pricing .hp-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;list-style:none;min-width:0}
-#home-pricing .hp-pills li{
-  display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 10px 3px 8px;
-  border:0;border-radius:var(--r-pill);background:var(--bg);box-shadow:none;cursor:default;
-  color:var(--ink-2);font-size:13px;font-weight:500;line-height:1.3;white-space:nowrap;
+#home-pricing .hp-note p{
+  margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ink-2);text-wrap:balance;
 }
-#home-pricing .hp-pills li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex:none}
-#home-pricing .hp-note-copy{min-width:0}
-#home-pricing .hp-note-copy p{margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ink-2)}
-#home-pricing .hp-note-copy p+p{margin-top:4px}
-#home-pricing .hp-note-keep{white-space:nowrap}
-@media (min-width:430px){
-  #home-pricing .hp-note-pool{white-space:nowrap}
-}
-@media (max-width:420px){
-  #home-pricing .hp-note-main{gap:6px 8px}
-  #home-pricing .hp-pills{gap:4px}
-  #home-pricing .hp-pills li{padding:3px 8px 3px 6px;gap:5px}
-}
+#home-pricing .hp-keep,#home-pricing .hp-note-keep{white-space:nowrap}
 #home-pricing .hp-compare{margin-top:40px;padding-top:28px;border-top:2px solid var(--ink)}
 #home-pricing .hp-compare h3{
   margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--ink);
@@ -1316,62 +1314,57 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
     <p class="hp-kicker">Lighter option</p>
     <h3 class="hp-name">Monitoring</h3>
     <p class="hp-num">$49<small>/mo</small></p>
+    <p class="hp-pos">Track how AI names your brand.</p>
+    <p class="hp-free">One shared <span class="hp-keep">run pool</span> — you choose weekly, daily on <span class="hp-keep">core terms</span>, or on demand.</p>
     <div class="hp-scale hp-scale--20" aria-hidden="true"><i></i></div>
     <ul class="hp-perks">
-     <li><b>3,000</b> runs/mo</li>
-     <li><b>1</b> brand</li>
-     <li><b>~120</b> prompts/wk on 5 engines</li>
-     <li>All 5 engines included</li>
      <li>Data only — no rewrite drafts</li>
-    </ul>
-    <div class="hp-footcol"><div class="hp-cta"><a class="btn ghost" href="/signup/?tier=monitoring">Start →</a></div></div>
-   </div>
-   <div class="hp-col is-growth">
-    <p class="hp-kicker">Voucher applies</p>
-    <h3 class="hp-name">Growth</h3>
-    <p class="hp-num">$99<small>/mo</small></p>
-    <div class="hp-scale hp-scale--40" aria-hidden="true"><i></i></div>
-    <ul class="hp-perks">
-     <li><b>6,000</b> runs/mo</li>
-     <li><b>1</b> brand</li>
-     <li><b>~240</b> prompts/wk on 5 engines</li>
-     <li>All 5 engines included</li>
-     <li>Full source URLs, monthly voice and English rewrite drafts</li>
+     <li><b>3,000</b> runs/mo · <b>1</b> brand</li>
+     <li><b>~120</b> prompts/wk</li>
     </ul>
     <div class="hp-footcol">
-     <p class="hp-alt">or Growth · 90 days</p>
-     <p class="hp-deal"><span class="hp-deal-price">$249 / 90 days</span><span class="hp-save">save $48</span></p>
-     <div class="hp-cta"><a class="btn" href="/signup/?tier=growth">Start →</a></div>
+     <div class="hp-cta"><a class="btn ghost" href="/signup/?tier=monitoring">Start Monitoring</a></div>
+     <p class="hp-pay"><span>Cancel anytime.</span> <span>No annual contract.</span> <span>Card or Apple/Google Pay.</span></p>
+    </div>
+   </div>
+   <div class="hp-col is-growth">
+    <p class="hp-kicker">Diagnosis credit applies</p>
+    <h3 class="hp-name">Growth</h3>
+    <p class="hp-num">$99<small>/mo</small></p>
+    <p class="hp-pos">See the gaps, then get drafts you can use.</p>
+    <p class="hp-free">One shared <span class="hp-keep">run pool</span> — you choose weekly, daily on <span class="hp-keep">core terms</span>, or on demand.</p>
+    <div class="hp-scale hp-scale--40" aria-hidden="true"><i></i></div>
+    <ul class="hp-perks">
+     <li>Full source URLs, monthly voice briefing, and English rewrite drafts</li>
+     <li><b>6,000</b> runs/mo · <b>1</b> brand</li>
+     <li><b>~240</b> prompts/wk</li>
+    </ul>
+    <div class="hp-footcol">
+     <p class="hp-prepay"><span class="hp-prepay-lead">Or prepay 90 days —</span> <span class="hp-prepay-offer"><span class="hp-prepay-num">$249</span>, <span class="hp-save">save $48</span></span></p>
+     <div class="hp-cta"><a class="btn" href="/signup/?tier=growth">Start Growth</a></div>
+     <p class="hp-pay"><span>Cancel anytime.</span> <span>No annual contract.</span> <span>Card or Apple/Google Pay.</span></p>
     </div>
    </div>
    <div class="hp-col">
     <p class="hp-kicker">By reservation</p>
     <h3 class="hp-name">Team</h3>
     <p class="hp-num">$299<small>/mo</small></p>
+    <p class="hp-pos">Shared tracking for <span class="hp-keep">3–5</span> brands, with read-only links for the rest of the team.</p>
+    <p class="hp-free">One shared <span class="hp-keep">run pool</span> — you choose weekly, daily on <span class="hp-keep">core terms</span>, or on demand.</p>
     <div class="hp-scale hp-scale--100" aria-hidden="true"><i></i></div>
     <ul class="hp-perks">
      <li><b>15,000</b> runs/mo shared</li>
-     <li><b>3–5</b> brands</li>
-     <li><b>~600</b> prompts/wk shared</li>
-     <li>All 5 engines included</li>
+     <li><span class="hp-keep"><b>3–5</b> brands ·</span> <span class="hp-keep"><b>~600</b> prompts/wk</span> shared</li>
      <li>Read-only reporting links</li>
     </ul>
-    <div class="hp-footcol"><div class="hp-cta"><a class="btn ghost" href="/contact/">Reserve a spot →</a></div></div>
+    <div class="hp-footcol">
+     <div class="hp-cta"><a class="btn ghost" href="/contact/">Reserve a spot</a></div>
+     <p class="hp-pay"><span>Cancel anytime.</span> <span>No annual contract.</span> <span>Card or Apple/Google Pay.</span></p>
+    </div>
    </div>
   </div>
   <div class="hp-note">
-   <div class="hp-note-main">
-    <p class="hp-note-h">You set the frequency</p>
-    <ul class="hp-pills">
-     <li>Weekly</li>
-     <li>Daily on core terms</li>
-     <li>On demand</li>
-    </ul>
-   </div>
-   <div class="hp-note-copy">
-    <p>Weekly prompt figures are capacity across five engines, <span class="hp-note-keep">not automatic daily checks.</span></p>
-    <p class="hp-note-pool">All runs draw from one shared pool.</p>
-   </div>
+   <p>Weekly prompt figures are capacity across five engines, <span class="hp-note-keep">not automatic daily checks.</span></p>
   </div>
  </div>
  <div class="hp-compare">
