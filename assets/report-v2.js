@@ -36,6 +36,7 @@
     confirm: false,
     rawFilter: "all",
     rawShown: 5,
+    openAnswers: {},
     playing: false,
     speed: 1,
     sec: 0,
@@ -499,18 +500,23 @@
     return head + ' \u00b7 ' + bits.join(' \u00b7 ');
   }
 
+  function answerKey(row) {
+    return String(row.questionId || "") + "|" + String(row.engine || "") + "|" + String(row.round || "");
+  }
+
   function answerRow(row) {
     var chip = row.gap ? '<span class="chip warn">Gap</span>' : '<span class="chip">Valid</span>';
     var quote = '';
     var view = '';
+    var opened = row.hero || page.openAnswers[answerKey(row)];
     if (!row.gap && row.text) {
-      if (row.hero) quote = '<blockquote class="ans">\u201c' + esc(row.text) + '\u201d</blockquote>';
+      if (opened) quote = '<blockquote class="ans">\u201c' + esc(row.text) + '\u201d</blockquote>';
       else {
         quote = '<blockquote class="ans" hidden>\u201c' + esc(row.text) + '\u201d</blockquote>';
         view = ' <button type="button" data-view-answer>View answer</button>';
       }
     }
-    return '<div class="logrow' + (row.gap ? ' gap' : '') + '"' + (row.hero ? ' id="raw-answer"' : '') + '><div class="q">' + esc(row.questionId) + ' \u00b7 ' + esc(row.questionText || '') + '</div>' + chip +
+    return '<div class="logrow' + (row.gap ? ' gap' : '') + '" data-key="' + esc(answerKey(row)) + '"' + (row.hero ? ' id="raw-answer"' : '') + '><div class="q">' + esc(row.questionId) + ' \u00b7 ' + esc(row.questionText || '') + '</div>' + chip +
       '<div class="m">' + esc(answerMeta(row)) + view + '</div>' + quote + '</div>';
   }
 
@@ -786,7 +792,10 @@
     var details = document.getElementById("raw-log");
     if (scroll) {
       page.rawFilter = "all";
-      page.rawShown = Math.max(page.rawShown, 5);
+      var rows = filteredAnswers();
+      var heroAt = -1;
+      rows.forEach(function (row, i) { if (row.hero) heroAt = i; });
+      page.rawShown = Math.max(page.rawShown, heroAt >= 0 ? heroAt + 1 : 5);
     }
     if (details && !details.open) details.open = true;
     postEvent("report_raw_opened");
@@ -1120,8 +1129,10 @@
 
     var viewBtn = target.closest("[data-view-answer]");
     if (viewBtn) {
-      var row = viewBtn.closest(".logrow");
-      var quote = row && row.querySelector(".ans");
+      var rowEl = viewBtn.closest(".logrow");
+      var key = rowEl && rowEl.getAttribute("data-key");
+      if (key) page.openAnswers[key] = true;
+      var quote = rowEl && rowEl.querySelector(".ans");
       if (quote) quote.hidden = false;
       viewBtn.remove();
       return;
