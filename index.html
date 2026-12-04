@@ -913,14 +913,14 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 </script>
 <style id="home-pricing-css">
 /* Homepage pricing (B3). Scoped so shared .price-strip / .ticket / .foot stay untouched. */
-#home-pricing{background:var(--bg);--hp-pad:28px}
+#home-pricing{background:var(--bg);--hp-pad:28px;text-wrap:pretty}
 #home-pricing .hp-head .label{display:block;margin:0 0 14px}
 #home-pricing .hp-head h2{
   margin:0;color:var(--ink);font-weight:800;letter-spacing:-.045em;line-height:1.02;
-  font-size:clamp(34px,4vw,56px);max-width:18em;
+  font-size:clamp(34px,4vw,56px);max-width:18em;text-wrap:balance;
 }
 #home-pricing .hp-lead{
-  margin:16px 0 0;max-width:54ch;color:var(--ink-2);font-size:16px;line-height:1.55;
+  margin:16px 0 0;max-width:54ch;color:var(--ink-2);font-size:16px;line-height:1.55;text-wrap:balance;
 }
 #home-pricing .hp-stage{
   display:grid;grid-template-columns:minmax(280px,5fr) minmax(0,9fr);
@@ -936,10 +936,11 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 #home-pricing .hp-ticket-kicker{display:block;margin:0}
 #home-pricing .hp-ticket-title{
   margin:8px 0 0;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--ink);
+  text-wrap:balance;
 }
 #home-pricing .hp-price{
   display:flex;flex-wrap:nowrap;align-items:baseline;gap:10px;
-  margin:8px 0 18px;min-width:0;max-width:100%;
+  margin:38px 0 18px;min-width:0;max-width:100%;
 }
 #home-pricing .hp-dollar{
   font-family:var(--f-num);font-weight:800;letter-spacing:-.06em;line-height:.9;color:var(--or);
@@ -951,7 +952,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 #home-pricing .hp-points{list-style:none;margin:0;padding:0}
 #home-pricing .hp-points li{
   position:relative;margin:0 0 10px;padding-left:18px;
-  font-size:15px;line-height:1.45;color:var(--ink);
+  font-size:15px;line-height:1.45;color:var(--ink);text-wrap:balance;
 }
 #home-pricing .hp-points li:last-child{margin-bottom:0}
 #home-pricing .hp-points li::before{
@@ -966,18 +967,18 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 }
 #home-pricing .hp-rip::before,
 #home-pricing .hp-rip::after{
-  content:"";position:absolute;top:-2px;width:22px;height:22px;border-radius:50%;
-  background:var(--bg);clip-path:circle(50% at 50% 50%);z-index:1;
-  box-shadow:0 0 0 1px var(--bg);
+  content:"";position:absolute;top:-1px;width:24px;height:24px;box-sizing:border-box;
+  border-radius:50%;background:var(--bg);border:2px solid var(--ink);z-index:1;
 }
-#home-pricing .hp-rip::before{left:-12px}
-#home-pricing .hp-rip::after{right:-12px}
+#home-pricing .hp-rip::before{left:-13px}
+#home-pricing .hp-rip::after{right:-13px}
 #home-pricing .hp-stub .label{display:block;margin:0 0 6px}
 #home-pricing .hp-voucher{
   margin:0;font-size:16px;font-weight:650;letter-spacing:-.015em;line-height:1.35;color:var(--ink);
+  text-wrap:balance;
 }
 #home-pricing .hp-ticket .btn{margin-top:16px;max-width:100%}
-#home-pricing .hp-fine{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--ink-3)}
+#home-pricing .hp-fine{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--ink-3);text-wrap:balance}
 #home-pricing .hp-plans{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);
   gap:0;align-items:stretch;min-width:0;
@@ -999,7 +1000,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 #home-pricing .hp-col.is-growth .hp-kicker{color:var(--or-ink)}
 #home-pricing .hp-name{
   margin:2px 0 0;min-height:24px;font-size:20px;font-weight:800;letter-spacing:-.03em;
-  line-height:24px;color:var(--ink);
+  line-height:24px;color:var(--ink);text-wrap:balance;
 }
 #home-pricing .hp-num{
   font-family:var(--f-num);font-size:48px;font-weight:800;letter-spacing:-.05em;color:var(--ink);
@@ -1024,11 +1025,11 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 }
 #home-pricing .hp-col.is-growth .hp-scale{--hp-gap:var(--paper)}
 #home-pricing .hp-perks{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.4;color:var(--ink)}
-#home-pricing .hp-perks li{margin:0 0 8px}
+#home-pricing .hp-perks li{margin:0 0 8px;text-wrap:balance}
 #home-pricing .hp-perks li:last-child{margin-bottom:0}
 #home-pricing .hp-perks b{font-weight:700}
 #home-pricing .hp-footcol{margin-top:auto;padding-top:12px}
-#home-pricing .hp-alt{margin:0;font-size:13px;line-height:1.35;color:var(--ink-2)}
+#home-pricing .hp-alt{margin:0;font-size:13px;line-height:1.35;color:var(--ink);font-weight:700;text-wrap:balance}
 #home-pricing .hp-deal{
   display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:2px 0 0;
   font-family:var(--f-num);font-weight:800;font-size:16px;letter-spacing:-.03em;line-height:1.25;color:var(--ink);
@@ -1042,11 +1043,11 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
   max-width:100%;white-space:normal;text-align:center;line-height:1.25;
   min-height:44px;height:auto;padding:10px 14px;
 }
-#home-pricing .hp-cap{margin:0;font-size:13px;line-height:1.5;color:var(--ink-3);max-width:68ch}
+#home-pricing .hp-cap{margin:0;font-size:13px;line-height:1.5;color:var(--ink-3);max-width:68ch;text-wrap:balance}
 #home-pricing .hp-compare{margin-top:40px;padding-top:28px;border-top:2px solid var(--ink)}
 #home-pricing .hp-compare h3{
   margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--ink);
-  max-width:22em;
+  max-width:22em;text-wrap:balance;
 }
 #home-pricing .hp-bill{
   display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
@@ -1061,21 +1062,26 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
 }
 #home-pricing .hp-bar-meta span{
   font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--ink-3);line-height:1.35;
+  color:var(--ink-3);line-height:1.35;text-wrap:balance;
 }
 #home-pricing .hp-bar-meta span:first-child{min-width:0}
 #home-pricing .hp-bar-meta span:last-child{flex:none;text-align:right}
-#home-pricing .hp-bill-k{margin:0 0 4px;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
-#home-pricing .hp-bill-note p{margin:0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+#home-pricing .hp-bill-k{margin:0 0 4px;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.3;color:var(--ink);text-wrap:balance}
+#home-pricing .hp-bill-note p{margin:0;font-size:15px;line-height:1.45;color:var(--ink-2);text-wrap:balance}
 #home-pricing .hp-bill-note b{color:var(--ink);font-weight:700}
 #home-pricing .hp-close{
-  margin:22px 0 0;max-width:66ch;font-size:16px;font-weight:650;line-height:1.45;color:var(--ink);
+  margin:22px 0 0;font-size:16px;font-weight:500;line-height:1.45;color:var(--ink);text-wrap:balance;
 }
 #home-pricing .hp-end{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
   gap:14px 28px;margin-top:28px;
 }
-#home-pricing .hp-end p{margin:0;font-size:16px;line-height:1.45;color:var(--ink-2);min-width:0}
+#home-pricing .hp-end p{margin:0;font-size:16px;line-height:1.45;color:var(--ink-2);min-width:0;text-wrap:balance}
+@media (min-width:1280px) and (max-width:1360px){
+  #home-pricing .hp-col{padding-left:10px;padding-right:10px}
+  #home-pricing .hp-col:first-child{padding-left:0}
+  #home-pricing .hp-col.is-growth{padding-left:16px;padding-right:16px}
+}
 @media (max-width:1279px){
   #home-pricing .hp-stage{grid-template-columns:minmax(0,1fr);column-gap:40px;row-gap:14px}
   #home-pricing .hp-ticket,
@@ -1277,7 +1283,7 @@ section#faq .faq-q .chev{font-family:var(--f-mono)}
     <p class="label">Voucher</p>
     <p class="hp-voucher">Full $29 credit toward Growth within 30 days</p>
     <a class="btn" href="/diagnosis/">Get the diagnosis →</a>
-    <p class="hp-fine">One-off — no auto-renewal. Alipay or card.</p>
+    <p class="hp-fine">One-off — no auto-renewal. Card, Alipay, or Apple/Google Pay.</p>
    </div>
   </article>
   <div class="hp-plans">
