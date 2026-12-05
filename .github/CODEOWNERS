@@ -1,0 +1,7 @@
+data/facts.json @osmond520-stack
+data/facts.schema.json @osmond520-stack
+qa/baseline/** @osmond520-stack
+qa/thresholds.json @osmond520-stack
+qa/allowlist/** @osmond520-stack
+qa/glossary.json @osmond520-stack
+.github/workflows/qa-gate.yml @osmond520-stack

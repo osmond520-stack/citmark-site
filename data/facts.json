@@ -1,0 +1,57 @@
+{
+  "_meta": {
+    "version": "2026-12-05",
+    "source": "https://citmark.com/pricing/",
+    "price_change_requires": "owner-approved PR"
+  },
+  "engines": {
+    "public_claim": ["ChatGPT", "Gemini", "Google AIO / AI Mode", "Perplexity", "DeepSeek"],
+    "public_claim_count": 5,
+    "_status": "pending_owner: backend issue #222 lists AI Mode as a separate engine and omits DeepSeek"
+  },
+  "formulas": {
+    "public_snapshot": {
+      "questions": 3,
+      "engines": ["ChatGPT", "Perplexity", "Gemini"],
+      "rounds": 1,
+      "total": 9,
+      "page": "/free-snapshot/"
+    },
+    "email_test": {
+      "questions": 1,
+      "engines": 5,
+      "rounds": 3,
+      "total": 15,
+      "page": "/diagnosis/"
+    },
+    "diagnosis": {
+      "questions": 15,
+      "engines": 5,
+      "rounds": 3,
+      "total": 225,
+      "price_usd": 29
+    }
+  },
+  "plans": {
+    "diagnosis": { "name": "Deep diagnosis", "price_usd": 29, "billing": "one-time", "runs": 225 },
+    "monitoring": { "name": "Monitoring", "price_usd": 49, "billing": "month", "runs": 3000 },
+    "growth": { "name": "Growth", "price_usd": 99, "billing": "month", "runs": 6000 },
+    "growth90": { "name": "Growth · 90 days", "price_usd": 249, "billing": "90 days", "runs": 6000 },
+    "team": { "name": "Team", "price_usd": 299, "billing": "month", "runs": 15000, "availability": "by reservation" }
+  },
+  "addons": [
+    { "runs": 1000, "price_usd": 19 },
+    { "runs": 3000, "price_usd": 55 }
+  ],
+  "retired_strings": ["Starter", "Teams", "$25", "$35", "$129/mo", "$169", "three engines", "Founding offer", "50% off", "optional daily watch"],
+  "pending_owner": {
+    "refund_policy": null,
+    "auto_recheck": null,
+    "limits": null,
+    "points": null,
+    "legacy_plans": null,
+    "signup_methods": null
+  },
+  "format": { "date": "MMM D, YYYY" },
+  "placeholders": { "email": "you@yourbrand.com", "url": "yourbrand.com" }
+}

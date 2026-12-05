@@ -1,0 +1,19 @@
+{
+  "phrases": [
+    {
+      "term": "seat",
+      "phrase": "one seat",
+      "reason": "Published wording: Google AIO / AI Mode share one seat. This is not the internal 'slot' copy."
+    },
+    {
+      "term": "pool",
+      "phrase": "shared pool",
+      "reason": "Published wording: all runs draw from one shared pool."
+    },
+    {
+      "term": "pool",
+      "phrase": "run pool",
+      "reason": "Published wording for the shared run pool."
+    }
+  ]
+}
