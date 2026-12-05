@@ -113,11 +113,11 @@
     if (e.key !== "Escape") return;
     if (pd.classList.contains("open")) {
       setDesk(false);
-      btn.focus();
+      btn.focus({ preventScroll: true });
     }
     if (menu.classList.contains("open")) {
       setMob(false);
-      toggle.focus();
+      toggle.focus({ preventScroll: true });
     }
   });
   if (scrim) scrim.addEventListener("click", function () { setDesk(false); });
