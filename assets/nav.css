@@ -18,6 +18,11 @@ section[id],
 .sr-table thead th { top: var(--hdr-h); }
 .faq-side { top: calc(var(--hdr-h) + 20px); }
 
+#mobileMenu {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
 .hdr, #pdPanel, #mobileMenu {
   --bg: #F4F4F1;
   --paper: #FFFFFF;
@@ -595,10 +600,12 @@ a.feat:hover, a.feat:focus-visible { transform: translate(-2px, -2px); box-shado
   padding: 16px 2px 4px;
   display: block;
 }
+#mobileMenu .m-row,
 #mobileMenu a.m-row {
-  font-family: var(--f-sans, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 650;
   font-size: 17px;
+  line-height: 1.6;
   color: var(--ink, #141311);
   text-align: left;
   justify-content: space-between;

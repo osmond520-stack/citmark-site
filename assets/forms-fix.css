@@ -31,3 +31,19 @@
 .inline-cta .waitlist:not(.field-cta){max-width:none}
 .inline-cta .consent{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)}
 .inline-cta .consent a{color:var(--accent-deep);text-decoration:underline}
+
+/* iOS Safari zooms the viewport when a focused field is under 16px.
+   Desktop sizes stay as written; only the phone and tablet band is raised. */
+@media (max-width: 900px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  input[type="tel"],
+  input:not([type]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
