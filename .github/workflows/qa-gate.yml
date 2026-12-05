@@ -57,7 +57,7 @@ jobs:
           exit 1
       - name: Static checks
         env:
-          VALE_BIN: qa/.cache/vale
+          VALE_BIN: .cache/vale
           LANGUAGETOOL_URL: http://127.0.0.1:8010
           QA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node bin/gate.mjs --suite static --no-exit
@@ -96,6 +96,7 @@ jobs:
           name: qa-visual-${{ strategy.job-index }}
           path: |
             qa/out/results-visual-*.json
+            qa/out/results-bg-*.json
             qa/out/screenshots/**
             qa/out/shadow-tokens.json
           retention-days: 30

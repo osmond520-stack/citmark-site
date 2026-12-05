@@ -5,7 +5,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../lib/server.mjs";
 import { runStatic } from "../lib/static-runner.mjs";
-import { evaluateBaseline, gatingFindings, loadBaseline, writeBaseline, defaultIssue } from "../lib/baseline.mjs";
+import { evaluateBaseline, gatingFindings, hasBaselineLabel, loadBaseline, writeBaseline, defaultIssue } from "../lib/baseline.mjs";
 import { writeReports } from "../lib/report.mjs";
 
 const qaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,8 +82,8 @@ async function main() {
   fs.mkdirSync(args.outDir, { recursive: true });
   const started = Date.now();
   let server = null;
-  const local = !args.baseUrl;
-  if (local && args.suite !== "aggregate") {
+  const local = !args.baseUrl && args.suite !== "aggregate" && args.suite !== "preview";
+  if (local) {
     server = await startServer(root, 0);
     args.baseUrl = server.url;
   }
@@ -114,7 +114,7 @@ async function main() {
       await runNodePlaywright("tests/functional.spec.mjs", args);
     }
     if (args.suite === "preview" || args.preview) {
-      const previewUrl = await waitForPreview(args.baseUrl);
+      const previewUrl = await waitForPreview(previewTarget());
       const { runA03Preview } = await import("../checks/static/a-checks.mjs");
       const results = await runA03Preview({ previewUrl });
       fs.writeFileSync(path.join(args.outDir, "results-preview.json"), JSON.stringify(results, null, 2));
@@ -130,8 +130,9 @@ async function main() {
         thresholds: thresholds(),
         root,
         baseRef: process.env.QA_BASE_REF || "",
-        labelApproved: /true|qa-baseline-approved/i.test(process.env.QA_LABELS || ""),
-        upstream
+        labelApproved: hasBaselineLabel(process.env.QA_LABELS || ""),
+        upstream,
+        onlyCheck: args.only || ""
       });
       const elapsed = `${Math.round((Date.now() - started) / 1000)}s`;
       writeReports({ outDir: args.outDir, results, evaluation, elapsed });
@@ -141,6 +142,12 @@ async function main() {
   } finally {
     if (server) await server.close();
   }
+}
+
+function previewTarget() {
+  const explicit = process.env.QA_PREVIEW_URL || process.env.QA_BASE_URL || "";
+  if (explicit && !/127\.0\.0\.1|localhost/i.test(explicit)) return explicit;
+  return "";
 }
 
 function accept(results) {
@@ -208,7 +215,7 @@ function runNodePlaywright(testFile, args) {
 async function waitForPreview(explicit) {
   const number = process.env.PR_NUMBER || "";
   const url = explicit || (number ? `https://deploy-preview-${number}--citmark-cn-test.netlify.app` : "");
-  if (!url || /127\.0\.0\.1|localhost/.test(url)) return "";
+  if (!url) return "";
   const deadline = Date.now() + 8 * 60 * 1000;
   while (Date.now() < deadline) {
     try {

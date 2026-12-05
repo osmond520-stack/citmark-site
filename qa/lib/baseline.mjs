@@ -69,16 +69,21 @@ export function matchEntry(finding, entry) {
   return entry.check === finding.id && entry.page === finding.page && entry.key === finding.key;
 }
 
-export function evaluateBaseline({ results, baseline, thresholds, root, baseRef, labelApproved, upstream }) {
+export function hasBaselineLabel(raw) {
+  return String(raw || "").split(",").map((item) => item.trim()).includes("qa-baseline-approved");
+}
+
+export function evaluateBaseline({ results, baseline, thresholds, root, baseRef, labelApproved, upstream, onlyCheck }) {
   const findings = gatingFindings(results, thresholds);
+  const inScope = (entry) => !onlyCheck || entry.check === onlyCheck;
   const used = new Set();
   const unmatched = [];
   for (const finding of findings) {
-    const index = baseline.findIndex((entry, i) => !used.has(i) && matchEntry(finding, entry));
+    const index = baseline.findIndex((entry, i) => inScope(entry) && !used.has(i) && matchEntry(finding, entry));
     if (index === -1) unmatched.push(finding);
     else used.add(index);
   }
-  const stale = baseline.filter((_, i) => !used.has(i));
+  const stale = baseline.filter((entry, i) => inScope(entry) && !used.has(i));
   const problems = [];
   if (unmatched.length) problems.push(`${unmatched.length} new failure(s) not in the baseline`);
   if (stale.length) problems.push(`${stale.length} stale baseline entry — delete it`);
