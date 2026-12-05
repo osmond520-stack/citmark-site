@@ -319,14 +319,13 @@
       '<div class="t"><span class="eyebrow">Voice briefing</span><h2>Hear your briefing</h2></div>' +
       '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>' + esc(clock(total)) + '</span><button class="speed" id="speed-btn" type="button" aria-label="Playback speed">1\u00d7</button></div>' +
       '<p class="note cap">' + esc(caption) + '</p>' +
-      '<p class="note">It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.</p></section>';
+      '<p class="note">It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.</p>' +
+      '<audio id="voice-audio" controls preload="auto" src="' + esc(trackUrl()) + '" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></audio></section>';
   }
 
-  function voice() {
-    var url = trackUrl();
-    if (!url) return voiceUnavailable();
-    return voiceUnavailable() +
-      '<audio id="voice-audio" controls preload="auto" src="' + esc(url) + '" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></audio>';
+  function voice(report) {
+    if (!trackUrl()) return voiceUnavailable();
+    return voicePlayer(report);
   }
 
   function voucherCard(voucher, report) {
@@ -657,26 +656,12 @@
     el.addEventListener("error", function () { markVoiceUnavailable(); });
   }
 
-  function showVoicePlayer() {
-    if (page.voiceReady || page.audioBroken || !page.report) return;
-    var el = document.getElementById("voice-audio");
-    if (!el || el.error) return;
-    page.voiceReady = true;
-    var card = document.querySelector("section.card.voice");
-    if (card) card.outerHTML = voicePlayer(page.report);
-    var fresh = document.querySelector("section.card.voice");
-    if (fresh) fresh.appendChild(el);
-  }
-
   function bindAudio() {
     var el = document.getElementById("voice-audio");
     if (!el) return;
     wireAudio(el);
-    el.addEventListener("loadedmetadata", function () {
-      if (!page.audioBroken) showVoicePlayer();
-    });
+    try { el.load(); } catch (err) {}
     if (el.error) markVoiceUnavailable();
-    else if (el.readyState >= 1) showVoicePlayer();
   }
 
   function copyText(text, btn) {
