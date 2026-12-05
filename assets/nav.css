@@ -632,3 +632,19 @@ a.feat:hover, a.feat:focus-visible { transform: translate(-2px, -2px); box-shado
   #mobileMenu a.mi .md { font-size: 13px; }
   #pdPanel .mega-foot .eng { font-size: 12px; }
 }
+#pdPanel a.mega-head:hover,
+#pdPanel a.mega-head:focus-visible {
+  background: var(--bg, #F4F4F1);
+}
+#pdPanel a.mega-head:hover .mh-t,
+#pdPanel a.mega-head:focus-visible .mh-t { color: var(--or-ink, #C2410C); }
+#pdPanel a.mega-head:hover .mh-go,
+#pdPanel a.mega-head:focus-visible .mh-go {
+  background: var(--or, #E8541E);
+  border-color: var(--or, #E8541E);
+  color: #fff;
+}
+#pdPanel a.mi:hover,
+#pdPanel a.mi:focus-visible { background: var(--bg, #F4F4F1); }
+#pdPanel a.mi:hover .mt,
+#pdPanel a.mi:focus-visible .mt { color: var(--or-ink, #C2410C); }
