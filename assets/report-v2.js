@@ -197,14 +197,17 @@
     return report;
   }
 
-  function postEvent(name, meta) {
+  function postEvent(name) {
     if (ONCE[name]) {
       if (tracked[name]) return;
       tracked[name] = true;
     }
-    var body = { name: name, view: page.view, meta: meta || {} };
+    var eventType = name.indexOf("report_") === 0 ? name : ("report_" + name);
+    var body = { event_type: eventType };
+    var domain = page.report && page.report.domain;
+    if (domain) body.brand_domain = String(domain).slice(0, 120);
     try {
-      fetch("/diagnosis/events", {
+      fetch("/public/funnel-events", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -302,15 +305,11 @@
     return html + '</div>';
   }
 
-  function voice(report) {
-    var caption = (report.voice && report.voice.caption) || 'Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language';
-    var total = durationSeconds();
-    return '<section class="card voice" aria-label="Voice briefing"><button class="play" id="play-btn" type="button" aria-label="Play voice briefing" aria-pressed="false">' + ICON_PLAY + '</button>' +
-      '<div class="t"><span class="eyebrow">Voice briefing</span><h2>Hear your briefing</h2></div>' +
-      '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>' + esc(clock(total)) + '</span><button class="speed" id="speed-btn" type="button" aria-label="Playback speed">1\u00d7</button></div>' +
-      '<p class="note cap">' + esc(caption) + '</p>' +
-      '<p class="note">It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.</p>' +
-      '<audio id="voice-audio" preload="none" hidden></audio></section>';
+  function voice() {
+    return '<section class="card voice is-unavailable" aria-label="Voice briefing">' +
+      '<div class="t"><span class="eyebrow">Voice briefing</span><h2>Voice briefing unavailable</h2></div>' +
+      '<p class="note">This report has no audio briefing. The written findings below are the full record.</p>' +
+      '</section>';
   }
 
   function voucherCard(voucher, report) {
@@ -598,45 +597,16 @@
     paintPlay();
   }
 
-  function demoTick(stamp) {
-    if (!page.playing) return;
-    var delta = ((stamp - page._last) / 1000) * page.speed;
-    page._last = stamp;
-    page.sec += delta;
-    if (page.sec >= durationSeconds()) {
-      page.sec = durationSeconds();
-      setProgress(page.sec);
-      stopPlayback();
-      return;
-    }
-    setProgress(page.sec);
-    page._raf = requestAnimationFrame(demoTick);
-  }
-
-  function startDemo() {
-    if (page._raf) cancelAnimationFrame(page._raf);
-    page.audioBroken = true;
-    page.playing = true;
-    page._last = performance.now();
-    paintPlay();
-    page._raf = requestAnimationFrame(demoTick);
-  }
-
   function startPlayback() {
+    if (!audio || page.audioBroken || !audio.src) return;
     postEvent("report_voice_played");
     page.playing = true;
     paintPlay();
-    if (audio && !page.audioBroken && audio.src) {
-      audio.playbackRate = page.speed;
-      var pending = audio.play();
-      if (pending && pending.catch) {
-        pending.catch(function () {
-          if (page.playing) startDemo();
-        });
-      }
-      return;
+    audio.playbackRate = page.speed;
+    var pending = audio.play();
+    if (pending && pending.catch) {
+      pending.catch(function () { stopPlayback(); });
     }
-    startDemo();
   }
 
   function seekTo(sec) {
@@ -660,7 +630,7 @@
     audio.addEventListener("ended", function () { stopPlayback(); });
     audio.addEventListener("error", function () {
       page.audioBroken = true;
-      if (page.playing) startDemo();
+      stopPlayback();
     });
   }
 
