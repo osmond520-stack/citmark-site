@@ -24,6 +24,12 @@ section[id],
   z-index: 80;
   background: var(--bg);
 }
+/* Skip links sit before the bar in the document and share its z-index, so a
+   focused one would paint underneath. Lift it above the bar. */
+a.skip:focus,
+a.skip:focus-visible {
+  z-index: 100;
+}
 .hdr.is-open { box-shadow: 0 1px 0 var(--line); }
 .hdr > header.nav {
   position: relative;
