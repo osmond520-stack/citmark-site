@@ -320,14 +320,11 @@
       '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>' + esc(clock(total)) + '</span><button class="speed" id="speed-btn" type="button" aria-label="Playback speed">1\u00d7</button></div>' +
       '<p class="note cap">' + esc(caption) + '</p>' +
       '<p class="note">It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.</p>' +
-      '<audio id="voice-audio" preload="metadata" hidden></audio></section>';
+      '<audio id="voice-audio" controls preload="auto" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></audio></section>';
   }
 
-  function voice(report) {
-    var url = trackUrl();
-    if (!url) return voiceUnavailable();
-    return voiceUnavailable() +
-      '<audio id="voice-probe" preload="metadata" hidden src="' + esc(url) + '"></audio>';
+  function voice() {
+    return voiceUnavailable();
   }
 
   function voucherCard(voucher, report) {
@@ -657,31 +654,26 @@
     el.addEventListener("error", function () { markVoiceUnavailable(); });
   }
 
-  function showVoicePlayer() {
+  function showVoicePlayer(url) {
     if (page.voiceReady || page.audioBroken || !page.report) return;
     page.voiceReady = true;
-    var probe = document.getElementById("voice-probe");
     var card = document.querySelector("section.card.voice");
-    var src = probe && (probe.currentSrc || probe.getAttribute("src") || "");
     if (card) card.outerHTML = voicePlayer(page.report);
-    if (probe && probe.parentNode) probe.parentNode.removeChild(probe);
     var el = document.getElementById("voice-audio");
-    if (el && src) el.src = src;
+    if (el && url) el.src = url;
     wireAudio(el);
   }
 
   function bindAudio() {
-    var probe = document.getElementById("voice-probe");
-    if (!probe) {
-      wireAudio(document.getElementById("voice-audio"));
-      return;
-    }
-    probe.addEventListener("loadedmetadata", function () {
-      if (!page.audioBroken) showVoicePlayer();
-    });
-    probe.addEventListener("error", function () { markVoiceUnavailable(); });
-    if (probe.error) markVoiceUnavailable();
-    else if (probe.readyState >= 1) showVoicePlayer();
+    var url = trackUrl();
+    if (!url) return;
+    fetch(url, { method: "GET", credentials: "same-origin", headers: { Range: "bytes=0-0" } })
+      .then(function (res) {
+        if (res.body && res.body.cancel) res.body.cancel();
+        if (res.status === 200 || res.status === 206) showVoicePlayer(url);
+        else markVoiceUnavailable();
+      })
+      .catch(function () { markVoiceUnavailable(); });
   }
 
   function copyText(text, btn) {
