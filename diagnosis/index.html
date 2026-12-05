@@ -234,7 +234,7 @@ section{scroll-margin-top:24px}
 .t-field input:focus{outline:2px solid var(--or);outline-offset:1px}
 .t-field .hint{font-size:13px;color:var(--ink-3);margin-top:6px;line-height:1.45}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chip{font:inherit;appearance:none;-webkit-appearance:none;border:1.5px solid var(--line-strong);border-radius:999px;background:var(--paper);padding:8px 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
+.chip{font:inherit;appearance:none;-webkit-appearance:none;border:1.5px solid var(--line-strong);border-radius:999px;background:var(--paper);padding:8px 12px;min-height:40px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
 .chip:hover{border-color:var(--ink)}
 .form-err{display:none;color:var(--or-ink);font-size:14px;font-weight:600;margin:0 0 12px}
 .code-field{display:none}
@@ -242,24 +242,24 @@ section{scroll-margin-top:24px}
 .resend-link{background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:13px;font-weight:600;color:var(--or-ink);cursor:pointer;text-decoration:underline}
 .ts-wrap{margin:4px 0 16px;max-width:100%;min-width:0}
 .ts-loading,.ts-failed{font-size:14px;color:var(--ink-3);line-height:1.45}
-.ts-failed{display:none;color:var(--or-ink)}
+.ts-failed{display:none;color:var(--or-ink);text-wrap:balance}
 .teaser-done{display:none;border:2px solid var(--ink);background:var(--paper);padding:22px;margin-top:8px}
 .teaser-done h4{font-size:18px;margin-bottom:8px}
 .teaser-done p{font-size:15px;color:var(--ink-2);margin-bottom:8px;overflow-wrap:anywhere}
 .teaser-done .mono{font-family:var(--f-mono);font-size:13px;color:var(--ink-3)}
 .teaser-card .btn{margin-top:4px}
-#teaser .wrap{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);column-gap:48px;row-gap:20px;align-items:start}
-#teaser .dx-head{display:contents}
-#teaser .dx-head>div{grid-column:1/-1}
-#teaser .dx-head>p{grid-column:2;grid-row:2;margin:0;max-width:36ch}
-#teaser .teaser-card{grid-column:1;grid-row:2;max-width:none;width:100%}
+#teaser .wrap{display:block}
+#teaser .dx-head{display:block}
+#teaser .dx-head>p{margin-top:16px;max-width:62ch;text-wrap:pretty}
+#teaser .teaser-card{margin-left:auto;margin-right:auto}
 #teaser #turnstile-widget:empty{display:none}
 #qCount{font-family:var(--f-mono);font-size:12px;color:var(--ink-3)}
-@media (max-width:1039px){
-  #teaser .wrap{display:block}
-  #teaser .dx-head{display:block}
-  #teaser .dx-head>p{margin-top:16px;max-width:62ch}
-  #teaser .teaser-card{margin-left:auto;margin-right:auto}
+@media (min-width:1320px){
+  #teaser .wrap{display:grid;grid-template-columns:minmax(0,720px) minmax(300px,1fr);column-gap:48px;row-gap:20px;align-items:start}
+  #teaser .dx-head{display:contents}
+  #teaser .dx-head>div{grid-column:1/-1}
+  #teaser .dx-head>p{grid-column:2;grid-row:2;margin:0;max-width:none}
+  #teaser .teaser-card{grid-column:1;grid-row:2;max-width:none;width:100%;margin-left:0;margin-right:0}
 }
 @media (max-width:600px){
   #teaser .wrap{padding-left:20px;padding-right:20px}
@@ -612,11 +612,11 @@ body.paused .pause-note{display:block}
  <div class="wrap">
   <div class="dx-head">
    <div><span class="label kick">— Free email test</span><h2 class="h2">One question, answered by <span class="serif">five engines.</span></h2></div>
-   <p>Pick one high-intent buying question. We run it across five engines and email you where your brand lands. Free, and it does not start the $29 diagnosis.</p>
+   <p>Pick one <span class="nw">high-intent</span> buying question. We run it across five engines and email you where your brand lands. Free, and it does not start the <span class="nw">$29 diagnosis.</span></p>
   </div>
   <div class="teaser-card">
    <h3>Run my free email test</h3>
-   <p class="sub">Free email test: 1 question × 5 engines (ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek) × 3 rounds = 15 measured runs. US / English. Google AIO and AI Mode share one seat.</p>
+   <p class="sub">1 question × 5 engines (ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek) × 3 rounds = 15 measured runs. US / English. Google AI Overviews and AI Mode are measured together as one engine.</p>
    <p class="form-err" id="teaserErr" role="alert"></p>
    <form id="teaserForm" novalidate>
     <div class="t-field">
@@ -651,7 +651,7 @@ body.paused .pause-note{display:block}
     <div class="ts-wrap">
      <div class="ts-loading" id="tsLoading">Loading verification…</div>
      <div id="turnstile-widget"></div>
-     <div class="ts-failed" id="tsFailed">Verification failed to load. Check your connection and refresh the page. The form needs verification to run.</div>
+     <div class="ts-failed" id="tsFailed">Verification failed to load. Check your connection and refresh the page. The form needs <span class="nw">verification to run.</span></div>
      <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
     </div>
     <button class="btn" type="submit" id="teaserSubmit">Send email code</button>
@@ -1014,7 +1014,7 @@ function validEmail(e) {
 function questionNeedsEdit(q) {
   return /\[[^\]]*\]/.test(q);
 }
-var QUESTION_LENGTH_MSG = "Keep your question under 200 characters.";
+var QUESTION_LENGTH_MSG = "Keep your question to 200 characters or fewer.";
 var lengthWarnedValue = null;
 function updateQuestionCount() {
   var el = document.getElementById("tsQuestion");
@@ -1188,8 +1188,8 @@ teaserForm.addEventListener("submit", function (e) {
   if (!validDomain(domain)) { showFormErr("Enter a domain like example.com.", "tsDomain"); return; }
   document.getElementById("tsDomain").value = domain;
   if (!question) { showFormErr("Enter one high-intent question.", "tsQuestion"); return; }
-  if (question.length > 200) { showFormErr("Keep your question under 200 characters.", "tsQuestion"); return; }
-  if (questionNeedsEdit(question)) { showFormErr("Replace the [bracketed] part with your category or competitor.", "tsQuestion"); return; }
+  if (question.length > 200) { showFormErr(QUESTION_LENGTH_MSG, "tsQuestion"); return; }
+  if (questionNeedsEdit(question)) { showFormErr("Replace the [bracketed] part before you send.", "tsQuestion"); return; }
   if (!validEmail(email)) { showFormErr("Enter a valid email. That is where the result goes.", "tsEmail"); return; }
   var token = document.getElementById("turnstileToken").value;
   var submitBtn = document.getElementById("teaserSubmit");
