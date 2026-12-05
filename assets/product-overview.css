@@ -518,6 +518,9 @@ main.prod .final .field-cta input.ph {
   line-height: 1.2;
   color: var(--on-dark);
   caret-color: var(--on-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 main.prod .final .field-cta input.ph::placeholder { color: #77726A; opacity: 1; }
 main.prod .final .field-cta input.ph:-webkit-autofill,
@@ -658,6 +661,10 @@ body.product-page .foot .fineprint {
     background: rgba(244, 244, 241, .08);
   }
   main.prod .final .field-cta .btn { width: 100%; white-space: normal; }
+}
+@media (min-width: 641px) and (max-width: 675px) {
+  main.prod .final .field-cta input.ph { padding: 0 6px; }
+  main.prod .final .field-cta .btn { padding: 0 10px; }
 }
 @media (max-width: 900px) {
   main.prod input[type="email"] { font-size: 16px; }
