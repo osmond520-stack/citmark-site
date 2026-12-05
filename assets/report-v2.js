@@ -1,0 +1,1154 @@
+/* CitMark $29 deep diagnosis report. Shared by /report/, /r/<token>, and /sample-report/. */
+(function () {
+  "use strict";
+
+  var SHORT = {
+    "ChatGPT": "ChatGPT",
+    "Gemini": "Gemini",
+    "Google AIO / AI Mode": "Google",
+    "Perplexity": "Perplexity",
+    "DeepSeek": "DeepSeek"
+  };
+  var STAGE_ORDER = ["Best-of", "Comparison", "Price", "Problem-solving"];
+  var FIXTURE_TOKEN = "k7Qm2xV9aDp4tLw8Bn3e";
+  var FIXTURE_NEXT = "m4Rt8cY2eHs6uKp1Wq9z";
+
+  var ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  var ICON_PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>';
+  var ICON_BACK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var ICON_CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var ICON_COPY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+  var ICON_LINK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>';
+  var ICON_INFO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
+  var ICON_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var ICON_EYE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var ICON_ARROW = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var ICON_RAW = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  var page = {
+    mode: "buyer",
+    view: "buyer",
+    report: null,
+    voucher: null,
+    share: { status: "none" },
+    email: "",
+    fixture: false,
+    confirm: false,
+    rawFilter: "all",
+    rawShown: 5,
+    openAnswers: {},
+    playing: false,
+    speed: 1,
+    sec: 0,
+    audioBroken: false,
+    busy: false
+  };
+  var tracked = {};
+  var audio = null;
+
+  function fixture() {
+    return window.CITMARK_REPORT_FIXTURE;
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    if (!m) return "";
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return months[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
+  }
+
+  function pct(named, valid) {
+    if (!valid) return "0%";
+    return Math.round((Number(named) / Number(valid)) * 100) + "%";
+  }
+
+  function clock(sec) {
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function money(n) {
+    return "$" + Number(n);
+  }
+
+  function qNum(id) {
+    var m = String(id || "").match(/(\d+)/);
+    return m ? String(Number(m[1])) : "";
+  }
+
+  function qPad(id) {
+    var n = qNum(id);
+    return n.length === 1 ? "0" + n : n;
+  }
+
+  function shortName(engine) {
+    return SHORT[engine] || engine;
+  }
+
+  function enginesOf(report) {
+    return (report && report.engines && report.engines.length) ? report.engines : fixture().engines.slice();
+  }
+
+  function seatOf(q, engine, index) {
+    var seats = (q && (q.seats || q.engines)) || {};
+    if (Array.isArray(seats)) {
+      var found = null;
+      seats.forEach(function (seat) {
+        if (seat && (seat.engine === engine || seat.name === engine || seat.id === engine)) found = seat;
+      });
+      return found || seats[index] || { named: 0, valid: 0, gap: 0 };
+    }
+    return seats[engine] || { named: 0, valid: 0, gap: 0 };
+  }
+
+  function namedTotal(q, report) {
+    return enginesOf(report).reduce(function (sum, engine, i) {
+      return sum + Number(seatOf(q, engine, i).named || 0);
+    }, 0);
+  }
+
+  function roundsOf(seat) {
+    if (seat && Array.isArray(seat.rounds) && seat.rounds.length) return seat.rounds.slice(0, 3);
+    var named = Number(seat && seat.named || 0);
+    var gap = Number(seat && seat.gap || 0);
+    var valid = seat && seat.valid != null ? Number(seat.valid) : Math.max(0, 3 - gap);
+    var out = [];
+    var left = named;
+    var i;
+    for (i = 0; i < valid; i += 1) {
+      if (left > 0) { out.push("on"); left -= 1; }
+      else out.push("off");
+    }
+    for (i = 0; i < gap; i += 1) out.push("gap");
+    while (out.length < 3) out.push("off");
+    return out.slice(0, 3);
+  }
+
+  function dotClass(flag) {
+    if (flag === "on") return "rd on";
+    if (flag === "gap") return "rd gap";
+    return "rd";
+  }
+
+  function nnClass(seat) {
+    var named = Number(seat.named || 0);
+    var valid = Number(seat.valid || 0);
+    var gap = Number(seat.gap || 0);
+    if (named === 0) return "z";
+    if (named === 3 && valid === 3 && gap === 0) return "s";
+    if (named === 1) return "o";
+    return "";
+  }
+
+  function initials(email, brand) {
+    var parts = String(brand || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    var local = String(email || "").split("@")[0].replace(/[^a-zA-Z0-9]/g, "");
+    return (local.slice(0, 2) || "CM").toUpperCase();
+  }
+
+  function durationSeconds() {
+    var tracks = page.report && page.report.voice && page.report.voice.tracks;
+    var track = tracks && (tracks.en || tracks.zh);
+    return track && track.durationSeconds ? Number(track.durationSeconds) : 0;
+  }
+
+  function trackUrl() {
+    var tracks = page.report && page.report.voice && page.report.voice.tracks;
+    var track = tracks && tracks.en;
+    return track && track.url ? track.url : "";
+  }
+
+  function answers() {
+    return (page.report && page.report.answers) || [];
+  }
+
+  function filteredAnswers() {
+    var all = answers();
+    if (page.rawFilter === "all") return all;
+    return all.filter(function (row) { return row.engine === page.rawFilter; });
+  }
+
+  var ONCE = { report_viewed: 1, report_voice_played: 1, report_raw_opened: 1, report_sample_viewed: 1 };
+
+  function prepareReport(report) {
+    if (!report || report._prepared) return report;
+    var quote = report.heroQuote || {};
+    var texts = {};
+    (report.questions || []).forEach(function (q) { texts[q.id] = q.text; });
+    (report.answers || []).forEach(function (row) {
+      if (!row.questionText && texts[row.questionId]) row.questionText = texts[row.questionId];
+      if (row.questionId === quote.questionId && row.engine === quote.engine && Number(row.round) === Number(quote.round)) {
+        row.hero = true;
+        if (!row.text && quote.text) row.text = quote.text;
+      }
+    });
+    report._prepared = true;
+    return report;
+  }
+
+  function postEvent(name, meta) {
+    if (ONCE[name]) {
+      if (tracked[name]) return;
+      tracked[name] = true;
+    }
+    var body = { name: name, view: page.view, meta: meta || {} };
+    try {
+      fetch("/diagnosis/events", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
+  function langSwitch() {
+    return '<div class="lang" role="group" aria-label="Report language"><button type="button" class="on" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false">Chinese</button></div>';
+  }
+
+  function headerBuyer() {
+    var brand = page.report && page.report.brand;
+    var email = page.email || "";
+    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r">' +
+      langSwitch() +
+      '<a class="back" href="/dashboard/" aria-label="Back to dashboard">' + ICON_BACK + '<span class="bt">Dashboard</span></a>' +
+      '<div class="acct"><button class="avatar" id="acct-btn" type="button" aria-label="Account menu" aria-expanded="false" aria-haspopup="true"><span class="av">' + esc(initials(email, brand)) + '</span><span class="em">' + esc(email) + '</span>' + ICON_CHEV + '</button>' +
+      '<div class="acct-pop" id="acct-pop" hidden><p class="acct-em">' + esc(email) + '</p><a href="/dashboard/">Dashboard</a></div></div>' +
+      '</div></div></header>';
+  }
+
+  function headerReader(label) {
+    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r gentle"><span class="chip line hdr-ro">' + ICON_EYE + ' ' + esc(label) + '</span>' + langSwitch() + '</div></div></header>';
+  }
+
+  function headerPlain() {
+    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r gentle">' + langSwitch() + '</div></div></header>';
+  }
+
+  function footer(opts) {
+    var left = '<div class="l"><span>Questions about this report?</span><a href="mailto:support@citmark.com">support@citmark.com</a>';
+    if (opts.wechat) left += ' <a href="mailto:support@citmark.com">WeChat support</a>';
+    left += '</div>';
+    var legal = '<div class="l"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></div>';
+    var own = opts.own ? '<div class="foot-opt">Get a diagnosis for your own brand: <a href="/diagnosis/" data-cta="diagnosis">citmark.com/diagnosis</a></div>' : '';
+    return '<footer class="foot">' + left + legal + own + '</footer>';
+  }
+
+  function stat(label, num, small, text) {
+    return '<div class="card stat"><span class="eyebrow">' + esc(label) + '</span><div class="n">' + esc(num) + (small ? '<small> / ' + esc(small) + '</small>' : '') + '</div><p>' + esc(text) + '</p></div>';
+  }
+
+  function hero(report, kind) {
+    var named = report.namedCount;
+    var valid = report.validCount;
+    var rate = pct(named, valid);
+    var quote = report.heroQuote || {};
+    var chips = '<div class="row1"><span class="eyebrow">Deep diagnosis report</span><span class="chip good"><span class="dot"></span>Delivered</span>';
+    if (kind === "buyer" && report.orderLabel) chips += '<span class="chip line">Order ' + esc(report.orderLabel) + '</span>';
+    if (kind === "visitor") chips += '<span class="chip line hero-ro">Shared report \u00b7 Read-only</span>';
+    if (kind === "sample") chips += '<span class="chip line hero-ro">Sample data</span>';
+    chips += '</div>';
+    var quoteHtml = '';
+    if (quote.text) {
+      var tail = quote.brandMentioned ? '' : esc(report.brand) + ' is not mentioned. ';
+      quoteHtml = '<figure class="quote"><div class="qh"><span class="chip warn">Example answer</span><span class="mono">' +
+        esc(quote.engine) + ' \u00b7 Question ' + esc(qNum(quote.questionId)) + ' \u00b7 Round ' + esc(quote.round) +
+        '</span></div><blockquote>\u201c' + esc(quote.text) + '\u201d</blockquote><p class="qf">' + tail +
+        '<a href="#raw-answer" data-open-raw>View this exact answer in the raw log ' + ICON_ARROW + '</a></p></figure>';
+    }
+    var engineChips = enginesOf(report).map(function (name) {
+      return '<span class="chip line">' + esc(name) + '</span>';
+    }).join('');
+    var meta = [
+      ["Brand", report.brand],
+      ["Domain", report.domain],
+      ["Category", report.category],
+      ["Top rival", report.rival],
+      ["Delivered", formatDate(report.deliveredOn)]
+    ].map(function (pair) {
+      return '<div><dt>' + pair[0] + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
+    }).join('');
+    var verdict = esc(report.rival) + ' is recommended ahead of ' + esc(report.brand) + '. You were named in ' +
+      esc(named) + ' of ' + esc(valid) + ' valid answers (' + esc(rate) + ') and never named on ' +
+      esc(report.absentCount) + ' of your 15 buyer questions.';
+    return '<section class="card hero">' + chips + '<h1>How AI answers see ' + esc(report.brand) + '</h1><p class="verdict">' +
+      verdict + '</p>' + quoteHtml +
+      '<p class="sub">15 buyer questions \u00d7 5 engines \u00d7 3 rounds = 225 measured runs, scored from the answers themselves.</p>' +
+      '<div class="engines">' + engineChips + '</div><dl class="meta">' + meta + '</dl></section>';
+  }
+
+  function stats(report, kind) {
+    var rate = pct(report.namedCount, report.validCount);
+    var absent = kind === "buyer"
+      ? 'questions where ' + report.brand + ' was never named, in any engine or round.'
+      : 'buyer questions where ' + report.brand + ' was never named.';
+    var html = '<div class="stats' + (kind === "buyer" ? '' : ' three') + '">';
+    if (kind !== "buyer") html += '<div class="sum-label eyebrow">Summary for decision makers</div>';
+    html += stat("Named", report.namedCount, report.validCount, 'valid runs where ' + report.brand + ' was named (' + rate + ').');
+    html += stat("Absent", report.absentCount, 15, absent);
+    html += stat("Rival leads", report.rivalLeadCount, 15, 'questions where ' + report.rival + ' was named more often than you.');
+    if (kind === "buyer") html += stat("Sources", report.sourceLinkCount, null, 'external links the engines drew on when they answered.');
+    return html + '</div>';
+  }
+
+  function voice(report) {
+    var caption = (report.voice && report.voice.caption) || 'Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language';
+    var total = durationSeconds();
+    return '<section class="card voice" aria-label="Voice briefing"><button class="play" id="play-btn" type="button" aria-label="Play voice briefing" aria-pressed="false">' + ICON_PLAY + '</button>' +
+      '<div class="t"><span class="eyebrow">Voice briefing</span><h2>Hear your briefing</h2></div>' +
+      '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>' + esc(clock(total)) + '</span><button class="speed" id="speed-btn" type="button" aria-label="Playback speed">1\u00d7</button></div>' +
+      '<p class="note cap">' + esc(caption) + '</p>' +
+      '<p class="note">It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.</p>' +
+      '<audio id="voice-audio" preload="none" hidden></audio></section>';
+  }
+
+  function voucherCard(voucher, report) {
+    if (!voucher || voucher.status !== "active") return '';
+    var rows = (voucher.eligible || []).map(function (row) {
+      return '<div><dt>' + esc(row.name) + '</dt><dd>' + esc(money(row.list)) + ' \u2192 ' + esc(money(row.net)) + '</dd></div>';
+    }).join('');
+    rows += '<div><dt>Use</dt><dd>One use, ' + esc(money(voucher.amountOff)) + ' off</dd></div>';
+    rows += '<div><dt>Valid until</dt><dd>' + esc(formatDate(voucher.expiresOn)) + '</dd></div>';
+    if (voucher.notValidOn) {
+      rows += '<div><dt>Not valid on</dt><dd>' + esc(voucher.notValidOn.name) + ' (' + esc(money(voucher.notValidOn.list)) + ')</dd></div>';
+    }
+    return '<section class="card vc"><div class="card-h"><span class="eyebrow">Your $29 voucher</span><span class="chip warn">' + esc(voucher.daysLeft) + ' days left</span></div>' +
+      '<div class="code"><code>' + esc(voucher.code) + '</code><button class="btn ghost sm" type="button" data-copy="' + esc(voucher.code) + '" data-copy-kind="voucher" data-label-rest="Copy">' + ICON_COPY + '<span data-label>Copy</span></button></div>' +
+      '<dl class="kv">' + rows + '</dl>' +
+      '<p class="fine">Valid for 30 days from delivery (' + esc(formatDate(report.deliveredOn)) + '), ' + esc(voucher.daysLeft) + ' days left. Applied at checkout when you choose Growth, <a href="#upgrade">just below the fix list</a>.</p></section>';
+  }
+
+  function sharePanel() {
+    var share = page.share || { status: "none" };
+    var ui = page.confirm ? "confirm" : (share.status || "none");
+    var url = share.url || (share.token ? 'https://citmark.com/r/' + share.token : '');
+    var html = '<section class="card" id="share-panel">';
+    if (ui === "none") {
+      html += '<div class="card-h"><span class="eyebrow">Share this report</span><span class="chip"><span class="dot"></span>No link yet</span></div>' +
+        '<p class="share-lead">Create a private link so a teammate, agency or investor can read this report without an account.</p>' +
+        '<div class="acts"><button class="btn" type="button" data-act="generate">' + ICON_LINK + ' Generate share link</button></div>' +
+        '<div class="share-note">' + ICON_INFO + '<span>The link is read-only. It never shows your voucher or account details, and you can revoke it any time.</span></div>';
+    } else if (ui === "active" || ui === "confirm") {
+      html += '<div class="card-h"><span class="eyebrow">Share this report</span><span class="chip good"><span class="dot"></span>Link active</span></div>' +
+        '<div class="field"><input readonly value="' + esc(url) + '" aria-label="Share link"></div>';
+      if (ui === "confirm") {
+        html += '<div class="confirm" role="alertdialog" aria-label="Confirm revoke"><b>Revoke this link?</b><p>Anyone who has it loses access right away. You can generate a new link later, but the old one will not come back.</p>' +
+          '<div class="acts"><button class="btn ghost" type="button" data-act="cancel">Keep link</button><button class="btn" type="button" data-act="revoke">Yes, revoke link</button></div></div>';
+      } else {
+        html += '<div class="acts"><button class="btn" type="button" data-copy="' + esc(url) + '" data-copy-kind="share" data-label-rest="Copy link">' + ICON_COPY + '<span data-label>Copy link</span></button><button class="btn ghost" type="button" data-act="ask">Revoke link</button></div>' +
+          '<dl class="kv"><div><dt>Created</dt><dd>' + esc(formatDate(share.createdAt)) + '</dd></div><div><dt>Access</dt><dd>Anyone with the link, read-only</dd></div></dl>' +
+          '<div class="share-note">' + ICON_INFO + '<span>This link never shows your voucher code, account details or sharing controls.</span></div>';
+      }
+    } else {
+      html += '<div class="card-h"><span class="eyebrow">Share this report</span><span class="chip bad"><span class="dot"></span>Revoked</span></div>' +
+        '<div class="field"><input class="is-revoked" readonly disabled value="' + esc(url) + '" aria-label="Revoked share link"></div>' +
+        '<p class="share-lead">Revoked on ' + esc(formatDate(share.revokedAt)) + '. This link no longer opens the report.</p>' +
+        '<div class="acts"><button class="btn" type="button" data-act="generate">' + ICON_LINK + ' Generate new link</button></div>';
+    }
+    return html + '</section>';
+  }
+
+  function fixes(report) {
+    var steps = (report.fixes || []).map(function (step, i) {
+      var tags = (step.engines || []).map(function (name) {
+        return '<span class="chip line">' + esc(name) + '</span>';
+      }).join('');
+      return '<div class="step"><div class="no">' + (i + 1) + '</div><div><h3>' + esc(step.title) + '</h3><p>' + esc(step.body) + '</p>' +
+        '<div class="tgl"><span class="eyebrow">Targets</span><span class="tq">' + esc(step.targets) + '</span></div>' +
+        '<div class="tags">' + tags + '</div></div></div>';
+    }).join('');
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">Do this week</span><h2>Your 3-step fix list</h2><p>Aimed at the engines that pick up new pages fastest. Each step is written so it can go straight into an English rewrite.</p></div><div class="steps">' + steps + '</div></section>';
+  }
+
+  function upgrade(report) {
+    var showVoucherNote = page.voucher && page.voucher.status === "active";
+    var rows = [
+      ["Measured runs", "225, one time", "6,000 a month"],
+      ["Source URLs", "Top 3 source domains", "Full original source URLs (Growth and Team)"],
+      ["English rewrite drafts", "Fix list only", "2\u20133 drafts a month"],
+      ["Voice briefing", "Once, with this report", "Every month"],
+      ["After you rewrite", "Not included", "Targeted re-test of your questions, on demand"]
+    ].map(function (row) {
+      return '<div class="r"><b>' + row[0] + '</b><span class="no">' + row[1] + '</span><span>' + row[2] + '</span></div>';
+    }).join('');
+    var note = showVoucherNote ? '<p class="fine">Your $29 voucher is applied at checkout. See the voucher card for what it takes off.</p>' : '';
+    return '<section class="card" id="upgrade"><div class="sec-head"><span class="eyebrow">Next step</span><h2>Fix these 3, then re-test the same questions</h2>' +
+      '<p>In this 15 \u00d7 5 \u00d7 3 test (225 runs), ' + esc(report.brand) + ' was absent on ' + esc(report.absentCount) + ' questions, ' + esc(report.rival) + ' led on ' + esc(report.rivalLeadCount) + ', and we found ' + esc(report.sourceLinkCount) + ' external source links that shape what the engines recommend.</p>' +
+      '<p>Growth re-tests your questions after you rewrite, so you can see what moved.</p></div>' +
+      '<div class="cmp"><div class="r"><span>What you get</span><span>This diagnosis</span><span>Growth</span></div>' + rows + '</div>' +
+      '<div class="plans"><div class="plan best"><div class="ph"><b>Growth \u00b7 90 days</b><span class="chip good">Save $48</span></div><div class="pay">$249<small> / 90 days</small></div><p>One 90-day term. Three months at $99 would cost $297.</p><button class="btn primary multi" type="button" data-upgrade="growth-90">Choose Growth \u00b7 90 days</button><p class="fine">Card, Alipay, or Apple/Google Pay.</p></div>' +
+      '<div class="plan"><div class="ph"><b>Growth, monthly</b></div><div class="pay">$99<small> / month</small></div><p>Billed monthly.</p><button class="btn ghost multi" type="button" data-upgrade="growth">Choose Growth monthly</button><p class="fine">Card or Apple/Google Pay.</p></div></div>' +
+      note + '<p class="checkout-msg" id="checkout-msg" hidden></p></section>';
+  }
+
+  function stageBlocks(report) {
+    var buckets = {};
+    (report.questions || []).forEach(function (q) {
+      if (!buckets[q.stage]) buckets[q.stage] = { questions: 0, named: 0, valid: 0, rival: 0 };
+      var bucket = buckets[q.stage];
+      bucket.questions += 1;
+      enginesOf(report).forEach(function (engine, i) {
+        var seat = seatOf(q, engine, i);
+        bucket.named += Number(seat.named || 0);
+        bucket.valid += Number(seat.valid || 0);
+      });
+      bucket.rival += Number(q.rivalNamed || 0);
+    });
+    var order = STAGE_ORDER.filter(function (stage) { return buckets[stage]; });
+    Object.keys(buckets).forEach(function (stage) {
+      if (order.indexOf(stage) === -1) order.push(stage);
+    });
+    return order.map(function (stage) {
+      var bucket = buckets[stage];
+      var brandWidth = bucket.valid ? Math.round((bucket.named / bucket.valid) * 100) : 0;
+      var rivalWidth = bucket.valid ? Math.round((bucket.rival / bucket.valid) * 100) : 0;
+      var qLabel = bucket.questions === 1 ? "question" : "questions";
+      return '<div class="brow"><div class="h"><b>' + esc(stage) + '</b><span>' + bucket.questions + ' ' + qLabel + '</span></div>' +
+        '<div class="pair"><span class="nm">' + esc(report.brand) + '</span><div class="track thick"><i style="width:' + brandWidth + '%"></i></div><span class="v">' + bucket.named + ' / ' + bucket.valid + ' runs</span></div>' +
+        '<div class="pair"><span class="nm">' + esc(report.rival) + '</span><div class="track thick rival"><i style="width:' + rivalWidth + '%"></i></div><span class="v">' + bucket.rival + ' / ' + bucket.valid + ' runs</span></div></div>';
+    }).join('');
+  }
+
+  function engineBars(report) {
+    var totals = {};
+    enginesOf(report).forEach(function (engine) { totals[engine] = { named: 0, valid: 0 }; });
+    (report.questions || []).forEach(function (q) {
+      enginesOf(report).forEach(function (engine, i) {
+        var seat = seatOf(q, engine, i);
+        totals[engine].named += Number(seat.named || 0);
+        totals[engine].valid += Number(seat.valid || 0);
+      });
+    });
+    return enginesOf(report).map(function (engine) {
+      var row = totals[engine];
+      var width = row.valid ? Math.round((row.named / row.valid) * 100) : 0;
+      return '<div class="eng"><span class="nm">' + esc(engine) + '</span><div class="track thick"><i style="width:' + width + '%"></i></div><span class="v">' + row.named + ' / ' + row.valid + '</span></div>';
+    }).join('');
+  }
+
+  function intent(report) {
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">Intent share</span><h2>Who gets named when buyers ask</h2><p>Share of valid runs in which each brand was named, split by buyer stage.</p></div><div class="bars">' +
+      stageBlocks(report) + '</div><div class="sub-h">' + esc(report.brand) + ' by engine</div><div class="eng-list">' + engineBars(report) + '</div></section>';
+  }
+
+  function interception(report) {
+    var rows = (report.questions || []).filter(function (q) {
+      return enginesOf(report).every(function (engine, i) { return Number(seatOf(q, engine, i).named || 0) === 0; });
+    });
+    var n = rows.length;
+    var word = n === 1 ? "question" : "questions";
+    var list = rows.map(function (q) {
+      var cited = (typeof q.cited === "string" && q.cited) ? '<span class="ic">Cited: ' + esc(q.cited) + '</span>' : '';
+      return '<div class="ir"><div class="iq"><span class="stg">' + esc(q.stage) + '</span><b>' + esc(q.id) + '</b> ' + esc(q.text) + '</div><div class="im"><span class="ic">' +
+        esc(report.rival) + ': ' + esc(q.rivalNamed) + ' / ' + esc(q.rivalValid) + ' runs</span>' + cited + '</div></div>';
+    }).join('');
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">Interception list</span><h2>Where ' + esc(report.rival) + ' took your buyers</h2><p>The ' + n + ' ' + word + ' where ' + esc(report.brand) + ' was never named, who was named instead, and the content the engines pointed to.</p></div><div class="irs">' + list + '</div></section>';
+  }
+
+  function sources(report, kind) {
+    var data = report.sources || { topDomains: [], groups: [] };
+    var domains = (data.topDomains || []).map(function (row, i) {
+      return '<div class="dom"><span class="rk">' + (i + 1) + '</span><div><div class="d">' + esc(row.domain) + '</div><div class="k">' + esc(row.kind) + '</div></div><span class="c">' + esc(row.count) + ' links</span></div>';
+    }).join('');
+    var cards = (data.groups || []).map(function (row) {
+      return '<div class="ac"><div class="n">' + esc(row.count) + '</div><h3>' + esc(row.title) + '</h3><p>' + esc(row.blurb) + '</p></div>';
+    }).join('');
+    var lock = kind === "buyer" ? '<div class="lock">' + ICON_LOCK + '<span>This diagnosis shows your top 3 source domains. Full original source URLs are included with Growth and Team.</span></div>' : '';
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">Sources</span><h2>What the engines read before they answer</h2><p>Links as returned with the answers. The four groups below add up to all ' + esc(report.sourceLinkCount) + ' links found.</p></div>' +
+      '<h3 class="sub-h" style="margin-top:0;padding-top:0;border-top:0">Top 3 source domains</h3><div class="doms">' + domains + '</div>' + lock + '<div class="cards4">' + cards + '</div></section>';
+  }
+
+  function questions(report) {
+    var engines = enginesOf(report);
+    var head = '<div class="qhead"><span>Question</span>' + engines.map(function (engine) {
+      return '<span>' + esc(shortName(engine)) + '</span>';
+    }).join('') + '<span>' + esc(report.rival) + '</span></div>';
+    var rows = (report.questions || []).map(function (q) {
+      var cells = engines.map(function (engine, i) {
+        var seat = seatOf(q, engine, i);
+        var dots = roundsOf(seat).map(function (flag) { return '<span class="' + dotClass(flag) + '"></span>'; }).join('');
+        var cls = nnClass(seat);
+        return '<div class="cell"><span class="eg">' + esc(shortName(engine)) + '</span><span class="dots" role="img" aria-label="' + esc(seat.named) + ' of ' + esc(seat.valid) + ' valid rounds named">' + dots + '</span><span class="nn ' + cls + '">' + esc(seat.named) + '/' + esc(seat.valid) + '</span></div>';
+      }).join('');
+      var lead = Number(q.rivalNamed || 0) > namedTotal(q, report);
+      return '<div class="qrow"><div class="q"><i>' + esc(qPad(q.id)) + '</i><span>' + esc(q.text) + '<em class="stg">' + esc(q.stage) + '</em></span></div>' + cells +
+        '<div class="riv' + (lead ? ' lead' : '') + '"><span class="eg">' + esc(report.rival) + '</span>' + esc(q.rivalNamed) + '/' + esc(q.rivalValid) + '</div></div>';
+    }).join('');
+    return '<section class="card qcard"><div class="sec-head"><span class="eyebrow">Question by question</span><h2>How steadily you were named</h2><p>All 15 are buying questions, tagged by buyer stage. Each dot is one round: a question is steady only when you were named in all three.</p></div>' +
+      '<div class="legend"><span><i class="rd on"></i>Named</span><span><i class="rd"></i>Not named</span><span><i class="rd gap"></i>Gap: engine failed, not filled</span><span class="chip good">3/3 steady</span><span class="chip">2/3</span><span class="chip warn">1/3 occasional</span><span class="chip line">0/3 absent</span><span>Rival figure: runs where ' + esc(report.rival) + ' was named. <b style="color:var(--bad)">Red</b> = it beat you.</span></div>' +
+      '<div class="qt">' + head + rows + '</div></section>';
+  }
+
+  function answerMeta(row) {
+    var head = 'Round ' + row.round + ' \u00b7 ' + row.engine;
+    if (row.gap) return head + ' \u00b7 ' + (row.gapText || 'Gap: the engine timed out. Not filled.');
+    if (row.detail) return head + ' \u00b7 ' + row.detail;
+    var bits = [row.named ? 'Named' : 'Not named'];
+    if (row.rivalNamed && page.report) bits.push(page.report.rival + ' named');
+    if (row.sourceCount) bits.push(row.sourceCount + (Number(row.sourceCount) === 1 ? ' source' : ' sources'));
+    return head + ' \u00b7 ' + bits.join(' \u00b7 ');
+  }
+
+  function answerKey(row) {
+    return String(row.questionId || "") + "|" + String(row.engine || "") + "|" + String(row.round || "");
+  }
+
+  function answerRow(row) {
+    var chip = row.gap ? '<span class="chip warn">Gap</span>' : '<span class="chip">Valid</span>';
+    var quote = '';
+    var view = '';
+    var opened = row.hero || page.openAnswers[answerKey(row)];
+    if (!row.gap && row.text) {
+      if (opened) quote = '<blockquote class="ans">\u201c' + esc(row.text) + '\u201d</blockquote>';
+      else {
+        quote = '<blockquote class="ans" hidden>\u201c' + esc(row.text) + '\u201d</blockquote>';
+        view = ' <button type="button" data-view-answer>View answer</button>';
+      }
+    }
+    return '<div class="logrow' + (row.gap ? ' gap' : '') + '" data-key="' + esc(answerKey(row)) + '"' + (row.hero ? ' id="raw-answer"' : '') + '><div class="q">' + esc(row.questionId) + ' \u00b7 ' + esc(row.questionText || '') + '</div>' + chip +
+      '<div class="m">' + esc(answerMeta(row)) + view + '</div>' + quote + '</div>';
+  }
+
+  function rawSection(report) {
+    var all = answers();
+    var engines = enginesOf(report);
+    var filters = '<button type="button" class="on" data-filter="all">All ' + all.length + '</button>' + engines.map(function (engine) {
+      return '<button type="button" data-filter="' + esc(engine) + '">' + esc(shortName(engine)) + '</button>';
+    }).join('');
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">Raw evidence</span><h2>All 225 answers</h2><p>Every claim links to the exact AI answer. Full answer text, citations and a per-round stability label are kept exactly as the engines returned them.</p></div>' +
+      '<details class="raw" id="raw-log"><summary><span class="s">Show the raw log<span>' + esc(report.validCount) + ' valid answers \u00b7 ' + esc(report.gapCount) + ' marked as gaps</span></span>' + ICON_RAW + '</summary>' +
+      '<div class="raw-in"><div class="seg" id="raw-filters">' + filters + '</div><div id="raw-rows"></div><div class="rawfoot" id="raw-foot"><span data-raw-count></span><button class="btn ghost sm" type="button" data-load-more>Load more</button></div></div></details></section>';
+  }
+
+  function method() {
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">How this was measured</span><h2>One method, applied the same way to every brand</h2></div><div class="method">' +
+      '<div class="mi"><span class="eyebrow">5 engines \u00d7 3 rounds</span><h3>Deep sampling</h3><p>Every question runs in five engines, three times each, so one lucky or unlucky answer does not decide your result.</p></div>' +
+      '<div class="mi"><span class="eyebrow">Honest breakpoint labeling</span><h3>Gaps stay visible</h3><p>If an engine fails or times out on a run, we mark the gap instead of filling it.</p></div>' +
+      '<div class="mi"><span class="eyebrow">Rewrite-and-retest loop</span><h3>Fix, then check</h3><p>Rewrite the pages from your fix list, then re-test the same questions to see what moved.</p></div></div>' +
+      '<p class="mnote">Questions are asked in US English. Scores describe these ' + esc(page.report.validCount) + ' valid answers, not every answer an engine could give.</p></section>';
+  }
+
+  function refund() {
+    return '<section class="card refund"><h3>Refund policy</h3><p class="rh">Full refund before delivery. Clear rules after.</p>' +
+      '<p>You can cancel and get a full refund any time before the report goes out. After delivery, a full refund is available for 7 days, but only for an objective error on our side \u2014 for example, we tested the wrong brand.</p>' +
+      '<ul class="rl"><li><b>Before delivery:</b> full refund, any time \u2014 cancel before the report goes out and you get everything back.</li>' +
+      '<li><b>Within 7 days after delivery:</b> full refund only for an objective error, such as testing the wrong brand.</li>' +
+      '<li><b>After 7 days, or for any other reason:</b> no refund. A diagnosis that finds few gaps is still a delivered diagnosis.</li>' +
+      '<li><b>Refunded diagnosis:</b> its voucher code is voided at the same time.</li></ul></section>';
+  }
+
+  function paintRaw() {
+    var box = document.getElementById("raw-rows");
+    var foot = document.getElementById("raw-foot");
+    if (!box || !foot) return;
+    var rows = filteredAnswers();
+    var shown = rows.slice(0, page.rawShown);
+    box.innerHTML = shown.map(answerRow).join('');
+    var count = foot.querySelector("[data-raw-count]");
+    var more = foot.querySelector("[data-load-more]");
+    if (count) count.textContent = "Showing " + shown.length + " of " + rows.length;
+    if (more) more.hidden = shown.length >= rows.length;
+    var filters = document.getElementById("raw-filters");
+    if (filters) {
+      Array.prototype.forEach.call(filters.querySelectorAll("button"), function (btn) {
+        btn.classList.toggle("on", btn.getAttribute("data-filter") === page.rawFilter);
+      });
+    }
+  }
+
+  function paintShare() {
+    var rail = document.getElementById("share-slot");
+    if (!rail) return;
+    rail.innerHTML = sharePanel();
+  }
+
+  function paintPlay() {
+    var btn = document.getElementById("play-btn");
+    if (!btn) return;
+    btn.innerHTML = page.playing ? ICON_PAUSE : ICON_PLAY;
+    btn.setAttribute("aria-pressed", page.playing ? "true" : "false");
+  }
+
+  function setProgress(sec) {
+    var total = durationSeconds() || 1;
+    var ratio = Math.max(0, Math.min(1, sec / total));
+    var bar = document.querySelector(".voice .track i");
+    var now = document.querySelector("[data-time-now]");
+    var track = document.getElementById("voice-track");
+    if (bar) bar.style.width = (ratio * 100) + "%";
+    if (now) now.textContent = clock(sec);
+    if (track) track.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+  }
+
+  function stopPlayback() {
+    page.playing = false;
+    if (page._raf) cancelAnimationFrame(page._raf);
+    if (audio && !audio.paused) audio.pause();
+    paintPlay();
+  }
+
+  function demoTick(stamp) {
+    if (!page.playing) return;
+    var delta = ((stamp - page._last) / 1000) * page.speed;
+    page._last = stamp;
+    page.sec += delta;
+    if (page.sec >= durationSeconds()) {
+      page.sec = durationSeconds();
+      setProgress(page.sec);
+      stopPlayback();
+      return;
+    }
+    setProgress(page.sec);
+    page._raf = requestAnimationFrame(demoTick);
+  }
+
+  function startDemo() {
+    if (page._raf) cancelAnimationFrame(page._raf);
+    page.audioBroken = true;
+    page.playing = true;
+    page._last = performance.now();
+    paintPlay();
+    page._raf = requestAnimationFrame(demoTick);
+  }
+
+  function startPlayback() {
+    postEvent("report_voice_played");
+    page.playing = true;
+    paintPlay();
+    if (audio && !page.audioBroken && audio.src) {
+      audio.playbackRate = page.speed;
+      var pending = audio.play();
+      if (pending && pending.catch) {
+        pending.catch(function () {
+          if (page.playing) startDemo();
+        });
+      }
+      return;
+    }
+    startDemo();
+  }
+
+  function seekTo(sec) {
+    page.sec = Math.max(0, Math.min(durationSeconds(), sec));
+    if (audio && !page.audioBroken && audio.src) {
+      try { audio.currentTime = page.sec; } catch (err) {}
+    }
+    setProgress(page.sec);
+  }
+
+  function bindAudio() {
+    audio = document.getElementById("voice-audio");
+    if (!audio) return;
+    var url = trackUrl();
+    if (url) audio.src = url;
+    audio.addEventListener("timeupdate", function () {
+      if (page.audioBroken) return;
+      page.sec = audio.currentTime || 0;
+      setProgress(page.sec);
+    });
+    audio.addEventListener("ended", function () { stopPlayback(); });
+    audio.addEventListener("error", function () {
+      page.audioBroken = true;
+      if (page.playing) startDemo();
+    });
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var label = btn.querySelector("[data-label]");
+      var rest = btn.getAttribute("data-label-rest") || "Copy";
+      if (!label) return;
+      label.textContent = "Copied";
+      window.setTimeout(function () { label.textContent = rest; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-999px";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); done(); } catch (err) {}
+      document.body.removeChild(area);
+    }
+  }
+
+  function applyShare(share) {
+    page.share = share || { status: "none" };
+    page.confirm = false;
+    paintShare();
+  }
+
+  function createShare() {
+    if (page.busy) return;
+    page.busy = true;
+    if (page.fixture) {
+      var revoked = page.share && page.share.status === "revoked";
+      var token = revoked ? FIXTURE_NEXT : FIXTURE_TOKEN;
+      applyShare({
+        status: "active",
+        token: token,
+        url: "https://citmark.com/r/" + token,
+        createdAt: revoked ? "2026-12-11" : "2026-12-09"
+      });
+      page.busy = false;
+      postEvent("report_share_created");
+      return;
+    }
+    fetch("/diagnosis/share", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.ok && data && data.status === "active") {
+          applyShare(data);
+          postEvent("report_share_created");
+        }
+      });
+    }).catch(function () {}).then(function () { page.busy = false; });
+  }
+
+  function revokeShare() {
+    if (page.busy) return;
+    page.busy = true;
+    if (page.fixture) {
+      applyShare({
+        status: "revoked",
+        token: page.share.token,
+        url: page.share.url,
+        createdAt: page.share.createdAt,
+        revokedAt: "2026-12-11"
+      });
+      page.busy = false;
+      postEvent("report_share_revoked");
+      return;
+    }
+    fetch("/diagnosis/share/revoke", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.ok && data && data.status === "revoked") {
+          applyShare(data);
+          postEvent("report_share_revoked");
+        }
+      });
+    }).catch(function () {}).then(function () { page.busy = false; });
+  }
+
+  function startCheckout(tier) {
+    postEvent("report_upgrade_clicked", { tier: tier });
+    var body = {
+      tier: tier,
+      success_url: "https://citmark.com/success",
+      cancel_url: "https://citmark.com/report/"
+    };
+    if (page.voucher && page.voucher.code) body.voucher_code = page.voucher.code;
+    var msg = document.getElementById("checkout-msg");
+    fetch("/billing/checkout", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.checkout_url) {
+          window.location.href = data.checkout_url;
+          return;
+        }
+        if (msg) {
+          msg.hidden = false;
+          msg.textContent = "Couldn\u2019t start checkout. Please try again.";
+        }
+      });
+    }).catch(function () {
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = "Couldn\u2019t start checkout. Please try again.";
+      }
+    });
+  }
+
+  function openRaw(scroll) {
+    var details = document.getElementById("raw-log");
+    if (scroll) {
+      page.rawFilter = "all";
+      var rows = filteredAnswers();
+      var heroAt = -1;
+      rows.forEach(function (row, i) { if (row.hero) heroAt = i; });
+      page.rawShown = Math.max(page.rawShown, heroAt >= 0 ? heroAt + 1 : 5);
+    }
+    if (details && !details.open) details.open = true;
+    postEvent("report_raw_opened");
+    paintRaw();
+    if (scroll) {
+      var row = document.getElementById("raw-answer");
+      if (row && row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function renderShell(html) {
+    var root = document.getElementById("report-root");
+    root.innerHTML = html;
+    document.body.setAttribute("data-view", page.view);
+  }
+
+  function afterReport() {
+    paintRaw();
+    bindAudio();
+    setProgress(0);
+    if (page.report && page.report.brand) {
+      document.title = "How AI answers see " + page.report.brand + " \u2014 CitMark";
+    }
+    postEvent("report_viewed");
+    if (page.view === "sample") postEvent("report_sample_viewed");
+  }
+
+  function renderBuyer() {
+    prepareReport(page.report);
+    var report = page.report;
+    var html = headerBuyer() + '<main class="wrap"><div class="toparea a">' +
+      hero(report, "buyer") + stats(report, "buyer") + voice(report) +
+      '<aside class="rail"><div id="voucher-slot">' + voucherCard(page.voucher, report) + '</div><div id="share-slot">' + sharePanel() + '</div></aside></div>' +
+      '<div class="sections">' + fixes(report) + upgrade(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
+      sources(report, "buyer") + questions(report) + rawSection(report) + method() + refund() + '</div></main>' +
+      footer({ wechat: true, own: false });
+    renderShell(html);
+    afterReport();
+  }
+
+  function renderReader(kind) {
+    page.mode = kind;
+    page.view = kind;
+    prepareReport(page.report);
+    var report = page.report;
+    var label = kind === "sample" ? "Sample data" : "Shared report \u00b7 Read-only";
+    var html = headerReader(label) + '<main class="wrap"><div class="toparea b">' +
+      hero(report, kind) + stats(report, kind) + voice(report) + '</div><div class="sections">' +
+      fixes(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
+      sources(report, kind) + questions(report) + rawSection(report) + method() + '</div></main>' +
+      footer({ wechat: false, own: true });
+    renderShell(html);
+    afterReport();
+  }
+
+  function renderRefunded() {
+    page.view = "refunded";
+    page.report = null;
+    var html = headerBuyer() + '<main class="wrap"><section class="card state"><span class="eyebrow">Report</span><h1>This report is no longer available.</h1>' +
+      '<p>This diagnosis was refunded, so its report and voice briefing are not shown. The $29 voucher that came with it was voided at the same time.</p>' +
+      '<p>If you think this is a mistake, write to us at <a href="mailto:support@citmark.com">support@citmark.com</a>.</p>' +
+      '<div class="acts"><a class="btn ghost" href="/dashboard/">' + ICON_BACK + ' Back to dashboard</a></div></section></main>' +
+      footer({ wechat: true, own: false });
+    renderShell(html);
+    document.title = "This report is no longer available \u2014 CitMark";
+    postEvent("report_viewed");
+  }
+
+  function renderUnavailable() {
+    page.view = "share_unavailable";
+    page.report = null;
+    var html = headerPlain() + '<main class="wrap"><section class="card state"><span class="eyebrow">Shared report</span><h1>This shared report link is no longer available.</h1><p>Ask the owner for a new link.</p></section></main>' +
+      footer({ wechat: false, own: false });
+    renderShell(html);
+    document.title = "This shared report link is no longer available \u2014 CitMark";
+    postEvent("report_viewed");
+  }
+
+  function readerReport(source) {
+    var copy = JSON.parse(JSON.stringify(source));
+    delete copy.orderLabel;
+    return copy;
+  }
+
+  function shareFromQuery(flag) {
+    var fx = fixture();
+    if (flag === "active" || flag === "confirm") return JSON.parse(JSON.stringify(fx.shareActive));
+    if (flag === "revoked") return JSON.parse(JSON.stringify(fx.shareRevoked));
+    return { status: "none" };
+  }
+
+  function useBuyerFixture(shareFlag) {
+    var fx = fixture();
+    page.fixture = true;
+    page.email = fx.email;
+    page.report = fx.report;
+    page.voucher = fx.voucher;
+    page.share = shareFromQuery(shareFlag);
+    page.confirm = shareFlag === "confirm";
+    page.view = "buyer";
+    renderBuyer();
+  }
+
+  function loadEmail() {
+    return fetch("/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (me) { return (me && me.email) || ""; })
+      .catch(function () { return ""; });
+  }
+
+  function readJson(res) {
+    return res.text().then(function (text) {
+      var data = null;
+      if (text) {
+        try { data = JSON.parse(text); } catch (err) { data = null; }
+      }
+      return { status: res.status, data: data };
+    });
+  }
+
+  function bootBuyer() {
+    var params = new URLSearchParams(window.location.search);
+    var flag = params.get("fixture");
+    if (flag === "refunded") {
+      page.fixture = true;
+      page.email = fixture().email;
+      renderRefunded();
+      return;
+    }
+    if (flag) {
+      useBuyerFixture(params.get("share"));
+      return;
+    }
+    fetch("/diagnosis/report", { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } })
+      .then(readJson)
+      .then(function (res) {
+        if (res.status === 401) {
+          window.location.replace("/?auth=login&next=" + encodeURIComponent("/report/"));
+          return null;
+        }
+        if (res.data && res.data.view === "refunded") {
+          return loadEmail().then(function (email) {
+            page.email = email;
+            page.fixture = false;
+            renderRefunded();
+          });
+        }
+        if (res.data && res.data.view === "buyer" && res.data.report) {
+          return loadEmail().then(function (email) {
+            page.email = email;
+            page.fixture = false;
+            page.report = res.data.report;
+            page.voucher = res.data.voucher || null;
+            page.share = res.data.share || { status: "none" };
+            page.view = "buyer";
+            renderBuyer();
+          });
+        }
+        useBuyerFixture(null);
+        return null;
+      })
+      .catch(function () { useBuyerFixture(null); });
+  }
+
+  function tokenFromPath() {
+    var path = window.location.pathname.replace(/\/+$/, "");
+    var match = path.match(/\/r\/([^/]+)$/);
+    if (!match) return "";
+    var token = decodeURIComponent(match[1]);
+    if (!token || token === "index.html") return "";
+    return token;
+  }
+
+  function bootShare() {
+    var params = new URLSearchParams(window.location.search);
+    var flag = params.get("fixture");
+    if (flag === "unavailable" || flag === "share_unavailable") {
+      page.fixture = true;
+      renderUnavailable();
+      return;
+    }
+    if (flag === "visitor") {
+      page.fixture = true;
+      page.report = readerReport(fixture().report);
+      renderReader("visitor");
+      return;
+    }
+    var token = tokenFromPath();
+    if (!token) {
+      renderUnavailable();
+      return;
+    }
+    fetch("/diagnosis/share/" + encodeURIComponent(token), {
+      credentials: "omit",
+      cache: "no-store",
+      headers: { "Accept": "application/json" }
+    }).then(readJson).then(function (res) {
+      if (res.data && res.data.view === "visitor" && res.data.report) {
+        page.fixture = false;
+        page.report = res.data.report;
+        renderReader("visitor");
+        return;
+      }
+      if (res.data && res.data.view === "share_unavailable") {
+        renderUnavailable();
+        return;
+      }
+      if (token === FIXTURE_TOKEN) {
+        page.fixture = true;
+        page.report = readerReport(fixture().report);
+        renderReader("visitor");
+        return;
+      }
+      renderUnavailable();
+    }).catch(function () {
+      if (token === FIXTURE_TOKEN) {
+        page.fixture = true;
+        page.report = readerReport(fixture().report);
+        renderReader("visitor");
+      } else renderUnavailable();
+    });
+  }
+
+  function bootSample() {
+    page.fixture = true;
+    page.report = readerReport(fixture().report);
+    page.report.isSample = true;
+    renderReader("sample");
+  }
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!(target instanceof Element)) target = target.parentElement;
+    if (!target || !target.closest) return;
+
+    var acct = document.getElementById("acct-btn");
+    var pop = document.getElementById("acct-pop");
+    if (acct && pop) {
+      if (acct.contains(target)) {
+        var open = pop.hidden;
+        pop.hidden = !open;
+        acct.setAttribute("aria-expanded", open ? "true" : "false");
+        return;
+      }
+      if (!pop.hidden && !pop.contains(target)) {
+        pop.hidden = true;
+        acct.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    var lang = target.closest("[data-lang]");
+    if (lang) {
+      var group = lang.parentElement;
+      if (group) {
+        Array.prototype.forEach.call(group.querySelectorAll("button"), function (btn) {
+          var on = btn.getAttribute("data-lang") === "en";
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      return;
+    }
+
+    var copyBtn = target.closest("[data-copy]");
+    if (copyBtn) {
+      copyText(copyBtn.getAttribute("data-copy"), copyBtn);
+      if (copyBtn.getAttribute("data-copy-kind") === "voucher") postEvent("report_voucher_copied");
+      if (copyBtn.getAttribute("data-copy-kind") === "share") postEvent("report_share_copied");
+      return;
+    }
+
+    var act = target.closest("[data-act]");
+    if (act) {
+      var name = act.getAttribute("data-act");
+      if (name === "generate") createShare();
+      if (name === "ask") { page.confirm = true; paintShare(); }
+      if (name === "cancel") { page.confirm = false; paintShare(); }
+      if (name === "revoke") revokeShare();
+      return;
+    }
+
+    var upgradeBtn = target.closest("[data-upgrade]");
+    if (upgradeBtn) {
+      startCheckout(upgradeBtn.getAttribute("data-upgrade"));
+      return;
+    }
+
+    if (target.closest("[data-open-raw]")) {
+      ev.preventDefault();
+      openRaw(true);
+      return;
+    }
+
+    if (target.closest("#play-btn")) {
+      if (page.playing) stopPlayback();
+      else startPlayback();
+      return;
+    }
+
+    if (target.closest("#speed-btn")) {
+      var speeds = [1, 1.25, 1.5, 2];
+      var ix = speeds.indexOf(page.speed);
+      page.speed = speeds[(ix + 1) % speeds.length];
+      var speedBtn = document.getElementById("speed-btn");
+      if (speedBtn) speedBtn.textContent = String(page.speed) + "\u00d7";
+      if (audio && !page.audioBroken) audio.playbackRate = page.speed;
+      return;
+    }
+
+    var track = target.closest("#voice-track");
+    if (track) {
+      var rect = track.getBoundingClientRect();
+      var ratio = rect.width ? (ev.clientX - rect.left) / rect.width : 0;
+      seekTo(ratio * durationSeconds());
+      return;
+    }
+
+    var filter = target.closest("[data-filter]");
+    if (filter) {
+      page.rawFilter = filter.getAttribute("data-filter");
+      page.rawShown = 5;
+      paintRaw();
+      return;
+    }
+
+    if (target.closest("[data-load-more]")) {
+      page.rawShown += 20;
+      paintRaw();
+      return;
+    }
+
+    var viewBtn = target.closest("[data-view-answer]");
+    if (viewBtn) {
+      var rowEl = viewBtn.closest(".logrow");
+      var key = rowEl && rowEl.getAttribute("data-key");
+      if (key) page.openAnswers[key] = true;
+      var quote = rowEl && rowEl.querySelector(".ans");
+      if (quote) quote.hidden = false;
+      viewBtn.remove();
+      return;
+    }
+
+    var cta = target.closest("[data-cta='diagnosis']");
+    if (cta) postEvent("report_cta_diagnosis_clicked");
+  });
+
+  document.addEventListener("toggle", function (ev) {
+    if (ev.target && ev.target.id === "raw-log" && ev.target.open) openRaw(false);
+  }, true);
+
+  var root = document.getElementById("report-root");
+  var which = root ? root.getAttribute("data-page") : "";
+  if (which === "sample") bootSample();
+  else if (which === "share") bootShare();
+  else bootBuyer();
+})();
