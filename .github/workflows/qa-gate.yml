@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     services:
       languagetool:
-        image: erikvl87/languagetool:6.6
+        image: erikvl87/languagetool:6.6-dockerupdate-2@sha256:ed9ea4a7e8d5fc61f88ae8bded0032871160e09d523715dd3761a87dd065f226
         ports:
           - 8010:8010
     steps:

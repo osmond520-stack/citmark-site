@@ -25,7 +25,7 @@ Against production, for the weekly sweep:
 npm run gate -- --base-url https://citmark.com
 ```
 
-Vale 3.11.2 is downloaded by CI and checked with sha256 `bd46b20b63074e82e9c7bc2ef816a80a2ef0bbcca257e2ad635e7374dbc1c39c`. Point `VALE_BIN` at the binary for a local run. LanguageTool is the `erikvl87/languagetool:6.6` service in CI (`LANGUAGETOOL_URL`, default port 8010). Without it, T-03 records a single warning and does not invent grammar errors.
+Vale 3.11.2 is downloaded by CI and checked with sha256 `bd46b20b63074e82e9c7bc2ef816a80a2ef0bbcca257e2ad635e7374dbc1c39c`. Point `VALE_BIN` at the binary for a local run. LanguageTool is the `erikvl87/languagetool:6.6-dockerupdate-2` service in CI (`LANGUAGETOOL_URL`, default port 8010). That tag is LanguageTool 6.6 rebuilt on a Java 17 JRE; the plain `6.6` tag ships Java 11 and cannot load the 6.6 classes. Without it, T-03 records a single warning and does not invent grammar errors.
 
 ## What fails the pull request
 

@@ -95,6 +95,11 @@ test("webkit overflow subset @webkit", async ({ page }) => {
   fs.writeFileSync(outFile, JSON.stringify(previous.concat(results), null, 2));
 });
 
+function contextDestroyed(error) {
+  const message = String((error && error.message) || error || "");
+  return /execution context was destroyed|frame was detached|context with specified id|navigat/i.test(message);
+}
+
 async function deadControls(page, pageUrl, width) {
   const handles = await page.locator("button, [role=button], [role=tab], summary, .chip, a[href^='#']").all();
   let checked = 0;
@@ -114,16 +119,24 @@ async function deadControls(page, pageUrl, width) {
     const selector = meta.text || meta.tag;
     if (controlAllow.some((row) => row.page === pageUrl && selector.includes(row.text || "___"))) continue;
     checked += 1;
-    await page.evaluate(() => {
-      window.__qaMut = 0;
-      if (window.__qaObs) window.__qaObs.disconnect();
-      window.__qaObs = new MutationObserver(() => { window.__qaMut += 1; });
-      window.__qaObs.observe(document.documentElement, { attributes: true, childList: true, subtree: true });
-    });
-    const before = await page.evaluate(() => ({ hash: location.hash, y: window.scrollY }));
-    await handle.click({ timeout: 1500, noWaitAfter: true }).catch(() => {});
-    await page.waitForTimeout(40);
-    const after = await page.evaluate(() => ({ hash: location.hash, y: window.scrollY, mut: window.__qaMut || 0 }));
+    let before = null;
+    let after = null;
+    try {
+      await page.evaluate(() => {
+        window.__qaMut = 0;
+        if (window.__qaObs) window.__qaObs.disconnect();
+        window.__qaObs = new MutationObserver(() => { window.__qaMut += 1; });
+        window.__qaObs.observe(document.documentElement, { attributes: true, childList: true, subtree: true });
+      });
+      before = await page.evaluate(() => ({ hash: location.hash, y: window.scrollY }));
+      await handle.click({ timeout: 1500, noWaitAfter: true }).catch(() => {});
+      await page.waitForTimeout(40);
+      after = await page.evaluate(() => ({ hash: location.hash, y: window.scrollY, mut: window.__qaMut || 0 }));
+    } catch (error) {
+      if (!contextDestroyed(error)) throw error;
+      await page.goto(pageUrl, { waitUntil: "domcontentloaded" }).catch(() => {});
+      continue;
+    }
     const changed = after.mut > 0 || after.hash !== before.hash || Math.abs(after.y - before.y) > 4;
     if (!changed) {
       results.push(hit({
