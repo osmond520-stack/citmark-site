@@ -881,6 +881,51 @@ function ordersPausedFromPage() {
 }
 if (ordersPausedFromPage()) applyPaused();
 
+function sampleToken(value) {
+  var v = String(value || "");
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(v)) return "";
+  return v;
+}
+/* Prefill only. Never starts checkout and never changes the checkout request. */
+function prefillDiagnosisFromQuery() {
+  var q = new URLSearchParams(location.search);
+  var cleaned = cleanDomain(q.get("domain") || "").replace(/[^a-z0-9.-]/g, "");
+  var prefilled = false;
+  if (cleaned && /^[a-z0-9.-]+$/.test(cleaned)) {
+    ["dom-hero", "dom-final", "tsDomain"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = cleaned;
+    });
+    prefilled = true;
+  }
+  var src = sampleToken(q.get("src"));
+  var slot = sampleToken(q.get("slot"));
+  try {
+    if (src) sessionStorage.setItem("citmark_sample_src", src);
+    if (slot) sessionStorage.setItem("citmark_sample_slot", slot);
+  } catch (e) {}
+  if (src) {
+    fetch(FUNNEL_EVENTS_URL, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({ event_type: "diag_landed", src: src, slot: slot, prefilled: prefilled })
+    }).catch(function () {});
+  }
+  if (location.hash === "#teaser") {
+    var focusBrand = function () {
+      var section = document.getElementById("teaser");
+      if (section && section.scrollIntoView) section.scrollIntoView();
+      var brand = document.getElementById("tsBrand");
+      if (brand && brand.focus) brand.focus();
+    };
+    focusBrand();
+    window.addEventListener("load", focusBrand);
+  }
+}
+prefillDiagnosisFromQuery();
+
 var buyBusy = false;
 function startDiagnosis(domain, errId, btn) {
   if (document.body.classList.contains("paused")) return;

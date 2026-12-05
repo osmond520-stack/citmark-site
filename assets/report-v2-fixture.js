@@ -182,7 +182,7 @@
       domain: "demobrewgear.example",
       category: "Pour-over kettles",
       rival: "Sample Rival",
-      deliveredOn: "2026-12-08",
+      deliveredOn: "2026-12-03",
       orderLabel: "CM-20418",
       namedCount: namedCount,
       validCount: validCount,
