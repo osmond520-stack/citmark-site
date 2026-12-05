@@ -1,6 +1,6 @@
 # CitMark
 
-> CitMark is AI visibility measurement for small, independent brands. It asks ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode the questions your buyers ask, records whether your brand is mentioned, whether your pages are cited as sources, and which competitors appear instead — then returns a plain-English report with what to fix. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. DeepSeek is a comparison view on Growth and above, not a monitored engine. CitMark is operated by Tao Yu.
+> CitMark is AI visibility measurement for small, independent brands. It asks ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek the questions your buyers ask, records whether your brand is mentioned, whether your pages are cited as sources, and which competitors appear instead — then returns a plain-English report with what to fix. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. Every plan measures those five engines; Google AIO / AI Mode is one seat. CitMark is operated by Tao Yu.
 
 ## Product
 
@@ -15,12 +15,12 @@ Source of truth: the pricing page (https://citmark.com/pricing/).
 - Two free checks, not to be confused: the free public snapshot (3 questions × 3 engines, no account) and, inside an account, the free teaser (1 question × 5 engines × 3 rounds, $0, no card to start).
 - Deep diagnosis ($29, one-off): 15 buyer questions × 5 engines × 3 rounds = 225 runs, a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Usually delivered within 3 business days. Includes a voucher equal to the $29 paid, good for 30 days toward Growth monthly or Growth · 90 days; single use, never toward Monitoring, no balance refunded.
 - Monitoring ($49/month): 3,000 runs a month, with a Top 3 source preview.
-- Growth ($99/month): 6,000 runs a month, with full source URLs, the DeepSeek comparison, monthly voice and English rewrite drafts.
+- Growth ($99/month): 6,000 runs a month, with full source URLs, monthly voice and English rewrite drafts.
 - Growth · 90 days ($249 per 90 days, $83/mo equivalent): the same benefits as Growth, for 90 days, with 6,000 runs.
 - Team ($299/month, by reservation): a shared 15,000-run pool across 3–5 brands, with read-only reporting.
 - Add-on packs, one-off, for subscribers only: 1,000 runs for $19 or 3,000 runs for $55.
 - Not charged per seat.
-- Every plan measures the same five engines: ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode.
+- Every plan measures the same five engines: ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek. Google AIO / AI Mode is one seat.
 - You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. API and MCP access are under construction and not available today.
 - Subscriptions: cancel anytime. Full refund within 48 hours of first activation if usage is below the plan's threshold (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel. Add-on packs are refundable until runs start to be deducted. The $29 deep diagnosis is refundable before delivery, and within 7 days after delivery only for an objective error such as a mis-identified brand. Full terms: https://citmark.com/terms/
 
