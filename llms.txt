@@ -5,6 +5,14 @@
 ## Product
 
 - [CitMark home](https://citmark.com/): What CitMark measures, a sample report from real brand data, and how checks work.
+- [Product](https://citmark.com/product/): Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.
+- [AI visibility monitoring](https://citmark.com/product/monitoring/): The same buyer questions put to every engine, every answer recorded.
+- [Deep diagnosis](https://citmark.com/diagnosis/): See exactly where AI sends your buyers.
+- [Win citations](https://citmark.com/product/win-citations/): Find the sources that cite your rivals, not you — and draft the outreach.
+- [Fix a bad mention](https://citmark.com/product/fix-a-bad-mention/): Classify what is wrong, out of date or mismatched, then draft the correction.
+- [AI readiness](https://citmark.com/product/ai-readiness/): Check the basics engines depend on, before the first measurement run.
+- [Free tools](https://citmark.com/tools/): Run the free AI-visibility snapshot and browse the public scan data.
+- [FAQ](https://citmark.com/faq/): Straight answers about checks, engines, the diagnosis, plans, and the free snapshot.
 - [Pricing](https://citmark.com/pricing/): Current plans and prices, with what each plan includes.
 - [Free public snapshot](https://citmark.com/free-snapshot/): A public scan — 3 buyer questions × 3 engines (ChatGPT, Perplexity, Gemini), emailed to you; no account needed.
 
