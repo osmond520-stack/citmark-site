@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://citmark.com/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">
+<!doctype html><html lang="en"><head>
+<meta property="og:description" content="Buyer questions no tracked cross-border consumer brand owns yet: 13 of 44 category questions where none of the 82 measured brands was named by ChatGPT, Perplexity or Gemini."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://citmark.com/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">
 <meta name="description" content="Buyer questions no tracked cross-border consumer brand owns yet: 13 of 44 category questions where none of the 82 measured brands was named by ChatGPT, Perplexity or Gemini.">
 <title>Questions no brand owns yet: cross-border consumer brands · CitMark</title>
 <meta property="og:title" content="Questions no brand owns yet: cross-border consumer brands · CitMark">
@@ -300,11 +301,16 @@ table.rd-t{border-collapse:collapse;width:100%;min-width:760px}
       var email = (input.value || "").trim();
       msg.className = "form-msg"; msg.textContent = "";
       if (!EMAIL_RE.test(email)) {
+        if (!msg.id) msg.id = (form.id || input.id || "email") + "-err";
+        msg.setAttribute("role", "alert");
         input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", msg.id);
         msg.textContent = "That email doesn't look complete — check it and try again.";
         msg.classList.add("show", "err"); input.focus(); return;
       }
       input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      if (msg.getAttribute("role") === "alert") msg.setAttribute("role", "status");
       window.location.href = "/signup/";
     });
   });

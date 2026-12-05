@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
   <head>
+<meta property="og:url" content="https://citmark.com/ai-visibility-leaderboard/cross-border-consumer-brands/bluetti/">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light">
     <meta name="description" content="Bluetti (bluetti.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Bluetti — AI visibility | CitMark" />
@@ -1309,6 +1310,73 @@ body{background:var(--bg);color:var(--ink)}
 </style>
 <link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
 <link rel="stylesheet" href="/assets/motion.css">
+
+<style id="token-lock">
+/* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
+:root{
+  color-scheme:light;
+  --bg:#F4F4F1;
+  --paper:#FFFFFF;
+  --bg-raise:#FFFFFF;
+  --bg-sink:#EDE8DC;
+  --card:#FFFFFF;
+  --raise:#FFFFFF;
+  --sink:#EDE8DC;
+  --skin:#fff4ec;
+  --ink:#141311;
+  --ink-2:#4B463C;
+  --ink-3:#6F685C;
+  --muted:#6F685C;
+  --mute:#9A9385;
+  --line:#DCDAD2;
+  --line-strong:#DCDAD2;
+  --line-soft:#EDE8DC;
+  --accent:#E8541E;
+  --accent-deep:#C2410C;
+  --or:#E8541E;
+  --or-ink:#C2410C;
+  --or-2:#FF7A45;
+  --accent-soft:rgba(232,84,30,.10);
+  --dark:#12110F;
+  --dark-2:#1C1A17;
+  --on-dark:#F4F4F1;
+  --on-dark-2:#B8B3A7;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:light;
+    --bg:#F4F4F1;
+    --paper:#FFFFFF;
+    --bg-raise:#FFFFFF;
+    --bg-sink:#EDE8DC;
+    --card:#FFFFFF;
+    --raise:#FFFFFF;
+    --ink:#141311;
+    --ink-2:#4B463C;
+    --ink-3:#6F685C;
+    --muted:#6F685C;
+    --mute:#9A9385;
+    --line:#DCDAD2;
+    --line-strong:#DCDAD2;
+    --accent:#E8541E;
+    --accent-deep:#C2410C;
+    --or:#E8541E;
+    --or-ink:#C2410C;
+    --or-2:#FF7A45;
+    --accent-soft:rgba(232,84,30,.10);
+    --dark:#12110F;
+    --dark-2:#1C1A17;
+    --good:#177245;
+    --good-soft:#e4f2e9;
+    --warn:#9a6a00;
+    --warn-soft:#faf0d7;
+    --bad:#b3261e;
+    --bad-soft:#fbe9e7;
+  }
+}
+html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
+</style>
+
 </head>
 <body class="session-ready">
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -1409,11 +1477,16 @@ body{background:var(--bg);color:var(--ink)}
       var email = (input.value || "").trim();
       msg.className = "form-msg"; msg.textContent = "";
       if (!EMAIL_RE.test(email)) {
+        if (!msg.id) msg.id = (form.id || input.id || "email") + "-err";
+        msg.setAttribute("role", "alert");
         input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", msg.id);
         msg.textContent = "That email doesn't look complete — check it and try again.";
         msg.classList.add("show", "err"); input.focus(); return;
       }
       input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      if (msg.getAttribute("role") === "alert") msg.setAttribute("role", "status");
       window.location.href = "/signup/";
     });
   });

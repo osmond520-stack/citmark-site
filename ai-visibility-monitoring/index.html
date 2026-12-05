@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8" />
+<head>
+<meta property="og:description" content="AI visibility monitoring checks whether AI answer engines name, describe, and cite your brand when people ask category questions. How to compare tools on measured answers, traceable evidence, and transparent pricing."><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI Visibility Monitoring: How to Choose a Tool That Measures Real AI Answers — CitMark</title>
 <meta property="og:title" content="AI Visibility Monitoring: How to Choose a Tool That Measures Real AI Answers — CitMark">
@@ -91,6 +92,73 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </style>
 <link rel="stylesheet" href="/assets/motion.css">
 
+
+<style id="token-lock">
+/* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
+:root{
+  color-scheme:light;
+  --bg:#F4F4F1;
+  --paper:#FFFFFF;
+  --bg-raise:#FFFFFF;
+  --bg-sink:#EDE8DC;
+  --card:#FFFFFF;
+  --raise:#FFFFFF;
+  --sink:#EDE8DC;
+  --skin:#fff4ec;
+  --ink:#141311;
+  --ink-2:#4B463C;
+  --ink-3:#6F685C;
+  --muted:#6F685C;
+  --mute:#9A9385;
+  --line:#DCDAD2;
+  --line-strong:#DCDAD2;
+  --line-soft:#EDE8DC;
+  --accent:#E8541E;
+  --accent-deep:#C2410C;
+  --or:#E8541E;
+  --or-ink:#C2410C;
+  --or-2:#FF7A45;
+  --accent-soft:rgba(232,84,30,.10);
+  --dark:#12110F;
+  --dark-2:#1C1A17;
+  --on-dark:#F4F4F1;
+  --on-dark-2:#B8B3A7;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:light;
+    --bg:#F4F4F1;
+    --paper:#FFFFFF;
+    --bg-raise:#FFFFFF;
+    --bg-sink:#EDE8DC;
+    --card:#FFFFFF;
+    --raise:#FFFFFF;
+    --ink:#141311;
+    --ink-2:#4B463C;
+    --ink-3:#6F685C;
+    --muted:#6F685C;
+    --mute:#9A9385;
+    --line:#DCDAD2;
+    --line-strong:#DCDAD2;
+    --accent:#E8541E;
+    --accent-deep:#C2410C;
+    --or:#E8541E;
+    --or-ink:#C2410C;
+    --or-2:#FF7A45;
+    --accent-soft:rgba(232,84,30,.10);
+    --dark:#12110F;
+    --dark-2:#1C1A17;
+    --good:#177245;
+    --good-soft:#e4f2e9;
+    --warn:#9a6a00;
+    --warn-soft:#faf0d7;
+    --bad:#b3261e;
+    --bad-soft:#fbe9e7;
+  }
+}
+html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
+</style>
+
 </head>
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -102,7 +170,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <a class="btn" href="/free-snapshot/">Run a free snapshot</a></section>
 <section><h2>What AI visibility monitoring should measure</h2>
 <p>A useful monitoring setup starts with a defined set of questions, or prompts, that reflect how buyers describe the problem and the category. It runs those questions in AI answer engines, records the responses, and extracts which brands are mentioned. Over time, the team can see whether its brand appears more or less often, which competitors appear beside it, and which questions remain blind spots.</p>
-<p>For CitMark, every plan measures five engines: ChatGPT, Perplexity, Gemini, Google AI Overviews and Google AI Mode. Growth and above add a DeepSeek comparison view, which is a comparison view rather than a monitored engine. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</p>
+<p>For CitMark, every plan measures five engines: ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</p>
 <p class="principle">The product principle is <strong>measured not modeled</strong>: CitMark checks real answers from real engines rather than estimating visibility from a proxy model. That distinction is the first filter to apply to any tool in this category.</p></section>
 <section data-rv><h2>Selection criteria that actually separate tools</h2>
 <div class="crit"><div class="num">01</div><div><h3>Measured answers, not modeled estimates</h3><p>Ask how the data is produced. A measured approach runs the prompt and inspects the answer the engine returned. A modeled approach predicts likely visibility from other signals. Modeling can be useful for forecasting, but it should not be presented as observation. If your goal is to know whether ChatGPT, Perplexity, or Gemini named your brand in a specific answer, prefer a tool that can show the answer-level result behind the score.</p></div></div>
@@ -120,7 +188,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <p class="small">Prices are public readings as of Nov 2026 and may change; check the vendor's current pricing page before purchasing.</p>
 <p>CitMark's current prices are: Monitoring $49/mo (3,000 runs a month), Growth $99/mo (6,000 runs a month), Growth · 90 days $249 per 90-day term (6,000 runs a month), and Team $299/mo (15,000 runs a month across 3–5 brands, by reservation). A one-off Deep diagnosis costs $29: 15 questions × 5 engines × 3 rounds is 225 runs, usually delivered within 3 business days, and it includes a 30-day voucher toward Growth or Growth · 90 days (not Monitoring). Every plan price includes all five engines and a monthly runs balance; every check draws from that balance, and usage is never billed by credits. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</p></section>
 <section data-rv><h2>Who CitMark is for — and who it is not for</h2>
-<div class="fit"><div><h3>FIT</h3><p>CitMark is a fit for a team that wants to observe real answers from ChatGPT, Perplexity, Gemini, Google AI Overviews and Google AI Mode (with a DeepSeek comparison view on Growth and above); compare its brand against competitors prompt by prompt; and buy on a single runs balance instead of per-check credit metering. It is also a fit for a SaaS team that wants to test the category first with a single free snapshot before committing to a monthly plan.</p></div>
+<div class="fit"><div><h3>FIT</h3><p>CitMark is a fit for a team that wants to observe real answers from ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek; compare its brand against competitors prompt by prompt; and buy on a single runs balance instead of per-check credit metering. It is also a fit for a SaaS team that wants to test the category first with a single free snapshot before committing to a monthly plan.</p></div>
 <div><h3>NOT A FIT</h3><p>CitMark is not a fit for everyone. It does not promise that AI engines will recommend your brand, and no honest visibility tool can guarantee that outcome. It is not the right choice if you need coverage beyond the five engines its plans measure, if you prefer modeled estimates over observed answers, or if you need a self-serve multi-brand plan today — the Team plan ($299/mo, 3–5 brands) is available by reservation only. If your main need is a credit-based tool with a lower entry sticker price, Otterly's public starting price is lower than CitMark's lowest monthly plan ($49/mo), although the metering models are different and should be compared on the volume you actually intend to run.</p></div></div></section>
 <section data-rv><h2>Start with a free snapshot</h2>
 <p>The lowest-risk way to evaluate AI visibility monitoring is to run one real check before debating dashboards. CitMark offers a free public snapshot at citmark.com/free-snapshot: 3 questions across ChatGPT, Perplexity and Gemini, showing how your brand appears in AI answers. A free CitMark account also includes a teaser of 1 question × 5 engines × 3 rounds. Run one, inspect the prompt-level results, and then decide whether ongoing monitoring is worth a paid plan for your team.</p>

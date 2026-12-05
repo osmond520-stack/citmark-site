@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8" />
+<head>
+<meta property="og:description" content="An AI content gap is a buying question where an AI answer mentions competitors but not your brand. How to find those questions prompt by prompt, and what to do with the list."><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI Content Gaps: Find the Questions Where AI Names Competitors but Not You — CitMark</title>
 <meta property="og:title" content="AI Content Gaps: Find the Questions Where AI Names Competitors but Not You — CitMark">
@@ -84,6 +85,73 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </style>
 <link rel="stylesheet" href="/assets/motion.css">
 
+
+<style id="token-lock">
+/* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
+:root{
+  color-scheme:light;
+  --bg:#F4F4F1;
+  --paper:#FFFFFF;
+  --bg-raise:#FFFFFF;
+  --bg-sink:#EDE8DC;
+  --card:#FFFFFF;
+  --raise:#FFFFFF;
+  --sink:#EDE8DC;
+  --skin:#fff4ec;
+  --ink:#141311;
+  --ink-2:#4B463C;
+  --ink-3:#6F685C;
+  --muted:#6F685C;
+  --mute:#9A9385;
+  --line:#DCDAD2;
+  --line-strong:#DCDAD2;
+  --line-soft:#EDE8DC;
+  --accent:#E8541E;
+  --accent-deep:#C2410C;
+  --or:#E8541E;
+  --or-ink:#C2410C;
+  --or-2:#FF7A45;
+  --accent-soft:rgba(232,84,30,.10);
+  --dark:#12110F;
+  --dark-2:#1C1A17;
+  --on-dark:#F4F4F1;
+  --on-dark-2:#B8B3A7;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:light;
+    --bg:#F4F4F1;
+    --paper:#FFFFFF;
+    --bg-raise:#FFFFFF;
+    --bg-sink:#EDE8DC;
+    --card:#FFFFFF;
+    --raise:#FFFFFF;
+    --ink:#141311;
+    --ink-2:#4B463C;
+    --ink-3:#6F685C;
+    --muted:#6F685C;
+    --mute:#9A9385;
+    --line:#DCDAD2;
+    --line-strong:#DCDAD2;
+    --accent:#E8541E;
+    --accent-deep:#C2410C;
+    --or:#E8541E;
+    --or-ink:#C2410C;
+    --or-2:#FF7A45;
+    --accent-soft:rgba(232,84,30,.10);
+    --dark:#12110F;
+    --dark-2:#1C1A17;
+    --good:#177245;
+    --good-soft:#e4f2e9;
+    --warn:#9a6a00;
+    --warn-soft:#faf0d7;
+    --bad:#b3261e;
+    --bad-soft:#fbe9e7;
+  }
+}
+html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
+</style>
+
 </head>
 <body>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
@@ -96,7 +164,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <p style="margin-top:22px">That pattern is valuable because it tells a content or marketing team exactly where to look next. A single aggregate number can say that visibility is weak. A gap list says which category questions, use-case questions, and comparison questions are leaving you out of the answer a buyer reads.</p></section>
 <section><h2>How to find AI content gaps</h2>
 <div class="crit"><div class="num">01</div><div><h3>Build a prompt set around real buying questions</h3><p>Start with the questions a buyer would ask before choosing a product in your category: best-tool questions, alternatives questions, use-case questions, and questions that name the job the buyer is trying to get done. Keep the set focused. A gap is only useful if the question represents demand you actually want to win.</p></div></div>
-<div class="crit"><div class="num">02</div><div><h3>Run the same questions in real AI answers</h3><p>Check the questions in the engines your buyers use. Every CitMark plan checks ChatGPT, Gemini, Perplexity, Google AI Overviews and Google AI Mode (Growth and above add a DeepSeek comparison view), and its working principle is <strong>measured not modeled</strong>: it inspects real answers rather than estimating what an answer probably says. Manual spot checks can reveal an individual gap, but they are hard to repeat consistently across a full prompt set.</p></div></div>
+<div class="crit"><div class="num">02</div><div><h3>Run the same questions in real AI answers</h3><p>Check the questions in the engines your buyers use. Every CitMark plan checks ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek, and its working principle is <strong>measured not modeled</strong>: it inspects real answers rather than estimating what an answer probably says. Manual spot checks can reveal an individual gap, but they are hard to repeat consistently across a full prompt set.</p></div></div>
 <div class="crit"><div class="num">03</div><div><h3>Compare mentions prompt by prompt</h3><p>For each question, list the brands the answer mentioned and mark whether your brand was included. Four patterns appear:</p></div></div>
 <div class="grid">
 <div class="gcard pri"><h3>Competitor-only</h3><p>Competitors are mentioned and you are not. This is the content gap.</p></div>
