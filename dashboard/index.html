@@ -2853,7 +2853,7 @@ const __CFG_GENERIC_QS = [
   "Is {brand} good for daily use?",
   "Which {category} brand is the most trusted?"
 ];
-/* Batch 1f (#178 D, TD 22:08 乙): fill pool for skipped {c1} generics.
+/* Batch 1f (#178 D, TD 22:08 B): fill pool for skipped {c1} generics.
    When no competitor exists, __cfgFillTpl drops the {c1} generic and the
    generic section would render 9, below the D 10-floor. Fill the gap from
    the generics 1e dropped, in their original order, with their original
@@ -2895,7 +2895,7 @@ function __cfgTemplateQuestions(cat, brand) {
     var s = __cfgFillTpl(t, brand, cat.noun, c1);
     if (s) out.push({ id: "tpl-g" + (i + 1), slot: "", text: s, kind: "tpl", checked: true, edited: false });
   });
-  /* Batch 1f (#178 D, TD 22:08 乙): a {c1} generic is skipped when no
+  /* Batch 1f (#178 D, TD 22:08 B): a {c1} generic is skipped when no
      competitor exists — fill the skipped slots from the dropped generics
      (original order, original ids) so the generic section is always 10.
      The {c1} template itself stays skipped; the filler replaces it. */
@@ -4311,7 +4311,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
 
 
 <script>
-/* Trial account menu 20261025: §十五 defaults (dropdown, 48px rows, direct logout demo) */
+/* Trial account menu 20261025: §15 defaults (dropdown, 48px rows, direct logout demo) */
 (function () {
   var btn = document.getElementById('idAvatarBtn');
   var menu = document.getElementById('acctMenu');
@@ -6803,7 +6803,7 @@ TOOL_INFO.s_team = { name: "Team", q: "",
     if (b.grade) row.appendChild(el("span", "bp-src", "Source \u00B7 " + b.grade));
     return row;
   }
-  /* Breakpoint note rows (design §七 list-host variant): calendared measurement
+  /* Breakpoint note rows (design §7 list-host variant): calendared measurement
      breaks interleaved into the score-series list by date. Fail-soft: any read
      failure or partial shape renders nothing; the plain list stands. */
   function paintBreaks(sb, points) {
@@ -7716,7 +7716,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 .inbox-row{cursor:pointer}
 </style>
 <script>
-/* Approval inbox (lane-1, 2026-11-19, 定格 4b635238): drafts generated from bad-mention
+/* Approval inbox (lane-1, 2026-11-19, lock 4b635238): drafts generated from bad-mention
    cases land here read-only. Nothing is ever sent from this face. Data routes are the
    backend's new draft reads/writes; this layer consumes {drafts:[...]} + per-draft body. */
 (function () {
@@ -7880,7 +7880,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
 
 
 <script>
-/* Your facts (lane-1, 2026-11-19, 定格 9fd672f7): the confirmed fact set cases are
+/* Your facts (lane-1, 2026-11-19, lock 9fd672f7): the confirmed fact set cases are
    checked against. Per current brand. Confirming freezes a new baseline version. */
 (function () {
   if (window.__factsWire) return; window.__factsWire = true;
