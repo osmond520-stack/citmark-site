@@ -221,6 +221,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
 .f-fine,.auth-card-consent{font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.55}
 .f-fine a,.auth-card-consent a{color:var(--or-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .auth-card-consent{display:none}
+.auth-card-consent .keep-together{white-space:nowrap}
 .email-intro{display:none;font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:10px 0 2px}
 .auth-card-forgot-row{text-align:right;margin-top:10px;font-size:14px}
 .auth-card-forgot-link{background:none;border:0;padding:0;font:inherit;color:var(--or-ink);font-weight:700;cursor:pointer}
@@ -352,7 +353,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
           </div>
           <p class="field-err" id="authCardConfirmErr">Passwords don&rsquo;t match.</p>
           <div class="auth-card-forgot-row"><button type="button" id="authCardForgotBtn" class="auth-card-forgot-link">Forgot password?</button></div>
-          <p class="auth-card-consent">By creating an account, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
+          <p class="auth-card-consent">By creating an account, you agree to our <a href="/terms">Terms of Service</a> and acknowledge our <span class="keep-together"><a href="/privacy">Privacy Policy</a>.</span></p>
           <button class="btn capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
           <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
         </form>
