@@ -16,14 +16,24 @@ import path from "node:path";
 const BANNED = [
   { name: "coming soon", re: /coming soon/i },
   { name: "$799", re: /\$799/ },
-  { name: "Otterly", re: /\bOtterly\b/i },
-  { name: "Peec", re: /\bPeec\b/i },
-  { name: "Scrunch", re: /\bScrunch\b/i },
-  { name: "Profound", re: /\bProfound\b/i },
-  { name: "Relixir", re: /\bRelixir\b/i },
-  { name: "Evertune", re: /\bEvertune\b/i },
-  { name: "Bluefish", re: /\bBluefish\b/i }
+  { name: "Otterly", re: /\bOtterly\b/i, competitor: true },
+  { name: "Peec", re: /\bPeec\b/i, competitor: true },
+  { name: "Scrunch", re: /\bScrunch\b/i, competitor: true },
+  { name: "Profound", re: /\bProfound\b/i, competitor: true },
+  { name: "AthenaHQ", re: /\bAthenaHQ\b/i, competitor: true },
+  { name: "Relixir", re: /\bRelixir\b/i, competitor: true },
+  { name: "Evertune", re: /\bEvertune\b/i, competitor: true },
+  { name: "Bluefish", re: /\bBluefish\b/i, competitor: true }
 ];
+
+/* Dated competitor comparisons may name vendors. Every other page must not. */
+function competitorAllowed(rel) {
+  const norm = String(rel || "").split(path.sep).join("/");
+  if (norm === "llms.txt") return true;
+  if (norm.startsWith("compare/")) return true;
+  if (norm.startsWith("guides/best-ai-visibility-tools/")) return true;
+  return false;
+}
 const CJK = /[\u3400-\u9fff]/;
 const SKIP_DIR = new Set([".git", "node_modules", ".work"]);
 
@@ -178,6 +188,7 @@ function audit(root) {
       if (hit) report.chinese.push({ file: rel, sample: hit[0] });
     }
     for (const rule of BANNED) {
+      if (rule.competitor && competitorAllowed(rel)) continue;
       if (rule.re.test(html)) report.banned.push({ file: rel, rule: rule.name });
     }
     const seen = new Set();
@@ -248,12 +259,35 @@ function selfTest() {
     path.join(dirtyDir, "index.html"),
     `<!doctype html><html lang="en"><head></head><body><a href="/missing/">x</a><p>coming soon ${mark} Peec $799</p></body></html>`
   );
+  fs.mkdirSync(path.join(dirtyDir, "compare"), { recursive: true });
+  fs.mkdirSync(path.join(dirtyDir, "guides", "best-ai-visibility-tools"), { recursive: true });
+  fs.mkdirSync(path.join(dirtyDir, "about"), { recursive: true });
+  const allowedHead = `<!doctype html><html lang="en"><head>${head}</head><body><p>Otterly Peec Scrunch Profound AthenaHQ</p></body></html>`;
+  fs.writeFileSync(path.join(dirtyDir, "compare", "index.html"), allowedHead);
+  fs.writeFileSync(path.join(dirtyDir, "guides", "best-ai-visibility-tools", "index.html"), allowedHead);
+  fs.writeFileSync(
+    path.join(dirtyDir, "about", "index.html"),
+    `<!doctype html><html lang="en"><head>${head}</head><body><p>Otterly</p></body></html>`
+  );
+  fs.writeFileSync(path.join(dirtyDir, "llms.txt"), "Otterly Profound");
+  fs.writeFileSync(path.join(dirtyDir, "compare", "otterly.md"), "Otterly");
   const dirty = audit(dirtyDir);
+  const allowedFiles = new Set([
+    "compare/index.html",
+    "guides/best-ai-visibility-tools/index.html"
+  ]);
   const ok = clean.hard === 0
     && dirty.deadLinks.length === 1
     && dirty.missingMeta.length === 1
     && dirty.chinese.length === 1
-    && dirty.banned.length === 3;
+    && dirty.banned.length === 4
+    && dirty.banned.some((item) => item.file === "about/index.html" && item.rule === "Otterly")
+    && dirty.banned.some((item) => item.file === "index.html" && item.rule === "Peec")
+    && dirty.banned.every((item) => !allowedFiles.has(item.file))
+    && competitorAllowed("llms.txt")
+    && competitorAllowed("compare/otterly.md")
+    && competitorAllowed("compare/profound/index.html")
+    && !competitorAllowed("about/index.html");
   fs.rmSync(root, { recursive: true, force: true });
   if (!ok) {
     console.error("self-test failed");
