@@ -22,6 +22,8 @@ const EXTRA_BANNED = [
   { name: "Smartwool", re: /\bSmartwool\b/i },
   { name: "Fox River", re: /\bFox River\b/i },
   { name: "Acme", re: /\bAcme\b/ },
+  { name: "Demo", re: /\bDemo\b/, sampleBrandExempt: true },
+  { name: "Placeholder", re: /\bPlaceholder\b/, sampleBrandExempt: true },
   { name: "lorem", re: /\blorem\b/i },
   { name: "ipsum", re: /\bipsum\b/i },
   { name: "TODO", re: /\bTODO\b/ },
@@ -40,6 +42,28 @@ const EXTRA_BANNED = [
   { name: "{category}", re: /\{category\}/i },
   { name: "[category]", re: /\[category\]/i }
 ];
+
+/** Exact, case-sensitive fictional sample brand names T-06 must not flag. See qa/allowlist/sample-brands.json. */
+export const SAMPLE_BRAND_NAMES = (JSON.parse(fs.readFileSync(new URL("../../allowlist/sample-brands.json", import.meta.url), "utf8")).entries || [])
+  .map((row) => row.name)
+  .filter(Boolean);
+
+export function maskSampleBrands(text) {
+  let masked = String(text ?? "");
+  for (const name of SAMPLE_BRAND_NAMES) masked = masked.split(name).join(" ");
+  return masked;
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Only the exact allowlisted spelling is exempt, so every other casing of a sample brand still fails T-06. */
+export const SAMPLE_BRAND_CASING_RULES = SAMPLE_BRAND_NAMES.map((name) => ({
+  name: `${name} (wrong case)`,
+  re: new RegExp(`\\b${escapeRegExp(name).replace(/ /g, "\\s+")}\\b`, "i"),
+  sampleBrandExempt: true
+}));
 
 export function expandChip(template) {
   return String(template || "")
@@ -401,14 +425,15 @@ export async function runT05(ctx) {
 }
 
 function scanBanned(text, rel, ctx, page, selector, results, { htmlMode }) {
-  const rules = [...BANNED, ...EXTRA_BANNED];
+  const rules = [...BANNED, ...EXTRA_BANNED, ...SAMPLE_BRAND_CASING_RULES];
+  const withoutSampleBrands = maskSampleBrands(text);
   for (const rule of rules) {
     if (rule.competitor && competitorAllowed(rel)) continue;
     if (!htmlMode && (rule.name === "${" || rule.name === "{{" || rule.name === "undefined" || rule.name === "NaN")) {
       if (rel.endsWith(".js") || rel.endsWith(".mjs") || rel.endsWith(".html")) continue;
     }
     if (rule.name === "socks" && competitorAllowed(rel)) continue;
-    if (!rule.re.test(text)) continue;
+    if (!rule.re.test(rule.sampleBrandExempt ? withoutSampleBrands : text)) continue;
     if (allowHit(ctx.allow?.bannedWords, rule.name, rel)) continue;
     results.push(hit({
       id: "T-06",
@@ -626,6 +651,12 @@ export async function runT09(ctx) {
   return results;
 }
 
+function bannedFindings(text) {
+  const results = [];
+  scanBanned(text, "self-test/index.html", { allow: {} }, "/self-test/", "text", results, { htmlMode: true });
+  return results;
+}
+
 export function selfTestT() {
   const glossary = {
     status: "confirmed",
@@ -644,5 +675,38 @@ export function selfTestT() {
   if (!chips.includes("Best your")) throw new Error("chip fixture did not catch Best your");
   if (!future.length) throw new Error("T-08 missed a future date");
   if (past.some((item) => item.status !== "warn")) throw new Error("recent past date should not fail");
+  const sampleBrandCases = [
+    { text: "Demo Brewgear", rule: "" },
+    { text: "Sample data: how AI answers see Demo Brewgear.", rule: "" },
+    { text: "Demo", rule: "Demo" },
+    { text: "Demo Co", rule: "Demo" },
+    { text: "Acme", rule: "Acme" },
+    { text: "Placeholder Inc", rule: "Placeholder" },
+    { text: "demo brewgear", rule: "Demo Brewgear (wrong case)" },
+    { text: "DEMO BREWGEAR", rule: "Demo Brewgear (wrong case)" },
+    { text: "demo Brewgear", rule: "Demo Brewgear (wrong case)" },
+    { text: "Demo Brewgear and Demo Co", rule: "Demo" }
+  ];
+  for (const item of sampleBrandCases) {
+    const found = bannedFindings(item.text);
+    if (!item.rule) {
+      if (found.length) throw new Error(`T-06 flagged the approved sample brand “${item.text}”: ${found.map((row) => row.detail).join(", ")}`);
+      continue;
+    }
+    if (!found.some((row) => row.detail.includes(`“${item.rule}”`))) {
+      throw new Error(`T-06 missed banned pattern “${item.rule}” in “${item.text}”`);
+    }
+  }
+  const ordinaryDemoCopy = [
+    "book a demo",
+    "No demo call",
+    "A demo form is not one of those pages.",
+    "demo-user",
+    "demo@citmark.com"
+  ];
+  for (const text of ordinaryDemoCopy) {
+    const found = bannedFindings(text);
+    if (found.length) throw new Error(`T-06 flagged ordinary “demo” copy “${text}”: ${found.map((row) => row.detail).join(", ")}`);
+  }
   return true;
 }
