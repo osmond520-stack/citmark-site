@@ -1012,13 +1012,17 @@ function validEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
 }
 function questionNeedsEdit(q) {
-  return /[\[\]]/.test(q) || /your category|your main competitor|your brand/i.test(q);
+  return /\[[^\]]*\]/.test(q);
 }
+var QUESTION_LENGTH_MSG = "Keep your question under 200 characters.";
+var skipLengthClear = false;
 function updateQuestionCount() {
   var el = document.getElementById("tsQuestion");
   var n = el.value.length;
   var count = document.getElementById("qCount");
   if (count) count.textContent = n + " / 200";
+  if (skipLengthClear) { skipLengthClear = false; return; }
+  if (n <= 200 && teaserErr.textContent === QUESTION_LENGTH_MSG) showFormErr("");
 }
 document.getElementById("tsQuestion").addEventListener("input", updateQuestionCount);
 document.getElementById("tsQuestion").addEventListener("paste", function (e) {
@@ -1028,7 +1032,11 @@ document.getElementById("tsQuestion").addEventListener("paste", function (e) {
   var end = el.selectionEnd || 0;
   var nextLen = el.value.length - (end - start) + text.length;
   if (nextLen > 200) {
-    showFormErr("Keep your question under 200 characters.", "tsQuestion");
+    skipLengthClear = true;
+    teaserErr.textContent = QUESTION_LENGTH_MSG;
+    teaserErr.style.display = "block";
+    el.setAttribute("aria-invalid", "true");
+    el.setAttribute("aria-describedby", "teaserErr");
   }
 });
 document.getElementById("qChips").addEventListener("click", function (e) {
