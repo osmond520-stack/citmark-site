@@ -650,6 +650,9 @@ body.product-page .foot .fineprint {
     align-items: stretch;
   }
   main.prod .final .field-cta input.ph {
+    flex: none;
+    width: 100%;
+    min-height: 50px;
     padding: 12px 18px;
     border-radius: 10px;
     background: rgba(244, 244, 241, .08);
