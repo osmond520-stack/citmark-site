@@ -24,8 +24,6 @@ section[id],
   line-height: 1.6;
 }
 .hdr, #pdPanel, #mobileMenu {
-  --bg: #F4F4F1;
-  --paper: #FFFFFF;
   --ink: #141311;
   --ink-2: #4B463C;
   --ink-3: #6F685C;
@@ -34,9 +32,7 @@ section[id],
   --or-2: #FF7A45;
   --or-ink: #C2410C;
   --dark: #12110F;
-  --on-dark: #F4F4F1;
   --on-dark-2: #B8B3A7;
-  --line: #DCDAD2;
   --line-strong: #c6c3b8;
   --f-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --f-num: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
@@ -47,7 +43,7 @@ section[id],
   position: sticky;
   top: 0;
   z-index: 80;
-  background: var(--bg, #F4F4F1);
+  background: var(--bg);
 }
 /* Skip links sit before the bar in the document and share its z-index, so a
    focused one would paint underneath. Lift it above the bar. */
