@@ -1472,10 +1472,8 @@
     var cleaned = cleanDomain(input ? input.value : "");
     var valid = !!(cleaned && validDomain(cleaned));
     postEvent("sample_domain_submit", { slot: slot, valid: valid, omitDomain: true, lang: pageLang() });
-    postEvent("sample_cta_click", { slot: slot, target: "diagnosis", lang: pageLang() });
-    postEvent("report_cta_diagnosis_clicked");
     var err = form.parentElement ? form.parentElement.querySelector("[data-domain-err]") : null;
-    if (cleaned && !validDomain(cleaned)) {
+    if (cleaned && !valid) {
       if (err) err.textContent = tr("Enter a domain like yourbrand.com.");
       if (input) {
         input.setAttribute("aria-invalid", "true");
@@ -1483,6 +1481,8 @@
       }
       return;
     }
+    postEvent("sample_cta_click", { slot: slot, target: "diagnosis", lang: pageLang() });
+    postEvent("report_cta_diagnosis_clicked");
     if (err) err.textContent = "";
     if (input) {
       input.value = cleaned;
