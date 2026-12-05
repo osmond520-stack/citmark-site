@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claim this page — CitMark</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://citmark.com/claim-brand/">
 <meta name="description" content="Claim a CitMark brand page: verify you act for the brand, then tell us which facts to correct.">
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <link rel="stylesheet" href="/assets/citmark.css">
@@ -177,6 +179,13 @@ body{background:var(--bg);color:var(--ink)}
 .fl:first-child{margin-top:0}
 .claim-c input[type=text],.claim-c input[type=email],.claim-c input[type=url],.claim-c textarea{width:100%;border:1.5px solid var(--ink);border-radius:4px;background:#fff;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink)}
 .claim-c textarea{min-height:110px;resize:vertical}
+.claim-c [aria-invalid="true"]{border-color:#B3261E}
+.claim-c .err{color:#B3261E;font-size:13px;line-height:1.5;margin-top:6px}
+.claim-c .btn{font-size:15px;max-width:100%;white-space:normal;text-align:center}
+.claim-c .btn:disabled{opacity:.65;cursor:wait}
+.claim-c>*{min-width:0}
+.claiming,.cbstep p,.scard .js-email,.scard .js-domain{overflow-wrap:break-word}
+.claim-role{border:0;padding:0;margin:0;min-width:0}
 .fnote{margin-top:8px;font-size:14px;line-height:1.6;color:var(--ink-3)}
 .btnrow{margin-top:28px}
 .vstrip{display:flex;gap:10px;align-items:center;background:var(--or-wash);border:1.5px solid var(--or);padding:12px 16px;font-weight:700;font-size:15px;margin-bottom:22px}
@@ -224,31 +233,41 @@ body{background:var(--bg);color:var(--ink)}
 <p class="claiming" id="claimingLine" hidden>Claiming: <b><span id="clBrand"></span></b></p>
 </div></section>
 <div class="cband"><div class="wrap"><div class="in"><div class="cbstep on" id="cbStep1"><span class="no">1</span><div><h3>Verify identity</h3><p id="cbStep1Sub">Verification email to the brand&rsquo;s domain</p></div></div><span class="cbarr">→</span><div class="cbstep off" id="cbStep2"><span class="no">2</span><div><h3>Correct the facts</h3><p id="cbStep2Sub">Opens after verification</p></div></div></div></div></div>
-<section class="wrap" id="vStep1"><div class="claim-c"><div class="ccard"><div class="errstrip" id="errStrip1" hidden>Couldn&rsquo;t send the verification email. Please try again.</div><form id="claimForm1" novalidate>
+<section class="wrap" id="vChecking" hidden><div class="claim-s"><div class="scard"><p class="big" role="status">Checking your verification link…</p></div></div></section>
+<section class="wrap" id="vStep1" hidden><div class="claim-c"><div class="ccard"><div class="errstrip" id="errStrip1" role="alert" hidden>Couldn&rsquo;t send the verification email. Please try again.</div><form id="claimForm1" novalidate>
 <label class="fl" for="bn">Brand name</label>
-<input id="bn" type="text" autocomplete="organization">
+<input id="bn" type="text" autocomplete="organization" aria-describedby="bnErr">
+<p class="err" id="bnErr" hidden>Enter the brand name.</p>
 <label class="fl" for="bd">Brand domain</label>
-<input id="bd" type="text" autocomplete="url">
+<input id="bd" type="text" autocomplete="url" aria-describedby="bdErr">
+<p class="err" id="bdErr" hidden>Enter a valid brand domain, such as example.com.</p>
 <label class="fl" for="we">Work email</label>
-<input id="we" type="email" placeholder="you@anker.com" autocomplete="email">
+<input id="we" type="email" placeholder="you@yoursite.com" autocomplete="email" aria-describedby="weErr">
+<p class="err" id="weErr" hidden>Enter a valid work email address.</p>
 <p class="fnote">Use an email at the brand's domain — it verifies in one step. Other addresses go through a manual check.</p>
 <label class="fl" for="yn">Your name</label>
-<input id="yn" type="text" autocomplete="name">
+<input id="yn" type="text" autocomplete="name" aria-describedby="ynErr">
+<p class="err" id="ynErr" hidden>Enter your name.</p>
 <div class="btnrow"><button class="btn lg" type="submit">Send verification email</button></div>
 </form></div><aside class="xcard"><h4>What you&rsquo;ll need</h4><ul><li>The fact that&rsquo;s wrong, ready for step 2.</li><li>A link that shows the correct fact, if you have one.</li></ul></aside></div></section>
-<section class="wrap" id="vStep2" hidden><div class="claim-c"><div class="ccard"><div class="errstrip" id="errStrip" hidden>Couldn&rsquo;t send your corrections. Please try again.</div><div class="vstrip"><span>✓</span> <span>Identity verified for <span class="js-brand">your brand</span>.</span></div>
+<section class="wrap" id="vStep2" hidden><div class="claim-c"><div class="ccard"><div class="errstrip" id="errStrip" role="alert" hidden>Couldn&rsquo;t send your corrections. Please try again.</div><div class="vstrip"><span>✓</span> <span>Identity verified for <span class="js-brand">your brand</span>.</span></div>
 <form id="claimForm2" novalidate>
-<span class="fl">Your role</span>
-<label class="radio"><input type="radio" name="role" value="owner_founder"> Owner / founder</label>
-<label class="radio"><input type="radio" name="role" value="marketing"> Marketing</label>
-<label class="radio"><input type="radio" name="role" value="agency"> Agency acting for the brand</label>
-<label class="radio"><input type="radio" name="role" value="other"> Other</label>
+<fieldset class="claim-role"><legend class="fl">Your role</legend>
+<label class="radio"><input type="radio" name="role" aria-describedby="roleErr" value="owner_founder"> Owner / founder</label>
+<label class="radio"><input type="radio" name="role" aria-describedby="roleErr" value="marketing"> Marketing</label>
+<label class="radio"><input type="radio" name="role" aria-describedby="roleErr" value="agency"> Agency acting for the brand</label>
+<label class="radio"><input type="radio" name="role" aria-describedby="roleErr" value="other"> Other</label>
+<p class="err" id="roleErr" hidden>Select your role.</p>
+</fieldset>
 <label class="fl" for="wc">What needs correcting</label>
-<textarea id="wc"></textarea>
+<textarea id="wc" aria-describedby="wcErr"></textarea>
+<p class="err" id="wcErr" hidden>Tell us what needs correcting.</p>
 <p class="fnote">Facts only — a wrong domain, category or company detail. Measured numbers aren't corrected here; if a run looks wrong, say so and we'll re-check the run.</p>
 <label class="fl" for="lk">Link that shows the correct fact <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
-<input id="lk" type="url" placeholder="https://">
-<label class="check"><input type="checkbox" id="authz"> I'm authorized to act for this brand.</label>
+<input id="lk" type="url" placeholder="https://" aria-describedby="lkErr">
+<p class="err" id="lkErr" hidden>Enter a valid URL, such as https://example.com.</p>
+<label class="check"><input type="checkbox" id="authz" aria-describedby="authzErr"> I'm authorized to act for this brand.</label>
+<p class="err" id="authzErr" hidden>Confirm that you are authorized to act for this brand.</p>
 <div class="btnrow"><button class="btn lg" type="submit">Send corrections</button></div>
 </form></div><aside class="xcard"><h4>What happens next</h4><ul><li>We apply the factual changes you send.</li><li>Each change is logged on the brand page.</li><li>We email you when the changes are live.</li></ul></aside></div></section>
 <section class="wrap" id="vSent" hidden><div class="claim-s"><div class="scard"><p class="big">Check your inbox — we sent a verification link to <span class="js-email"></span>.</p><p class="body">Opening it confirms you control a mailbox at <span class="js-domain"></span> and takes you to step 2. The link works once and expires in 7 days.</p></div></div></section>
@@ -336,7 +355,7 @@ function setBand(name) {
   });
 }
 function show(view, band) {
-  ["vStep1", "vStep2", "vSent", "vManual", "vExpired", "vInvalid", "vDone"].forEach(function (id) { $(id).hidden = id !== view; });
+  ["vChecking", "vStep1", "vStep2", "vSent", "vManual", "vExpired", "vInvalid", "vDone"].forEach(function (id) { $(id).hidden = id !== view; });
   setBand(band);
   window.scrollTo(0, 0);
 }
@@ -349,7 +368,25 @@ function post(url, payload) {
   return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); });
 }
-function markInvalid(el, bad) { el.style.borderColor = bad ? "#C62F1D" : ""; return !bad; }
+function markInvalid(input, bad) {
+  $(input.getAttribute("aria-describedby")).hidden = !bad;
+  if (bad) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+function validBrandDomain(value) {
+  // Accept a plain domain, including internationalized names.
+  if (!value || /[\s/:?#@%\\]/.test(value)) return false;
+  try {
+    var host = new URL("https://" + value).hostname;
+    return host.length <= 253 && /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+\.?$/i.test(host);
+  } catch (e) { return false; }
+}
+function setPending(button, label) {
+  var previousLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = label;
+  return function () { button.disabled = false; button.textContent = previousLabel; };
+}
 function init() {
   var q = new URLSearchParams(location.search);
   ctx.brand = q.get("name") || ""; ctx.domain = q.get("domain") || ""; ctx.token = q.get("token") || "";
@@ -360,13 +397,20 @@ function init() {
   document.querySelectorAll(".js-again").forEach(function (a) { a.href = again; });
   $("claimForm1").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var ok = true;
-    ok = markInvalid($("bn"), !$("bn").value.trim()) && ok;
-    ok = markInvalid($("bd"), !$("bd").value.trim()) && ok;
-    ok = markInvalid($("we"), !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("we").value.trim())) && ok;
-    ok = markInvalid($("yn"), !$("yn").value.trim()) && ok;
-    if (!ok) return;
+    var button = this.querySelector('button[type="submit"]');
+    if (button.disabled) return;
     $("errStrip1").hidden = true;
+    var fields = [$("bn"), $("bd"), $("we"), $("yn")];
+    var invalid = [
+      !fields[0].value.trim(),
+      !validBrandDomain(fields[1].value.trim()),
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fields[2].value.trim()),
+      !fields[3].value.trim()
+    ];
+    fields.forEach(function (input, index) { markInvalid(input, invalid[index]); });
+    var first = invalid.indexOf(true);
+    if (first !== -1) { fields[first].focus(); return; }
+    var finish = setPending(button, "Sending…");
     ctx.brand = $("bn").value.trim(); ctx.domain = $("bd").value.trim().toLowerCase(); ctx.email = $("we").value.trim();
     post(CLAIM_API.start, { brand_name: ctx.brand, brand_domain: ctx.domain, email: ctx.email, your_name: $("yn").value.trim(), slug: q.get("brand") || "" })
       .then(function (res) {
@@ -374,21 +418,29 @@ function init() {
         fillCtx();
         if (res.body && res.body.path === "manual_review") { $("claimedLine").hidden = !res.body.already_claimed; show("vManual", "pending"); }
         else { show("vSent", "pending"); }
-      }).catch(function () { $("errStrip1").hidden = false; });
+      }).catch(function () { $("errStrip1").hidden = false; }).finally(finish);
   });
   $("claimForm2").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var role = document.querySelector('input[name="role"]:checked');
-    var ok = true;
-    ok = markInvalid($("wc"), !$("wc").value.trim()) && ok;
-    if (!role || !$("authz").checked) ok = false;
-    if (!ok || !CLAIM_API.submit) return;
+    var button = this.querySelector('button[type="submit"]');
+    if (button.disabled) return;
     $("errStrip").hidden = true;
+    var roles = Array.from(this.querySelectorAll('input[name="role"]'));
+    var role = roles.find(function (input) { return input.checked; });
+    var fields = [$("wc"), $("lk"), $("authz")];
+    var invalid = [!fields[0].value.trim(), fields[1].validity.typeMismatch, !fields[2].checked];
+    roles.forEach(function (input) { markInvalid(input, !role); });
+    fields.forEach(function (input, index) { markInvalid(input, invalid[index]); });
+    var first = !role ? roles[0] : fields[invalid.indexOf(true)];
+    if (first) { first.focus(); return; }
+    if (!CLAIM_API.submit) return;
+    var finish = setPending(button, "Sending…");
     post(CLAIM_API.submit, { step2_token: ctx.step2, role: role.value, corrections: $("wc").value.trim(), link: $("lk").value.trim(), authorized: true })
       .then(function (res) { if (res.ok) { show("vDone", "done"); } else { $("errStrip").hidden = false; } })
-      .catch(function () { $("errStrip").hidden = false; });
+      .catch(function () { $("errStrip").hidden = false; }).finally(finish);
   });
   if (ctx.token) {
+    show("vChecking", "step1");
     post(CLAIM_API.verify, { token: ctx.token }).then(function (res) {
       var st = res.body && res.body.state;
       if (st === "ok") { ctx.brand = res.body.brand_name || ""; ctx.domain = res.body.brand_domain || ""; ctx.step2 = res.body.step2_token || ""; fillCtx(); show("vStep2", "step2"); }
