@@ -4,7 +4,7 @@
 <meta property="og:url" content="{canonical}">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
     <meta name="color-scheme" content="light">
     <meta name="description" content="{category} on the CitMark AI visibility leaderboard: the brands named in measured answers, n = {n}." />
     <meta property="og:type" content="website" />
@@ -27,7 +27,7 @@
       
       
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
         --bg: #f4f4f1;
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
@@ -49,7 +49,7 @@
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        .report-mock {
           --bg: #0e1011;
           --bg-raise: #171a1c;
           --bg-sink: #101314;
@@ -1161,7 +1161,7 @@ tr.sr-dots{display:none}
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1307,8 +1307,8 @@ body{background:var(--bg);color:var(--ink)}
 .r-xlink a{color:var(--on-dark);text-decoration:underline}
 .final .btn.lg{box-shadow:5px 5px 0 var(--or)}
 </style>
-<link rel="stylesheet" href="/assets/buttons-fix.css"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
 
 <style id="token-lock">
 /* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
@@ -1317,10 +1317,10 @@ body{background:var(--bg);color:var(--ink)}
   --bg:#F4F4F1;
   --paper:#FFFFFF;
   --bg-raise:#FFFFFF;
-  --bg-sink:#EDE8DC;
+  --bg-sink:#ECECEA;
   --card:#FFFFFF;
   --raise:#FFFFFF;
-  --sink:#EDE8DC;
+  --sink:var(--bg-sink);
   --skin:#fff4ec;
   --ink:#141311;
   --ink-2:#4B463C;
@@ -1329,7 +1329,7 @@ body{background:var(--bg);color:var(--ink)}
   --mute:#9A9385;
   --line:#DCDAD2;
   --line-strong:#DCDAD2;
-  --line-soft:#EDE8DC;
+  --line-soft:var(--bg-sink);
   --accent:#E8541E;
   --accent-deep:#C2410C;
   --or:#E8541E;
@@ -1347,7 +1347,7 @@ body{background:var(--bg);color:var(--ink)}
     --bg:#F4F4F1;
     --paper:#FFFFFF;
     --bg-raise:#FFFFFF;
-    --bg-sink:#EDE8DC;
+    --bg-sink:#ECECEA;
     --card:#FFFFFF;
     --raise:#FFFFFF;
     --ink:#141311;
@@ -1376,7 +1376,7 @@ body{background:var(--bg);color:var(--ink)}
 html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
-<link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
 </head>
 <body class="session-ready">
 <div class="hdr" id="hdr"><header class="wrap nav">
@@ -1511,8 +1511,8 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 })();
 </script>
 
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 </body>
 </html>
