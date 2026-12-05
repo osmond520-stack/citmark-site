@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-200-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jetbrains-mono-400-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <link rel="icon" href="data:," />
 <meta name="color-scheme" content="light" />
@@ -6432,11 +6435,22 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
   window.$crisp = [];
   window.CRISP_WEBSITE_ID = "7fc49d53-a991-4a0f-9884-730d9fce1cdb";
   (function () {
-    var d = document;
-    var s = d.createElement("script");
-    s.src = "https://client.crisp.chat/l.js";
-    s.async = 1;
-    d.getElementsByTagName("head")[0].appendChild(s);
+    var loaded = false;
+    function load() {
+      if (loaded) return; loaded = true;
+      var d = document;
+      var s = d.createElement("script");
+      s.src = "https://client.crisp.chat/l.js";
+      s.async = 1;
+      d.getElementsByTagName("head")[0].appendChild(s);
+    }
+    var evs = ["pointerdown", "keydown", "scroll", "touchstart"];
+    function arm() {
+      evs.forEach(function (e) { window.addEventListener(e, go, { passive: true, once: true }); });
+      setTimeout(go, 10000);
+    }
+    function go() { evs.forEach(function (e) { window.removeEventListener(e, go); }); load(); }
+    if (document.readyState === "complete") arm(); else window.addEventListener("load", arm);
   })();
 </script>
 <script>
