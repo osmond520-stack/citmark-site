@@ -18,7 +18,7 @@
   .field-cta.field-cta,.final .field-cta.field-cta{flex-direction:column;align-items:stretch;gap:8px;padding:8px;border-radius:16px;width:100%;max-width:none}
   .final .field-cta.field-cta{margin-left:auto;margin-right:auto}
   .field-cta.field-cta input,.field-cta.field-cta input.ph{flex:none;width:100%;min-height:48px;padding:0 14px;border-radius:10px;background:rgba(20,19,17,.05)}
-  .final .field-cta.field-cta input,.final .field-cta.field-cta input.ph{background:rgba(244,241,234,.08)}
+  .final .field-cta.field-cta input,.final .field-cta.field-cta input.ph{background:rgba(244,244,241,.08)}
   .field-cta.field-cta .btn{width:100%;min-height:50px;border-radius:10px;white-space:normal;text-align:center}
 }
 
