@@ -1015,29 +1015,37 @@ function questionNeedsEdit(q) {
   return /\[[^\]]*\]/.test(q);
 }
 var QUESTION_LENGTH_MSG = "Keep your question under 200 characters.";
-var skipLengthClear = false;
+var lengthWarnedValue = null;
 function updateQuestionCount() {
   var el = document.getElementById("tsQuestion");
   var n = el.value.length;
   var count = document.getElementById("qCount");
   if (count) count.textContent = n + " / 200";
-  if (skipLengthClear) { skipLengthClear = false; return; }
-  if (n <= 200 && teaserErr.textContent === QUESTION_LENGTH_MSG) showFormErr("");
+  if (n <= 200 && teaserErr.textContent === QUESTION_LENGTH_MSG && el.value !== lengthWarnedValue) {
+    lengthWarnedValue = null;
+    showFormErr("");
+  }
 }
 document.getElementById("tsQuestion").addEventListener("input", updateQuestionCount);
 document.getElementById("tsQuestion").addEventListener("paste", function (e) {
-  var text = (e.clipboardData || window.clipboardData).getData("text") || "";
+  var clip = e.clipboardData || window.clipboardData;
+  var text = clip ? clip.getData("text") : "";
   var el = e.target;
   var start = el.selectionStart || 0;
   var end = el.selectionEnd || 0;
-  var nextLen = el.value.length - (end - start) + text.length;
-  if (nextLen > 200) {
-    skipLengthClear = true;
-    teaserErr.textContent = QUESTION_LENGTH_MSG;
-    teaserErr.style.display = "block";
-    el.setAttribute("aria-invalid", "true");
-    el.setAttribute("aria-describedby", "teaserErr");
-  }
+  var room = 200 - (el.value.length - (end - start));
+  if (text.length <= room) return;
+  e.preventDefault();
+  var next = el.value.slice(0, start) + text.slice(0, Math.max(0, room)) + el.value.slice(end);
+  el.value = next;
+  var caret = start + Math.max(0, room);
+  el.setSelectionRange(caret, caret);
+  lengthWarnedValue = next;
+  teaserErr.textContent = QUESTION_LENGTH_MSG;
+  teaserErr.style.display = "block";
+  el.setAttribute("aria-invalid", "true");
+  el.setAttribute("aria-describedby", "teaserErr");
+  if (document.getElementById("qCount")) document.getElementById("qCount").textContent = next.length + " / 200";
 });
 document.getElementById("qChips").addEventListener("click", function (e) {
   var b = e.target.closest("[data-q]");
