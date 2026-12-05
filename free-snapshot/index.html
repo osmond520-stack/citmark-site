@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Public AI Visibility Snapshot — CitMark</title>
+<!doctype html><html lang="en"><head>
+<meta property="og:description" content="The CitMark free public snapshot shows how a brand appears in AI answers."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Public AI Visibility Snapshot — CitMark</title>
 <meta name="description" content="The CitMark free public snapshot shows how a brand appears in AI answers.">
 <meta property="og:title" content="Free Public AI Visibility Snapshot — CitMark">
 <meta property="og:url" content="https://citmark.com/free-snapshot/">
@@ -256,7 +257,7 @@ body{background:var(--bg);color:var(--ink)}
     <h2 class="h2" style="margin:16px 0 36px">Straight <span class="serif" style="color:var(--or)">answers</span></h2>
     <div class="faq-row"><h4>Is the snapshot really free?</h4><p>Yes. One snapshot is free — no card, no account, no charge when it ends. We email the report to the address you give us. The check is rate-limited to one snapshot per email per day to keep it fair.</p></div>
     <div class="faq-row"><h4>Is this a free plan or a free trial?</h4><p>Neither. A free plan would be an ongoing account with limits; a trial would be full access that expires. This is a single free check: we run 3 questions across ChatGPT, Perplexity and Gemini once, and send you the results.</p></div>
-    <div class="faq-row"><h4>How is this different from the free teaser in an account?</h4><p>This public snapshot asks 3 buyer questions across 3 engines (ChatGPT, Perplexity, Gemini) and emails you the report; no account is needed. The free teaser inside a CitMark account asks 1 question across 5 engines (ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode) for 3 rounds. They are two separate free checks.</p></div>
+    <div class="faq-row"><h4>How is this different from the free teaser in an account?</h4><p>This public snapshot asks 3 buyer questions across 3 engines (ChatGPT, Perplexity, Gemini) and emails you the report; no account is needed. The free teaser inside a CitMark account asks 1 question across 5 engines (ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek) for 3 rounds. They are two separate free checks.</p></div>
     <div class="faq-row"><h4>What do I get in the report?</h4><p>Your visibility score, the answer to each question, whether your brand was mentioned, and which competitors were named instead — question by question, engine by engine.</p></div>
   </section>
 </main>
@@ -338,11 +339,16 @@ body{background:var(--bg);color:var(--ink)}
       var email = (input.value || "").trim();
       msg.className = "form-msg"; msg.textContent = "";
       if (!EMAIL_RE.test(email)) {
+        if (!msg.id) msg.id = (form.id || input.id || "email") + "-err";
+        msg.setAttribute("role", "alert");
         input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", msg.id);
         msg.textContent = "That email doesn't look complete — check it and try again.";
         msg.classList.add("show", "err"); input.focus(); return;
       }
       input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      if (msg.getAttribute("role") === "alert") msg.setAttribute("role", "status");
       window.location.href = "/signup/";
     });
   });

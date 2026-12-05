@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing — CitMark</title>
+<!doctype html><html lang="en"><head>
+<meta property="og:description" content="CitMark pricing: free teaser, $29 deep diagnosis, $49 monitoring, $99 growth, $249 Growth · 90 days and $299 team plans."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing — CitMark</title>
 <meta property="og:title" content="Pricing — CitMark">
 <meta property="og:url" content="https://citmark.com/pricing/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
@@ -194,6 +195,13 @@ h1.display{font-size:min(54px,var(--t-display))}
 }
 </script>
 <link rel="stylesheet" href="/assets/radar-a.css">
+
+<style id="lead-form-state">
+.form-msg{margin-top:12px;font-size:14px;font-weight:650;line-height:1.45;color:#FF7A45}
+.form-msg:empty{display:none}
+.final input[aria-invalid="true"],.field-cta input[aria-invalid="true"]{outline:2px solid #FF7A45;outline-offset:2px}
+</style>
+
 </head><body><header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/" class="">Product</a><a href="/#sample-report" class="">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/" class="">About</a><a href="#faq" class="">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M0 1h16M0 6h16M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/" class="on">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
 <div class="pricing-intro">
@@ -285,7 +293,7 @@ h1.display{font-size:min(54px,var(--t-display))}
   <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-5" aria-expanded="false">Do you charge per seat or per check?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-5">No. One plan covers your brand — you don’t pay per seat. Checks draw from your plan’s monthly runs, and a diagnosis is a single one-off purchase.</p></div>
  </div>
 </div></section>
-<section class="final" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200" aria-hidden="true"><g class="da-drift" fill="none" stroke="var(--on-dark)"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="4" fill="var(--or-2)" fill-opacity=".4"/></svg><div class="wrap in"><span class="label">— Close the gap</span><h2>Start free — one question, five engines, three rounds. <span class="serif">Upgrade</span> when it earns it.</h2><form class="field-cta" data-lead novalidate><input type="email" name="email" placeholder="you@yoursite.com" aria-label="Your site email" autocomplete="email"><button class="btn" type="submit">Create your free account →</button></form><div class="fine">Free teaser included · no card required</div></div></section>
+<section class="final" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200" aria-hidden="true"><g class="da-drift" fill="none" stroke="var(--on-dark)"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="4" fill="var(--or-2)" fill-opacity=".4"/></svg><div class="wrap in"><span class="label">— Close the gap</span><h2>Start free — one question, five engines, three rounds. <span class="serif">Upgrade</span> when it earns it.</h2><form class="field-cta" data-lead novalidate><input type="email" name="email" placeholder="you@yoursite.com" aria-label="Your site email" autocomplete="email"><button class="btn" type="submit">Create your free account →</button></form><p class="form-msg" id="pricing-lead-error" role="alert"></p><div class="fine">Free teaser included · no card required</div></div></section>
 <footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><script>
 (function () {
   document.querySelectorAll("form[data-lead]").forEach(function (f) {
@@ -293,8 +301,21 @@ h1.display{font-size:min(54px,var(--t-display))}
       e.preventDefault();
       var input = f.querySelector("input[type=email]");
       var v = (input.value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { input.focus(); input.setCustomValidity("Enter a valid email address."); input.reportValidity(); return; }
-      input.setCustomValidity("");
+      var msg = f.parentElement.querySelector(".form-msg");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
+        if (msg) {
+          msg.id = msg.id || "pricing-lead-error";
+          msg.textContent = "Enter a valid email address.";
+          msg.setAttribute("role", "alert");
+          input.setAttribute("aria-invalid", "true");
+          input.setAttribute("aria-describedby", msg.id);
+        }
+        input.focus();
+        return;
+      }
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      if (msg) msg.textContent = "";
       location.href = "/signup/?email=" + encodeURIComponent(v);
     });
   });

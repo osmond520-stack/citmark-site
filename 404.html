@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8" />
+<head>
+<meta property="og:image" content="https://citmark.com/og.jpg">
+<meta property="og:url" content="https://citmark.com/404.html">
+<meta property="og:description" content="This page does not exist on CitMark.">
+<meta property="og:title" content="Page not found — CitMark">
+<link rel="canonical" href="https://citmark.com/404.html"><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Page not found — CitMark</title>
 <meta name="description" content="This page does not exist on CitMark." />
@@ -75,11 +80,86 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 </style>
 <link rel="stylesheet" href="/assets/motion.css">
 
+
+<style id="token-lock">
+/* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
+:root{
+  color-scheme:light;
+  --bg:#F4F4F1;
+  --paper:#FFFFFF;
+  --bg-raise:#FFFFFF;
+  --bg-sink:#EDE8DC;
+  --card:#FFFFFF;
+  --raise:#FFFFFF;
+  --sink:#EDE8DC;
+  --skin:#fff4ec;
+  --ink:#141311;
+  --ink-2:#4B463C;
+  --ink-3:#6F685C;
+  --muted:#6F685C;
+  --mute:#9A9385;
+  --line:#DCDAD2;
+  --line-strong:#DCDAD2;
+  --line-soft:#EDE8DC;
+  --accent:#E8541E;
+  --accent-deep:#C2410C;
+  --or:#E8541E;
+  --or-ink:#C2410C;
+  --or-2:#FF7A45;
+  --accent-soft:rgba(232,84,30,.10);
+  --dark:#12110F;
+  --dark-2:#1C1A17;
+  --on-dark:#F4F4F1;
+  --on-dark-2:#B8B3A7;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:light;
+    --bg:#F4F4F1;
+    --paper:#FFFFFF;
+    --bg-raise:#FFFFFF;
+    --bg-sink:#EDE8DC;
+    --card:#FFFFFF;
+    --raise:#FFFFFF;
+    --ink:#141311;
+    --ink-2:#4B463C;
+    --ink-3:#6F685C;
+    --muted:#6F685C;
+    --mute:#9A9385;
+    --line:#DCDAD2;
+    --line-strong:#DCDAD2;
+    --accent:#E8541E;
+    --accent-deep:#C2410C;
+    --or:#E8541E;
+    --or-ink:#C2410C;
+    --or-2:#FF7A45;
+    --accent-soft:rgba(232,84,30,.10);
+    --dark:#12110F;
+    --dark-2:#1C1A17;
+    --good:#177245;
+    --good-soft:#e4f2e9;
+    --warn:#9a6a00;
+    --warn-soft:#faf0d7;
+    --bad:#b3261e;
+    --bad-soft:#fbe9e7;
+  }
+}
+html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
+</style>
+
+
+<style id="skip-link">
+.skip{position:absolute;left:16px;top:12px;padding:8px 14px;background:#141311;color:#F4F4F1;border-radius:999px;font-weight:700;z-index:80;transform:translateY(-160%);text-decoration:none}
+.skip:focus{transform:none}
+main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
+</style>
+
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
 <nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
-<main><p class="eyebrow">404</p><h1>Page not found</h1><p class="lede">This page doesn't exist — the link may be old, or the address may have a typo.</p>
+<main id="main"><p class="eyebrow">404</p><h1>Page not found</h1><p class="lede">This page doesn't exist — the link may be old, or the address may have a typo.</p>
 <p class="actions"><a class="btn primary" href="/">Back to home</a><a class="btn ghost" href="/pricing/">Pricing</a><a class="btn ghost" href="/help/">Help</a></p>
 <p class="small">If you followed a link on citmark.com and landed here, tell us at <strong>support@citmark.com</strong> and we'll fix it.</p></main>
 <footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/pricing/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><script>

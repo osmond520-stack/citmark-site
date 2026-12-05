@@ -8,7 +8,7 @@ Facts on this page checked December 1, 2026 against Otterly's public pages.
 
 ### More engines, including Bing AI Mode, Grok and Claude
 
-Otterly tracks eight AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Bing AI Mode, Grok, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode — with a DeepSeek comparison view on Growth and above.
+Otterly tracks eight AI engines: ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Bing AI Mode, Grok, Gemini and Claude. CitMark measures five — ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek.
 
 If Bing AI Mode, Grok or Claude coverage decides it, choose Otterly.
 
@@ -44,7 +44,7 @@ If those are your deciding rows, buy Otterly — sincerely.
 
 |  | CitMark | Otterly |
 | --- | --- | --- |
-| **Their win** — AI engines | 5 (Growth and above add a DeepSeek comparison view) | 8 |
+| **Their win** — AI engines | 5, including DeepSeek | 8 |
 | **Their win** — Prompts / runs | 3,000–15,000 runs a month, by plan | 16–403 prompts by plan (2,000–50,000 credits) |
 | How usage is counted | Monthly runs per plan, published on the pricing page | 1 credit = 1 prompt on 1 engine; Claude costs 3 credits |
 

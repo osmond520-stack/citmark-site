@@ -32,7 +32,7 @@ If those are your deciding rows, buy Profound — sincerely.
 
 |  | CitMark | Profound |
 | --- | --- | --- |
-| **Their win** — Answer engines | 5 (Growth and above add a DeepSeek comparison view) | Up to 10 |
+| **Their win** — Answer engines | 5, including DeepSeek | Up to 10 |
 | Domains tracked | 1–10 by plan | Unlimited |
 | Seats | Not charged per seat | Unlimited |
 
