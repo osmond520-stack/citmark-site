@@ -444,6 +444,14 @@ teaserForm.addEventListener("submit", function (e) {
   document.getElementById("tsDomain").value = domain;
   if (!question) { showFormErr("Enter one high-intent question.", "tsQuestion"); return; }
   if (question.length > 200) { showFormErr("Keep your question under 200 characters.", "tsQuestion"); return; }
+  var placeholder = question.match(/\[(category|competitor)\]/i);
+  if (placeholder) {
+    showFormErr("Replace " + placeholder[0] + " in your question before we run it.", "tsQuestion");
+    var qField = document.getElementById("tsQuestion");
+    var at = qField.value.toLowerCase().indexOf(placeholder[0].toLowerCase());
+    if (at >= 0) qField.setSelectionRange(at, at + placeholder[0].length);
+    return;
+  }
   if (!validEmail(email)) { showFormErr("Enter a valid email. That is where the email test result goes.", "tsEmail"); return; }
   var token = document.getElementById("turnstileToken").value;
   var submitBtn = document.getElementById("teaserSubmit");
