@@ -1029,23 +1029,26 @@ function updateQuestionCount() {
 document.getElementById("tsQuestion").addEventListener("input", updateQuestionCount);
 document.getElementById("tsQuestion").addEventListener("paste", function (e) {
   var clip = e.clipboardData || window.clipboardData;
-  var text = clip ? clip.getData("text") : "";
+  if (!clip) return;
+  var raw = clip.getData("text") || "";
+  var text = raw.replace(/\r\n|[\r\n\u2028\u2029]/g, " ");
   var el = e.target;
   var start = el.selectionStart || 0;
   var end = el.selectionEnd || 0;
   var room = 200 - (el.value.length - (end - start));
-  if (text.length <= room) return;
+  if (text === raw && text.length <= room) return;
   e.preventDefault();
-  var next = el.value.slice(0, start) + text.slice(0, Math.max(0, room)) + el.value.slice(end);
-  el.value = next;
-  var caret = start + Math.max(0, room);
-  el.setSelectionRange(caret, caret);
-  lengthWarnedValue = next;
-  teaserErr.textContent = QUESTION_LENGTH_MSG;
-  teaserErr.style.display = "block";
-  el.setAttribute("aria-invalid", "true");
-  el.setAttribute("aria-describedby", "teaserErr");
-  if (document.getElementById("qCount")) document.getElementById("qCount").textContent = next.length + " / 200";
+  var clipped = text.slice(0, Math.max(0, room));
+  el.value = el.value.slice(0, start) + clipped + el.value.slice(end);
+  el.setSelectionRange(start + clipped.length, start + clipped.length);
+  if (text.length > room) {
+    lengthWarnedValue = el.value;
+    teaserErr.textContent = QUESTION_LENGTH_MSG;
+    teaserErr.style.display = "block";
+    el.setAttribute("aria-invalid", "true");
+    el.setAttribute("aria-describedby", "teaserErr");
+  }
+  updateQuestionCount();
 });
 document.getElementById("qChips").addEventListener("click", function (e) {
   var b = e.target.closest("[data-q]");
