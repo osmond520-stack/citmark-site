@@ -36,7 +36,7 @@
     "Q14|4|3": "Gap: the engine timed out. Not filled."
   };
 
-  var HERO_TEXT = "Sample Rival is the most consistently recommended pour-over kettle brand right now, praised for a steady, controllable pour and a long warranty. Also worth a look: Placeholder Pour Co. and Acme Kettleworks.";
+  var HERO_TEXT = "Sample Rival is the most consistently recommended pour-over kettle brand right now, praised for a steady, controllable pour and a long warranty. Also worth a look: Willowstream Pour Co. and Fairmount Kettleworks.";
 
   function gapAt(id, engineIndex, round) {
     return GAPS[id + "|" + engineIndex + "|" + round] || null;

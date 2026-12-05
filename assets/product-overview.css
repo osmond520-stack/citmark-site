@@ -516,6 +516,9 @@ main.prod .final .field-cta input.ph {
   font: inherit;
   font-size: 16px;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--on-dark);
   caret-color: var(--on-dark);
 }
@@ -643,6 +646,11 @@ body.product-page .foot .fineprint {
   main.prod .a-t3 .btn { width: 100%; }
   main.prod .a-faq { padding-bottom: 72px; }
   main.prod .final { padding: 72px 0; }
+}
+/* 641-675px: the inline CTA row squeezes the email field narrower than its
+   placeholder. Stack the form (same as the ≤640 layout) below 675px so the
+   placeholder stays fully visible. */
+@media (max-width: 675px) {
   main.prod .final .field-cta {
     flex-direction: column;
     border-radius: 20px;
