@@ -207,7 +207,7 @@
       voice: {
         caption: "Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language",
         tracks: {
-          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 267 },
+          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 275 },
           zh: { url: "/media/example-briefing-zh.mp3", durationSeconds: 245 }
         }
       },
