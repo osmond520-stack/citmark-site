@@ -252,10 +252,10 @@ body{background:var(--bg);color:var(--ink)}
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free public snapshot fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="btn" id="submitBtn" type="submit">Get my free snapshot</button>
-      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free check fair.</p>
+      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free public snapshot fair.</p>
       <div class="state ok" id="stateOk"></div>
       <div class="state err" id="stateErr"></div>
       <div class="state ok" id="stateDropped"></div>
@@ -264,7 +264,7 @@ body{background:var(--bg);color:var(--ink)}
     <div class="snap-details">
       <p class="lead" style="margin-top:24px;max-width:520px">One free public scan of your brand's visibility across ChatGPT, Perplexity and Gemini — all three engines, one snapshot.</p>
       <p style="margin-top:20px;color:var(--ink-2);max-width:520px">We ask the three engines 3 buyer questions about your category — the kind your customers ask before they know your name — and email you a snapshot showing, question by question, whether your brand was mentioned, which competitors were named, and how your brand scored.</p>
-      <p style="margin-top:20px;color:var(--ink-2);max-width:520px">One free check: 3 questions × 3 engines (ChatGPT, Perplexity, Gemini), no account and no card.</p>
+      <p style="margin-top:20px;color:var(--ink-2);max-width:520px">One free public snapshot: 3 questions × 3 engines (ChatGPT, Perplexity, Gemini), no account and no card.</p>
     </div>
   </section>
   <div class="card report-card" id="reportPanel" hidden><div class="r-loading" id="reportBody">Loading your report…</div></div>
@@ -292,8 +292,8 @@ body{background:var(--bg);color:var(--ink)}
     <p class="label">— Questions</p>
     <h2 class="h2" style="margin:16px 0 36px">Straight <span class="serif" style="color:var(--or)">answers</span></h2>
     <div class="faq-row"><h4>Is the snapshot really free?</h4><p>Yes. One snapshot is free — no card, no account, no charge when it ends. We email the report to the address you give us. The check is rate-limited to one snapshot per email per day to keep it fair.</p></div>
-    <div class="faq-row"><h4>Is this a free plan or a free trial?</h4><p>Neither. A free plan would be an ongoing account with limits; a trial would be full access that expires. This is a single free check: we run 3 questions across ChatGPT, Perplexity and Gemini once, and send you the results.</p></div>
-    <div class="faq-row"><h4>How is this different from the free teaser in an account?</h4><p>This public snapshot asks 3 buyer questions across 3 engines (ChatGPT, Perplexity, Gemini) and emails you the report; no account is needed. The free teaser inside a CitMark account asks 1 question across 5 engines (ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek) for 3 rounds. They are two separate free checks.</p></div>
+    <div class="faq-row"><h4>Is this a free plan or a free trial?</h4><p>Neither. A free plan would be an ongoing account with limits; a trial would be full access that expires. This is a single free public snapshot: we run 3 questions across ChatGPT, Perplexity and Gemini once, and send you the results.</p></div>
+    <div class="faq-row"><h4>How is the free public snapshot different from the free email test?</h4><p>This public snapshot asks 3 buyer questions across 3 engines (ChatGPT, Perplexity, Gemini) and emails you the report; no account is needed. The free email test asks 1 question across 5 engines (ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek) for 3 rounds. They are two separate offers.</p></div>
     <div class="faq-row"><h4>What do I get in the report?</h4><p>Your visibility score, the answer to each question, whether your brand was mentioned, and which competitors were named instead — question by question, engine by engine.</p></div>
   </section>
 </main>
@@ -447,6 +447,7 @@ function onloadTurnstileCallback() {
       "expired-callback": onTurnstileExpired,
       "error-callback": onTurnstileError,
       theme: "light",
+      language: "en",
       size: "normal"
     });
   } catch (e) {

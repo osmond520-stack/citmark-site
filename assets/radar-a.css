@@ -12,7 +12,7 @@
    box is wide enough for every on-chart label to stay at least 12px. */
 .da-home .dsk,.da-price .dsk{display:none}
 .da-home .mob,.da-price .mob{display:block}
-@container (min-width:580px){
+@container (min-width:620px){
   .da-home .dsk{display:block}
   .da-home .mob{display:none}
 }
@@ -152,6 +152,7 @@
 }
 
 /* Homepage rank list — the readable record when the chart only labels leaders. */
+.da-home .da-rank{margin-top:8px}
 .da-rank{
   list-style:none;
   margin:14px auto 0;
@@ -199,7 +200,7 @@
 
 /* ---- Motion. Rest state of the sweep is invisible (no wedge parked). ---- */
 .da-sweep{opacity:0;transform-box:view-box;transform-origin:50% 50%}
-.mob .da-sweep{transform-origin:50% 48.61%}
+.mob .da-sweep{transform-origin:50% 50%}
 .da-pulse{transform-box:fill-box;transform-origin:center}
 
 @media (prefers-reduced-motion:no-preference){
@@ -229,18 +230,18 @@
 @keyframes daSweepD{
   0%{opacity:0;transform:rotate(-78deg)}
   16%{opacity:1;transform:rotate(-24deg)}
-  36%{opacity:1;transform:rotate(15.6deg)}
-  56%{opacity:1;transform:rotate(15.6deg)}
-  74%{opacity:0;transform:rotate(15.6deg)}
-  100%{opacity:0;transform:rotate(15.6deg)}
+  36%{opacity:1;transform:rotate(28deg)}
+  56%{opacity:1;transform:rotate(28deg)}
+  74%{opacity:0;transform:rotate(28deg)}
+  100%{opacity:0;transform:rotate(28deg)}
 }
 @keyframes daSweepM{
   0%{opacity:0;transform:rotate(-58deg)}
   16%{opacity:1;transform:rotate(-6deg)}
-  36%{opacity:1;transform:rotate(35.5deg)}
-  56%{opacity:1;transform:rotate(35.5deg)}
-  74%{opacity:0;transform:rotate(35.5deg)}
-  100%{opacity:0;transform:rotate(35.5deg)}
+  36%{opacity:1;transform:rotate(48deg)}
+  56%{opacity:1;transform:rotate(48deg)}
+  74%{opacity:0;transform:rotate(48deg)}
+  100%{opacity:0;transform:rotate(48deg)}
 }
 @keyframes daBreathe{
   0%,100%{stroke-opacity:.5;fill-opacity:.04}
@@ -253,4 +254,29 @@
 @media (prefers-reduced-motion:reduce){
   .da-pulse,.da-sweep,.da-drift,.da-price svg .da-ring{animation:none !important}
   .da-sweep{opacity:0 !important}
+}
+
+/* Homepage caption: text, not a button. One alignment at every width. */
+.da-home .radar-cap{align-items:center;text-align:center;gap:8px;width:100%}
+.da-home .radar-cap .pill{
+  display:inline-flex;width:max-content;max-width:100%;align-items:flex-start;justify-content:flex-start;gap:8px;flex-wrap:nowrap;
+  margin:0;padding:0;border-radius:0;
+  background:transparent;color:var(--ink-2);
+  font-family:var(--f-mono);font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.35;
+}
+.da-home .radar-cap .pill i{
+  width:7px;height:7px;margin-top:.35em;border-radius:50%;background:var(--or);flex:none;font-style:normal;
+}
+.da-home .radar-cap .pill span{text-align:left}
+.da-home .radar-cap .stamp{max-width:100%}
+.da-home .radar-cap .cap-cta{
+  display:inline;max-width:36em;align-self:center;text-align:center;
+  color:var(--ink);font-weight:650;line-height:1.45;text-wrap:balance;
+  border-bottom:0;text-decoration:underline;text-decoration-color:var(--or);
+  text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;
+}
+.da-home .radar-cap .cap-cta:hover{color:var(--or-ink)}
+.da-home svg .rk{font-family:var(--f-mono);font-weight:700}
+@media (max-width:600px){
+  .da-home .radar-cap .pill{font-size:12.5px;padding:0;letter-spacing:0}
 }
