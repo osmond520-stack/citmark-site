@@ -36,7 +36,7 @@
     "Q14|4|3": "Gap: the engine timed out. Not filled."
   };
 
-  var HERO_TEXT = "Sample Rival is the most consistently recommended pour-over kettle brand right now, praised for a steady, controllable pour and a long warranty. Also worth a look: Placeholder Pour Co. and Acme Kettleworks.";
+  var HERO_TEXT = "Sample Rival is the most consistently recommended pour-over kettle brand right now, praised for a steady, controllable pour and a long warranty. Also worth a look: Marlow Pour Co. and Harrow Kettleworks.";
 
   function gapAt(id, engineIndex, round) {
     return GAPS[id + "|" + engineIndex + "|" + round] || null;
@@ -182,7 +182,7 @@
       domain: "demobrewgear.example",
       category: "Pour-over kettles",
       rival: "Sample Rival",
-      deliveredOn: "2026-12-08",
+      deliveredOn: "2026-12-03",
       orderLabel: "CM-20418",
       namedCount: namedCount,
       validCount: validCount,
@@ -207,7 +207,7 @@
       voice: {
         caption: "Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language",
         tracks: {
-          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 245 },
+          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 262 },
           zh: { url: "/media/example-briefing-zh.mp3", durationSeconds: 245 }
         }
       },
@@ -261,8 +261,8 @@
       amountOff: 29,
       currency: "USD",
       status: "active",
-      issuedOn: "2026-12-08",
-      expiresOn: "2027-01-07",
+      issuedOn: "2026-12-03",
+      expiresOn: "2027-01-02",
       daysLeft: 28,
       eligible: [
         { id: "growth_monthly", name: "Growth monthly", list: 99, net: 70, period: "month" },
@@ -275,14 +275,14 @@
       status: "active",
       token: "k7Qm2xV9aDp4tLw8Bn3e",
       url: "https://citmark.com/r/k7Qm2xV9aDp4tLw8Bn3e",
-      createdAt: "2026-12-09"
+      createdAt: "2026-12-04"
     },
     shareRevoked: {
       status: "revoked",
       token: "k7Qm2xV9aDp4tLw8Bn3e",
       url: "https://citmark.com/r/k7Qm2xV9aDp4tLw8Bn3e",
-      createdAt: "2026-12-09",
-      revokedAt: "2026-12-11"
+      createdAt: "2026-12-04",
+      revokedAt: "2026-12-04"
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);
