@@ -15,7 +15,6 @@
 <link rel="stylesheet" href="/assets/citmark.css">
 <link rel="stylesheet" href="/assets/forms-fix.css">
 <link rel="stylesheet" href="/assets/buttons-fix.css">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&amp;render=explicit" defer></script>
 <style>
 /* ---------- page-local (diagnosis order page) ---------- */
 :root{--line-strong:#DCDAD2}
@@ -470,7 +469,7 @@ body.paused .pause-note{display:block}
   <p class="field-err" id="err-hero" role="alert"></p>
   <div class="pause-note" role="status"><b>Orders paused — queue full</b>New orders are closed until current reports are delivered. This page will take orders again when a slot opens.</div>
   <p class="fine">One-off, no auto-renewal. Card, Alipay, or Apple/Google Pay. Usually delivered within 3 business days.</p>
-  <p class="alt">Not ready? <a href="#teaser">Run the free email test →</a></p>
+  <p class="alt">Not ready? <a href="/free-email-test/">Try 1 question free · <span class="nw">1 × 5 × 3 = 15 runs →</span></a></p>
  </div>
 
  <aside class="card feature ticket" aria-label="Order summary">
@@ -607,63 +606,14 @@ body.paused .pause-note{display:block}
  </div>
 </section>
 
-<!-- 6 · FREE TEASER -->
+<!-- 6 · FREE EMAIL TEST -->
 <section class="dx-sec" id="teaser">
  <div class="wrap">
   <div class="dx-head">
-   <div><span class="label kick">— Free email test</span><h2 class="h2">One question, answered by <span class="serif">five engines.</span></h2></div>
-   <p>Pick one <span class="nw">high-intent</span> buying question. We run it across five engines and email you where your brand lands. Free, and it does not start the <span class="nw">$29 diagnosis.</span></p>
+   <div><span class="label kick">— Free email test · 15 measured runs</span><h2 class="h2">One question, answered by <span class="serif">five engines.</span></h2></div>
+   <p>Pick one high-intent buying question. We run it across 5 engines, 3 rounds each — 1 × 5 × 3 = 15 measured runs — and email you where your brand lands. Free, and it does not start the $29 diagnosis.</p>
   </div>
-  <div class="teaser-card">
-   <h3>Run my free email test</h3>
-   <p class="sub">1 question × 5 engines (ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek) × 3 rounds = 15 measured runs. US / English. Google AI Overviews and AI Mode are measured together as one engine.</p>
-   <p class="form-err" id="teaserErr" role="alert"></p>
-   <form id="teaserForm" novalidate>
-    <div class="t-field">
-     <label for="tsBrand">Brand name</label>
-     <input type="text" id="tsBrand" name="brand" autocomplete="organization" placeholder="e.g. your brand" required>
-    </div>
-    <div class="t-field">
-     <label for="tsDomain">Website domain</label>
-     <input type="text" id="tsDomain" name="domain" autocomplete="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="e.g. yourbrand.com" required>
-     <div class="hint">We match mentions against your domain, so lookalike brands don’t get counted as you.</div>
-    </div>
-    <div class="t-field">
-     <label for="tsQuestion">Your high-intent question</label>
-     <input type="text" id="tsQuestion" name="question" placeholder="e.g. Best kettle brands for apartments" maxlength="200" required>
-     <div class="hint">One question, up to 200 characters. <span id="qCount">0 / 200</span></div>
-     <div class="chips" id="qChips">
-      <button type="button" class="chip" data-q="Best [your category] brands to consider right now and why">Best brands to consider right now</button>
-      <button type="button" class="chip" data-q="[your brand] vs [your main competitor]: which one is better for most buyers?">Brand vs competitor</button>
-      <button type="button" class="chip" data-q="Is [your brand] worth buying?">Worth buying?</button>
-     </div>
-    </div>
-    <div class="t-field">
-     <label for="tsEmail">Email — where the result goes</label>
-     <input type="email" id="tsEmail" name="email" autocomplete="email" placeholder="you@company.com" required>
-    </div>
-    <div class="t-field code-field" id="codeField">
-     <label for="tsCode">Email code — 6 digits</label>
-     <input type="text" id="tsCode" name="email_code" inputmode="numeric" autocomplete="one-time-code" placeholder="e.g. 482913" maxlength="6">
-     <div class="hint" id="codeHint">We sent a 6-digit code to your email. It expires in 10 minutes.</div>
-     <button type="button" class="resend-link" id="resendCode">Resend code</button>
-    </div>
-    <div class="ts-wrap">
-     <div class="ts-loading" id="tsLoading">Loading verification…</div>
-     <div id="turnstile-widget"></div>
-     <div class="ts-failed" id="tsFailed">Verification failed to load. Check your connection and refresh the page. The form needs <span class="nw">verification to run.</span></div>
-     <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
-    </div>
-    <button class="btn" type="submit" id="teaserSubmit">Send email code</button>
-   </form>
-   <div class="teaser-done" id="teaserDone" aria-live="polite">
-    <h4>Email test requested.</h4>
-    <p id="teaserDoneText">Your question is running — 1 question × 5 engines × 3 rounds. The result will be emailed to you.</p>
-    <p class="mono" id="teaserDoneMeta"></p>
-    <p>Want the full picture? The $29 diagnosis runs all 15 questions — 225 measured runs — and adds the interception list, the voice briefing, and the fix list.</p>
-    <p><a class="btn sm" href="#buy">Get the diagnosis — $29</a></p>
-   </div>
-  </div>
+  <p><a class="btn" href="/free-email-test/">Run my free email test</a></p>
  </div>
 </section>
 
@@ -769,10 +719,6 @@ body.paused .pause-note{display:block}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-var TURNSTILE_SITEKEY = "0x4AAAAAAFjvaQNvLskXz3cB";
-var TEASER_CODE_URL = "/public/teaser/code";
-var TEASER_SUBMIT_URL = "/public/teaser";
-var FUNNEL_EVENTS_URL = "/public/funnel-events";
 var CHECKOUT_URL = "/billing/checkout/diagnosis";
 var WX_COPY_LABEL = "Copy checkout link";
 var WX_COPIED_LABEL = "Copied";
@@ -985,270 +931,6 @@ window.addEventListener("pageshow", function (ev) {
     b.removeAttribute("disabled");
   });
 });
-
-var teaserForm = document.getElementById("teaserForm");
-var teaserErr = document.getElementById("teaserErr");
-var teaserDone = document.getElementById("teaserDone");
-function clearTeaserInvalid() {
-  ["tsBrand", "tsDomain", "tsQuestion", "tsEmail", "tsCode"].forEach(function (id) {
-    var field = document.getElementById(id);
-    if (!field || field.getAttribute("aria-describedby") !== "teaserErr") return;
-    field.removeAttribute("aria-invalid");
-    field.removeAttribute("aria-describedby");
-  });
-}
-function showFormErr(msg, fieldId) {
-  teaserErr.textContent = msg || "";
-  teaserErr.style.display = msg ? "block" : "none";
-  clearTeaserInvalid();
-  if (!msg) return;
-  var field = fieldId && document.getElementById(fieldId);
-  if (!field) return;
-  field.setAttribute("aria-invalid", "true");
-  field.setAttribute("aria-describedby", "teaserErr");
-  field.focus();
-}
-function validEmail(e) {
-  return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
-}
-function questionNeedsEdit(q) {
-  return /\[[^\]]*\]/.test(q);
-}
-var QUESTION_LENGTH_MSG = "Keep your question to 200 characters or fewer.";
-var lengthWarnedValue = null;
-function updateQuestionCount() {
-  var el = document.getElementById("tsQuestion");
-  var n = el.value.length;
-  var count = document.getElementById("qCount");
-  if (count) count.textContent = n + " / 200";
-  if (n <= 200 && teaserErr.textContent === QUESTION_LENGTH_MSG && el.value !== lengthWarnedValue) {
-    lengthWarnedValue = null;
-    showFormErr("");
-  }
-}
-document.getElementById("tsQuestion").addEventListener("input", updateQuestionCount);
-document.getElementById("tsQuestion").addEventListener("paste", function (e) {
-  var clip = e.clipboardData || window.clipboardData;
-  if (!clip) return;
-  var raw = clip.getData("text") || "";
-  var text = raw.replace(/\r\n|[\r\n\u2028\u2029]/g, " ");
-  var el = e.target;
-  var start = el.selectionStart || 0;
-  var end = el.selectionEnd || 0;
-  var room = 200 - (el.value.length - (end - start));
-  if (text === raw && text.length <= room) return;
-  e.preventDefault();
-  var clipped = text.slice(0, Math.max(0, room));
-  el.value = el.value.slice(0, start) + clipped + el.value.slice(end);
-  el.setSelectionRange(start + clipped.length, start + clipped.length);
-  if (text.length > room) {
-    lengthWarnedValue = el.value;
-    teaserErr.textContent = QUESTION_LENGTH_MSG;
-    teaserErr.style.display = "block";
-    el.setAttribute("aria-invalid", "true");
-    el.setAttribute("aria-describedby", "teaserErr");
-  }
-  updateQuestionCount();
-});
-document.getElementById("qChips").addEventListener("click", function (e) {
-  var b = e.target.closest("[data-q]");
-  if (!b) return;
-  var q = b.getAttribute("data-q");
-  var brand = document.getElementById("tsBrand").value.trim();
-  if (brand) q = q.replaceAll("[your brand]", brand);
-  var input = document.getElementById("tsQuestion");
-  input.value = q;
-  updateQuestionCount();
-  input.focus();
-  var open = q.indexOf("[");
-  var close = q.indexOf("]", open);
-  if (open >= 0 && close > open) input.setSelectionRange(open, close + 1);
-});
-var teaserStep = 1;
-var teaserCodeSentTo = "";
-function postJson(url, body) {
-  return fetch(url, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-}
-function teaserErrFor(resp, data) {
-  var d = (data && (data.detail || data.error)) || "";
-  if (resp.status === 400) {
-    if (d.indexOf("invalid email") >= 0) return "That email doesn't look right. Check it and try again.";
-    if (d.indexOf("invalid brand_domain") >= 0) return "That domain doesn't look right. Enter a domain like example.com.";
-    if (d.indexOf("invalid question") >= 0) return "Enter one high-intent question (up to 200 characters).";
-    if (d.indexOf("turnstile_token_required") >= 0) return "Complete the verification above first.";
-    if (d.indexOf("email_code_required") >= 0) return "Enter the 6-digit code we emailed you.";
-    return "Something in the form needs another look. Check the fields and try again.";
-  }
-  if (resp.status === 401) return "That code is wrong, expired, or has been tried too many times. Request a new code.";
-  if (resp.status === 403) return "Verification failed. Refresh the page and try again.";
-  if (resp.status === 429) {
-    if (d.indexOf("too_many_codes") >= 0) return "A code was just sent. Wait a minute before requesting another.";
-    if (d.indexOf("domain_cooldown") >= 0) return "This domain already had a free run in the last 7 days. Try again later.";
-    if (d.indexOf("daily_circuit_open") >= 0) return "Today's free runs are all taken. Try again tomorrow.";
-    return "You've reached the daily free limit. Try again tomorrow.";
-  }
-  return "The free email test is unavailable right now. Try again in a moment.";
-}
-function sendTeaserCode(email, submitBtn) {
-  submitBtn.setAttribute("disabled", "");
-  submitBtn.setAttribute("aria-busy", "true");
-  submitBtn.textContent = "Sending code…";
-  postJson(TEASER_CODE_URL, { email: email }).then(function (resp) {
-    if (!resp.ok) {
-      resp.json().catch(function () { return {}; }).then(function (data) {
-        showFormErr(teaserErrFor(resp, data));
-        submitBtn.removeAttribute("disabled");
-        submitBtn.removeAttribute("aria-busy");
-        submitBtn.textContent = "Send email code";
-      });
-      return;
-    }
-    teaserStep = 2;
-    teaserCodeSentTo = email;
-    document.getElementById("codeField").classList.add("open");
-    document.getElementById("codeHint").textContent = "We sent a 6-digit code to " + email + ". It expires in 10 minutes.";
-    document.getElementById("tsCode").focus();
-    submitBtn.removeAttribute("disabled");
-        submitBtn.removeAttribute("aria-busy");
-    submitBtn.textContent = "Verify code and run the email test";
-  }).catch(function () {
-    showFormErr("The free email test is unreachable right now. Try again in a moment.");
-    submitBtn.removeAttribute("disabled");
-        submitBtn.removeAttribute("aria-busy");
-    submitBtn.textContent = "Send email code";
-  });
-}
-function submitTeaser(brand, domain, question, email, code, token, submitBtn) {
-  submitBtn.setAttribute("disabled", "");
-  submitBtn.setAttribute("aria-busy", "true");
-  submitBtn.textContent = "Running your email test…";
-  postJson(TEASER_SUBMIT_URL, {
-    brand_domain: domain, question: question, email: email,
-    email_code: code, turnstile_token: token
-  }).then(function (resp) {
-    if (!resp.ok) {
-      resp.json().catch(function () { return {}; }).then(function (data) {
-        showFormErr(teaserErrFor(resp, data));
-        if (resp.status === 403 && window.turnstile && tsWidgetId !== null) {
-          try { window.turnstile.reset(tsWidgetId); } catch (e2) {}
-          document.getElementById("turnstileToken").value = "";
-        }
-        submitBtn.removeAttribute("disabled");
-        submitBtn.removeAttribute("aria-busy");
-        submitBtn.textContent = "Verify code and run the email test";
-      });
-      return null;
-    }
-    return resp.json();
-  }).then(function (data) {
-    if (!data) return;
-    var teaserId = data.teaser_id || "";
-    postJson(FUNNEL_EVENTS_URL, { event_type: "teaser_submitted", brand_domain: domain }).catch(function () {});
-    trackEvent("teaser_submitted", {
-      brand: brand, domain: domain, question: question,
-      engines: 5, rounds: 3, runs: 15, teaser_id: teaserId,
-      turnstile: token ? "present" : "absent"
-    });
-    document.getElementById("teaserDoneText").textContent =
-      "\u201C" + question + "\u201D for " + brand + " (" + domain + ") is running — 1 question × 5 engines × 3 rounds. The result will be emailed to " + email + ".";
-    document.getElementById("teaserDoneMeta").textContent =
-      "Request ID " + teaserId + " · Full diagnosis: 15 questions, 225 measured runs.";
-    teaserForm.style.display = "none";
-    teaserDone.style.display = "block";
-    teaserDone.scrollIntoView({ behavior: "smooth", block: "center" });
-  }).catch(function () {
-    showFormErr("The free email test is unreachable right now. Try again in a moment.");
-    submitBtn.removeAttribute("disabled");
-        submitBtn.removeAttribute("aria-busy");
-    submitBtn.textContent = "Verify code and run the email test";
-  });
-}
-document.getElementById("resendCode").addEventListener("click", function () {
-  var email = document.getElementById("tsEmail").value.trim();
-  if (!validEmail(email)) { showFormErr("Enter a valid email first."); return; }
-  postJson(TEASER_CODE_URL, { email: email }).then(function (resp) {
-    if (!resp.ok) { showFormErr("The code could not be sent again. Try again in a moment."); return; }
-    teaserCodeSentTo = email;
-    document.getElementById("codeHint").textContent = "We sent a new 6-digit code to " + email + ". It expires in 10 minutes.";
-  }).catch(function () { showFormErr("The code could not be sent again. Try again in a moment."); });
-});
-teaserForm.addEventListener("submit", function (e) {
-  e.preventDefault();
-  showFormErr("");
-  var brand = document.getElementById("tsBrand").value.trim();
-  var domain = cleanDomain(document.getElementById("tsDomain").value);
-  var question = document.getElementById("tsQuestion").value.trim();
-  var email = document.getElementById("tsEmail").value.trim();
-  if (!brand) { showFormErr("Enter your brand name.", "tsBrand"); return; }
-  if (!validDomain(domain)) { showFormErr("Enter a domain like example.com.", "tsDomain"); return; }
-  document.getElementById("tsDomain").value = domain;
-  if (!question) { showFormErr("Enter one high-intent question.", "tsQuestion"); return; }
-  if (question.length > 200) { showFormErr(QUESTION_LENGTH_MSG, "tsQuestion"); return; }
-  if (questionNeedsEdit(question)) { showFormErr("Replace the [bracketed] part before you send.", "tsQuestion"); return; }
-  if (!validEmail(email)) { showFormErr("Enter a valid email. That is where the result goes.", "tsEmail"); return; }
-  var token = document.getElementById("turnstileToken").value;
-  var submitBtn = document.getElementById("teaserSubmit");
-  if (teaserStep === 1) { sendTeaserCode(email, submitBtn); return; }
-  var code = document.getElementById("tsCode").value.trim();
-  if (!/^\d{6}$/.test(code)) { showFormErr("Enter the 6-digit code we emailed you.", "tsCode"); return; }
-  if (!token) { showFormErr("Complete the verification above first."); return; }
-  if (email !== teaserCodeSentTo) {
-    showFormErr("The email changed. Request a new code for this address.");
-    teaserStep = 1;
-    document.getElementById("codeField").classList.remove("open");
-    submitBtn.textContent = "Send email code";
-    return;
-  }
-  submitTeaser(brand, domain, question, email, code, token, submitBtn);
-});
-
-var tsWidgetId = null;
-var tsLoaded = false;
-function onTurnstileCallback(token) {
-  document.getElementById("turnstileToken").value = token;
-}
-function onTurnstileExpired() {
-  document.getElementById("turnstileToken").value = "";
-  if (tsWidgetId !== null && window.turnstile) {
-    try { window.turnstile.reset(tsWidgetId); } catch (e) {}
-  }
-}
-function onTurnstileError() {
-  document.getElementById("tsLoading").style.display = "none";
-  document.getElementById("tsFailed").style.display = "block";
-}
-function onloadTurnstileCallback() {
-  tsLoaded = true;
-  document.getElementById("tsLoading").style.display = "none";
-  if (!TURNSTILE_SITEKEY) {
-    document.getElementById("tsFailed").style.display = "block";
-    return;
-  }
-  try {
-    tsWidgetId = window.turnstile.render("#turnstile-widget", {
-      sitekey: TURNSTILE_SITEKEY,
-      callback: onTurnstileCallback,
-      "expired-callback": onTurnstileExpired,
-      "error-callback": onTurnstileError,
-      theme: "light",
-      language: "en",
-      size: "flexible"
-    });
-  } catch (e) {
-    onTurnstileError();
-  }
-}
-setTimeout(function () {
-  if (!tsLoaded) {
-    document.getElementById("tsLoading").style.display = "none";
-    document.getElementById("tsFailed").style.display = "block";
-  }
-}, 6000);
 
 document.querySelectorAll(".faq-q").forEach(function (b) {
   b.addEventListener("click", function () {

@@ -15,6 +15,7 @@
 - [FAQ](https://citmark.com/faq/): Straight answers about checks, engines, the diagnosis, plans, and the free snapshot.
 - [Pricing](https://citmark.com/pricing/): Current plans and prices, with what each plan includes.
 - [Free public snapshot](https://citmark.com/free-snapshot/): A public scan — 3 buyer questions × 3 engines (ChatGPT, Perplexity, Gemini), emailed to you; no account needed.
+- [Free email test](https://citmark.com/free-email-test/): One high-intent question × 5 engines × 3 rounds = 15 measured runs, emailed to you. Free, and it does not start the $29 diagnosis. Separate from the free public snapshot.
 
 ## Plans and prices
 
