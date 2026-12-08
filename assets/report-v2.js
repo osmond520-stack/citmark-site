@@ -478,11 +478,27 @@
     return html + '</div>';
   }
 
-  function voice() {
-    return '<section class="card voice is-unavailable" aria-label="' + esc(tr("Voice briefing")) + '">' +
-      '<div class="t"><span class="eyebrow">' + esc(tr("Voice briefing")) + '</span><h2>' + esc(tr("Voice briefing unavailable")) + '</h2></div>' +
-      '<p class="note">' + esc(tr("This report has no audio briefing. The written findings below are the full record.")) + '</p>' +
+  function voiceUnavailable() {
+    return '<section class="card voice is-unavailable" aria-label="Voice briefing">' +
+      '<div class="t"><span class="eyebrow">Voice briefing</span><h2>Voice briefing unavailable</h2></div>' +
+      '<p class="note">This report has no audio briefing. The written findings below are the full record.</p>' +
       '</section>';
+  }
+
+  function voicePlayer(report) {
+    var caption = (report.voice && report.voice.caption) || 'Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language';
+    var total = durationSeconds();
+    return '<section class="card voice" aria-label="Voice briefing"><button class="play" id="play-btn" type="button" aria-label="Play voice briefing" aria-pressed="false">' + ICON_PLAY + '</button>' +
+      '<div class="t"><span class="eyebrow">Voice briefing</span><h2>Hear your briefing</h2></div>' +
+      '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>' + esc(clock(total)) + '</span><button class="speed" id="speed-btn" type="button" aria-label="Playback speed">1\u00d7</button></div>' +
+      '<p class="note cap">' + esc(caption) + '</p>' +
+      '<p class="note">It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.</p>' +
+      '<audio id="voice-audio" controls preload="auto" src="' + esc(trackUrl()) + '" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></audio></section>';
+  }
+
+  function voice(report) {
+    if (!trackUrl()) return voiceUnavailable();
+    return voicePlayer(report);
   }
 
   function voucherCard(voucher, report) {
@@ -786,7 +802,9 @@
     paintPlay();
     audio.playbackRate = page.speed;
     var pending = audio.play();
-    if (pending && pending.catch) pending.catch(function () { stopPlayback(); });
+    if (pending && pending.catch) {
+      pending.catch(function () { stopPlayback(); });
+    }
   }
 
   function seekTo(sec) {
@@ -797,21 +815,35 @@
     setProgress(page.sec);
   }
 
-  function bindAudio() {
-    audio = document.getElementById("voice-audio");
-    if (!audio) return;
-    var url = trackUrl();
-    if (url) audio.src = url;
-    audio.addEventListener("timeupdate", function () {
+  function markVoiceUnavailable() {
+    page.audioBroken = true;
+    stopPlayback();
+    var el = document.getElementById("voice-audio");
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    audio = null;
+    var card = document.querySelector("section.card.voice");
+    if (card && !card.classList.contains("is-unavailable")) card.outerHTML = voiceUnavailable();
+  }
+
+  function wireAudio(el) {
+    if (!el || el._wired) return;
+    el._wired = true;
+    audio = el;
+    el.addEventListener("timeupdate", function () {
       if (page.audioBroken) return;
       page.sec = audio.currentTime || 0;
       setProgress(page.sec);
     });
-    audio.addEventListener("ended", function () { stopPlayback(); });
-    audio.addEventListener("error", function () {
-      page.audioBroken = true;
-      stopPlayback();
-    });
+    el.addEventListener("ended", function () { stopPlayback(); });
+    el.addEventListener("error", function () { markVoiceUnavailable(); });
+  }
+
+  function bindAudio() {
+    var el = document.getElementById("voice-audio");
+    if (!el) return;
+    wireAudio(el);
+    try { el.load(); } catch (err) {}
+    if (el.error) markVoiceUnavailable();
   }
 
   function copyText(text, btn) {
@@ -1114,11 +1146,12 @@
         document.title = "How AI answers see " + page.report.brand + " \u2014 CitMark";
       }
     }
-    postEvent("report_viewed");
     if (page.view === "sample") {
       postEvent("report_sample_viewed", { lang: pageLang(), device: deviceKind(), ref: referrerBucket() });
       applySamplePaused();
       bindSampleMotion();
+    } else {
+      postEvent("report_viewed");
     }
   }
 

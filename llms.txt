@@ -15,12 +15,13 @@
 - [FAQ](https://citmark.com/faq/): Straight answers about checks, engines, the diagnosis, plans, and the free snapshot.
 - [Pricing](https://citmark.com/pricing/): Current plans and prices, with what each plan includes.
 - [Free public snapshot](https://citmark.com/free-snapshot/): A public scan — 3 buyer questions × 3 engines (ChatGPT, Perplexity, Gemini), emailed to you; no account needed.
+- [Free email test](https://citmark.com/free-email-test/): One high-intent question × 5 engines × 3 rounds = 15 measured runs, emailed to you. Free, and it does not start the $29 diagnosis. Separate from the free public snapshot.
 
 ## Plans and prices
 
 Source of truth: the pricing page (https://citmark.com/pricing/).
 
-- Two free checks, not to be confused: the free public snapshot (3 questions × 3 engines, no account) and, inside an account, the free teaser (1 question × 5 engines × 3 rounds, $0, no card to start).
+- Two offers, not to be confused: the free public snapshot (3 questions × 3 engines, no account) and the free email test (1 question × 5 engines × 3 rounds, confirmed with an email code, no account, $0, no card to start).
 - Deep diagnosis ($29, one-off): 15 buyer questions × 5 engines × 3 rounds = 225 runs, a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Usually delivered within 3 business days. Includes a voucher equal to the $29 paid, good for 30 days toward Growth monthly or Growth · 90 days; single use, never toward Monitoring, no balance refunded.
 - Monitoring ($49/month): 3,000 runs a month, with a Top 3 source preview.
 - Growth ($99/month): 6,000 runs a month, with full source URLs, monthly voice and English rewrite drafts.
@@ -42,7 +43,7 @@ Plain-text Markdown versions of key pages, for tools that read Markdown directly
 ## How it works
 
 - [Methodology](https://citmark.com/methodology/): Exactly how the visibility score is calculated — the questions asked, the engines covered, and how mentions and citations are counted. No black box.
-- [Help](https://citmark.com/help/): Answers about plans, billing, the free teaser, and how checks work.
+- [Help](https://citmark.com/help/): Answers about plans, billing, and the free email test.
 
 ## Company
 
