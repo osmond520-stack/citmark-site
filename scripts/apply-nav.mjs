@@ -86,13 +86,16 @@ function footerFaq(html) {
 
 function ensureAssets(html) {
   if (!html.includes("/assets/nav.css")) {
-    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/assets/nav.css">\n</head>');
+    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">\n</head>');
   }
   if (!html.includes("/assets/nav.js")) {
-    if (html.includes('src="/assets/menu-reset.js"')) {
-      html = html.replace('<script src="/assets/menu-reset.js"></script>', '<script src="/assets/nav.js"></script>\n<script src="/assets/menu-reset.js"></script>');
+    if (/src="\/assets\/menu-reset\.js(?:\?v=[0-9a-fA-F]+)?"/.test(html)) {
+      html = html.replace(
+        /<script src="\/assets\/menu-reset\.js(?:\?v=[0-9a-fA-F]+)?"><\/script>/,
+        '<script src="/assets/nav.js?v=c35f3c0294"></script>\n<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>'
+      );
     } else {
-      html = html.replace(/<\/body>/i, '<script src="/assets/nav.js"></script>\n</body>');
+      html = html.replace(/<\/body>/i, '<script src="/assets/nav.js?v=c35f3c0294"></script>\n</body>');
     }
   }
   return html;

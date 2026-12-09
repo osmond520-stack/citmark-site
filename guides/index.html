@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
     <meta name="color-scheme" content="light">
     <meta name="description" content="Five guides on how AI engines see your brand — what GEO is, how it differs from SEO, which tools track it, and how to check whether ChatGPT mentions or recommends you." />
     <meta property="og:type" content="website" />
@@ -28,7 +28,7 @@
       
       
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
 
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
@@ -50,7 +50,7 @@
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        .report-mock {
           --bg: #0e1011;
           --bg-raise: #171a1c;
           --bg-sink: #101314;
@@ -1177,7 +1177,7 @@ tr.sr-dots{display:none}
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1537,8 +1537,8 @@ body{background:var(--bg);color:var(--ink)}
 /* Section boundaries, single-side rule (his ruling 2026-11-24): upper section bottom = 0, lower keeps its top. */
 section.sec, section.sec.tight, section.hero, section.hero.guide { padding-bottom: 0; }
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
 
 <style id="token-lock">
 /* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
@@ -1547,10 +1547,10 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
   --bg:#F4F4F1;
   --paper:#FFFFFF;
   --bg-raise:#FFFFFF;
-  --bg-sink:#EDE8DC;
+  --bg-sink:#ECECEA;
   --card:#FFFFFF;
   --raise:#FFFFFF;
-  --sink:#EDE8DC;
+  --sink:var(--bg-sink);
   --skin:#fff4ec;
   --ink:#141311;
   --ink-2:#4B463C;
@@ -1559,7 +1559,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
   --mute:#9A9385;
   --line:#DCDAD2;
   --line-strong:#DCDAD2;
-  --line-soft:#EDE8DC;
+  --line-soft:var(--bg-sink);
   --accent:#E8541E;
   --accent-deep:#C2410C;
   --or:#E8541E;
@@ -1577,7 +1577,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
     --bg:#F4F4F1;
     --paper:#FFFFFF;
     --bg-raise:#FFFFFF;
-    --bg-sink:#EDE8DC;
+    --bg-sink:#ECECEA;
     --card:#FFFFFF;
     --raise:#FFFFFF;
     --ink:#141311;
@@ -1606,7 +1606,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
-<link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
 </head>
 <body class="session-ready">
 <div class="hdr" id="hdr"><header class="wrap nav">
@@ -1766,8 +1766,8 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
 <script>(function(){document.querySelectorAll(".guide-article .faq .q").forEach(function(q){q.addEventListener("click",function(){var open=q.classList.toggle("open");var pm=q.querySelector(".pm");if(pm)pm.textContent=open?"\u2013":"+";});});})();</script>
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 </body>
 </html>

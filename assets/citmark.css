@@ -24,6 +24,7 @@
   --dark-line:#2C2925;
   --on-dark:#F4F4F1;
   --on-dark-2:#B8B3A7;
+  --bg-sink:#ECECEA;   /* inset wells only, never the page canvas */
   /* type */
   --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
   --f-num:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;
@@ -45,7 +46,7 @@
 
 /* ---------- 2. Base ---------- */
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{background:var(--bg);color-scheme:light;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 .wrap{width:100%;max-width:var(--page);margin:0 auto;padding:0 var(--gutter)}

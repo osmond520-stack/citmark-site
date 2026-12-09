@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>栖所湖畔入住指南</title>
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f6f1e7;
-        --card: #fffdf8;
+        color-scheme: light;
+        --bg: #F4F4F1;
+        --card: #FFFFFF;
         --ink: #35302a;
         --ink-soft: #5d564a;
         --muted: #756b58;
@@ -22,23 +22,9 @@
         --shadow: 0 2px 10px rgba(90, 70, 40, 0.08);
         --radius: 16px;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #201c16;
-          --card: #2b261e;
-          --ink: #efe8d8;
-          --ink-soft: #cfc6b2;
-          --muted: #a2977f;
-          --line: #453d2f;
-          --accent: #d9a75c;
-          --accent-ink: #e3b96e;
-          --accent-soft: #3d3320;
-          --chip: #38311f;
-          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-        }
-      }
+      
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; background: var(--bg); color-scheme: light; }
       body {
         margin: 0;
         background: var(--bg);
@@ -314,11 +300,9 @@
         white-space: nowrap;
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-      @media (prefers-color-scheme: dark) {
-        .toast { background: #efe8d8; color: #2b261e; }
-      }
+      
     </style>
-  <link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
+  <link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"></head>
   <body>
     <div class="wrap">
       <header>

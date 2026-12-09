@@ -6,7 +6,7 @@
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-200-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jetbrains-mono-400-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
 <link rel="icon" href="data:," />
 <meta name="color-scheme" content="light" />
 <style id="gate-style">
@@ -113,7 +113,7 @@ html[data-state="loading"] [data-skel]{display:block!important}
 
 /* ============ base ============ */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); color-scheme: light; }
 body { margin: 0; background: var(--bg); color: var(--ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
@@ -1318,7 +1318,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 @media (max-width:900px){ .ov-head{align-items:stretch} }
 .ov-brand b{max-width:100%}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"></head>
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"></head>
 <body>
 
 <div class="app">

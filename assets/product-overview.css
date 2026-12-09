@@ -126,7 +126,7 @@ main.prod .a-rep-s {
 main.prod .a-rep-s b { color: var(--or-ink); }
 main.prod .a-ex {
   margin-top: 18px;
-  background: #F4F4F1;
+  background: var(--bg);
   border-left: 3px solid var(--or);
   padding: 14px 16px;
   border-radius: 0 3px 3px 0;
@@ -280,7 +280,7 @@ main.prod .a-card {
   padding: 28px;
   min-width: 0;
 }
-main.prod .a-sink { background: #ECECE8; box-shadow: none; border-color: var(--line); }
+main.prod .a-sink { background: var(--bg-sink); box-shadow: none; border-color: var(--line); }
 main.prod .a-card h4 { font-size: 22px; letter-spacing: -.03em; font-weight: 800; margin: 8px 0 18px; }
 main.prod .a-frames { container-type: inline-size; container-name: frames; }
 main.prod .a-m1 {
@@ -305,7 +305,7 @@ main.prod .a-bar {
 }
 main.prod .a-bar:last-child { border-bottom: 0; }
 main.prod .a-bar .en { font-size: 14px; font-weight: 600; min-width: 0; line-height: 1.25; }
-main.prod .a-bar .tr { height: 10px; background: #ECECE8; border-radius: 1px; position: relative; display: block; }
+main.prod .a-bar .tr { height: 10px; background: var(--bg-sink); border-radius: 1px; position: relative; display: block; }
 main.prod .a-bar .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--or); display: block; }
 main.prod .a-bar .nv { font-family: var(--f-mono); font-size: 12.5px; text-align: right; }
 main.prod .a-m1-r .label { display: block; margin-bottom: 6px; }
@@ -414,7 +414,7 @@ main.prod .a-inbox {
 main.prod .a-inbox-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 main.prod .a-inbox h4 { font-size: 22px; letter-spacing: -.03em; font-weight: 800; margin-top: 14px; }
 main.prod .a-inbox-m { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-3); margin-top: 6px; }
-main.prod .a-inbox-b { font-size: 15px; line-height: 1.6; margin-top: 16px; padding: 14px 16px; background: #F4F4F1; border-left: 3px solid var(--ink); }
+main.prod .a-inbox-b { font-size: 15px; line-height: 1.6; margin-top: 16px; padding: 14px 16px; background: var(--bg); border-left: 3px solid var(--ink); }
 main.prod .a-inbox-f { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
 main.prod .a-st { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); font-size: 13.5px; }
 main.prod .a-st i { width: 9px; height: 9px; border-radius: 50%; background: #E3A21A; display: inline-block; }

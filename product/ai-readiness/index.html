@@ -6,7 +6,7 @@
 <meta name="description" content="A visibility score only means something if the engines could read you in the first place. AI readiness checks the basics they depend on, before the first measurement run.">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
     <meta name="color-scheme" content="light">
         <meta property="og:type" content="website" />
     <meta property="og:title" content="AI readiness — CitMark">
@@ -28,7 +28,7 @@
       
       
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
 
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
@@ -50,7 +50,7 @@
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        .report-mock {
           --bg: #0e1011;
           --bg-raise: #171a1c;
           --bg-sink: #101314;
@@ -1177,7 +1177,7 @@ tr.sr-dots{display:none}
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1303,8 +1303,8 @@ body{background:var(--bg);color:var(--ink)}
 /* #167 15-24 · 21: .final CTA title fits 610-800 (was nowrap-cut) */
 @media (max-width:800px){.final h2{font-size:36px}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
 
 <style id="token-lock">
 /* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
@@ -1313,10 +1313,10 @@ body{background:var(--bg);color:var(--ink)}
   --bg:#F4F4F1;
   --paper:#FFFFFF;
   --bg-raise:#FFFFFF;
-  --bg-sink:#EDE8DC;
+  --bg-sink:#ECECEA;
   --card:#FFFFFF;
   --raise:#FFFFFF;
-  --sink:#EDE8DC;
+  --sink:var(--bg-sink);
   --skin:#fff4ec;
   --ink:#141311;
   --ink-2:#4B463C;
@@ -1325,7 +1325,7 @@ body{background:var(--bg);color:var(--ink)}
   --mute:#9A9385;
   --line:#DCDAD2;
   --line-strong:#DCDAD2;
-  --line-soft:#EDE8DC;
+  --line-soft:var(--bg-sink);
   --accent:#E8541E;
   --accent-deep:#C2410C;
   --or:#E8541E;
@@ -1343,7 +1343,7 @@ body{background:var(--bg);color:var(--ink)}
     --bg:#F4F4F1;
     --paper:#FFFFFF;
     --bg-raise:#FFFFFF;
-    --bg-sink:#EDE8DC;
+    --bg-sink:#ECECEA;
     --card:#FFFFFF;
     --raise:#FFFFFF;
     --ink:#141311;
@@ -1372,9 +1372,9 @@ body{background:var(--bg);color:var(--ink)}
 html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
-<link rel="stylesheet" href="/assets/nav.css">
-<link rel="stylesheet" href="/assets/sp-frag.css">
-<link rel="stylesheet" href="/assets/sp-a.css">
+<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
+<link rel="stylesheet" href="/assets/sp-frag.css?v=cb32af1f3f">
+<link rel="stylesheet" href="/assets/sp-a.css?v=b3322870b5">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is llms.txt required?", "acceptedAnswer": {"@type": "Answer", "text": "No — it’s a community proposal, not a platform rule, and no engine lists it as a condition. It’s one useful signal among the checks, not a gate."}}, {"@type": "Question", "name": "Does readiness change my visibility score?", "acceptedAnswer": {"@type": "Answer", "text": "No. Readiness is a pre-check; the score comes from the Measure step, from real answers. Readiness explains a score — it never adjusts one."}}, {"@type": "Question", "name": "What if my site fails a check?", "acceptedAnswer": {"@type": "Answer", "text": "You get the finding and what to fix, in plain terms. Fix it, re-check, then measure — in that order."}}, {"@type": "Question", "name": "How is this different from an SEO audit?", "acceptedAnswer": {"@type": "Answer", "text": "An SEO audit optimises for a list of links. This checks whether AI engines can read and reconcile your pages at all — the surface your buyers now ask first."}}]}</script>
 </head>
 <body class="session-ready sp-page">
@@ -1522,8 +1522,8 @@ h1,h2{text-wrap:balance}
 .vis .row{display:flex;align-items:baseline;gap:8px;padding:6px 0}
 .vis .row .lead{flex:1;border-bottom:2px dotted var(--line-strong);min-width:24px}
 </style>
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 </body>
 </html>
