@@ -126,7 +126,7 @@ main.prod .a-rep-s {
 main.prod .a-rep-s b { color: var(--or-ink); }
 main.prod .a-ex {
   margin-top: 18px;
-  background: #F4F4F1;
+  background: var(--bg);
   border-left: 3px solid var(--or);
   padding: 14px 16px;
   border-radius: 0 3px 3px 0;
@@ -280,7 +280,7 @@ main.prod .a-card {
   padding: 28px;
   min-width: 0;
 }
-main.prod .a-sink { background: #ECECE8; box-shadow: none; border-color: var(--line); }
+main.prod .a-sink { background: var(--bg-sink); box-shadow: none; border-color: var(--line); }
 main.prod .a-card h4 { font-size: 22px; letter-spacing: -.03em; font-weight: 800; margin: 8px 0 18px; }
 main.prod .a-frames { container-type: inline-size; container-name: frames; }
 main.prod .a-m1 {
@@ -305,7 +305,7 @@ main.prod .a-bar {
 }
 main.prod .a-bar:last-child { border-bottom: 0; }
 main.prod .a-bar .en { font-size: 14px; font-weight: 600; min-width: 0; line-height: 1.25; }
-main.prod .a-bar .tr { height: 10px; background: #ECECE8; border-radius: 1px; position: relative; display: block; }
+main.prod .a-bar .tr { height: 10px; background: var(--bg-sink); border-radius: 1px; position: relative; display: block; }
 main.prod .a-bar .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--or); display: block; }
 main.prod .a-bar .nv { font-family: var(--f-mono); font-size: 12.5px; text-align: right; }
 main.prod .a-m1-r .label { display: block; margin-bottom: 6px; }
@@ -409,12 +409,12 @@ main.prod .a-inbox {
   color: var(--ink);
   border-radius: 4px;
   padding: 26px 26px 22px;
-  box-shadow: 6px 6px 0 var(--or);
+  box-shadow: var(--shadow-or);
 }
 main.prod .a-inbox-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 main.prod .a-inbox h4 { font-size: 22px; letter-spacing: -.03em; font-weight: 800; margin-top: 14px; }
 main.prod .a-inbox-m { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-3); margin-top: 6px; }
-main.prod .a-inbox-b { font-size: 15px; line-height: 1.6; margin-top: 16px; padding: 14px 16px; background: #F4F4F1; border-left: 3px solid var(--ink); }
+main.prod .a-inbox-b { font-size: 15px; line-height: 1.6; margin-top: 16px; padding: 14px 16px; background: var(--bg); border-left: 3px solid var(--ink); }
 main.prod .a-inbox-f { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
 main.prod .a-st { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); font-size: 13.5px; }
 main.prod .a-st i { width: 9px; height: 9px; border-radius: 50%; background: #E3A21A; display: inline-block; }
@@ -470,7 +470,7 @@ main.prod .a-t2 {
   min-width: 0;
 }
 main.prod .a-t1 { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-main.prod .a-t2 { background: var(--dark); color: var(--on-dark); box-shadow: 6px 6px 0 var(--or); }
+main.prod .a-t2 { background: var(--dark); color: var(--on-dark); box-shadow: var(--shadow-or); }
 main.prod .a-t1 b,
 main.prod .a-t2 b { font-family: var(--f-num); font-weight: 800; font-size: 34px; letter-spacing: -.04em; line-height: 1; }
 main.prod .a-t1 span:not(.label),
@@ -518,6 +518,9 @@ main.prod .final .field-cta input.ph {
   line-height: 1.2;
   color: var(--on-dark);
   caret-color: var(--on-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 main.prod .final .field-cta input.ph::placeholder { color: #77726A; opacity: 1; }
 main.prod .final .field-cta input.ph:-webkit-autofill,
@@ -632,7 +635,7 @@ body.product-page .foot .fineprint {
   main.prod .a-bar .nv { grid-area: nv; }
   main.prod .a-bar .tr { grid-area: tr; }
   main.prod .a-dark { padding: 32px 20px 24px; margin-bottom: 64px; gap: 32px; }
-  main.prod .a-inbox { padding: 20px 18px; box-shadow: 4px 4px 0 var(--or); }
+  main.prod .a-inbox { padding: 20px 18px; box-shadow: var(--shadow-or); }
   main.prod .a-method-in { padding-top: 64px; padding-bottom: 64px; }
   main.prod .a-eq { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
   main.prod .a-eq b { font-size: 38px; }
@@ -658,6 +661,10 @@ body.product-page .foot .fineprint {
     background: rgba(244, 244, 241, .08);
   }
   main.prod .final .field-cta .btn { width: 100%; white-space: normal; }
+}
+@media (min-width: 641px) and (max-width: 675px) {
+  main.prod .final .field-cta input.ph { padding: 0 6px; }
+  main.prod .final .field-cta .btn { padding: 0 10px; }
 }
 @media (max-width: 900px) {
   main.prod input[type="email"] { font-size: 16px; }

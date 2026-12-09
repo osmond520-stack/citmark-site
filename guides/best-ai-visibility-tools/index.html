@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
     <meta name="color-scheme" content="light">
     <meta name="description" content="Six tools that track whether AI engines mention your brand, checked against the same criteria on the same day — engine coverage, auditability, drafts, pricing transparency, entry price." />
     <meta property="og:type" content="website" />
@@ -28,7 +28,7 @@
       
       
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
 
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
@@ -50,7 +50,7 @@
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        .report-mock {
           --bg: #0e1011;
           --bg-raise: #171a1c;
           --bg-sink: #101314;
@@ -1177,7 +1177,7 @@ tr.sr-dots{display:none}
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1337,7 +1337,7 @@ body{background:var(--bg);color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:80px}
 
 .card{background:#fff;border:2px solid var(--ink);padding:28px 30px}
-.card.feature{box-shadow:var(--shadow-or)}      /* max ONE feature card per viewport */
+.card.feature{border-radius:var(--r-card);box-shadow:var(--shadow-or)}      /* max ONE feature card per viewport */
 .card.quiet{background:var(--paper);border:1px solid var(--line)}
 .ticket .hd{display:flex;justify-content:space-between;gap:12px}
 .ticket .tg{display:inline-block;margin-top:14px;background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;padding:5px 9px}
@@ -1496,7 +1496,7 @@ body{background:var(--bg);color:var(--ink)}
   .split,.split.rev{display:flex;flex-direction:column;gap:40px;align-items:stretch}
   .split.rev>:first-child{order:2}
   .card{padding:22px 20px}
-  .card.feature{box-shadow:6px 6px 0 var(--or)}
+  .card.feature{border-radius:var(--r-card);box-shadow:var(--shadow-or)}
   .steps span{padding:12px 10px;font-size:11.5px}
   .price-strip{display:block}
   .tiers{flex-direction:column;align-items:stretch;gap:0;margin-top:var(--s6);border-top:2px solid var(--ink)}
@@ -1543,8 +1543,8 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 /* · 20: loop diagram scales to its split column (was overflowing it 860-910) */
 @media (max-width:1260px){.split>*{min-width:0}.guide-loop{max-width:100%}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
 
 <style id="token-lock">
 /* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
@@ -1553,10 +1553,10 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
   --bg:#F4F4F1;
   --paper:#FFFFFF;
   --bg-raise:#FFFFFF;
-  --bg-sink:#EDE8DC;
+  --bg-sink:#ECECEA;
   --card:#FFFFFF;
   --raise:#FFFFFF;
-  --sink:#EDE8DC;
+  --sink:var(--bg-sink);
   --skin:#fff4ec;
   --ink:#141311;
   --ink-2:#4B463C;
@@ -1565,7 +1565,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
   --mute:#9A9385;
   --line:#DCDAD2;
   --line-strong:#DCDAD2;
-  --line-soft:#EDE8DC;
+  --line-soft:var(--bg-sink);
   --accent:#E8541E;
   --accent-deep:#C2410C;
   --or:#E8541E;
@@ -1583,7 +1583,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
     --bg:#F4F4F1;
     --paper:#FFFFFF;
     --bg-raise:#FFFFFF;
-    --bg-sink:#EDE8DC;
+    --bg-sink:#ECECEA;
     --card:#FFFFFF;
     --raise:#FFFFFF;
     --ink:#141311;
@@ -1612,7 +1612,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
-<link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
 </head>
 <body class="session-ready">
 <div class="hdr" id="hdr"><header class="wrap nav">
@@ -1706,7 +1706,7 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
     </div></div></div><div class="tool"><div class="guide-col"><h2 class="h2">CitMark</h2><div style="margin-top:20px">
       <p><b>What it is.</b> The Measure–Diagnose–Draft loop: measure whether AI engines mention and cite your brand, diagnose what is keeping you out, and draft the corrections into your approval inbox.</p>
       <p><b>Where it genuinely wins.</b> The loop closes: every answer behind a score is recorded and auditable per question, the diagnosis becomes a draft written from your confirmed facts, and the monthly run allowance is printed on the pricing page for every plan, and a one-off $29 deep diagnosis is a low-cost way in.</p>
-      <p><b>Our shortcomings, in the same format.</b> Five engines are on sale (ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek). Bing AI Mode is not on sale. Coverage is a single market in English — no multi-country or multi-language breadth. There is no free tier and no trial account; the free faces are a public snapshot (3 questions × 3 engines, no account) and an in-account teaser (1 question × 5 engines × 3 rounds) — the same no-free-tier shape as Peec's stance, and unlike Otterly's trial. There is no content-generation or agent-execution layer — fixes are drafts in an approval inbox, and you send them. There is no sentiment or share-of-voice metric face; the score is a single mention-rate caliber. And our quota unit is a monthly run allowance per plan (3,000 to 15,000 runs), a different system from everyone else's credits and responses — the two don't convert, so compare the workloads, not the units.</p>
+      <p><b>Our shortcomings, in the same format.</b> Five engines are on sale (ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek). Bing AI Mode is not on sale. Coverage is a single market in English — no multi-country or multi-language breadth. There is no free tier and no trial account; the free faces are a free public snapshot (3 questions × 3 engines) and a free email test (1 question × 5 engines × 3 rounds) — the same no-free-tier shape as Peec's stance, and unlike Otterly's trial. There is no content-generation or agent-execution layer — fixes are drafts in an approval inbox, and you send them. There is no sentiment or share-of-voice metric face; the score is a single mention-rate caliber. And our quota unit is a monthly run allowance per plan (3,000 to 15,000 runs), a different system from everyone else's credits and responses — the two don't convert, so compare the workloads, not the units.</p>
       <p><b>Price.</b> From $49/mo (Monitoring); a one-off $29 deep diagnosis is the cheapest way in.</p>
     </div></div></div>
  </div>
@@ -1741,7 +1741,7 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </section>
 <section class="sec tight" data-rv><div class="wrap"><p><a href="/guides/">← All guides</a></p></div></section>
 </article></main>
-<section class="final" id="join" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F4F1"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Free snapshot</span><h2>See how AI sees<br><span class="nowrap">your brand — <span class="serif">free</span></span></h2><p class="sub">One free check of your brand's visibility across ChatGPT, Perplexity and Gemini.</p><div class="cta"><a class="btn lg" href="/free-snapshot/">Get my free snapshot →</a></div><div class="fine long">Free public snapshot — 3 questions × 3 engines (ChatGPT, Perplexity, Gemini). Your report is emailed to you. A free snapshot, not a free plan and not a free trial. The free teaser inside an account is a separate format: 1 question × 5 engines × 3 rounds.</div></div></section>
+<section class="final" id="join" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F4F1"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Free snapshot</span><h2>See how AI sees<br><span class="nowrap">your brand — <span class="serif">free</span></span></h2><p class="sub">One free public snapshot of your brand's visibility across ChatGPT, Perplexity and Gemini.</p><div class="cta"><a class="btn lg" href="/free-snapshot/">Get my free snapshot →</a></div><div class="fine long">Free public snapshot — 3 questions × 3 engines (ChatGPT, Perplexity, Gemini). Your report is emailed to you. A free snapshot, not a free plan and not a free trial. The free email test is a separate format: 1 question × 5 engines × 3 rounds.</div></div></section>
 <footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div><p class="tm-note" style="margin:16px 0 0;font-size:13px;color:var(--ink-3,#6f685c)">Third-party trademarks belong to their respective owners.</p></footer>
 
 
@@ -1768,9 +1768,9 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
 <script>(function(){document.querySelectorAll(".guide-article .faq .q").forEach(function(q){q.addEventListener("click",function(){var open=q.classList.toggle("open");var pm=q.querySelector(".pm");if(pm)pm.textContent=open?"\u2013":"+";});});})();</script>
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 <script>
 /* Guides tool list: this section is ~4,929px tall at 390px, so it can never
    reach the global 0.25 reveal threshold on mobile (max ~18% visible) and

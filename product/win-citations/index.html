@@ -6,7 +6,7 @@
 <meta name="description" content="Win citations compares the sources behind answers in your category, lists the ones that cite rivals but not you, and drafts the outreach.">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
     <meta name="color-scheme" content="light">
         <meta property="og:type" content="website" />
     <meta property="og:title" content="Win citations — CitMark">
@@ -28,7 +28,7 @@
       
       
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
 
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
@@ -50,7 +50,7 @@
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        .report-mock {
           --bg: #0e1011;
           --bg-raise: #171a1c;
           --bg-sink: #101314;
@@ -1177,7 +1177,7 @@ tr.sr-dots{display:none}
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1304,8 +1304,8 @@ body{background:var(--bg);color:var(--ink)}
 /* #167 15-24 · 21: .final CTA title fits 610-800 (was nowrap-cut) */
 @media (max-width:800px){.final h2{font-size:36px}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
 
 <style id="token-lock">
 /* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
@@ -1314,10 +1314,10 @@ body{background:var(--bg);color:var(--ink)}
   --bg:#F4F4F1;
   --paper:#FFFFFF;
   --bg-raise:#FFFFFF;
-  --bg-sink:#EDE8DC;
+  --bg-sink:#ECECEA;
   --card:#FFFFFF;
   --raise:#FFFFFF;
-  --sink:#EDE8DC;
+  --sink:var(--bg-sink);
   --skin:#fff4ec;
   --ink:#141311;
   --ink-2:#4B463C;
@@ -1326,7 +1326,7 @@ body{background:var(--bg);color:var(--ink)}
   --mute:#9A9385;
   --line:#DCDAD2;
   --line-strong:#DCDAD2;
-  --line-soft:#EDE8DC;
+  --line-soft:var(--bg-sink);
   --accent:#E8541E;
   --accent-deep:#C2410C;
   --or:#E8541E;
@@ -1344,7 +1344,7 @@ body{background:var(--bg);color:var(--ink)}
     --bg:#F4F4F1;
     --paper:#FFFFFF;
     --bg-raise:#FFFFFF;
-    --bg-sink:#EDE8DC;
+    --bg-sink:#ECECEA;
     --card:#FFFFFF;
     --raise:#FFFFFF;
     --ink:#141311;
@@ -1373,9 +1373,12 @@ body{background:var(--bg);color:var(--ink)}
 html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
 </style>
 
-<link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
+<link rel="stylesheet" href="/assets/sp-frag.css?v=cb32af1f3f">
+<link rel="stylesheet" href="/assets/sp-a.css?v=b3322870b5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What counts as a citation gap?", "acceptedAnswer": {"@type": "Answer", "text": "A source an engine actually returned that cites at least one competitor and doesn’t cite you. If no source came back with an answer, nothing is invented to fill the row."}}, {"@type": "Question", "name": "Can’t I just ask the engines myself?", "acceptedAnswer": {"@type": "Answer", "text": "You can — one answer at a time, with no record. Win citations runs the full question set, keeps the source list, and ranks what to act on."}}, {"@type": "Question", "name": "Does CitMark contact these sites for me?", "acceptedAnswer": {"@type": "Answer", "text": "No. It drafts the outreach and the draft waits in your approval inbox. You review it, you send it — CitMark never publishes or contacts a source for you."}}]}</script>
 </head>
-<body class="session-ready">
+<body class="session-ready sp-page">
 <div class="hdr" id="hdr"><header class="wrap nav">
 <a class="logo" href="/">CitMark<i>.</i></a>
 <nav class="nav-links" aria-label="Main">
@@ -1414,67 +1417,8 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
  </div>
  <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
 </div>
-<main id="top"><section class="hero-sec">
-<div class="wrap p-hero">
-<div>
-<p class="sec-kicker">PRODUCT — WIN CITATIONS</p>
-<h1>The sources that cite your competitors, <span class="it">not you</span></h1>
-<p class="p-sub">Every AI answer is built from sources. Win citations compares the sources behind answers in your category, lists the ones that cite your rivals but not you — and drafts the outreach that can change that.</p>
-<p class="loop-band">Measure &#8594; Diagnose &#8594; Draft &#8594; re-measures</p>
-<div class="p-cta-row">
-<a class="btn" href="/free-snapshot/">Run the free public snapshot</a>
-<a href="/#sample-report">See the sample report</a>
-</div>
-</div>
-<aside class="loop-col">
-<p class="loop-eyebrow">THE LOOP</p>
-<div class="loop-row"><span class="loop-name">Measure</span><span class="loop-sub">Your score, run over run</span></div><div class="loop-row mark"><span class="loop-name">Diagnose</span><span class="loop-sub">Gaps and wrong facts, pinpointed</span></div><div class="loop-row"><span class="loop-name">Draft</span><span class="loop-sub">Corrections drafted, ready for your review</span></div>
-<p class="loop-note">Win citations sits between Diagnose and Draft: it finds the gap, then drafts the approach.</p>
-</aside>
-</div>
-</section>
-<section>
-<div class="wrap">
-<div class="sec-head reveal"><p class="sec-kicker">HOW IT WORKS</p><h2>How the gaps are found</h2></div>
-<div class="reveal">
-<div class="orow"><h3>Start from real answers</h3><p>We run your category questions on ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek, and record which sources each answer drew on — only sources an engine actually returned, never reconstructed.</p></div>
-<div class="orow"><h3>Build the source list</h3><p>Across the run, the sources that keep appearing form the working list for your category: the pages AI already trusts when it answers your buyers.</p></div>
-<div class="orow"><h3>Rank the gaps</h3><p>A gap is a source that cites a competitor and not you. Gaps are ranked by how often the source appears and how many rivals it already cites — the closest wins first.</p><p class="note-line">Sample run, Nov 25, 2026 (snap-b517e2d1): Roborock scored 77.8 and was named in 7 of 9 answers.</p></div>
-</div>
-</div>
-</section>
-<section>
-<div class="wrap">
-<div class="sec-head reveal"><p class="sec-kicker">THE DRAFT</p><h2 data-rv>What the draft looks like</h2></div>
-<div class="reveal">
-<div class="gap-card">
-<h3>Citation gap draft</h3>
-<p class="q"><b>Question:</b> "best vitamin C serum for sensitive skin"</p>
-<p class="c"><b>Cited:</b> two rival brands</p>
-<p class="draft">Hi — your roundup covers serums for sensitive skin, but not [brand], which is formulated specifically for reactive skin and publishes its full ingredient list. Worth a look for your next update? Happy to send details.</p>
-<p class="gap-status">Draft — waiting in your approval inbox. Nothing is sent from here.</p>
-</div>
-<p class="foot-note">Illustrative example.</p>
-</div>
-</div>
-</section>
-<section>
-<div class="wrap">
-<div class="sec-head reveal"><p class="sec-kicker">MEASURED</p><h2 data-rv>What gets counted</h2></div>
-<div class="reveal">
-<div class="vis metric-vis"><div class="row"><span>Citation rate</span><span class="lead" aria-hidden="true"></span><span>the share of returned sources that cite you</span></div><div class="row"><span>Open gaps</span><span class="lead" aria-hidden="true"></span><span>sources citing rivals but not you, this run</span></div><div class="row"><span>Source types</span><span class="lead" aria-hidden="true"></span><span>roundups, reviews, docs, forums</span></div><div class="row"><span>Run over run</span><span class="lead" aria-hidden="true"></span><span>gaps closed, new gaps opened</span></div></div>
-</div>
-</div>
-</section>
-<section id="faq">
-<div class="wrap">
-<div class="sec-head reveal"><p class="sec-kicker">QUESTIONS</p><h2 data-rv>Asked, answered straight</h2></div>
-<div class="faq reveal"><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="win-citations-faq-1">What counts as a citation gap?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a" id="win-citations-faq-1"><p>A source an engine actually returned that cites at least one competitor and doesn't cite you. If no source came back with an answer, nothing is invented to fill the row.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="win-citations-faq-2">Can't I just ask the engines myself?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a" id="win-citations-faq-2"><p>You can — one answer at a time, with no record. Win citations runs the full question set, keeps the source list, and ranks what to act on.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="win-citations-faq-3">Does CitMark contact these sites for me?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a" id="win-citations-faq-3"><p>No. It drafts the outreach and the draft waits in your approval inbox. You review it, you send it — CitMark never publishes or contacts a source for you.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="win-citations-faq-4">Which engines does this cover?<span class="chev" aria-hidden="true">+</span></button><div class="faq-a" id="win-citations-faq-4"><p>ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek on every plan.</p></div></div></div>
-</div>
-</section><section class="final" id="join"><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200" aria-hidden="true"><g fill="none" stroke="#F4F4F1"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Close the gap</span><h2 data-rv>Start the <span class="nowrap">Measure–Diagnose–Draft</span> loop on your own brand.</h2><p class="fsub">Run the free public snapshot (3 questions × 3 engines, no account), or create a free account for the in-account teaser (1 question × 5 engines × 3 rounds). No card, no demo call.</p><div class="fcta-row"><a class="btn" href="/free-snapshot/">Run the free public snapshot</a></div></div></section>
-</main>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div>
-<p class="fineprint"><span>The sample report is a real CitMark run from Nov 25, 2026 (snap-b517e2d1), shown to illustrate the product.</span></p></footer>
+<main class="sp spa" id="top"><section class="a-hero wrap"><div class="a-hl"><span class="label">— Product — Win citations</span><h1>The sources that cite your competitors, <span class="serif">not you</span></h1><p class="lead">Every AI answer is built from sources. Win citations compares the sources behind answers in your category, lists the ones that cite your rivals but not you — and drafts the outreach that can change that.</p><div class="loopchips"><span class="">Measure</span><span class="on">Diagnose</span><span class="">Draft</span><span class="">re-measures</span></div><div class="a-ctas"><a class="btn lg" href="/free-snapshot/">Run the free public snapshot</a><a class="lnk" href="/sample-report/">See the sample report</a></div><p class="a-note">Win citations sits between Diagnose and Draft: it finds the gap, then drafts the approach.</p></div><div class="a-hr"><div class="a-card fr"><header class="fr-h"><span class="fr-l">Win citations · Demo Brewgear</span><span class="tg">Sample data</span></header><div class="fb fb-gaps"><h4>Where Sample Rival is cited and you are not</h4><div class="gr"><div class="gq"><span class="qn">Q1</span><span class="tg">Best-of</span></div><p class="gt">Best pour-over kettle brands to consider right now and why</p><p class="gm"><b>Sample Rival: 15 / 15 runs</b><span>Cited: Review roundups and a buying guide on the rival’s site</span></p></div><div class="gr"><div class="gq"><span class="qn">Q2</span><span class="tg">Comparison</span></div><p class="gt">Top pour-over kettle alternatives to Sample Rival for everyday use</p><p class="gm"><b>Sample Rival: 8 / 15 runs</b><span>Cited: The rival’s own FAQ page</span></p></div><div class="gr"><div class="gq"><span class="qn">Q4</span><span class="tg">Best-of</span></div><p class="gt">Most reliable pour-over kettle brands based on real user reviews</p><p class="gm"><b>Sample Rival: 8 / 15 runs</b><span>Cited: Review sites and a Reddit thread</span></p></div></div><p class="fr-ill">Illustrative example.</p></div><p class="a-claim">↑ Every claim links to the exact AI answer</p></div></section><div class="a-strip"><div class="wrap in"><span class="label">Every plan measures</span><ul><li>ChatGPT</li><li>Gemini</li><li>Google AIO / AI Mode</li><li>Perplexity</li><li>DeepSeek</li></ul></div></div><section class="a-rail wrap" id="how"><div class="a-rl"><span class="label">— How it works</span><h2>How the gaps are <span class="serif">found</span></h2></div><ol class="a-ri"><li><span class="n">01</span><div><h3>Start from real answers</h3><p>We run your category questions on ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek, and record which sources each answer drew on — only sources an engine actually returned, never reconstructed.</p><div class="fr"><div class="fb fb-groups"><h4>Source types · 84 links in all</h4><div class="sg"><div class="sgh"><b>Review sites and buying guides</b><i class="num">31</i></div><div class="bar"><u style="width:37%"></u></div><p>Independent roundups the engines quote. Send reviewers your specs and ask to be included.</p></div><div class="sg"><div class="sgh"><b>Reddit threads</b><i class="num">19</i></div><div class="bar"><u style="width:23%"></u></div><p>Buyer discussions the engines quote. Reply with plain facts, not links.</p></div><div class="sg"><div class="sgh"><b>Rival FAQ and compare pages</b><i class="num">22</i></div><div class="bar"><u style="width:26%"></u></div><p>Where Sample Rival explains itself. Publish your own side-by-side answer.</p></div><div class="sg"><div class="sgh"><b>Coffee communities</b><i class="num">12</i></div><div class="bar"><u style="width:14%"></u></div><p>Home-brewing forums and groups where kettles are recommended.</p></div></div></div></div></li><li><span class="n">02</span><div><h3>Build the source list</h3><p>Across the run, the sources that keep appearing form the working list for your category: the pages AI already trusts when it answers your buyers.</p><div class="fr"><div class="fb fb-doms"><h4>Top 3 source domains</h4><div class="dr"><b>reddit.com</b><span>Reddit discussion</span><i class="num">21</i></div><div class="dr"><b>kettle-lab-reviews.example</b><span>Third-party review</span><i class="num">17</i></div><div class="dr"><b>samplerival.example</b><span>Rival FAQ / compare page</span><i class="num">14</i></div><p class="n">Links as returned with the answers.</p></div></div></div></li><li><span class="n">03</span><div><h3>Rank the gaps</h3><p>A gap is a source that cites a competitor and not you. Gaps are ranked by how often the source appears and how many rivals it already cites — the closest wins first.</p><div class="fr"><div class="fb fb-gaps"><h4>Where Sample Rival is cited and you are not</h4><div class="gr"><div class="gq"><span class="qn">Q9</span><span class="tg">Problem-solving</span></div><p class="gt">Best pour-over kettle for long-term durability and easy maintenance</p><p class="gm"><b>Sample Rival: 11 / 14 runs</b><span>Cited: The rival’s warranty page</span></p></div><div class="gr"><div class="gq"><span class="qn">Q10</span><span class="tg">Best-of</span></div><p class="gt">Best compact / lightweight pour-over kettle options available</p><p class="gm"><b>Sample Rival: 9 / 15 runs</b><span>Cited: Review roundups</span></p></div></div></div></div></li></ol></section><section class="a-plate" id="draft"><div class="wrap a-pl"><div><span class="label">— The draft</span><h2>What the draft <span class="serif">looks like</span></h2><p class="t">Draft — waiting in your approval inbox. Nothing is sent from here.</p></div><div class="on-dark"><div class="fr"><div class="fb fb-draft"><p class="m"><span class="tg">Citation gap draft</span><span>Approval inbox</span></p><p class="dq"><b>Question:</b> “Best pour-over kettle brands to consider right now and why”</p><p class="dq"><b>Cited:</b> review roundups and a buying guide on the rival’s site</p><p class="db">Hi — your pour-over kettle roundup covers Sample Rival but not Demo Brewgear. Here are our specs in plain facts, no sales pitch. Worth a look for your next update? Happy to send details.</p><p class="st"><i></i>Draft — waiting in your approval inbox. Nothing is sent from here.</p></div><p class="fr-ill">Illustrative example.</p></div></div></div></section><section class="a-grid wrap" id="counted"><div class="a-gh"><div><span class="label">— Measured</span><h2>What gets <span class="serif">counted</span></h2></div><span></span></div><div class="a-gc" style="--cols:2"><article class=""><span class="tg">Citation rate</span><p>The share of returned sources that cite you.</p></article><article class=""><span class="tg">Open gaps</span><p>Sources citing rivals but not you, this run.</p></article><article class=""><span class="tg">Source types</span><p>Roundups, reviews, docs, forums.</p></article><article class=""><span class="tg">Run over run</span><p>Gaps closed, new gaps opened.</p></article></div></section><section class="a-faq wrap" id="faq"><div><span class="label">— Questions</span><h2>Straight <span class="serif">answers</span></h2><a class="all" href="/faq/">See all questions →</a></div><div class="a-fq"><div><h4>What counts as a citation gap?</h4><p>A source an engine actually returned that cites at least one competitor and doesn’t cite you. If no source came back with an answer, nothing is invented to fill the row.</p></div><div><h4>Can’t I just ask the engines myself?</h4><p>You can — one answer at a time, with no record. Win citations runs the full question set, keeps the source list, and ranks what to act on.</p></div><div><h4>Does CitMark contact these sites for me?</h4><p>No. It drafts the outreach and the draft waits in your approval inbox. You review it, you send it — CitMark never publishes or contacts a source for you.</p></div></div></section><section class="final" id="join"><svg class="rings" width="900" height="900" viewBox="0 0 900 900" fill="none" aria-hidden="true"><circle cx="450" cy="450" r="440" stroke="#F4F4F1" stroke-opacity=".05"/><circle cx="450" cy="450" r="320" stroke="#F4F4F1" stroke-opacity=".06"/><circle cx="450" cy="450" r="200" stroke="#F4F4F1" stroke-opacity=".07"/></svg><div class="wrap in"><span class="label">— Close the gap</span><h2>Start the Measure–Diagnose–Draft loop on your own brand.</h2><p class="lead" style="color:#B8B3A7;margin:18px auto 0;max-width:600px">Run the free public snapshot (3 questions × 3 engines, no account), or create a free account for the Free email test (1 question × 5 engines × 3 rounds). No card, no demo call.</p><div class="cta"><a class="btn lg" href="/free-snapshot/">Run the free public snapshot</a></div></div></section></main>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
 <script>
 (function () {
   document.querySelectorAll(".faq-item").forEach(function (item) {
@@ -1579,8 +1523,8 @@ h1,h2{text-wrap:balance}
 .vis .row{display:flex;align-items:baseline;gap:8px;padding:6px 0}
 .vis .row .lead{flex:1;border-bottom:2px dotted var(--line-strong);min-width:24px}
 </style>
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 </body>
 </html>

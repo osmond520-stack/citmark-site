@@ -17,8 +17,8 @@
 <meta name="twitter:title" content="Free tools — CitMark">
 <meta name="twitter:description" content="Run the free AI-visibility snapshot right here, browse CitMark's live tools, and read the public scan data: leaderboard, open questions and brand pages.">
 <meta name="twitter:image" content="https://citmark.com/og.jpg">
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
-<link rel="stylesheet" href="/assets/citmark.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
+<link rel="stylesheet" href="/assets/citmark.css?v=c32aa4ebf7">
 <style id="shell-v2">
 /* shell-v2: site-v1 package shell (citmark.css SS1-4/18/19 + SS21 shell lines), production wiring marked [prod] */
 :root{
@@ -57,7 +57,7 @@
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -203,7 +203,7 @@ body{background:var(--bg);color:var(--ink)}
 #compRows .comp-name{flex:1 1 42%;min-width:0}
 #compRows .comp-domain{flex:1 1 42%;min-width:0}
 #compRows .comp-remove{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--ink-3);border-radius:8px;width:42px;height:49px;font-size:17px;cursor:pointer}
-#addCompBtn{background:none;border:none;padding:0;font:inherit;font-size:14px;font-weight:700;color:var(--or-ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#addCompBtn{background:none;border:none;padding:9px 4px;min-height:40px;font:inherit;font-size:14px;font-weight:700;color:var(--or-ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .ts-wrap{margin:22px 0 8px;min-height:65px}
 .ts-loading{color:var(--ink-3);font-size:13.5px;padding:20px 0}
 .ts-failed{display:none;background:var(--warn-soft);border:1px solid #ecd9a8;color:var(--warn);border-radius:10px;padding:12px 14px;font-size:13.5px}
@@ -256,15 +256,17 @@ body{background:var(--bg);color:var(--ink)}
 .datarow{flex-direction:column;gap:8px}
 }
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style><style id="tools-directory">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style><style id="tools-directory">
 .tool-directory .sec-head{margin-bottom:28px}
 .tool-directory .toolcard{border-radius:var(--r-card)}
 #snapForm{scroll-margin-top:calc(var(--nav-h) + 16px)}
 </style>
-<link rel="stylesheet" href="/assets/motion.css">
-<link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
+<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
+<link rel="stylesheet" href="/assets/sp-frag.css?v=cb32af1f3f">
+<link rel="stylesheet" href="/assets/sp-a.css?v=b3322870b5">
 </head>
-<body>
+<body class="sp-page sp-tools">
 <div class="hdr" id="hdr"><header class="wrap nav">
 <a class="logo" href="/">CitMark<i>.</i></a>
 <nav class="nav-links" aria-label="Main">
@@ -303,46 +305,24 @@ body{background:var(--bg);color:var(--ink)}
  </div>
  <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
 </div>
-<section class="wrap tsec first">
-<div class="run-wrap">
-<p class="label">— Free tools</p>
-<h1 style="margin-top:18px">Tools that show how AI <span class="serif">answers</span> treat your brand.</h1>
-<p class="lead" style="margin-top:24px;max-width:560px">Run the free public snapshot here — 3 buyer questions across ChatGPT, Perplexity and Gemini, no account needed. This is a 3 questions × 3 engines scan, separate from the free teaser inside a CitMark account (1 question × 5 engines × 3 rounds). Below you’ll find the live public tools and results from our public scan of cross-border consumer brands.</p>
-<div class="run-card">
-<!-- canonical face of this form is /free-snapshot/; this embed is a same-pipeline mirror -->
-<form class="snap-form" id="snapForm" novalidate>
+<main class="sp spa" id="top"><section class="a-hero wrap"><div class="a-hl"><span class="label">— Free tools</span><h1>Tools that show how AI <span class="serif">answers</span> treat your brand.</h1><p class="lead">Run the free public snapshot here — 3 buyer questions across ChatGPT, Perplexity and Gemini, no account needed. This is a 3 questions × 3 engines scan, separate from the Free email test inside a CitMark account (1 question × 5 engines × 3 rounds). Below you’ll find the live public tools and results from our public scan of cross-border consumer brands.</p></div><div class="a-hr"><div class="a-card fr"><header class="fr-h"><span class="fr-l">Free public snapshot</span><span class="tg">3 questions × 3 engines</span></header><form class="snap-form" id="snapForm" novalidate>
       <h3>Run your free snapshot</h3>
       <p class="sub">One email = one report. We email the snapshot to this address, plus one follow-up question about it — nothing else.</p>
-      <div class="f-field"><label for="brandName">Brand name</label><input id="brandName" name="brand" type="text" autocomplete="organization" placeholder="e.g. TrailWeave" maxlength="100"><div class="err" id="errBrand">Please enter your brand name.</div></div>
-      <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
+      <div class="row2"><div class="f-field"><label for="brandName">Brand name</label><input id="brandName" name="brand" type="text" autocomplete="organization" placeholder="e.g. TrailWeave" maxlength="100"><div class="err" id="errBrand">Please enter your brand name.</div></div>
+      <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the Free public snapshot fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="btn" id="submitBtn" type="submit">Get my free snapshot</button>
-      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free check fair.</p>
+      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the Free public snapshot fair.</p>
       <div class="state ok" id="stateOk"></div>
       <div class="state err" id="stateErr"></div>
       <div class="state ok" id="stateDropped"></div>
       <div class="state" id="stateWait" style="background:var(--bg);border:1px solid var(--line);color:var(--ink-2)"></div>
     </form>
 <div class="card report-card" id="reportPanel" hidden><div class="r-loading" id="reportBody">Loading your report…</div></div>
-<p class="mirror-note">This form runs the free public snapshot pipeline. Prefer the standalone page? <a href="/free-snapshot/">Open the free public snapshot →</a></p>
-</div>
-</div>
-</section>
-<section class="wrap tsec tool-directory">
-<div class="sec-head"><div><p class="label">— Directory</p><h2 style="margin-top:14px">All tools</h2></div><p>One card per live tool. If it is listed here, it runs today — nothing announced, nothing greyed out.</p></div>
-<div class="toolgrid">
-<div class="toolcard"><h3>Free public snapshot</h3><p>A public scan: see whether ChatGPT, Perplexity and Gemini name your brand — 3 buyer questions × 3 engines, scored and emailed to you. No account needed; not the in-account teaser (1 question × 5 engines × 3 rounds).</p><a class="go" href="#snapForm">Run it on this page →</a></div>
-</div>
-</section>
-<section class="wrap tsec last" data-rv>
-<div class="sec-head"><div><p class="label">— Data</p><h2 style="margin-top:14px">From the public scan</h2></div><p>Not tools — published results from CitMark's public scan of cross-border consumer brands. The data itself is never edited silently.</p></div>
-<div class="datarow"><div><h3>Brand leaderboard</h3><p>Which brands AI names for cross-border consumer products, ranked from the scan — mentions, citations and scores per brand.</p></div><a class="go" href="/ai-visibility-leaderboard/cross-border-consumer-brands/">See the leaderboard →</a></div>
-<div class="datarow"><div><h3>Open questions</h3><p>Buyer questions where no tracked brand is named yet — the open seats in AI answers.</p></div><a class="go" href="/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">See open questions →</a></div>
-<div class="datarow"><div><h3>Brand pages</h3><p>One page per tracked brand with its mentions and citations — for example, Anker.</p></div><a class="go" href="/ai-visibility-leaderboard/cross-border-consumer-brands/anker/">Open a brand page →</a></div>
-</section>
+<p class="mirror-note">This form runs the free public snapshot pipeline. Prefer the standalone page? <a href="/free-snapshot/">Open the free public snapshot →</a></p></div></div></section><div class="a-strip"><div class="wrap in"><span class="label">Every plan measures</span><ul><li>ChatGPT</li><li>Gemini</li><li>Google AIO / AI Mode</li><li>Perplexity</li><li>DeepSeek</li></ul></div></div><section class="a-grid wrap" id="directory"><div class="a-gh"><div><span class="label">— Directory</span><h2>All <span class="serif">tools</span></h2></div><p>One card per live tool. If it is listed here, it runs today — nothing announced, nothing greyed out.</p></div><div class="a-gc" style="--cols:2"><article class=""><h3>Free public snapshot</h3><p>A public scan: see whether ChatGPT, Perplexity and Gemini name your brand — 3 buyer questions × 3 engines, scored and emailed to you. No account needed; not the Free email test (1 question × 5 engines × 3 rounds).</p><a class="ulink" href="#snapForm">Run it on this page →</a></article><article class=""><h3>Free email test</h3><p>Pick one high-intent buying question. We run it across 5 engines, 3 rounds each — 1 × 5 × 3 = 15 measured runs — and email you where your brand lands. Free, and it does not start the $29 diagnosis.</p><a class="ulink" href="/free-email-test/">Run the Free email test →</a></article></div></section><section class="a-rail wrap" id="data"><div class="a-rl"><span class="label">— Data</span><h2>From the <span class="serif">public scan</span></h2><p>Not tools — published results from CitMark’s public scan of cross-border consumer brands. The data itself is never edited silently.</p></div><ol class="a-ri"><li><span class="n">01</span><div><h3>Brand leaderboard</h3><p>Which brands AI names for cross-border consumer products, ranked from the scan — mentions, citations and scores per brand.</p><div class="fr"><div class="fb fb-board"><h4>Mentioned in AI answers</h4><p class="d">Non-price questions, all three engines combined (n = 132 answers). 33 of the 82 tracked brands surfaced at least once.</p><div class="bh"><span>#</span><span>Brand</span><span>Mentions</span><span>Rate</span></div><div class="br"><span class="n">1</span><div><b>Roborock</b><span>roborock.com · Home</span></div><span class="m">15 <small>of 132</small></span><span class="p">11.4%</span></div><div class="br"><span class="n">2</span><div><b>Anker</b><span>anker.com · Consumer electronics</span></div><span class="m">11 <small>of 132</small></span><span class="p">8.3%</span></div><div class="br"><span class="n">3</span><div><b>Dreame</b><span>dreametech.com · Home</span></div><span class="m">11 <small>of 132</small></span><span class="p">8.3%</span></div><div class="br"><span class="n">4</span><div><b>DJI</b><span>dji.com · Consumer electronics</span></div><span class="m">8 <small>of 132</small></span><span class="p">6.1%</span></div><div class="br"><span class="n">5</span><div><b>Pop Mart</b><span>popmart.com · Designer toys & lifestyle</span></div><span class="m">6 <small>of 132</small></span><span class="p">4.5%</span></div><p class="n">Cross-border consumer brands · data as of 2026-11-24 · 50 questions · ChatGPT · Perplexity · Gemini · <a class="ulink" href="/ai-visibility-leaderboard/cross-border-consumer-brands/">See the leaderboard</a></p></div></div></div></li><li><span class="n">02</span><div><h3>Open questions</h3><p>Buyer questions where no tracked brand is named yet — the open seats in AI answers. <a class="ulink" href="/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">See open questions →</a></p></div></li><li><span class="n">03</span><div><h3>Brand pages</h3><p>One page per tracked brand with its mentions and citations — for example, Anker. <a class="ulink" href="/ai-visibility-leaderboard/cross-border-consumer-brands/anker/">Open a brand page →</a></p></div></li></ol></section><p class="wrap faq-more"><a class="ulink" href="/faq/">See all questions →</a></p></main>
 <footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div>
 </footer>
 <script>
@@ -994,8 +974,8 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 </script>
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 </body>
 </html>

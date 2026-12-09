@@ -6,8 +6,8 @@
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-200-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jetbrains-mono-400-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
-<link rel="stylesheet" href="/assets/citmark.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
+<link rel="stylesheet" href="/assets/citmark.css?v=c32aa4ebf7">
 <style id="shell-v2">
 /* shell-v2: site-v1 package shell (citmark.css SS1-4/18/19 + SS21 shell lines), production wiring marked [prod] */
 :root{
@@ -46,7 +46,7 @@
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -162,7 +162,7 @@ body{background:var(--bg);color:var(--ink)}
 }
 @media (max-width:360px){.nav-r>a:first-child{display:none}}
 </style>
-<title>Create your free account &middot; CitMark</title>
+<title>Create your account &middot; CitMark</title>
 <meta name="description" content="Create your free CitMark account &mdash; see how AI engines see your brand.">
 
 
@@ -221,6 +221,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
 .f-fine,.auth-card-consent{font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.55}
 .f-fine a,.auth-card-consent a{color:var(--or-ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .auth-card-consent{display:none}
+.auth-card-consent .keep-together{white-space:nowrap}
 .email-intro{display:none;font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:10px 0 2px}
 .auth-card-forgot-row{text-align:right;margin-top:10px;font-size:14px}
 .auth-card-forgot-link{background:none;border:0;padding:0;font:inherit;color:var(--or-ink);font-weight:700;cursor:pointer}
@@ -270,7 +271,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
 .auth-card-demo-toast { transition: opacity .15s ease, visibility 0s linear .15s !important; }
 @media (max-width:600px){.auth-wrap{padding:64px 0}.auth-card{padding:28px 22px 24px}.auth-h1{font-size:26px}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><link rel="stylesheet" href="/assets/nav.css">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
 </head>
 <body>
 <div class="hdr" id="hdr"><header class="wrap nav">
@@ -317,12 +318,13 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
       <div class="auth-card">
         <div class="auth-head head-register">
           <p class="label">&mdash; Create your account</p>
-          <h1 class="auth-h1">Create your free <span class="serif">account</span></h1>
+          <h1 class="auth-h1">Create your <span class="serif">account</span></h1>
         </div>
         <div class="auth-head head-login">
           <p class="label">&mdash; Log in</p>
           <h1 class="auth-h1">Welcome <span class="serif">back</span></h1>
         </div>
+        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms">Terms of Service</a> and acknowledge our <span class="keep-together"><a href="/privacy">Privacy Policy</a>.</span></p>
         <div class="auth-card-oauth-row">
         <button class="gbtn" type="button" id="authCardGoogleBtn" aria-disabled="false"><svg width="20" height="20" viewBox="0 0 48 48" style="flex:none;display:block"><path fill="#4285F4" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,13.955,4,4,13.955,4,24s9.955,20,20,20,20-9.955,20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#34A853" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#FBBC05" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#EA4335" d="M43.611,20.083H42V20H24v8h11.303c-.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="btn-capsule-label">Continue with Google</span></button>
         </div>
@@ -352,7 +354,6 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
           </div>
           <p class="field-err" id="authCardConfirmErr">Passwords don&rsquo;t match.</p>
           <div class="auth-card-forgot-row"><button type="button" id="authCardForgotBtn" class="auth-card-forgot-link">Forgot password?</button></div>
-          <p class="auth-card-consent">By creating an account, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
           <button class="btn capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
           <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
         </form>
@@ -751,6 +752,6 @@ setMode("register");
   });
 })();
 </script>
-<script src="/assets/nav.js"></script>
-<script src="/assets/menu-reset.js"></script></body>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script></body>
 </html>
