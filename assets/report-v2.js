@@ -1636,7 +1636,9 @@
       useBuyerFixture(params.get("share"));
       return;
     }
-    fetch("/diagnosis/report", { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } })
+    var __orderQS = "";
+    try { var __oid = new URLSearchParams(location.search).get("order_id"); if (__oid) __orderQS = "?order_id=" + encodeURIComponent(__oid); } catch (e) {}
+    fetch("/diagnosis/report" + __orderQS, { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } })
       .then(readJson)
       .then(function (res) {
         if (res.status === 401) {

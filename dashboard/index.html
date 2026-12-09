@@ -8501,7 +8501,7 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
     var sym = currency === "USD" || !currency ? "$" : "";
     return sym + amount;
   }
-  function cardHTML(brand, rep, voucher) {
+  function cardHTML(brand, rep, voucher, orderId) {
     var score = fmtScore(rep);
     var stats = "";
     if (score !== null) stats += '<div class="dg-stat"><span class="dg-lab">Overall score</span><b>' + esc(score) + '</b></div>';
@@ -8513,11 +8513,11 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
     if (voucher && voucher.status === "active") {
       vouch = '<div class="dg-voucher"><span class="dg-vamt">' + esc(money(voucher.amountOff, voucher.currency)) + ' off</span>' +
         '<span class="dg-vcd">' + esc(countdown(voucher)) + '</span>' +
-        '<a class="btn ghost" href="/report/">Upgrade to Growth</a></div>';
+        '<a class="btn ghost" href="/report/?order_id=' + encodeURIComponent(orderId || "") + '">Upgrade to Growth</a></div>';
     }
     return '<div class="card dg-card"><div class="dg-head"><b>' + esc(brand.name || rep.brand || "") + '</b><span class="dg-dom">' + esc(brand.domain || rep.domain || "") + '</span></div>' +
       (stats ? '<div class="dg-stats">' + stats + '</div>' : "") + partial +
-      '<div class="dg-acts"><a class="btn" href="/report/">View report</a></div>' + vouch + '</div>';
+      '<div class="dg-acts"><a class="btn" href="/report/?order_id=' + encodeURIComponent(orderId || "") + '">View report</a></div>' + vouch + '</div>';
   }
   var STAGES = [
     { key: "collecting", label: "Collecting your brand's facts" },
@@ -8567,12 +8567,18 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
     }
     return '<div class="card dg-card">' + head + queue + trackerHTML(row.delivery_status) + '</div>';
   }
-  function historyHTML(brand, rep) {
-    var score = fmtScore(rep);
-    var base = '<div class="dg-hrow"><span class="dg-hmain"><b>Deep diagnosis report</b><span class="dg-hdate">' + esc(fmtDate(rep.deliveredOn)) + '</span></span>' +
+  function baselineRow(b, showBrand) {
+    var score = fmtScore(b.rep);
+    return '<div class="dg-hrow"><span class="dg-hmain"><b>Deep diagnosis report</b><span class="dg-hdate">' + (showBrand ? esc(b.brand.name || "") + ' · ' : '') + esc(fmtDate(b.rep.deliveredOn)) + '</span></span>' +
       (score !== null ? '<span class="dg-hscore">' + esc(score) + '</span>' : "") +
-      '<a class="btn ghost small" href="/report/">View report</a></div>';
-    return '<div class="card dg-hcard"><h3>Brand history</h3>' + base + '<div id="dgHistRows"></div></div>';
+      '<a class="btn ghost small" href="/report/?order_id=' + encodeURIComponent(b.orderId || "") + '">View report</a></div>';
+  }
+  function historyHTML(baselines) {
+    var multi = {};
+    baselines.forEach(function (b) { multi[b.brand.id] = 1; });
+    var showBrand = Object.keys(multi).length > 1;
+    var rows = baselines.slice().sort(function (a, b2) { return String(b2.rep.deliveredOn || "").localeCompare(String(a.rep.deliveredOn || "")); }).map(function (b) { return baselineRow(b, showBrand); }).join("");
+    return '<div class="card dg-hcard"><h3>Brand history</h3>' + rows + '<div id="dgHistRows"></div></div>';
   }
   Promise.all([getJSON("/brands"), getJSON("/diagnosis/report"), getJSON("/diagnosis/orders")]).then(function (res) {
     var brands = (res[0] && Array.isArray(res[0].brands)) ? res[0].brands : [];
@@ -8582,55 +8588,97 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
     else if (res[2] && Array.isArray(res[2].orders)) orders = res[2].orders;
     var byId = {};
     brands.forEach(function (b) { byId[b.id] = b; });
+    if (doc && doc.view === "refunded" && !orders) {
+      cardsEl.innerHTML = '<div class="card dg-card"><p class="dg-note">The order has been refunded.</p></div>';
+      cardsEl.hidden = false;
+      return;
+    }
+    function renderBaselines(baselines) {
+      if (!baselines.length) return;
+      histEl.innerHTML = historyHTML(baselines);
+      histEl.hidden = false;
+      var seen = {};
+      var fetches = [];
+      baselines.forEach(function (b) {
+        if (seen[b.brand.id]) return;
+        seen[b.brand.id] = 1;
+        fetches.push(getJSON("/snapshots/history?limit=50&brand=" + encodeURIComponent(b.brand.id)));
+      });
+      Promise.all(fetches).then(function (hs) {
+        var rowsEl = document.getElementById("dgHistRows");
+        if (!rowsEl) return;
+        var runs = [];
+        hs.forEach(function (h) { if (h && Array.isArray(h.runs)) runs = runs.concat(h.runs); });
+        runs.sort(function (a, b2) { return String(b2.started_at || "").localeCompare(String(a.started_at || "")); });
+        rowsEl.innerHTML = runs.map(function (r) {
+          return '<div class="dg-hrow"><span class="dg-hmain"><b>' + esc(fmtDate(r.started_at)) + '</b><span class="dg-hdate">' + esc(r.brand_name || "") + '</span></span><span class="dg-hstatus">' + esc(r.status || "") + '</span></div>';
+        }).join("");
+      });
+    }
+    function finish(html) {
+      if (html) { cardsEl.innerHTML = html; cardsEl.hidden = false; }
+      cardsEl.querySelectorAll("[data-dg-complete]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var u = new URL(location.href);
+          if (u.searchParams.get("brand") !== btn.getAttribute("data-dg-complete")) {
+            u.searchParams.set("brand", btn.getAttribute("data-dg-complete"));
+            location.href = u.toString();
+            return;
+          }
+          if (typeof window.go === "function") window.go("brand-edit");
+        });
+      });
+    }
+    if (orders) {
+      var delivered = orders.filter(function (r) { return r.status === "delivered"; });
+      var inflight = orders.filter(function (r) { return r.status !== "delivered" && r.status !== "refunded"; });
+      var html = "";
+      inflight.forEach(function (row) {
+        var brand = byId[row.brand_id];
+        if (brand) html += orderCardHTML(brand, row);
+      });
+      Promise.all(delivered.map(function (row) {
+        return getJSON("/diagnosis/report?order_id=" + encodeURIComponent(row.order_id)).then(function (d) { return { row: row, doc: d }; });
+      })).then(function (docs) {
+        var baselines = [];
+        var latestByBrand = {};
+        docs.forEach(function (it) {
+          var brand = byId[it.row.brand_id];
+          if (!brand || !it.doc || !it.doc.report) return;
+          var entry = { brand: brand, rep: it.doc.report, voucher: it.doc.voucher, orderId: it.row.order_id };
+          baselines.push(entry);
+          var cur = latestByBrand[brand.id];
+          if (!cur || String(entry.rep.deliveredOn || "").localeCompare(String(cur.rep.deliveredOn || "")) >= 0) latestByBrand[brand.id] = entry;
+        });
+        var cards = "";
+        Object.keys(latestByBrand).forEach(function (bid) {
+          var e = latestByBrand[bid];
+          if (e.brand.audit_only) cards += cardHTML(e.brand, e.rep, e.voucher, e.orderId);
+        });
+        finish(cards + html);
+        renderBaselines(baselines);
+        if (doc && doc.view === "refunded" && !cards && !baselines.length && !html) {
+          cardsEl.innerHTML = '<div class="card dg-card"><p class="dg-note">The order has been refunded.</p></div>';
+          cardsEl.hidden = false;
+        }
+      });
+      return;
+    }
+    /* Fallback (orders face unavailable): latest-order document only. */
     if (doc && doc.view === "refunded") {
       cardsEl.innerHTML = '<div class="card dg-card"><p class="dg-note">The order has been refunded.</p></div>';
       cardsEl.hidden = false;
       return;
     }
-    var html = "";
-    var deliveredBrandId = null;
-    if (doc && doc.report) {
-      var rep = doc.report;
-      var match = null;
-      for (var i = 0; i < brands.length; i++) {
-        if ((rep.domain && brands[i].domain === rep.domain) || (rep.brand && brands[i].name === rep.brand)) { match = brands[i]; break; }
-      }
-      if (match && match.audit_only) {
-        html += cardHTML(match, rep, doc.voucher);
-        deliveredBrandId = match.id;
-      } else if (match) {
-        histEl.innerHTML = historyHTML(match, rep);
-        histEl.hidden = false;
-        getJSON("/snapshots/history?limit=50&brand=" + encodeURIComponent(match.id)).then(function (h) {
-          var rowsEl = document.getElementById("dgHistRows");
-          if (!rowsEl || !h || !Array.isArray(h.runs)) return;
-          rowsEl.innerHTML = h.runs.map(function (r) {
-            return '<div class="dg-hrow"><span class="dg-hmain"><b>' + esc(fmtDate(r.started_at)) + '</b><span class="dg-hdate">' + esc(r.brand_name || "") + '</span></span><span class="dg-hstatus">' + esc(r.status || "") + '</span></div>';
-          }).join("");
-        });
-      }
+    if (!doc || !doc.report) return;
+    var rep = doc.report;
+    var match = null;
+    for (var i = 0; i < brands.length; i++) {
+      if ((rep.domain && brands[i].domain === rep.domain) || (rep.brand && brands[i].name === rep.brand)) { match = brands[i]; break; }
     }
-    if (orders) {
-      orders.forEach(function (row) {
-        var brand = byId[row.brand_id];
-        if (!brand || !brand.audit_only) return;
-        if (row.status === "delivered" || row.status === "refunded") return;
-        if (brand.id === deliveredBrandId) return;
-        html += orderCardHTML(brand, row);
-      });
-    }
-    if (html) { cardsEl.innerHTML = html; cardsEl.hidden = false; }
-    cardsEl.querySelectorAll("[data-dg-complete]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var u = new URL(location.href);
-        if (u.searchParams.get("brand") !== btn.getAttribute("data-dg-complete")) {
-          u.searchParams.set("brand", btn.getAttribute("data-dg-complete"));
-          location.href = u.toString();
-          return;
-        }
-        if (typeof window.go === "function") window.go("brand-edit");
-      });
-    });
+    if (!match) return;
+    if (match.audit_only) finish(cardHTML(match, rep, doc.voucher, null));
+    else renderBaselines([{ brand: match, rep: rep, orderId: null }]);
   });
 })();
 </script>
