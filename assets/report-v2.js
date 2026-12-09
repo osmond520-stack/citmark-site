@@ -1160,14 +1160,16 @@
   }
 
   function ladderBlock() {
-    return '<section class="card cladder" data-conv="after-fix"><div class="sec-head"><span class="eyebrow">' + esc(tr("Next step")) + '</span><h2>' + esc(tr("From gap, to fix, to re-test.")) + '</h2></div><div class="cl-grid">' +
+    return '<section class="card cladder" data-conv="after-fix"><div class="sec-head"><span class="eyebrow">' + esc(tr("Next step")) + '</span><h2>' + esc(tr("From gap, to fix, to re-test.")) + '</h2><p class="cl-lead">' + esc(tr("Your report found the gaps: 6 of your 15 buyer questions where you never appear, and a rival leading on 9. The fix list below is this week's work. Growth is how you watch those same questions \u2014 week after week, until the answers move.")) + '</p></div><div class="cl-grid">' +
       '<div class="cl main"><span class="cl-no">1</span><h3>' + esc(tr("Deep diagnosis")) + '</h3><div class="pay">$29<small> ' + esc(tr("one-off")) + '</small></div>' +
       '<p>' + esc(tr("15 buyer questions × 5 engines × 3 rounds — 225 runs, a 3–5 minute voice briefing and a 3-step fix list.")) + '</p>' +
       '<a class="btn primary" data-slot="after-fix" data-target="diagnosis" href="' + esc(diagHref("after-fix")) + '">' + esc(tr("Get my diagnosis — $29")) + ' ' + ICON_ARROW + '</a>' +
       '<p class="fine">' + esc(tr("Full $29 credit toward Growth within 30 days.")) + '</p>' + checkoutHint() + '</div>' +
-      '<div class="cl"><span class="cl-no">2</span><h3>Growth</h3><div class="pay">$249<small> ' + esc(tr("/ 90 days")) + '</small></div>' +
-      '<p class="alt">' + esc(tr("or $99 / month")) + '</p>' +
-      '<p>' + esc(tr("Rewrite the pages from your fix list, then re-test the same questions to see what moved.")) + '</p>' +
+      '<div class="cl"><span class="cl-no">2</span><span class="eyebrow cl-eyebrow">' + esc(tr("DIAGNOSIS CREDIT APPLIES")) + '</span><h3>Growth</h3>' +
+      '<p class="cl-ctx">' + esc(tr("Step 1 handed you the diagnosis and the fix list. This step keeps watch after it.")) + '</p>' +
+      '<p class="cl-price">' + esc(tr("$99/mo \u2014 or $249 prepaid for 90 days (save $48). With your $29 diagnosis credit:")) + ' <b>' + esc(tr("$70 for the first month")) + '</b>' + esc(tr(", or")) + ' <b>' + esc(tr("$220 for the 90 days")) + '</b>' + (isZh() ? '\u3002' : '.') + '</p>' +
+      '<ul class="cl-perks"><li>' + esc(tr("6,000 runs/mo")) + '</li><li>' + esc(tr("1 brand \u00b7 ~240 prompts/wk")) + '</li><li>' + esc(tr("Full source URLs + monthly voice briefing + English rewrites")) + '</li></ul>' +
+      '<p class="cl-retest">' + esc(tr("Re-tests of your fix-list questions are included whenever you ship a change \u2014 one part of the weekly watch, not a one-off product.")) + '</p>' +
       '<a class="btn ghost" data-slot="after-fix" data-target="pricing" href="/pricing/">' + esc(tr("See plans")) + '</a></div></div></section>';
   }
 
