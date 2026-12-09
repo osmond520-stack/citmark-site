@@ -1372,6 +1372,8 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       <!-- ============ VIEW: OVERVIEW ============ -->
       <section class="view active" id="view-overview"><p id="ovPoolLine" data-live-layer hidden></p><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p>
 <div class="card state-card" data-snapshot-unavailable hidden><p class="state-title">No snapshot details available.</p><p class="state-desc">Run a snapshot to refresh your overview.</p></div>
+<div id="dgCards" hidden></div>
+<div id="dgHistory" hidden></div>
         <div class="ov-head">
           <div>
             <div class="ov-brand"><b id="ovBrandName"></b><span id="ovBrandDomain"></span></div>
@@ -5266,6 +5268,34 @@ html:not([data-identity="set"]):not([data-state="demo"]) .brand-switcher{visibil
 .bs-row:hover{background:var(--bg-sink)}
 .bs-row.cur{background:var(--bg-sink)}
 .bs-check{margin-left:auto;color:var(--skin-accent);font-weight:800;flex:none}
+.bs-diag{margin-left:auto;flex:none;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--skin-accent);border:1px solid var(--skin-accent);border-radius:999px;padding:1px 7px}
+.bs-row.cur .bs-diag{margin-left:0}
+.bs-diag + .bs-check{margin-left:8px}
+#dgCards{margin:0 0 20px}
+.dg-card{padding:20px}
+.dg-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dg-head b{font-size:17px}
+.dg-dom{color:var(--muted);font-size:13px}
+.dg-stats{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0 4px}
+.dg-stat{display:flex;flex-direction:column;gap:2px}
+.dg-lab{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.dg-stat b{font-size:20px}
+.dg-note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.dg-acts{margin-top:14px}
+.dg-voucher{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.dg-vamt{font-weight:800}
+.dg-vcd{color:var(--muted);font-size:13px}
+.dg-voucher .btn{margin-left:auto}
+#dgHistory{margin:0 0 20px}
+.dg-hcard{padding:20px}
+.dg-hrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.dg-hrow:first-of-type{border-top:0}
+.dg-hmain{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dg-hdate{color:var(--muted);font-size:12px}
+.dg-hscore{margin-left:auto;font-weight:800}
+.dg-hstatus{margin-left:auto;color:var(--muted);font-size:12px;text-transform:capitalize}
+.dg-hrow .btn{margin-left:auto}
+.dg-hscore + .btn{margin-left:12px}
 .bs-add{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);margin-top:5px;padding:9px 8px 5px;cursor:pointer;text-align:left;font:inherit;font-weight:700;font-size:13.5px;color:var(--accent-deep)}
 .bs-upgrade{justify-content:space-between;font-weight:600;color:var(--muted)}
 .bs-upg-link{color:var(--accent-deep);font-weight:700}
@@ -6087,7 +6117,7 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
     }
     list.innerHTML = (brands || []).map(function (b) {
       var on = cur && b.id === cur.id;
-      return '<button type="button" class="bs-row' + (on ? " cur" : "") + '" role="option" aria-selected="' + !!on + '" data-bid="' + esc(b.id) + '"><span class="bs-ava sm">' + esc((b.name || "?").charAt(0).toUpperCase()) + '</span><span class="bs-text"><span class="bs-name">' + esc(b.name) + '</span><span class="bs-domain">' + esc(b.domain || "") + '</span></span>' + (on ? '<span class="bs-check" aria-hidden="true">\u2713</span>' : "") + '</button>';
+      return '<button type="button" class="bs-row' + (on ? " cur" : "") + '" role="option" aria-selected="' + !!on + '" data-bid="' + esc(b.id) + '"><span class="bs-ava sm">' + esc((b.name || "?").charAt(0).toUpperCase()) + '</span><span class="bs-text"><span class="bs-name">' + esc(b.name) + '</span><span class="bs-domain">' + esc(b.domain || "") + '</span></span>' + (b.audit_only ? '<span class="bs-diag">Diagnosis</span>' : '') + (on ? '<span class="bs-check" aria-hidden="true">\u2713</span>' : "") + '</button>';
     }).join("");
     var cap = CAPS[tierKey()] || 1;
     var atCap = (brands || []).length >= cap;
@@ -8422,5 +8452,101 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
   #view-team .row{flex-direction:column}
 }
 </style>
+<script>
+/* Diagnosis faces (S5 summary cards + S8 brand history + switcher badge data):
+   stage-2 section-4 flip faces. Data: GET /brands (audit_only flag),
+   GET /diagnosis/report (buyer document: report + voucher),
+   GET /snapshots/history (post-flip baseline list). Additive module: it only
+   fills #dgCards / #dgHistory and stays silent when no diagnosis data exists. */
+(function () {
+  var cardsEl = document.getElementById("dgCards");
+  var histEl = document.getElementById("dgHistory");
+  if (!cardsEl || !histEl) return;
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function getJSON(path) {
+    return fetch(path, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(String(iso).length <= 10 ? iso + "T00:00:00" : iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+    return mon + " " + d.getDate() + ", " + d.getFullYear();
+  }
+  function fmtScore(rep) {
+    if (typeof rep.recordedScore === "number") return rep.recordedScore.toFixed(1);
+    if (typeof rep.namedCount === "number" && typeof rep.validCount === "number" && rep.validCount > 0) return (rep.namedCount / rep.validCount * 100).toFixed(1);
+    if (rep.ci && typeof rep.ci.rate === "number") return (rep.ci.rate * 100).toFixed(1);
+    return null;
+  }
+  function countdown(v) {
+    var n = v.daysLeft;
+    if (typeof n !== "number") return "";
+    if (n <= 0) return "Credit expires today";
+    if (n === 1) return "Credit expires in 1 day";
+    return "Credit expires in " + n + " days";
+  }
+  function money(amount, currency) {
+    var sym = currency === "USD" || !currency ? "$" : "";
+    return sym + amount;
+  }
+  function cardHTML(brand, rep, voucher) {
+    var score = fmtScore(rep);
+    var stats = "";
+    if (score !== null) stats += '<div class="dg-stat"><span class="dg-lab">Overall score</span><b>' + esc(score) + '</b></div>';
+    if (typeof rep.absentCount === "number") stats += '<div class="dg-stat"><span class="dg-lab">Fully absent</span><b>' + rep.absentCount + '/15</b></div>';
+    if (rep.rival) stats += '<div class="dg-stat"><span class="dg-lab">Top rival</span><b>' + esc(rep.rival) + '</b></div>';
+    var partial = (typeof rep.validCount === "number" && rep.validCount > 0 && rep.validCount < 225)
+      ? '<p class="dg-note">Some engines returned no results. Scores are based on the answers received.</p>' : "";
+    var vouch = "";
+    if (voucher && voucher.status === "active") {
+      vouch = '<div class="dg-voucher"><span class="dg-vamt">' + esc(money(voucher.amountOff, voucher.currency)) + ' off</span>' +
+        '<span class="dg-vcd">' + esc(countdown(voucher)) + '</span>' +
+        '<a class="btn ghost" href="/report/">Upgrade to Growth</a></div>';
+    }
+    return '<div class="card dg-card"><div class="dg-head"><b>' + esc(brand.name || rep.brand || "") + '</b><span class="dg-dom">' + esc(brand.domain || rep.domain || "") + '</span></div>' +
+      (stats ? '<div class="dg-stats">' + stats + '</div>' : "") + partial +
+      '<div class="dg-acts"><a class="btn" href="/report/">View report</a></div>' + vouch + '</div>';
+  }
+  function historyHTML(brand, rep) {
+    var score = fmtScore(rep);
+    var base = '<div class="dg-hrow"><span class="dg-hmain"><b>Deep diagnosis report</b><span class="dg-hdate">' + esc(fmtDate(rep.deliveredOn)) + '</span></span>' +
+      (score !== null ? '<span class="dg-hscore">' + esc(score) + '</span>' : "") +
+      '<a class="btn ghost small" href="/report/">View report</a></div>';
+    return '<div class="card dg-hcard"><h3>Brand history</h3>' + base + '<div id="dgHistRows"></div></div>';
+  }
+  Promise.all([getJSON("/brands"), getJSON("/diagnosis/report")]).then(function (res) {
+    var brands = (res[0] && Array.isArray(res[0].brands)) ? res[0].brands : [];
+    var doc = res[1];
+    if (doc && doc.view === "refunded") {
+      cardsEl.innerHTML = '<div class="card dg-card"><p class="dg-note">The order has been refunded.</p></div>';
+      cardsEl.hidden = false;
+      return;
+    }
+    if (!doc || !doc.report) return;
+    var rep = doc.report;
+    var match = null;
+    for (var i = 0; i < brands.length; i++) {
+      if ((rep.domain && brands[i].domain === rep.domain) || (rep.brand && brands[i].name === rep.brand)) { match = brands[i]; break; }
+    }
+    if (!match) return;
+    if (match.audit_only) {
+      cardsEl.innerHTML = cardHTML(match, rep, doc.voucher);
+      cardsEl.hidden = false;
+    } else {
+      histEl.innerHTML = historyHTML(match, rep);
+      histEl.hidden = false;
+      getJSON("/snapshots/history?limit=50&brand=" + encodeURIComponent(match.id)).then(function (h) {
+        var rowsEl = document.getElementById("dgHistRows");
+        if (!rowsEl || !h || !Array.isArray(h.runs)) return;
+        rowsEl.innerHTML = h.runs.map(function (r) {
+          return '<div class="dg-hrow"><span class="dg-hmain"><b>' + esc(fmtDate(r.started_at)) + '</b><span class="dg-hdate">' + esc(r.brand_name || "") + '</span></span><span class="dg-hstatus">' + esc(r.status || "") + '</span></div>';
+        }).join("");
+      });
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
