@@ -547,6 +547,120 @@
     return html + '</section>';
   }
 
+
+  function s06Head(idx, name, actions) {
+    return '<div class="s06-head"><span class="s06-idx mono">' + idx + '</span><h3>' + esc(tr(name)) + '</h3><div class="s06-acts">' + (actions || '') + '</div></div>';
+  }
+
+  function s06Piece1(p1, report, owner) {
+    var acts = owner
+      ? '<button class="btn sm" type="button" data-s06-copy="p1">' + esc(tr("Copy full text")) + '</button>' +
+        '<button class="btn ghost sm" type="button" data-s06-dl="1">' + esc(tr("Download .md")) + '</button>'
+      : '';
+    var rows = p1.specFields.map(function (f) {
+      return '<tr><th>' + esc(f) + '</th><td></td><td></td></tr>';
+    }).join('');
+    var secs = p1.sections.map(function (sec) {
+      return '<h4>' + esc(sec.title) + '</h4><p>' + esc(sec.note) + '</p>';
+    }).join('');
+    var faqs = p1.faq.map(function (f) {
+      return '<p class="s06-faq-q">' + esc(f.q) + '</p><p>' + esc(f.a) + '</p>';
+    }).join('');
+    var full = '<div class="s06-full" hidden>' +
+      '<table class="s06-spec"><thead><tr><th></th><th>' + esc(report.brand) + '</th><th>' + esc(report.rival) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      secs + '<h4>FAQ</h4>' + faqs +
+      (owner ? '<div class="s06-foot"><button class="btn sm" type="button" data-s06-copy="p1">' + esc(tr("Copy full text")) + '</button></div>' : '') +
+      '</div>';
+    var toggle = '<button class="s06-toggle" type="button" data-s06-toggle="p1" aria-expanded="false">' + esc(tr("Show the full draft")) + '</button>';
+    return '<div class="s06-piece">' + s06Head("01", "Comparison page draft", acts) +
+      '<div class="s06-paper"><h4 class="s06-h1">' + esc(p1.h1) + '</h4><p>' + esc(p1.lede) + '</p>' + toggle + full + '</div></div>';
+  }
+
+  function s06Piece2(items, owner) {
+    var acts = owner ? '<button class="btn ghost sm" type="button" data-s06-copy="p2all">' + esc(tr("Copy all paragraphs")) + '</button>' : '';
+    var cards = items.map(function (it) {
+      var copy = owner ? '<button class="btn ghost sm" type="button" data-s06-copy="p2" data-qid="' + esc(it.qid) + '">' + esc(tr("Copy paragraph")) + '</button>' : '';
+      return '<div class="s06-q"><div class="s06-q-head"><h4>' + esc(it.question) + '</h4>' + copy + '</div>' +
+        '<p class="s06-meta mono">' + esc(tr("Publish on:")) + ' ' + esc(it.target) + ' · ' + esc(tr("Cited at the time:")) + ' ' + esc(it.cited) + '</p>' +
+        '<p class="s06-para">' + esc(it.paragraph) + '</p></div>';
+    }).join('');
+    var n = items.length;
+    var count = esc(tr("Absent on every run of")) + ' ' + n + ' ' + esc(n === 1 ? tr("question") : tr("questions")) + esc(tr(" — a finished paragraph for each."));
+    return '<div class="s06-piece">' + s06Head("02", "Answers for the questions you missed", acts) +
+      '<p class="s06-count">' + count + '</p>' + cards + '</div>';
+  }
+
+  function s06Piece3(p3) {
+    var badge = '<span class="s06-badge mono">' + esc(tr("Only visible when signed in")) + '</span>';
+    var head = '<div class="s06-head"><span class="s06-idx mono">03</span><h3>' + esc(tr("Correction notes")) + '</h3>' + badge + '</div>';
+    if (!p3 || p3.status === "empty" || !(p3.entries || []).length) {
+      return '<div class="s06-piece">' + head + '<p class="s06-empty">' + esc(tr("No factual errors were caught in this order's answers, so there are no correction notes.")) + '</p></div>';
+    }
+    var cards = p3.entries.map(function (e, i) {
+      var open = i === 0;
+      var body = '<div class="s06-e-body"' + (open ? '' : ' hidden') + '>' +
+        '<p class="s06-lab mono">' + esc(tr("What was said")) + '</p><blockquote class="s06-quote">' + esc(e.wrongClaim) + '</blockquote>' +
+        '<p class="s06-coords mono">' + esc(e.coords) + '</p>' +
+        '<p class="s06-lab mono">' + esc(tr("The correct fact")) + '</p><p class="s06-fact">' + esc(e.correctValue) + '</p>' +
+        '<p class="s06-src mono">' + esc(e.sourceLine) + '</p>' +
+        '<p class="s06-lab mono">' + esc(tr("Where the error came from")) + '</p><p class="s06-chain">' + esc(e.sourceChain) + '</p>' +
+        '<div class="s06-script"><div class="s06-script-head"><span>' + esc(tr("Script — email to the reviewer")) + '</span><button class="btn ghost sm" type="button" data-s06-copy="p3" data-entry="' + i + '" data-kind="email">' + esc(tr("Copy script")) + '</button></div><p>' + esc(e.scriptEmail) + '</p></div>' +
+        '<div class="s06-script"><div class="s06-script-head"><span>' + esc(tr("Script — reply on Reddit")) + '</span><button class="btn ghost sm" type="button" data-s06-copy="p3" data-entry="' + i + '" data-kind="reddit">' + esc(tr("Copy script")) + '</button></div><p>' + esc(e.scriptReddit) + '</p></div>' +
+        '</div>';
+      var headRow = '<button class="s06-e-head" type="button" data-s06-toggle="entry" aria-expanded="' + (open ? "true" : "false") + '"><span class="mono">' + esc(e.id) + '</span><span class="s06-e-coords">' + esc(e.coords) + '</span><span class="s06-e-first">' + esc(e.wrongClaim) + '</span></button>';
+      return '<div class="s06-entry">' + headRow + body + '</div>';
+    }).join('');
+    return '<div class="s06-piece">' + head + cards + '</div>';
+  }
+
+  function sec06Section(report, mode) {
+    var s06 = report.sec06;
+    var owner = mode !== "share";
+    var intro = owner
+      ? tr("The three pieces below are finished drafts you can publish as they are — built from this order's measured runs and both makers' published facts.")
+      : tr("The two pieces below are finished drafts the owner can publish as they are — built from this order's measured runs and both makers' published facts.");
+    var html = '<section class="card s06"><div class="sec-head"><span class="eyebrow">' + esc(tr("Do this week")) + '</span><h2>' + esc(tr("Your 3-step fix list")) + '</h2><p>' + esc(intro) + '</p></div>' +
+      s06Piece1(s06.piece1, report, owner) +
+      s06Piece2(s06.piece2 || [], owner);
+    if (owner) html += s06Piece3(s06.piece3);
+    return html + '</section>';
+  }
+
+  function fixesOrSec06(report, mode) {
+    return report.sec06 ? sec06Section(report, mode) : fixes(report);
+  }
+
+  function s06Payload(kind, el) {
+    var s06 = page.report && page.report.sec06;
+    if (!s06) return "";
+    if (kind === "p1") return s06.piece1.payload || "";
+    if (kind === "p2all") return (s06.piece2 || []).map(function (it) { return it.question + "\n\n" + it.paragraph; }).join("\n\n");
+    if (kind === "p2") {
+      var qid = el.getAttribute("data-qid");
+      var hit = (s06.piece2 || []).filter(function (it) { return it.qid === qid; })[0];
+      return hit ? hit.question + "\n\n" + hit.paragraph : "";
+    }
+    if (kind === "p3") {
+      var e = (s06.piece3.entries || [])[Number(el.getAttribute("data-entry"))];
+      if (!e) return "";
+      return el.getAttribute("data-kind") === "email" ? e.scriptEmail : e.scriptReddit;
+    }
+    return "";
+  }
+
+  function s06Download() {
+    var s06 = page.report && page.report.sec06;
+    if (!s06) return;
+    var name = (page.report.brand + "-vs-" + page.report.rival + "-comparison.md").replace(/\s+/g, "-");
+    var blob = new Blob([s06.piece1.payload || ""], { type: "text/markdown" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
   function fixes(report) {
     var steps = (report.fixes || []).map(function (step, i) {
       var tags = (step.engines || []).map(function (name) {
@@ -1161,7 +1275,7 @@
     var html = headerBuyer() + '<main class="wrap"><div class="toparea a">' +
       hero(report, "buyer") + stats(report, "buyer") + voice(report) +
       '<aside class="rail"><div id="voucher-slot">' + voucherCard(page.voucher, report) + '</div><div id="share-slot">' + sharePanel() + '</div></aside></div>' +
-      '<div class="sections">' + fixes(report) + upgrade(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
+      '<div class="sections">' + fixesOrSec06(report, "owner") + upgrade(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
       sources(report, "buyer") + questions(report) + rawSection(report) + method() + refund() + '</div></main>' +
       footer({ wechat: true, own: false });
     renderShell(html);
@@ -1182,7 +1296,7 @@
     var sticky = kind === "sample" ? stickyBar() : "";
     var html = head + '<main class="wrap"><div class="toparea b">' +
       hero(report, kind) + stats(report, kind) + band + voice(report) + '</div><div class="sections">' +
-      fixes(report) + ladder + '<div class="two">' + intent(report) + interception(report) + '</div>' +
+      fixesOrSec06(report, kind === "visitor" ? "share" : "owner") + ladder + '<div class="two">' + intent(report) + interception(report) + '</div>' +
       strip + sources(report, kind) + questions(report) + rawSection(report) + method() + end + '</div></main>' +
       footer({ wechat: false, own: true, sample: kind === "sample" }) + sticky;
     renderShell(html);
@@ -1417,6 +1531,28 @@
       copyText(copyBtn.getAttribute("data-copy"), copyBtn);
       if (copyBtn.getAttribute("data-copy-kind") === "voucher") postEvent("report_voucher_copied");
       if (copyBtn.getAttribute("data-copy-kind") === "share") postEvent("report_share_copied");
+      return;
+    }
+
+    var s06copy = target.closest("[data-s06-copy]");
+    if (s06copy) {
+      copyText(s06Payload(s06copy.getAttribute("data-s06-copy"), s06copy), s06copy);
+      return;
+    }
+
+    var s06dl = target.closest("[data-s06-dl]");
+    if (s06dl) { s06Download(); return; }
+
+    var s06tog = target.closest("[data-s06-toggle]");
+    if (s06tog) {
+      var piece = s06tog.closest(".s06-piece, .s06-entry");
+      var body = piece ? (piece.querySelector(".s06-full") || piece.querySelector(".s06-e-body")) : null;
+      if (body) {
+        var show = body.hidden;
+        body.hidden = !show;
+        s06tog.setAttribute("aria-expanded", show ? "true" : "false");
+        if (s06tog.getAttribute("data-s06-toggle") === "p1") s06tog.textContent = show ? tr("Hide the full draft") : tr("Show the full draft");
+      }
       return;
     }
 
