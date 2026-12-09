@@ -163,6 +163,40 @@
     return answers;
   }
 
+
+  /* G7 (spec 9e271035 section 4): the CI field set the backend supply surface
+     will deliver per quantity instance. The fixture stands in for that
+     surface for the sample report, so the values are assembled here from the
+     sample matrix; the renderer only formats them. Wilson score, z=1.959964. */
+  function wilson(k, n) {
+    if (!n) return { k: k, n: n, rate: null, ci_low: null, ci_high: null, ci_level: 0.95, method: "wilson_score" };
+    var z = 1.959964, p = k / n, z2 = z * z;
+    var denom = 1 + z2 / n;
+    var centre = (p + z2 / (2 * n)) / denom;
+    var half = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / denom;
+    return {
+      k: k, n: n, rate: p,
+      ci_low: Math.max(0, centre - half),
+      ci_high: Math.min(1, centre + half),
+      ci_level: 0.95, method: "wilson_score"
+    };
+  }
+
+  function buildCi(questions, namedCount, validCount) {
+    var byEngine = {}, byQuestion = {};
+    ENGINES.forEach(function (name) {
+      var k = 0, n = 0;
+      questions.forEach(function (q) { k += q.seats[name].named; n += q.seats[name].valid; });
+      byEngine[name] = wilson(k, n);
+    });
+    questions.forEach(function (q) {
+      var k = 0, n = 0;
+      ENGINES.forEach(function (name) { k += q.seats[name].named; n += q.seats[name].valid; });
+      byQuestion[q.id] = wilson(k, n);
+    });
+    return { total: wilson(namedCount, validCount), byEngine: byEngine, byQuestion: byQuestion };
+  }
+
   function buildReport() {
     var questions = buildQuestions();
     var answers = buildAnswers(questions);
@@ -187,6 +221,7 @@
       namedCount: namedCount,
       validCount: validCount,
       gapCount: gapCount,
+      ci: buildCi(questions, namedCount, validCount),
       absentCount: questions.filter(function (q) {
         return ENGINES.every(function (name) { return q.seats[name].named === 0; });
       }).length,
@@ -207,8 +242,8 @@
       voice: {
         caption: "Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language",
         tracks: {
-          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 262 },
-          zh: { url: "/media/example-briefing-zh.mp3", durationSeconds: 269 }
+          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 261.52 },
+          zh: { url: "/media/example-briefing-zh.mp3", durationSeconds: 269.096 }
         }
       },
       questions: questions,

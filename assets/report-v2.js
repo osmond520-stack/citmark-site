@@ -462,12 +462,27 @@
       '<div class="engines">' + engineChips + '</div><dl class="meta">' + meta + '</dl></section>';
   }
 
+
+  /* G7: CI formatting only - values arrive as spec section-4 fields
+     (report.ci), the page never computes an interval. n=0 shows an em dash;
+     a true zero (k=0, n>0) shows its numbers. */
+  function fmtCI(f) {
+    if (!f || !f.n || f.rate === null || f.rate === undefined) return "\\u2014";
+    return (f.rate * 100).toFixed(1) + "% [" + (f.ci_low * 100).toFixed(1) + ", " + (f.ci_high * 100).toFixed(1) + "]";
+  }
+
+  function ciTotal(report) { return report.ci && report.ci.total; }
+  function ciEngine(report, engine) { return report.ci && report.ci.byEngine && report.ci.byEngine[engine]; }
+  function ciQuestion(report, qid) { return report.ci && report.ci.byQuestion && report.ci.byQuestion[qid]; }
+
   function stats(report, kind) {
     var rate = pct(report.namedCount, report.validCount);
     var absent = kind === "buyer"
       ? 'questions where ' + report.brand + ' was never named, in any engine or round.'
       : zhLine("statAbsent", { brand: report.brand }, "buyer questions where " + report.brand + " was never named.");
-    var namedText = zhLine("statNamed", { brand: report.brand, rate: rate }, "valid runs where " + report.brand + " was named (" + rate + ").");
+    var ciT = ciTotal(report);
+    var namedRate = ciT ? fmtCI(ciT) : rate;
+    var namedText = zhLine("statNamed", { brand: report.brand, rate: namedRate }, "valid runs where " + report.brand + " was named (" + namedRate + ").");
     var rivalText = zhLine("statRival", { rival: report.rival }, "questions where " + report.rival + " was named more often than you.");
     var html = '<div class="stats' + (kind === "buyer" ? '' : ' three') + '">';
     if (kind !== "buyer") html += '<div class="sum-label eyebrow">' + esc(tr("Summary for decision makers")) + '</div>';
@@ -735,7 +750,9 @@
     return enginesOf(report).map(function (engine) {
       var row = totals[engine];
       var width = row.valid ? Math.round((row.named / row.valid) * 100) : 0;
-      return '<div class="eng"><span class="nm">' + esc(engine) + '</span><div class="track thick"><i style="width:' + width + '%"></i></div><span class="v">' + row.named + ' / ' + row.valid + '</span></div>';
+      var cif = ciEngine(report, engine);
+      var ciHtml = cif ? '<span class="ci">' + esc(fmtCI(cif)) + '</span>' : '';
+      return '<div class="eng"><span class="nm">' + esc(engine) + '</span><div class="track thick"><i style="width:' + width + '%"></i></div><span class="v">' + row.named + ' / ' + row.valid + ciHtml + '</span></div>';
     }).join('');
   }
 
@@ -789,11 +806,13 @@
         return '<div class="cell"><span class="eg">' + esc(shortName(engine)) + '</span><span class="dots" role="img" aria-label="' + esc(aria) + '">' + dots + '</span><span class="nn ' + cls + '">' + esc(seat.named) + '/' + esc(seat.valid) + '</span></div>';
       }).join('');
       var lead = Number(q.rivalNamed || 0) > namedTotal(q, report);
-      return '<div class="qrow"><div class="q"><i>' + esc(qPad(q.id)) + '</i><span>' + esc(q.text) + '<em class="stg">' + esc(tr(q.stage)) + '</em></span></div>' + cells +
+      var qf = ciQuestion(report, q.id);
+      var qci = qf ? '<span class="qci">' + esc(tr("Named")) + ' ' + esc(qf.k) + '/' + esc(qf.n) + ' \u00b7 ' + esc(fmtCI(qf)) + '</span>' : '';
+      return '<div class="qrow"><div class="q"><i>' + esc(qPad(q.id)) + '</i><span>' + esc(q.text) + '<em class="stg">' + esc(tr(q.stage)) + '</em>' + qci + '</span></div>' + cells +
         '<div class="riv' + (lead ? ' lead' : '') + '"><span class="eg">' + esc(report.rival) + '</span>' + esc(q.rivalNamed) + '/' + esc(q.rivalValid) + '</div></div>';
     }).join('');
     var legendTail = esc(zhLine("legendRival", { rival: report.rival }, "Rival figure: runs where " + report.rival + " was named."));
-    return '<section class="card qcard"><div class="sec-head"><span class="eyebrow">' + esc(tr("Question by question")) + '</span><h2>' + esc(tr("How steadily you were named")) + '</h2><p>' + esc(tr("All 15 are buying questions, tagged by buyer stage. Each dot is one round: a question is steady only when you were named in all three.")) + '</p></div>' +
+    return '<section class="card qcard"><div class="sec-head"><span class="eyebrow">' + esc(tr("Question by question")) + '</span><h2>' + esc(tr("How steadily you were named")) + '</h2><p>' + esc(tr("All 15 are buying questions, tagged by buyer stage. Each dot is one round: a question is steady only when you were named in all three.")) + '</p><p class="qnote">' + esc(tr("Each question is asked 15 times, so a single question's interval is wide \u2014 that is normal. Read any gap smaller than the interval's width as a tie.")) + '</p></div>' +
       '<div class="legend"><span><i class="rd on"></i>' + esc(tr("Named")) + '</span><span><i class="rd"></i>' + esc(tr("Not named")) + '</span><span><i class="rd gap"></i>' + esc(tr("Gap: engine failed, not filled")) + '</span><span class="chip good">' + esc(tr("3/3 steady")) + '</span><span class="chip">' + esc(tr("2/3")) + '</span><span class="chip warn">' + esc(tr("1/3 occasional")) + '</span><span class="chip line">' + esc(tr("0/3 absent")) + '</span><span>' + legendTail + ' <b style="color:var(--bad)">' + esc(tr("Red")) + '</b> ' + esc(tr("= it beat you.")) + '</span></div>' +
       '<div class="qt">' + head + rows + '</div></section>';
   }
@@ -847,7 +866,7 @@
       '<div class="mi"><span class="eyebrow">' + esc(tr("5 engines \u00d7 3 rounds")) + '</span><h3>' + esc(tr("Deep sampling")) + '</h3><p>' + esc(tr("Every question runs in five engines, three times each, so one lucky or unlucky answer does not decide your result.")) + '</p></div>' +
       '<div class="mi"><span class="eyebrow">' + esc(tr("Honest breakpoint labeling")) + '</span><h3>' + esc(tr("Gaps stay visible")) + '</h3><p>' + esc(tr("If an engine fails or times out on a run, we mark the gap instead of filling it.")) + '</p></div>' +
       '<div class="mi"><span class="eyebrow">' + esc(tr("Rewrite-and-retest loop")) + '</span><h3>' + esc(tr("Fix, then check")) + '</h3><p>' + esc(tr("Rewrite the pages from your fix list, then re-test the same questions to see what moved.")) + '</p></div></div>' +
-      '<p class="mnote">' + note + '</p></section>';
+      '<p class="mnote">' + note + '</p><p class="mnote">' + esc(tr("Brackets show 95% confidence intervals (Wilson method). We ask each question repeatedly across engines, and answers to the same question tend to resemble each other; intervals are calculated as if answers were independent \u2014 read small gaps as ties, not wins.")) + '</p></section>';
   }
 
   function refund() {
