@@ -138,7 +138,7 @@
     "Script — email to the reviewer": "成稿话术 · 给评测人（邮件）",
     "Script — reply on Reddit": "成稿话术 · 给 Reddit（回帖）",
     "Brackets show 95% confidence intervals (Wilson method). We ask each question repeatedly across engines, and answers to the same question tend to resemble each other; intervals are calculated as if answers were independent — read small gaps as ties, not wins.": "括号内为 95% 置信区间（Wilson 法）。同一问题会在多引擎重复询问，答案之间会互相接近；区间按独立样本计算——差距小于区间宽度时请按打平读，不要当作胜负。",
-    "Each question is asked 15 times, so single-question intervals run wide — that's normal. If a gap is smaller than the interval, read it as a tie.": "每题 15 次询问，单题区间较宽属正常；差距小于区间宽度时按打平读。"
+    "Each question is asked 15 times, so a single question's interval is wide — that's normal. Read any gap smaller than the interval's width as a tie.": "每题 15 次询问，单题区间较宽属正常；差距小于区间宽度时按打平读。"
   };
 
   root.CITMARK_REPORT_ZH = {
