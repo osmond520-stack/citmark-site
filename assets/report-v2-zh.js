@@ -29,6 +29,9 @@
     "Absent": "缺席",
     "Rival leads": "竞品领先",
     "Voice briefing": "语音简报",
+    "Hear your briefing": "收听你的简报",
+    "Play voice briefing": "播放语音简报",
+    "Playback speed": "播放速度",
     "Voice briefing unavailable": "语音简报暂不可用",
     "This report has no audio briefing. The written findings below are the full record.": "这份报告还没有语音。下面的文字就是完整记录。",
     "Targets": "对应原题",
@@ -176,6 +179,9 @@
       engineLine: function (v) {
         return v.engine + " 在 " + v.valid + " 次实测里只提到 " + v.brand + " " + v.named + " 次。";
       },
+      voiceNote: function (v) {
+        return "它讲清了你最大的缺口、" + v.rival + " 如何领先，以及本周先改的第一件事。";
+      },
       rivalNamed: function (v) {
         return v.rival + " 被点名";
       },
@@ -189,6 +195,7 @@
   if (!fx || !fx.report) return;
   var report = fx.report;
   report.category = "手冲壶";
+  if (report.voice) report.voice.caption = "双语语音简报 · 3–5 分钟 · 以页面语言播放";
 
   var questions = {
     Q1: "现在值得入手的手冲壶品牌有哪些，理由是什么",
