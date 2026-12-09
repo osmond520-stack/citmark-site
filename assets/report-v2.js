@@ -784,7 +784,7 @@
     else if (u.versions.length === 1) right = '<span class="s06-ver-one mono">v' + u.viewV + '</span>';
     var oldNote = '';
     var latest = u.versions.length ? u.versions[u.versions.length - 1].version : 0;
-    if (u.viewV && latest && u.viewV < latest) oldNote = '<p class="s06-oldnote">' + esc(tr("You're viewing the older")) + ' v' + u.viewV + ' · <button class="s06-linkbtn" type="button" data-s06-verlatest="' + u.unit_id + '">' + esc(tr("Back to the latest")) + '</button></p>';
+    if (u.viewV && latest && u.viewV < latest) oldNote = '<p class="s06-oldnote">' + esc(tr("You're viewing an older version")) + ' v' + u.viewV + ' · <button class="s06-linkbtn" type="button" data-s06-verlatest="' + u.unit_id + '">' + esc(tr("Back to the latest")) + '</button></p>';
     return oldNote + '<div class="s06-bfoot">' + left + right + '</div>' + s06VerList(u) + s06FbBoard(u);
   }
   function s06PassedBlock(u, report) {

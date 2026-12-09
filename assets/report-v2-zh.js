@@ -153,7 +153,7 @@
     "viewing": "正在看",
     "first passed version": "首个过门版",
     "from feedback:": "由反馈产生：",
-    "You're viewing the older": "正在看旧版",
+    "You're viewing an older version": "正在看旧版",
     "Back to the latest": "回到最新版",
     "Once this is live, Growth re-tests these questions in the weekly watch — you'll see in the next briefings whether the answers moved.": "发布后，Growth 会在每周监测里复测这些题——答案变没变，看后续简报。",
     "Format": "发布形态",
