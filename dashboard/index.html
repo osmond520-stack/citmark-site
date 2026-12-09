@@ -8567,14 +8567,17 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
     }
     return '<div class="card dg-card">' + head + queue + trackerHTML(row.delivery_status) + '</div>';
   }
-  function baselineRow(b) {
+  function baselineRow(b, showBrand) {
     var score = fmtScore(b.rep);
-    return '<div class="dg-hrow"><span class="dg-hmain"><b>Deep diagnosis report</b><span class="dg-hdate">' + esc(fmtDate(b.rep.deliveredOn)) + '</span></span>' +
+    return '<div class="dg-hrow"><span class="dg-hmain"><b>Deep diagnosis report</b><span class="dg-hdate">' + (showBrand ? esc(b.brand.name || "") + ' · ' : '') + esc(fmtDate(b.rep.deliveredOn)) + '</span></span>' +
       (score !== null ? '<span class="dg-hscore">' + esc(score) + '</span>' : "") +
       '<a class="btn ghost small" href="/report/?order_id=' + encodeURIComponent(b.orderId || "") + '">View report</a></div>';
   }
   function historyHTML(baselines) {
-    var rows = baselines.slice().sort(function (a, b2) { return String(b2.rep.deliveredOn || "").localeCompare(String(a.rep.deliveredOn || "")); }).map(baselineRow).join("");
+    var multi = {};
+    baselines.forEach(function (b) { multi[b.brand.id] = 1; });
+    var showBrand = Object.keys(multi).length > 1;
+    var rows = baselines.slice().sort(function (a, b2) { return String(b2.rep.deliveredOn || "").localeCompare(String(a.rep.deliveredOn || "")); }).map(function (b) { return baselineRow(b, showBrand); }).join("");
     return '<div class="card dg-hcard"><h3>Brand history</h3>' + rows + '<div id="dgHistRows"></div></div>';
   }
   Promise.all([getJSON("/brands"), getJSON("/diagnosis/report"), getJSON("/diagnosis/orders")]).then(function (res) {
@@ -8632,18 +8635,25 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
       var html = "";
       inflight.forEach(function (row) {
         var brand = byId[row.brand_id];
-        if (brand && brand.audit_only) html += orderCardHTML(brand, row);
+        if (brand) html += orderCardHTML(brand, row);
       });
       Promise.all(delivered.map(function (row) {
         return getJSON("/diagnosis/report?order_id=" + encodeURIComponent(row.order_id)).then(function (d) { return { row: row, doc: d }; });
       })).then(function (docs) {
         var baselines = [];
-        var cards = "";
+        var latestByBrand = {};
         docs.forEach(function (it) {
           var brand = byId[it.row.brand_id];
           if (!brand || !it.doc || !it.doc.report) return;
-          if (brand.audit_only) cards += cardHTML(brand, it.doc.report, it.doc.voucher, it.row.order_id);
-          else baselines.push({ brand: brand, rep: it.doc.report, orderId: it.row.order_id });
+          var entry = { brand: brand, rep: it.doc.report, voucher: it.doc.voucher, orderId: it.row.order_id };
+          baselines.push(entry);
+          var cur = latestByBrand[brand.id];
+          if (!cur || String(entry.rep.deliveredOn || "").localeCompare(String(cur.rep.deliveredOn || "")) >= 0) latestByBrand[brand.id] = entry;
+        });
+        var cards = "";
+        Object.keys(latestByBrand).forEach(function (bid) {
+          var e = latestByBrand[bid];
+          if (e.brand.audit_only) cards += cardHTML(e.brand, e.rep, e.voucher, e.orderId);
         });
         finish(cards + html);
         renderBaselines(baselines);
