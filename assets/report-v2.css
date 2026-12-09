@@ -538,3 +538,55 @@ a.btn[aria-disabled="true"]{cursor:not-allowed;background:#6f685c;border-color:#
 .cl .cl-retest{font-size:13.5px}
 .cl-lead{max-width:62ch;color:var(--ink-2);font-size:15px;line-height:1.65;margin-top:6px}
 
+/* 06 supplement: plan view (freeze 16a6e06c) */
+.s06x{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:6px}
+.s06x-lead{font-size:15px;line-height:1.7;color:var(--ink)}
+.s06x-steps{margin-top:8px}
+.s06x-step{font-size:15px;line-height:1.6;margin-top:6px;color:var(--ink)}
+.s06x-step .mono{color:var(--muted)}
+.s06-prog{margin-left:10px;color:var(--muted);font-size:12px}
+.s06-row{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
+.s06-row-main{flex:1;min-width:0}
+.s06-prob{font-size:15px;font-weight:600;line-height:1.55;color:var(--ink)}
+.s06-coords{font-size:12px;color:var(--muted);margin-top:3px}
+.s06-label{font-size:14.5px;font-weight:600;margin-top:8px;color:var(--ink)}
+.s06-reason{font-size:14px;line-height:1.6;color:var(--muted);margin-top:2px}
+.s06-row-act{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.s06-gening{font-size:12px;color:var(--muted)}
+.s06-track{display:block;width:96px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.s06-track-in{display:block;width:40%;height:100%;background:var(--accent);border-radius:2px}
+@media (prefers-reduced-motion: no-preference){.s06-track-in{animation:s06slide 1.1s ease-in-out infinite alternate}}
+@keyframes s06slide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
+.s06-done{justify-content:space-between;align-items:center}
+.s06-done-label{font-size:14.5px;font-weight:600;color:var(--ink)}
+.s06-failed{display:block}
+.s06-failed-p{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s06-failed-line{font-size:13.5px;color:var(--muted);margin-top:3px}
+.s06-band{background:var(--accent-dim);font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:12px;color:var(--ink)}
+.s06-plc{background:var(--bg-elev);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:1.6}
+.s06-plc p{margin-top:4px}
+.s06-plc p:first-child{margin-top:0}
+.s06-plc-k{font-size:11px;color:var(--muted);margin-right:8px;text-transform:uppercase;letter-spacing:.04em}
+.s06-plc-foot{margin-top:8px;text-align:right}
+.s06-usage{background:var(--bg-elev);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:13.5px;line-height:1.65}
+.s06-usage p{margin-top:4px}
+.s06-usage p:first-child{margin-top:0}
+.s06-bfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.s06-linkbtn{background:none;border:0;padding:0;font:inherit;font-size:13.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.s06-ver-one{font-size:12px;color:var(--muted)}
+.s06-cap{font-size:13.5px;color:var(--muted)}
+.s06-oldnote{font-size:13px;color:var(--muted);margin-top:12px}
+.s06-ver-list{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.s06-ver-row{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.s06-ver-row:first-child{border-top:0}
+.s06-ver-why{color:var(--muted)}
+.s06-ver-cur{color:var(--accent);font-size:11px}
+.s06-fb{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.s06-fb-q{font-size:14px;font-weight:600;margin-bottom:8px}
+.s06-fb-r{display:block;font-size:14px;padding:5px 0;cursor:pointer}
+.s06-fb-text{width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:var(--bg)}
+.s06-fb-acts{display:flex;gap:14px;align-items:center;margin-top:12px}
+.s06-closure{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;font-size:13.5px;color:var(--muted)}
+.s06-summary{font-size:14.5px;font-weight:600;margin:6px 0 10px}
+.s06-merged-acts{margin-bottom:12px}
+@media (max-width:560px){.s06-row{flex-direction:column}.s06-row-act{align-items:stretch;width:100%}.s06-row-act .btn{min-height:44px}}

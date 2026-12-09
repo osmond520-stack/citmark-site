@@ -1,0 +1,5 @@
+{
+  "status": "seeded-needs-review",
+  "note": "Seeded from assets/citmark.css custom properties (--shadow-ink, --shadow-or) and the hard offsets on cards and inputs. The visual job replaces this list with the shadows computed on main. This is not a final design sign-off.",
+  "shadows": []
+}

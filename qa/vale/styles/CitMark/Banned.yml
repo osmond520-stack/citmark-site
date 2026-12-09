@@ -1,0 +1,12 @@
+extends: existence
+message: "Avoid the filler word '%s'."
+level: error
+ignorecase: true
+tokens:
+  - unlock
+  - supercharge
+  - seamless
+  - leverage
+  - game-changer
+  - delve
+  - revolutionize

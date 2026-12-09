@@ -1,0 +1,11 @@
+{
+  "hosts": [
+    { "host": "challenges.cloudflare.com", "reason": "Turnstile. X-06 blocks it on purpose. A failed load is a warning, not a product 404." },
+    { "host": "client.crisp.chat", "reason": "Crisp chat. If it fails to load in CI, record a warning." },
+    { "host": "crisp.chat", "reason": "Crisp chat assets." },
+    { "host": "fonts.googleapis.com", "reason": "Google font stylesheet." },
+    { "host": "fonts.gstatic.com", "reason": "Google font files." },
+    { "host": "www.googletagmanager.com", "reason": "Tag manager. Not required for the static page." },
+    { "host": "www.google-analytics.com", "reason": "Analytics. Not required for the static page." }
+  ]
+}

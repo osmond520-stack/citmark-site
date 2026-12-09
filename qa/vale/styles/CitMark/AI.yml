@@ -1,0 +1,8 @@
+extends: existence
+message: "This sentence uses an AI-sounding pattern."
+level: warning
+ignorecase: true
+tokens:
+  - not just
+  - it's not
+  - in today's fast-paced

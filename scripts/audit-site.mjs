@@ -12,8 +12,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-const BANNED = [
+export const BANNED = [
   { name: "coming soon", re: /coming soon/i },
   { name: "$799", re: /\$799/ },
   { name: "Otterly", re: /\bOtterly\b/i, competitor: true },
@@ -27,7 +28,7 @@ const BANNED = [
 ];
 
 /* Dated competitor comparisons may name vendors. Every other page must not. */
-function competitorAllowed(rel) {
+export function competitorAllowed(rel) {
   const norm = String(rel || "").split(path.sep).join("/");
   if (norm === "llms.txt") return true;
   if (norm.startsWith("compare/")) return true;
@@ -37,7 +38,7 @@ function competitorAllowed(rel) {
 const CJK = /[\u3400-\u9fff]/;
 const SKIP_DIR = new Set([".git", "node_modules", ".work"]);
 
-function walkHtml(root) {
+export function walkHtml(root) {
   const out = [];
   const stack = [root];
   while (stack.length) {
@@ -141,7 +142,7 @@ function classify(root, fromFile, raw) {
   return { kind: "internal", target: raw, sitePath };
 }
 
-function fileExists(root, sitePath) {
+export function fileExists(root, sitePath) {
   let rel = sitePath || "/";
   try {
     rel = decodeURIComponent(rel);
@@ -163,7 +164,7 @@ function fileExists(root, sitePath) {
   });
 }
 
-function audit(root) {
+export function audit(root) {
   const files = walkHtml(root);
   const report = {
     files: files.length,
@@ -297,13 +298,19 @@ function selfTest() {
   console.log("self-test passed");
 }
 
-const args = process.argv.slice(2);
-if (args.includes("--self-test")) {
-  selfTest();
-} else {
+function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("--self-test")) {
+    selfTest();
+    return;
+  }
   const flag = args.indexOf("--root");
   const root = path.resolve(flag >= 0 ? args[flag + 1] : process.cwd());
   const report = audit(root);
   printReport(report);
   process.exit(report.hard > 0 ? 1 : 0);
 }
+
+const invoked = process.argv[1]
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (invoked) main();
