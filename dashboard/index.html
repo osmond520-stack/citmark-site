@@ -5296,6 +5296,16 @@ html:not([data-identity="set"]):not([data-state="demo"]) .brand-switcher{visibil
 .dg-hstatus{margin-left:auto;color:var(--muted);font-size:12px;text-transform:capitalize}
 .dg-hrow .btn{margin-left:auto}
 .dg-hscore + .btn{margin-left:12px}
+.dg-tracker{list-style:none;margin:14px 0 0;padding:0}
+.dg-trow{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.dg-tdot{width:9px;height:9px;border-radius:50%;background:var(--line-strong,#d8d2c4);flex:none}
+.dg-trow.done .dg-tdot{background:var(--skin-accent)}
+.dg-trow.cur .dg-tdot{background:var(--skin-accent);box-shadow:0 0 0 4px rgba(232,84,30,.18)}
+.dg-trow.todo{color:var(--muted)}
+.dg-twhen{margin-left:auto;color:var(--muted);font-size:12px}
+.dg-prog{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.dg-fail{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.dg-fail p{margin:0 0 10px;font-size:14px}
 .bs-add{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);margin-top:5px;padding:9px 8px 5px;cursor:pointer;text-align:left;font:inherit;font-weight:700;font-size:13.5px;color:var(--accent-deep)}
 .bs-upgrade{justify-content:space-between;font-weight:600;color:var(--muted)}
 .bs-upg-link{color:var(--accent-deep);font-weight:700}
@@ -8456,6 +8466,7 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
 /* Diagnosis faces (S5 summary cards + S8 brand history + switcher badge data):
    stage-2 section-4 flip faces. Data: GET /brands (audit_only flag),
    GET /diagnosis/report (buyer document: report + voucher),
+   GET /diagnosis/orders (per-team order views + delivery_status),
    GET /snapshots/history (post-flip baseline list). Additive module: it only
    fills #dgCards / #dgHistory and stays silent when no diagnosis data exists. */
 (function () {
@@ -8508,6 +8519,54 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
       (stats ? '<div class="dg-stats">' + stats + '</div>' : "") + partial +
       '<div class="dg-acts"><a class="btn" href="/report/">View report</a></div>' + vouch + '</div>';
   }
+  var STAGES = [
+    { key: "collecting", label: "Collecting your brand's facts" },
+    { key: "running", label: "Asking the AI engines" },
+    { key: "generating", label: "Writing your report" },
+    { key: "delivered", label: "Delivered" }
+  ];
+  var FAIL_COPY = {
+    diag_status_fail_profile: "We couldn't build your brand profile from the details submitted. Our team has been notified and will sort it out — no need to resend anything.",
+    diag_status_fail_capture: "We couldn't collect the facts from your website this time. Our team has been notified and will take it from here.",
+    diag_status_fail_run: "The measurement run hit a problem before it finished. Our team has been notified — we'll re-run it and keep you posted.",
+    diag_status_fail_generation: "Your measurements are in, but we couldn't finish writing the report. Our team has been notified and is on it.",
+    diag_status_fail_delivery: "Your report is ready, but we couldn't deliver it just now. Our team has been notified and will get it to you."
+  };
+  function trackerHTML(ds) {
+    if (!ds || !ds.stage) return "";
+    var entered = {};
+    (ds.stages || []).forEach(function (s) { if (s && s.stage) entered[s.stage] = s.at; });
+    var curIdx = -1;
+    STAGES.forEach(function (s, i) { if (s.key === ds.stage) curIdx = i; });
+    var rows = STAGES.map(function (s, i) {
+      var cls = i < curIdx ? "done" : (i === curIdx ? (ds.stage === "delivered" ? "done" : "cur") : "todo");
+      var when = entered[s.key] ? '<span class="dg-twhen">' + esc(fmtDate(entered[s.key])) + '</span>' : "";
+      return '<li class="dg-trow ' + cls + '"><span class="dg-tdot" aria-hidden="true"></span><span class="dg-tlab">' + esc(s.label) + '</span>' + when + '</li>';
+    }).join("");
+    var prog = "";
+    if (ds.stage === "running" && ds.progress) prog = '<p class="dg-prog">' + ds.progress.done + ' of ' + ds.progress.total + ' answers collected</p>';
+    if (ds.stage === "generating" && ds.progress) prog = '<p class="dg-prog">' + ds.progress.done + ' of ' + ds.progress.total + ' complete</p>';
+    if (ds.stage === "delivered" && entered.delivered) prog = '<p class="dg-prog">Delivered ' + esc(fmtDate(entered.delivered)) + '</p>';
+    var fail = "";
+    if (ds.failure && ds.failure.buyer_message_key && FAIL_COPY[ds.failure.buyer_message_key]) {
+      fail = '<div class="dg-fail"><p>' + esc(FAIL_COPY[ds.failure.buyer_message_key]) + '</p><a class="btn ghost small" href="mailto:support@citmark.com">Contact support</a></div>';
+    }
+    return '<ol class="dg-tracker">' + rows + '</ol>' + prog + fail;
+  }
+  function orderCardHTML(brand, row) {
+    var head = '<div class="dg-head"><b>' + esc(brand.name || row.brand_name || "") + '</b><span class="dg-dom">' + esc(brand.domain || row.brand_domain || "") + '</span></div>';
+    if (row.profile_complete === false) {
+      return '<div class="card dg-card">' + head +
+        '<p class="dg-note">Measurement starts once your brand profile is complete.</p>' +
+        '<div class="dg-acts"><button class="btn" type="button" data-dg-complete="' + esc(brand.id) + '">Complete brand profile</button></div></div>';
+    }
+    var queue = "";
+    if (typeof row.queue_position === "number") {
+      queue = '<div class="dg-stats"><div class="dg-stat"><span class="dg-lab">Queue position</span><b>' + row.queue_position + '</b></div>' +
+        (row.eta_date ? '<div class="dg-stat"><span class="dg-lab">Estimated delivery</span><b>' + esc(fmtDate(row.eta_date)) + '</b></div>' : "") + '</div>';
+    }
+    return '<div class="card dg-card">' + head + queue + trackerHTML(row.delivery_status) + '</div>';
+  }
   function historyHTML(brand, rep) {
     var score = fmtScore(rep);
     var base = '<div class="dg-hrow"><span class="dg-hmain"><b>Deep diagnosis report</b><span class="dg-hdate">' + esc(fmtDate(rep.deliveredOn)) + '</span></span>' +
@@ -8515,35 +8574,63 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
       '<a class="btn ghost small" href="/report/">View report</a></div>';
     return '<div class="card dg-hcard"><h3>Brand history</h3>' + base + '<div id="dgHistRows"></div></div>';
   }
-  Promise.all([getJSON("/brands"), getJSON("/diagnosis/report")]).then(function (res) {
+  Promise.all([getJSON("/brands"), getJSON("/diagnosis/report"), getJSON("/diagnosis/orders")]).then(function (res) {
     var brands = (res[0] && Array.isArray(res[0].brands)) ? res[0].brands : [];
     var doc = res[1];
+    var orders = null;
+    if (Array.isArray(res[2])) orders = res[2];
+    else if (res[2] && Array.isArray(res[2].orders)) orders = res[2].orders;
+    var byId = {};
+    brands.forEach(function (b) { byId[b.id] = b; });
     if (doc && doc.view === "refunded") {
       cardsEl.innerHTML = '<div class="card dg-card"><p class="dg-note">The order has been refunded.</p></div>';
       cardsEl.hidden = false;
       return;
     }
-    if (!doc || !doc.report) return;
-    var rep = doc.report;
-    var match = null;
-    for (var i = 0; i < brands.length; i++) {
-      if ((rep.domain && brands[i].domain === rep.domain) || (rep.brand && brands[i].name === rep.brand)) { match = brands[i]; break; }
+    var html = "";
+    var deliveredBrandId = null;
+    if (doc && doc.report) {
+      var rep = doc.report;
+      var match = null;
+      for (var i = 0; i < brands.length; i++) {
+        if ((rep.domain && brands[i].domain === rep.domain) || (rep.brand && brands[i].name === rep.brand)) { match = brands[i]; break; }
+      }
+      if (match && match.audit_only) {
+        html += cardHTML(match, rep, doc.voucher);
+        deliveredBrandId = match.id;
+      } else if (match) {
+        histEl.innerHTML = historyHTML(match, rep);
+        histEl.hidden = false;
+        getJSON("/snapshots/history?limit=50&brand=" + encodeURIComponent(match.id)).then(function (h) {
+          var rowsEl = document.getElementById("dgHistRows");
+          if (!rowsEl || !h || !Array.isArray(h.runs)) return;
+          rowsEl.innerHTML = h.runs.map(function (r) {
+            return '<div class="dg-hrow"><span class="dg-hmain"><b>' + esc(fmtDate(r.started_at)) + '</b><span class="dg-hdate">' + esc(r.brand_name || "") + '</span></span><span class="dg-hstatus">' + esc(r.status || "") + '</span></div>';
+          }).join("");
+        });
+      }
     }
-    if (!match) return;
-    if (match.audit_only) {
-      cardsEl.innerHTML = cardHTML(match, rep, doc.voucher);
-      cardsEl.hidden = false;
-    } else {
-      histEl.innerHTML = historyHTML(match, rep);
-      histEl.hidden = false;
-      getJSON("/snapshots/history?limit=50&brand=" + encodeURIComponent(match.id)).then(function (h) {
-        var rowsEl = document.getElementById("dgHistRows");
-        if (!rowsEl || !h || !Array.isArray(h.runs)) return;
-        rowsEl.innerHTML = h.runs.map(function (r) {
-          return '<div class="dg-hrow"><span class="dg-hmain"><b>' + esc(fmtDate(r.started_at)) + '</b><span class="dg-hdate">' + esc(r.brand_name || "") + '</span></span><span class="dg-hstatus">' + esc(r.status || "") + '</span></div>';
-        }).join("");
+    if (orders) {
+      orders.forEach(function (row) {
+        var brand = byId[row.brand_id];
+        if (!brand || !brand.audit_only) return;
+        if (row.status === "delivered" || row.status === "refunded") return;
+        if (brand.id === deliveredBrandId) return;
+        html += orderCardHTML(brand, row);
       });
     }
+    if (html) { cardsEl.innerHTML = html; cardsEl.hidden = false; }
+    cardsEl.querySelectorAll("[data-dg-complete]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var u = new URL(location.href);
+        if (u.searchParams.get("brand") !== btn.getAttribute("data-dg-complete")) {
+          u.searchParams.set("brand", btn.getAttribute("data-dg-complete"));
+          location.href = u.toString();
+          return;
+        }
+        if (typeof window.go === "function") window.go("brand-edit");
+      });
+    });
   });
 })();
 </script>
