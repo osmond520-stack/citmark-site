@@ -572,23 +572,7 @@
       ? '<button class="btn sm" type="button" data-s06-copy="p1">' + esc(tr("Copy full text")) + '</button>' +
         '<button class="btn ghost sm" type="button" data-s06-dl="1">' + esc(tr("Download .md")) + '</button>'
       : '';
-    var rows = p1.specFields.map(function (f) {
-      return '<tr><th>' + esc(f) + '</th><td></td><td></td></tr>';
-    }).join('');
-    var secs = p1.sections.map(function (sec) {
-      return '<h4>' + esc(sec.title) + '</h4><p>' + esc(sec.note) + '</p>';
-    }).join('');
-    var faqs = p1.faq.map(function (f) {
-      return '<p class="s06-faq-q">' + esc(f.q) + '</p><p>' + esc(f.a) + '</p>';
-    }).join('');
-    var full = '<div class="s06-full" hidden>' +
-      '<table class="s06-spec"><thead><tr><th></th><th>' + esc(report.brand) + '</th><th>' + esc(report.rival) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      secs + '<h4>FAQ</h4>' + faqs +
-      (owner ? '<div class="s06-foot"><button class="btn sm" type="button" data-s06-copy="p1">' + esc(tr("Copy full text")) + '</button></div>' : '') +
-      '</div>';
-    var toggle = '<button class="s06-toggle" type="button" data-s06-toggle="p1" aria-expanded="false">' + esc(tr("Show the full draft")) + '</button>';
-    return '<div class="s06-piece">' + s06Head("01", "Comparison page draft", acts) +
-      '<div class="s06-paper"><h4 class="s06-h1">' + esc(p1.h1) + '</h4><p>' + esc(p1.lede) + '</p>' + toggle + full + '</div></div>';
+    return '<div class="s06-piece">' + s06Head("01", "Comparison page draft", acts) + s06Paper(p1, report, owner, false) + '</div>';
   }
 
   function s06Piece2(items, owner) {
@@ -628,17 +612,231 @@
     return '<div class="s06-piece">' + head + cards + '</div>';
   }
 
+
+  /* ---- 06 supplement: plan view x on-demand generation (freeze 16a6e06c + contract d8fe4fa0) ---- */
+  var S06P = {
+    groups: [
+      { item: "compare", idx: "01", name: "Comparison page draft",
+        explainer: {
+          lead: "On 9 of your 15 buyer questions, a rival gets named ahead of you — and when a buyer asks which one to pick, your site has no page in the fight. This draft is that page: your facts and theirs side by side, taken from both official sites, ready to publish as your comparison page.",
+          steps: ["Copy the full draft (or download the .md).", "Create a page on your site at the address suggested below.", "Paste it in, check the numbers are exactly as written, and publish.", "Link to it from your footer or a product page so engines can find it.", "Growth re-tests the head-to-head questions every week — the briefings show whether the answers start splitting your way."] },
+        units: [
+          { id: "c-title", problem: "No page on your site answers \u201cwhich one should I pick?\u201d — and the opening is the part engines quote first.", coords: "Rival named ahead on 9 of 15 questions", label: "The page title and the verdict summary", reason: "It has to exist before anything below it can be quoted.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-spec", problem: "The two spec sheets sit on two different sites, so neither buyers nor engines can line them up.", coords: "6 fields, from both makers' published specs", label: "The side-by-side spec table", reason: "Every section below argues from this table — facts first, side by side.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-sec-0", problem: "How the two kettles differ in daily use — facts only from the spec table.", coords: "Dimension section 1 of 6", label: "Comparison page section: For everyday use", reason: "Buyers compare on this dimension before they choose — your side of it doesn't exist yet.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-sec-1", problem: "Warranty and maintenance facts, plus links to owner reviews published on the maker's own site.", coords: "Dimension section 2 of 6", label: "Comparison page section: Reliability and what owners report", reason: "Buyers compare on this dimension before they choose — your side of it doesn't exist yet.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-sec-2", problem: "Materials, replaceable parts and the warranty period.", coords: "Dimension section 3 of 6", label: "Comparison page section: Durability and maintenance", reason: "Buyers compare on this dimension before they choose — your side of it doesn't exist yet.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-sec-3", problem: "Capacity and weight, side by side.", coords: "Dimension section 4 of 6", label: "Comparison page section: Size and weight", reason: "Buyers compare on this dimension before they choose — your side of it doesn't exist yet.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-sec-4", problem: "Price plus warranty-period cost of ownership — no unsourced \u201cbest value\u201d claims.", coords: "Dimension section 5 of 6", label: "Comparison page section: Value", reason: "Buyers compare on this dimension before they choose — your side of it doesn't exist yet.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-sec-5", problem: "A routing conclusion from the five sections above; the rival's facts come only from the rival's own site.", coords: "Dimension section 6 of 6", label: "Comparison page section: Who should pick which", reason: "Buyers compare on this dimension before they choose — your side of it doesn't exist yet.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 },
+          { id: "c-faq", problem: "Three of the run's real buyer questions, answered on the page itself.", coords: "3 questions from this report's run", label: "The FAQ block", reason: "Engines lift FAQ answers directly — this is where they find yours.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0 }
+        ] },
+      { item: "answers", idx: "02", name: "Answers for the questions you missed",
+        explainer: {
+          lead: "AI never mentions you on 6 of your 15 buyer questions. It is not ignoring you — your site gives it nothing to quote for those questions, so it names your rivals instead. Each paragraph below answers one of those questions using facts from your own site, written ready to publish where AI looks.",
+          steps: ["Copy a paragraph.", "Paste it where its placement note points.", "Publish.", "Growth re-tests these questions every week — the briefings show whether you start getting named."] },
+        units: [
+          { id: "Q1", qid: "Q1", problem: "Best pour-over kettle brands to consider right now and why", coords: "Q1 · Sample Rival named 15/15 · you 0/15", label: "A ready-to-publish answer paragraph", reason: "AI never names you on this question — this gives it something of yours to quote.", state: "not_generated", versions: [], viewV: 0, regenUsed: 0,
+            placement: { page_type: "Buying-guide page", specific_page: null, format: "paste_as_is" } },
+          { id: "Q2", qid: "Q2", problem: "Top pour-over kettle alternatives to Sample Rival for everyday use", coords: "Q2 · engines cited your rival's own FAQ page", label: "A ready-to-publish answer paragraph", reason: "Your rival's FAQ is what engines quote here — this paragraph is your answer, on your own comparison page.", state: "regenerating", versions: [{ v: 1, at: "Dec 9, 2026 · 09:41", reason: null }], viewV: 1, regenUsed: 1, pendingReason: "too_short",
+            placement: { page_type: "Comparison page — FAQ section", specific_page: null, format: "faq_pair" } },
+          { id: "Q4", qid: "Q4", problem: "Most reliable pour-over kettle brands based on real user reviews", coords: "Q4 · review roundups and a Reddit thread cited · you 0/15", label: "A ready-to-publish answer paragraph", reason: "AI never names you on this question — this gives it something of yours to quote.", state: "failed_pending", versions: [], viewV: 0, regenUsed: 0,
+            placement: { page_type: "Reputation / warranty page", specific_page: null, format: "paste_as_is" } }
+        ] },
+      { item: "corrections", idx: "03", name: "Correction notes", explainer: null, units: [] }
+    ]
+  };
+  var S06_REASONS = [["too_long", "Too long"], ["too_short", "Too short"], ["tone", "Wrong tone"], ["not_specific", "Not specific enough"], ["other", "Other"]];
+  var S06_CLOSURE = "Once this is live, Growth re-tests these questions in the weekly watch — you'll see in the next briefings whether the answers moved.";
+  var S06_CAUTIONS = "Don't rewrite the fact sentences — numbers, specs and policies stay exactly as written. Keep the brand name as it is. And don't cut the paragraph's topic sentence when you edit around it.";
+  var S06_USAGE = [
+    ["Format", "A standalone comparison page"],
+    ["Address", "/demo-brewgear-vs-sample-rival/ — keep the shape: your brand and the rival, both in the path (the final slug is yours to change)"],
+    ["Link it from", "Your footer, a product page's compare entry, and this report's fix-list page — at least one; all three if you can"],
+    ["Crawling", "Leave the page indexable — no noindex. It is written for engines to read."] ];
+
+  function s06Paper(p1, report, owner, withUsage) {
+    var rows = p1.specFields.map(function (f) {
+      return '<tr><th>' + esc(f) + '</th><td></td><td></td></tr>';
+    }).join('');
+    var secs = p1.sections.map(function (sec) {
+      return '<h4>' + esc(sec.title) + '</h4><p>' + esc(sec.note) + '</p>';
+    }).join('');
+    var faqs = p1.faq.map(function (f) {
+      return '<p class="s06-faq-q">' + esc(f.q) + '</p><p>' + esc(f.a) + '</p>';
+    }).join('');
+    var full = '<div class="s06-full" hidden>' +
+      '<table class="s06-spec"><thead><tr><th></th><th>' + esc(report.brand) + '</th><th>' + esc(report.rival) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      secs + '<h4>FAQ</h4>' + faqs +
+      (owner ? '<div class="s06-foot"><button class="btn sm" type="button" data-s06-copy="p1">' + esc(tr("Copy full text")) + '</button></div>' : '') +
+      '</div>';
+    var toggle = '<button class="s06-toggle" type="button" data-s06-toggle="p1" aria-expanded="false">' + esc(tr("Show the full draft")) + '</button>';
+    return '<div class="s06-paper"><h4 class="s06-h1">' + esc(p1.h1) + '</h4><p>' + esc(p1.lede) + '</p>' + (withUsage ? s06Usage() : '') + toggle + full + '</div>';
+  }
+  function s06Unit(id) {
+    var hit = null;
+    S06P.groups.forEach(function (g) { g.units.forEach(function (u) { if (u.id === id) hit = u; }); });
+    return hit;
+  }
+  function s06PassedCount(g) { return g.units.filter(function (u) { return u.versions.length > 0; }).length; }
+  function s06Now() {
+    var d = new Date(), mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    return mon + " " + d.getDate() + ", " + d.getFullYear() + " · " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  function s06ReasonLabel(code) {
+    var hit = S06_REASONS.filter(function (r) { return r[0] === code; })[0];
+    return hit ? hit[1] : code;
+  }
+
+  function s06Explainer(g) {
+    if (!g.explainer) return '';
+    var steps = g.explainer.steps.map(function (s, i) { return '<p class="s06x-step"><span class="mono">' + (i + 1) + '.</span> ' + esc(tr(s)) + '</p>'; }).join('');
+    return '<div class="s06x"><p class="s06x-lead">' + esc(tr(g.explainer.lead)) + '</p><div class="s06x-steps">' + steps + '</div></div>';
+  }
+  function s06Closure(g) {
+    if (!s06PassedCount(g)) return '';
+    return '<p class="s06-closure">' + esc(tr(S06_CLOSURE)) + '</p>';
+  }
+  function s06GroupHead(g) {
+    var n = s06PassedCount(g), m = g.units.length;
+    var prog = n ? '<span class="s06-prog mono">' + esc(tr("Generated")) + ' ' + n + '/' + m + '</span>' : '';
+    var all = g.units.some(function (u) { return u.state === "not_generated"; })
+      ? '<button class="btn ghost sm" type="button" data-s06-genall="' + g.item + '">' + esc(tr("Generate all in this piece")) + '</button>' : '';
+    return '<div class="s06-head"><span class="s06-idx mono">' + g.idx + '</span><h3>' + esc(tr(g.name)) + '</h3>' + prog + '<div class="s06-acts">' + all + '</div></div>';
+  }
+  function s06Placement(u) {
+    var p = u.placement; if (!p) return '';
+    var where = p.specific_page ? (p.page_type + ": " + p.specific_page) : (p.page_type + " " + tr("(no page like this confirmed on your site yet — you can create one)"));
+    var form = p.format === "faq_pair" ? tr("Rework it into a FAQ question-and-answer pair (the question is the buyer's own wording)")
+      : p.format === "body_split" ? tr("Split it into the body text (first sentence leads the section; keep the fact sentences together)")
+      : tr("Paste it as-is, as its own block");
+    return '<div class="s06-plc"><p><span class="s06-plc-k mono">' + esc(tr("Placement")) + '</span>' + esc(tr(where)) + '</p>' +
+      '<p><span class="s06-plc-k mono">' + esc(tr("Form")) + '</span>' + esc(form) + '</p>' +
+      '<p><span class="s06-plc-k mono">' + esc(tr("Note")) + '</span>' + esc(tr(S06_CAUTIONS)) + '</p>' +
+      '<div class="s06-plc-foot"><button class="btn ghost sm" type="button" data-s06-copyplc="' + u.id + '">' + esc(tr("Copy placement note")) + '</button></div></div>';
+  }
+  function s06FbBoard(u) {
+    if (!u.fbOpen) return '';
+    var radios = S06_REASONS.map(function (r) {
+      return '<label class="s06-fb-r"><input type="radio" name="s06fb-' + u.id + '" value="' + r[0] + '"> ' + esc(tr(r[1])) + '</label>';
+    }).join('');
+    return '<div class="s06-fb"><p class="s06-fb-q">' + esc(tr("What isn't right?")) + '</p>' + radios +
+      '<input class="s06-fb-text" type="text" data-s06-fbtext="' + u.id + '" placeholder="' + esc(tr("One line, if you picked Other")) + '" hidden>' +
+      '<div class="s06-fb-acts"><button class="btn sm" type="button" data-s06-fbsub="' + u.id + '">' + esc(tr("Regenerate with this feedback")) + '</button>' +
+      '<button class="s06-linkbtn" type="button" data-s06-fbcancel="' + u.id + '">' + esc(tr("Cancel")) + '</button></div></div>';
+  }
+  function s06VerList(u) {
+    if (!u.verOpen) return '';
+    var rows = u.versions.slice().reverse().map(function (ver) {
+      var why = ver.reason ? esc(tr("from feedback:")) + ' ' + esc(tr(s06ReasonLabel(ver.reason))) : esc(tr("first passed version"));
+      var cur = ver.v === u.viewV ? ' <span class="s06-ver-cur mono">' + esc(tr("viewing")) + '</span>' : '';
+      return '<button class="s06-ver-row" type="button" data-s06-verpick="' + u.id + ':' + ver.v + '"><span class="mono">v' + ver.v + '</span><span>' + esc(ver.at) + '</span><span class="s06-ver-why">' + why + '</span>' + cur + '</button>';
+    }).join('');
+    return '<div class="s06-ver-list">' + rows + '</div>';
+  }
+  function s06BlockFoot(u) {
+    var left, right = '';
+    if (u.regenUsed >= 10) left = '<span class="s06-cap">' + esc(tr("This item's adjustment limit is used up — contact support if you need more.")) + '</span>';
+    else if (u.state === "passed") left = '<button class="s06-linkbtn" type="button" data-s06-fb="' + u.id + '">' + esc(tr("Not quite right?")) + '</button>';
+    else left = '<span></span>';
+    if (u.versions.length > 1) right = '<button class="s06-linkbtn" type="button" data-s06-ver="' + u.id + '">' + esc(tr("Version")) + ' v' + u.viewV + ' ▾</button>';
+    else if (u.versions.length === 1) right = '<span class="s06-ver-one mono">v' + u.viewV + '</span>';
+    var oldNote = '';
+    var latest = u.versions.length ? u.versions[u.versions.length - 1].v : 0;
+    if (u.viewV && latest && u.viewV < latest) oldNote = '<p class="s06-oldnote">' + esc(tr("You're viewing the older")) + ' v' + u.viewV + ' · <button class="s06-linkbtn" type="button" data-s06-verlatest="' + u.id + '">' + esc(tr("Back to the latest")) + '</button></p>';
+    return oldNote + '<div class="s06-bfoot">' + left + right + '</div>' + s06VerList(u) + s06FbBoard(u);
+  }
+  function s06ParaOf(u, report) {
+    var hit = (report.sec06.piece2 || []).filter(function (it) { return it.qid === u.qid; })[0];
+    return hit ? hit.paragraph : '';
+  }
+  function s06PassedBlock(u, report) {
+    var band = u.state === "regenerating" ? '<p class="s06-band">' + esc(tr("Regenerating with your feedback…")) + '</p>' : '';
+    var copy = '<button class="btn ghost sm" type="button" data-s06-copy="p2" data-qid="' + esc(u.qid) + '">' + esc(tr("Copy this passage")) + '</button>';
+    return '<div class="s06-q s06-passed">' + band +
+      '<div class="s06-q-head"><h4>' + esc(u.problem) + '</h4>' + copy + '</div>' +
+      '<p class="s06-meta mono">' + esc(tr("For all five engines")) + '</p>' +
+      '<p class="s06-para">' + esc(s06ParaOf(u, report)) + '</p>' +
+      s06Placement(u) + s06BlockFoot(u) + '</div>';
+  }
+  function s06UnitRow(u, report) {
+    if (u.state === "failed_pending") {
+      return '<div class="s06-row s06-failed"><p class="s06-failed-p"><b>' + esc(u.problem) + '</b></p><p class="s06-failed-line">' + esc(tr("This one didn't clear the bar for now — it's logged, and we'll handle it.")) + '</p></div>';
+    }
+    if (u.versions.length) {
+      if (u.qid) return s06PassedBlock(u, report);
+      return '<div class="s06-row s06-done"><span class="s06-done-label">' + esc(tr(u.label)) + '</span><span class="s06-badge mono">' + esc(tr("Passed")) + '</span></div>';
+    }
+    var action = u.state === "generating"
+      ? '<span class="s06-gening mono">' + esc(tr("Generating…")) + '</span><span class="s06-track"><span class="s06-track-in"></span></span>'
+      : '<button class="btn sm" type="button" data-s06-gen="' + u.id + '">' + esc(tr("Generate")) + '</button>';
+    return '<div class="s06-row"><div class="s06-row-main"><p class="s06-prob">' + esc(tr(u.problem)) + '</p><p class="s06-coords mono">' + esc(tr(u.coords)) + '</p>' +
+      '<p class="s06-label">' + esc(tr(u.label)) + '</p><p class="s06-reason">' + esc(tr(u.reason)) + '</p></div><div class="s06-row-act">' + action + '</div></div>';
+  }
+  function s06Usage() {
+    var rows = S06_USAGE.map(function (r) { return '<p><span class="s06-plc-k mono">' + esc(tr(r[0])) + '</span>' + esc(tr(r[1])) + '</p>'; }).join('');
+    return '<div class="s06-usage">' + rows + '</div>';
+  }
+  function s06CompareMerged(g, report) {
+    var p1 = report.sec06.piece1;
+    var acts = '<div class="s06-acts s06-merged-acts"><button class="btn sm" type="button" data-s06-copy="p1">' + esc(tr("Copy full text")) + '</button>' +
+      '<button class="btn ghost sm" type="button" data-s06-dl="1">' + esc(tr("Download .md")) + '</button></div>';
+    var summary = '<p class="s06-summary">' + esc(tr("Comparison draft generated")) + ' · ' + esc(tr("all")) + ' ' + g.units.length + ' ' + esc(tr("sections passed")) + '</p>';
+    return summary + acts + s06Paper(p1, report, true, true);
+  }
+  function s06Group(g, report) {
+    if (!g.units.length) return '';
+    var html = '<div class="s06-piece">' + s06Explainer(g) + s06GroupHead(g);
+    if (g.item === "compare" && g.units.every(function (u) { return u.versions.length > 0; })) {
+      html += s06CompareMerged(g, report);
+    } else {
+      html += g.units.map(function (u) { return s06UnitRow(u, report); }).join('');
+    }
+    return html + s06Closure(g) + '</div>';
+  }
+  function s06PlanInner(report) {
+    var intro = tr("Below is the fix plan drawn up for this order's findings — generate each item on demand; a draft appears only after it passes the acceptance gate.");
+    return '<div class="sec-head"><span class="eyebrow">' + esc(tr("Do this week")) + '</span><h2>' + esc(tr("Your 3-step fix list")) + '</h2><p>' + esc(intro) + '</p></div>' +
+      S06P.groups.map(function (g) { return s06Group(g, report); }).join('');
+  }
+  function s06ShareInner(report) {
+    var parts = [];
+    var g1 = S06P.groups[0];
+    if (g1.units.length && g1.units.every(function (u) { return u.versions.length > 0; })) parts.push(s06Piece1(report.sec06.piece1, report, false));
+    var passedQ = S06P.groups[1].units.filter(function (u) { return u.versions.length > 0; });
+    if (passedQ.length) {
+      var cards = passedQ.map(function (u) {
+        return '<div class="s06-q"><div class="s06-q-head"><h4>' + esc(u.problem) + '</h4></div><p class="s06-para">' + esc(s06ParaOf(u, report)) + '</p></div>';
+      }).join('');
+      parts.push('<div class="s06-piece">' + s06Head("02", "Answers for the questions you missed", '') + cards + '</div>');
+    }
+    var intro = tr("The finished drafts from this report's fix list that are ready to publish.");
+    return '<div class="sec-head"><span class="eyebrow">' + esc(tr("Do this week")) + '</span><h2>' + esc(tr("Your 3-step fix list")) + '</h2><p>' + esc(intro) + '</p></div>' + parts.join('');
+  }
+  function s06Rerender() {
+    var sec = document.getElementById("sec06");
+    if (sec && page.report) sec.innerHTML = s06PlanInner(page.report);
+  }
+  function s06Complete(u) {
+    var nv = u.versions.length ? u.versions[u.versions.length - 1].v + 1 : 1;
+    u.versions.push({ v: nv, at: s06Now(), reason: u.pendingReason || null });
+    u.viewV = nv; u.pendingReason = null; u.state = "passed"; u.fbOpen = false; u.verOpen = false;
+    s06Rerender();
+  }
+  function s06Start(u) {
+    if (u._timer) return;
+    if (!u.versions.length) { u.state = "generating"; s06Rerender(); }
+    else if (u.state !== "regenerating") { u.state = "regenerating"; s06Rerender(); }
+    u._timer = setTimeout(function () { u._timer = null; s06Complete(u); }, 1500);
+  }
+  function s06KickRegenerating() {
+    S06P.groups.forEach(function (g) { g.units.forEach(function (u) { if (u.state === "regenerating") s06Start(u); }); });
+  }
   function sec06Section(report, mode) {
-    var s06 = report.sec06;
     var owner = mode !== "share";
-    var intro = owner
-      ? tr("The three pieces below are finished drafts you can publish as they are — built from this order's measured runs and both makers' published facts.")
-      : tr("The two pieces below are finished drafts the owner can publish as they are — built from this order's measured runs and both makers' published facts.");
-    var html = '<section class="card s06"><div class="sec-head"><span class="eyebrow">' + esc(tr("Do this week")) + '</span><h2>' + esc(tr("Your 3-step fix list")) + '</h2><p>' + esc(intro) + '</p></div>' +
-      s06Piece1(s06.piece1, report, owner) +
-      s06Piece2(s06.piece2 || [], owner);
-    if (owner) html += s06Piece3(s06.piece3);
-    return html + '</section>';
+    if (owner) { setTimeout(s06KickRegenerating, 60); return '<section class="card s06" id="sec06">' + s06PlanInner(report) + '</section>'; }
+    return '<section class="card s06" id="sec06">' + s06ShareInner(report) + '</section>';
   }
 
   function fixesOrSec06(report, mode) {
@@ -653,7 +851,7 @@
     if (kind === "p2") {
       var qid = el.getAttribute("data-qid");
       var hit = (s06.piece2 || []).filter(function (it) { return it.qid === qid; })[0];
-      return hit ? hit.question + "\n\n" + hit.paragraph : "";
+      return hit ? hit.paragraph : "";
     }
     if (kind === "p3") {
       var e = (s06.piece3.entries || [])[Number(el.getAttribute("data-entry"))];
@@ -1571,6 +1769,56 @@
         body.hidden = !show;
         s06tog.setAttribute("aria-expanded", show ? "true" : "false");
         if (s06tog.getAttribute("data-s06-toggle") === "p1") s06tog.textContent = show ? tr("Hide the full draft") : tr("Show the full draft");
+      }
+      return;
+    }
+
+    var s06gen = target.closest("[data-s06-gen]");
+    if (s06gen) { var gu = s06Unit(s06gen.getAttribute("data-s06-gen")); if (gu) s06Start(gu); return; }
+    var s06genall = target.closest("[data-s06-genall]");
+    if (s06genall) {
+      var gname = s06genall.getAttribute("data-s06-genall");
+      S06P.groups.forEach(function (g) { if (g.item === gname) g.units.forEach(function (u, i) { if (u.state === "not_generated") setTimeout(function () { s06Start(u); }, i * 220); }); });
+      return;
+    }
+    var s06fb = target.closest("[data-s06-fb]");
+    if (s06fb) { var fu = s06Unit(s06fb.getAttribute("data-s06-fb")); if (fu) { fu.fbOpen = true; s06Rerender(); } return; }
+    var s06fbc = target.closest("[data-s06-fbcancel]");
+    if (s06fbc) { var cu = s06Unit(s06fbc.getAttribute("data-s06-fbcancel")); if (cu) { cu.fbOpen = false; s06Rerender(); } return; }
+    var s06fbs = target.closest("[data-s06-fbsub]");
+    if (s06fbs) {
+      var su = s06Unit(s06fbs.getAttribute("data-s06-fbsub"));
+      if (su) {
+        var picked = document.querySelector('input[name="s06fb-' + su.id + '"]:checked');
+        su.pendingReason = picked ? picked.value : "other";
+        su.fbOpen = false; su.state = "regenerating"; s06Rerender(); s06Start(su);
+      }
+      return;
+    }
+    if (target.name && target.name.indexOf("s06fb-") === 0) {
+      var fu2 = s06Unit(target.name.slice(6));
+      if (fu2) { var tin = document.querySelector('[data-s06-fbtext="' + fu2.id + '"]'); if (tin) tin.hidden = target.value !== "other"; }
+      return;
+    }
+    var s06ver = target.closest("[data-s06-ver]");
+    if (s06ver) { var vu = s06Unit(s06ver.getAttribute("data-s06-ver")); if (vu) { vu.verOpen = !vu.verOpen; s06Rerender(); } return; }
+    var s06vp = target.closest("[data-s06-verpick]");
+    if (s06vp) {
+      var parts = s06vp.getAttribute("data-s06-verpick").split(":");
+      var pu = s06Unit(parts[0]);
+      if (pu) { pu.viewV = Number(parts[1]); pu.verOpen = false; s06Rerender(); }
+      return;
+    }
+    var s06vl = target.closest("[data-s06-verlatest]");
+    if (s06vl) { var lu = s06Unit(s06vl.getAttribute("data-s06-verlatest")); if (lu && lu.versions.length) { lu.viewV = lu.versions[lu.versions.length - 1].v; s06Rerender(); } return; }
+    var s06plc = target.closest("[data-s06-copyplc]");
+    if (s06plc) {
+      var xu = s06Unit(s06plc.getAttribute("data-s06-copyplc"));
+      if (xu && xu.placement) {
+        var pl = xu.placement;
+        var where = pl.specific_page ? (pl.page_type + ": " + pl.specific_page) : (pl.page_type + " " + tr("(no page like this confirmed on your site yet — you can create one)"));
+        var form = pl.format === "faq_pair" ? tr("Rework it into a FAQ question-and-answer pair (the question is the buyer's own wording)") : pl.format === "body_split" ? tr("Split it into the body text (first sentence leads the section; keep the fact sentences together)") : tr("Paste it as-is, as its own block");
+        copyText(tr("Placement") + ": " + where + "\n" + tr("Form") + ": " + form + "\n" + tr("Note") + ": " + tr(S06_CAUTIONS), s06plc);
       }
       return;
     }
