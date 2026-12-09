@@ -165,13 +165,13 @@
 
   function durationSeconds() {
     var tracks = page.report && page.report.voice && page.report.voice.tracks;
-    var track = tracks && (tracks.en || tracks.zh);
+    var track = tracks && (isZh() ? (tracks.zh || tracks.en) : (tracks.en || tracks.zh));
     return track && track.durationSeconds ? Number(track.durationSeconds) : 0;
   }
 
   function trackUrl() {
     var tracks = page.report && page.report.voice && page.report.voice.tracks;
-    var track = tracks && tracks.en;
+    var track = tracks && (isZh() ? (tracks.zh || tracks.en) : tracks.en);
     return track && track.url ? track.url : "";
   }
 
