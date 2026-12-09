@@ -131,6 +131,7 @@ body.paused #buy-hero,body.paused #buy-final{opacity:.48;pointer-events:none;fil
 
 <script>
 var CHECKOUT_URL = "/billing/checkout/diagnosis";
+var FUNNEL_EVENTS_URL = "/public/funnel-events";
 var WX_COPY_LABEL = "Copy checkout link";
 var WX_COPIED_LABEL = "Copied";
 
@@ -156,7 +157,11 @@ function trackEvent(name, payload) {
     if (sessionStorage.getItem("diag_paid_fired") === v) return;
     sessionStorage.setItem("diag_paid_fired", v);
   } catch (e) {}
-  trackEvent("diag_paid", { amount: Number(v), currency: "USD", source: "creem_return" });
+  var paid = { amount: Number(v), currency: "USD", source: "creem_return" };
+  var paidFrom = sampleAttribution();
+  if (paidFrom.src) paid.src = paidFrom.src;
+  if (paidFrom.slot) paid.slot = paidFrom.slot;
+  trackEvent("diag_paid", paid);
 })();
 
 var toastEl = document.getElementById("toast");
@@ -253,6 +258,61 @@ function applyPaused() {
   });
 }
 /* Queue state comes only from the checkout response (HTTP 422). */
+
+function sampleToken(value) {
+  var v = String(value || "");
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(v)) return "";
+  return v;
+}
+function sampleAttribution() {
+  var out = {};
+  try {
+    var src = sampleToken(sessionStorage.getItem("citmark_sample_src"));
+    var slot = sampleToken(sessionStorage.getItem("citmark_sample_slot"));
+    if (src) out.src = src;
+    if (slot) out.slot = slot;
+  } catch (e) {}
+  return out;
+}
+/* Prefill only. Never starts checkout and never changes the checkout request. */
+function prefillDiagnosisFromQuery() {
+  var q = new URLSearchParams(location.search);
+  var cleaned = cleanDomain(q.get("domain") || "").replace(/[^a-z0-9.-]/g, "");
+  var prefilled = false;
+  if (cleaned && /^[a-z0-9.-]+$/.test(cleaned)) {
+    ["dom-hero", "dom-final", "tsDomain"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = cleaned;
+    });
+    prefilled = true;
+  }
+  var src = sampleToken(q.get("src"));
+  var slot = sampleToken(q.get("slot"));
+  try {
+    if (src) sessionStorage.setItem("citmark_sample_src", src);
+    if (slot) sessionStorage.setItem("citmark_sample_slot", slot);
+  } catch (e) {}
+  if (src) {
+    fetch(FUNNEL_EVENTS_URL, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({ event_type: "diag_landed", src: src, slot: slot, prefilled: prefilled })
+    }).catch(function () {});
+  }
+  if (location.hash === "#teaser") {
+    var focusBrand = function () {
+      var section = document.getElementById("teaser");
+      if (section && section.scrollIntoView) section.scrollIntoView();
+      var brand = document.getElementById("tsBrand");
+      if (brand && brand.focus) brand.focus();
+    };
+    focusBrand();
+    window.addEventListener("load", focusBrand);
+  }
+}
+prefillDiagnosisFromQuery();
 
 var buyBusy = false;
 function startDiagnosis(domain, errId, btn) {

@@ -257,6 +257,21 @@ function validDomain(d) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d);
 }
 
+function sampleToken(value) {
+  var v = String(value || "");
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(v)) return "";
+  return v;
+}
+function sampleAttribution() {
+  var out = {};
+  try {
+    var src = sampleToken(sessionStorage.getItem("citmark_sample_src"));
+    var slot = sampleToken(sessionStorage.getItem("citmark_sample_slot"));
+    if (src) out.src = src;
+    if (slot) out.slot = slot;
+  } catch (e) {}
+  return out;
+}
 var teaserForm = document.getElementById("teaserForm");
 var teaserErr = document.getElementById("teaserErr");
 var teaserDone = document.getElementById("teaserDone");
@@ -430,12 +445,19 @@ function submitTeaser(brand, domain, question, email, code, token, submitBtn) {
   }).then(function (data) {
     if (!data) return;
     var teaserId = data.teaser_id || "";
-    postJson(FUNNEL_EVENTS_URL, { event_type: "teaser_submitted", brand_domain: domain }).catch(function () {});
-    trackEvent("teaser_submitted", {
+    var submitted = { event_type: "teaser_submitted", brand_domain: domain };
+    var fromSample = sampleAttribution();
+    if (fromSample.src) submitted.src = fromSample.src;
+    if (fromSample.slot) submitted.slot = fromSample.slot;
+    postJson(FUNNEL_EVENTS_URL, submitted).catch(function () {});
+    var submittedTrack = {
       brand: brand, domain: domain, question: question,
       engines: 5, rounds: 3, runs: 15, teaser_id: teaserId,
       turnstile: token ? "present" : "absent"
-    });
+    };
+    if (fromSample.src) submittedTrack.src = fromSample.src;
+    if (fromSample.slot) submittedTrack.slot = fromSample.slot;
+    trackEvent("teaser_submitted", submittedTrack);
     document.getElementById("teaserDoneText").textContent =
       "\u201C" + question + "\u201D for " + brand + " (" + domain + ") is running — 1 question × 5 engines × 3 rounds. The result will be emailed to " + email + ".";
     document.getElementById("teaserDoneMeta").textContent =
