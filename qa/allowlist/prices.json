@@ -1,0 +1,9 @@
+{
+  "paths": ["compare/", "guides/best-ai-visibility-tools/"],
+  "allowed_amounts": [
+    {
+      "amount": 0,
+      "reason": "The free email test is $0. It is not a paid plan price in facts.plans."
+    }
+  ]
+}

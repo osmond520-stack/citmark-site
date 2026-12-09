@@ -1,0 +1,18 @@
+{
+  "name": "citmark-qa",
+  "private": true,
+  "type": "module",
+  "description": "CitMark QA gate. The marketing site stays a static site; these dependencies are test-only.",
+  "scripts": {
+    "gate": "node bin/gate.mjs",
+    "check": "node bin/gate.mjs --only",
+    "self-test": "node bin/self-test.mjs"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.65.2",
+    "ajv": "^8.17.1",
+    "cheerio": "^1.1.0",
+    "playwright": "^1.49.0"
+  }
+}
