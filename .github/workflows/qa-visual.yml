@@ -1,0 +1,19 @@
+name: QA Visual Checks
+on: [pull_request]
+
+jobs:
+  visual-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run visual regression tests
+        run: |
+          # Add Playwright commands for screenshot comparisons here
+          # Example: npx playwright test --project=chromium --headed
