@@ -23,8 +23,8 @@ ul{padding:0;list-style:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:700 13px/1.2 "Plus Jakarta Sans",sans-serif;padding:10px 14px;min-height:40px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#000}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--accent-deep);border-color:var(--accent-deep)}
-.btn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#141311}
+.btn.primary:hover{background:#FF7A45;border-color:#FF7A45;color:#141311}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
 .btn.ghost:hover{background:var(--bg-sink)}
 .btn.sm{padding:6px 12px;min-height:32px;font-size:12.5px}
