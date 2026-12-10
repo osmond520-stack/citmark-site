@@ -8556,8 +8556,9 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
   function orderCardHTML(brand, row) {
     var head = '<div class="dg-head"><b>' + esc(brand.name || row.brand_name || "") + '</b><span class="dg-dom">' + esc(brand.domain || row.brand_domain || "") + '</span></div>';
     if (row.profile_complete === false) {
+      var hint = (row.eta_hint && row.eta_hint.en) ? '<p class="dg-note">' + esc(row.eta_hint.en) + '</p>' : '';
       return '<div class="card dg-card">' + head +
-        '<p class="dg-note">Measurement starts once your brand profile is complete.</p>' +
+        '<p class="dg-note">Measurement starts once your brand profile is complete.</p>' + hint +
         '<div class="dg-acts"><button class="btn" type="button" data-dg-complete="' + esc(brand.id) + '">Complete brand profile</button></div></div>';
     }
     var queue = "";
