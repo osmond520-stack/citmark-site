@@ -14,20 +14,34 @@ const outFile = process.env.QA_RESULTS || path.join(qaDir, "out", "results-funct
 const allowHosts = (JSON.parse(fs.readFileSync(path.join(qaDir, "allowlist/external-hosts.json"), "utf8")).hosts || [])
   .map((row) => row.host);
 const controlAllow = JSON.parse(fs.readFileSync(path.join(qaDir, "allowlist/controls.json"), "utf8")).entries || [];
-const results = [];
 
 test.describe.configure({ mode: "serial" });
 
-test("functional smoke", async ({ browser }) => {
-  test.skip(test.info().project.name !== "chromium", "functional smoke runs in chromium");
-  const browserContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-  const page = await browserContext.newPage();
-  page.setDefaultTimeout(8000);
-  for (const entry of mine) {
+// Results land incrementally: each test appends its own rows as it finishes,
+// so a timeout in one page can no longer take the whole suite's results down.
+function appendResults(rows) {
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  let previous = [];
+  if (fs.existsSync(outFile)) {
+    try { previous = JSON.parse(fs.readFileSync(outFile, "utf8")); } catch { previous = []; }
+  }
+  fs.writeFileSync(outFile, JSON.stringify(previous.concat(rows), null, 2));
+}
+
+test.beforeAll(() => {
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, "[]");
+});
+
+for (const entry of mine) {
+  test(`functional ${entry.path}`, async ({ browser }) => {
+    test.skip(test.info().project.name !== "chromium", "functional smoke runs in chromium");
+    const results = [];
+    const browserContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    const page = await browserContext.newPage();
+    page.setDefaultTimeout(8000);
     const consoleErrors = [];
     const failed = [];
-    page.removeAllListeners("pageerror");
-    page.removeAllListeners("requestfailed");
     page.on("pageerror", (error) => consoleErrors.push(String(error).slice(0, 180)));
     page.on("requestfailed", (request) => {
       const url = request.url();
@@ -37,7 +51,7 @@ test("functional smoke", async ({ browser }) => {
     await page.goto(entry.path, { waitUntil: "domcontentloaded" }).catch((error) => {
       results.push(hit({ id: "X-01", page: entry.path, fingerprint: "load failed", detail: error.message }));
     });
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))).catch(() => {});
     for (const message of consoleErrors) {
       results.push(hit({ id: "A-08", page: entry.path, selector: "pageerror", fingerprint: `pageerror ${message.slice(0, 80)}`, detail: message }));
     }
@@ -56,22 +70,28 @@ test("functional smoke", async ({ browser }) => {
       }));
     }
     if (entry.path === "/diagnosis/" || entry.path === "/free-snapshot/" || entry.path === "/sample-report/") {
-      await exerciseSpecial(page, entry.path);
+      await exerciseSpecial(page, entry.path, results);
     }
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await deadControls(page, entry.path, width);
+      await deadControls(page, entry.path, width, results);
     }
-  }
-  await page.close();
-  await browserContext.close();
-  await dashboardMock(browser);
-  fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, JSON.stringify(results, null, 2));
+    await page.close();
+    await browserContext.close();
+    appendResults(results);
+  });
+}
+
+test("functional dashboard mock", async ({ browser }) => {
+  test.skip(test.info().project.name !== "chromium", "functional smoke runs in chromium");
+  const results = [];
+  await dashboardMock(browser, results);
+  appendResults(results);
 });
 
 test("webkit overflow subset @webkit", async ({ page }) => {
   test.skip(test.info().project.name !== "webkit", "webkit project only");
+  const results = [];
   const keys = pages.filter((entry) => entry.key).slice(0, 8);
   for (const entry of keys) {
     for (const width of [375, 390, 430]) {
@@ -90,9 +110,7 @@ test("webkit overflow subset @webkit", async ({ page }) => {
       }
     }
   }
-  fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  const previous = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")) : [];
-  fs.writeFileSync(outFile, JSON.stringify(previous.concat(results), null, 2));
+  appendResults(results);
 });
 
 function contextDestroyed(error) {
@@ -100,7 +118,7 @@ function contextDestroyed(error) {
   return /execution context was destroyed|frame was detached|context with specified id|navigat/i.test(message);
 }
 
-async function deadControls(page, pageUrl, width) {
+async function deadControls(page, pageUrl, width, results) {
   const handles = await page.locator("button, [role=button], [role=tab], summary, .chip, a[href^='#']").all();
   let checked = 0;
   for (const handle of handles) {
@@ -129,7 +147,7 @@ async function deadControls(page, pageUrl, width) {
         window.__qaObs.observe(document.documentElement, { attributes: true, childList: true, subtree: true });
       });
       before = await page.evaluate(() => ({ hash: location.hash, y: window.scrollY }));
-      await handle.click({ timeout: 1500, noWaitAfter: true }).catch(() => {});
+      await handle.click({ timeout: 800, noWaitAfter: true }).catch(() => {});
       await page.waitForTimeout(40);
       after = await page.evaluate(() => ({ hash: location.hash, y: window.scrollY, mut: window.__qaMut || 0 }));
     } catch (error) {
@@ -152,7 +170,7 @@ async function deadControls(page, pageUrl, width) {
   }
 }
 
-async function exerciseSpecial(page, pageUrl) {
+async function exerciseSpecial(page, pageUrl, results) {
   if (pageUrl === "/diagnosis/") {
     const chips = page.locator("#qChips [data-q]");
     const count = await chips.count();
@@ -172,14 +190,14 @@ async function exerciseSpecial(page, pageUrl) {
         }));
       }
     }
-    await formStates(page, pageUrl, "#teaserForm");
+    await formStates(page, pageUrl, "#teaserForm", results);
   }
-  if (pageUrl === "/free-snapshot/") await formStates(page, pageUrl, "#snapForm");
-  if (pageUrl === "/sample-report/") await mediaAndLanguage(page, pageUrl);
-  await turnstile(page, pageUrl);
+  if (pageUrl === "/free-snapshot/") await formStates(page, pageUrl, "#snapForm", results);
+  if (pageUrl === "/sample-report/") await mediaAndLanguage(page, pageUrl, results);
+  await turnstile(page, pageUrl, results);
 }
 
-async function formStates(page, pageUrl, formSelector) {
+async function formStates(page, pageUrl, formSelector, results) {
   const form = page.locator(formSelector);
   if (!await form.count()) return;
   const requests = [];
@@ -226,7 +244,7 @@ async function formStates(page, pageUrl, formSelector) {
   }
 }
 
-async function mediaAndLanguage(page, pageUrl) {
+async function mediaAndLanguage(page, pageUrl, results) {
   const play = page.locator("#play-btn");
   if (await play.count()) {
     await play.click().catch(() => {});
@@ -276,7 +294,7 @@ async function mediaAndLanguage(page, pageUrl) {
   }
 }
 
-async function turnstile(page, pageUrl) {
+async function turnstile(page, pageUrl, results) {
   const html = await page.content();
   if (!/turnstile\.render/.test(html)) return;
   if (!/language\s*:\s*["']en["']|data-language\s*=\s*["']en["']/.test(html)) {
@@ -334,7 +352,7 @@ async function turnstile(page, pageUrl) {
   await page.unroute("**/*challenges.cloudflare.com/**");
 }
 
-async function dashboardMock(browser) {
+async function dashboardMock(browser, results) {
   const browserContext = await browser.newContext();
   const page = await browserContext.newPage();
   await page.route("**/dashboard*", async (route) => {
@@ -351,7 +369,9 @@ async function dashboardMock(browser) {
   }
   const views = await page.locator("[data-view]").evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute("data-view")))]);
   for (const view of views) {
-    await page.locator(`[data-view="${view}"]`).first().click().catch(() => {});
+    const entry = page.locator(`[data-view="${view}"]`).first();
+    if (!await entry.isVisible().catch(() => false)) continue;
+    await entry.click({ timeout: 2000 }).catch(() => {});
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (overflow > 1) {
       results.push(hit({
