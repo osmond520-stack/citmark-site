@@ -56,6 +56,14 @@ function allowed(role, hex, page, insideDark) {
   if (FORBIDDEN.has(hex)) return false;
   if (hex === "#F9FAFB" || hex === "#0E1011" || hex === "#000000") return false;
   if (role === "html" || role === "body") return CANVAS.has(hex);
+  if (role === "chrome") {
+    if (REPORT_PAGES.has(page) && PAPER.has(hex)) return true;
+    // Chrome-domain exception (TD + QA rulings, 2026-12-10): only the site
+    // topbar element itself (#hdr/.hdr, measured as role "chrome") may use
+    // the --dark token color. Content-area headers and hero blocks styled
+    // like a topbar do NOT get this exception (role "header" below).
+    return CANVAS.has(hex) || DARK.has(hex);
+  }
   if (role === "header") {
     if (REPORT_PAGES.has(page) && PAPER.has(hex)) return true;
     return CANVAS.has(hex);
@@ -79,16 +87,11 @@ export function judgeScope(scope, page) {
 }
 
 export function headerMismatch(scopes, page) {
-  const body = (scopes || []).find((scope) => scope.role === "body");
-  const header = (scopes || []).find((scope) => scope.role === "header");
-  if (!body || !header) return null;
-  const bodyHex = toHex(body.hex);
-  const headerHex = toHex(header.hex);
-  if (headerHex === "transparent" || headerHex === "alpha") return null;
-  if (REPORT_PAGES.has(page) && headerHex === "#FFFFFF" && bodyHex === "#F4F4F1") return null;
-  if (bodyHex.startsWith("#") && headerHex.startsWith("#") && headerHex !== bodyHex) {
-    return `header ${headerHex} does not match body ${bodyHex}`;
-  }
+  // Retired for headers (TD ruling, 2026-12-10): the topbar is chrome and is
+  // no longer required to match the body canvas (cf. the section 9 ruling
+  // that chrome does not count as a content dark band). Header colors remain
+  // constrained by the allowed set in judgeScope/allowed(). The footer is
+  // not covered by this exception. Kept as an export so callers stay valid.
   return null;
 }
 
@@ -181,9 +184,15 @@ export function selfTestL19() {
   const tokens = judgeTokens({ "--bg": "#F4F1EA", "--paper": "#FFFFFF", "--line": "#DCDAD2", "--dark": "#12110F", "--on-dark": "#F4F4F1" });
   if (!tokens.some((item) => item.includes("#F4F1EA"))) throw new Error("token judge missed retired canvas");
   const drift = headerMismatch(
-    [{ role: "body", hex: "#F4F1EA" }, { role: "header", hex: "#F4F4F1" }],
+    [{ role: "body", hex: "#F4F4F1" }, { role: "header", hex: "#12110F" }],
     "/"
   );
-  if (!drift || !drift.includes("#F4F1EA") || !drift.includes("#F4F4F1")) throw new Error("header mismatch");
+  if (drift !== null) throw new Error("header mismatch retired for chrome");
+  const darkChrome = judgeScope({ role: "chrome", selector: "#hdr", hex: "#12110F", image: "none" }, "/");
+  if (darkChrome) throw new Error("dark topbar chrome must be allowed");
+  const darkContentHeader = judgeScope({ role: "header", selector: "header", hex: "#12110F", image: "none" }, "/");
+  if (!darkContentHeader) throw new Error("content-area header must not inherit the chrome exception");
+  const strayChrome = judgeScope({ role: "chrome", selector: "#hdr", hex: "#FF0000", image: "none" }, "/");
+  if (!strayChrome) throw new Error("non-set chrome color must still fail");
   return true;
 }
