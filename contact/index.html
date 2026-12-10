@@ -181,7 +181,7 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .footer{padding:64px 0 40px;border-top:2px solid var(--ink)}
 .label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);font-weight:500}
 .label.ink{color:var(--ink-3)}
-.final{background:var(--dark);color:var(--on-dark);position:relative;overflow:hidden;text-align:center;padding:96px 0}
+.final{background:var(--dark);color:var(--on-dark);position:relative;overflow:hidden;text-align:center;padding:96px 0;border-bottom:2px solid var(--ink)}
 .final .label{color:#FF7A45}
 .final .rings{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .final .in{position:relative}
@@ -250,7 +250,7 @@ header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cur
 nav.mmenu{display:none;position:sticky;top:76px;z-index:59;padding:8px 20px 14px;background:var(--bg);border-bottom:1px solid var(--line);font:600 16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
 nav.mmenu a{display:block;padding:11px 2px;color:var(--ink);text-decoration:none;border:0;border-bottom:1px solid var(--line)}
 nav.mmenu a:last-child{border-bottom:0}
-footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;background:var(--bg)}
+footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;background:var(--bg)}body:has(.final) .foot{border-top:0}
 .foot .foot-g{display:grid;grid-template-columns:1fr repeat(3,160px);gap:32px}
 .foot .tag{font-size:15px;color:var(--ink-2,var(--ink));margin:12px 0 0;max-width:320px}
 .foot h5{font:500 11.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink-3,#6F685C);margin:0 0 14px}
