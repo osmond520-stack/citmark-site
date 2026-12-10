@@ -35,7 +35,7 @@ export function measureBackground() {
   };
   push(document.documentElement, "html");
   push(document.body, "body");
-  document.querySelectorAll("#hdr, header, .hdr").forEach((el) => push(el, "header"));
+  document.querySelectorAll("#hdr, header, .hdr").forEach((el) => push(el, el.matches("#hdr, .hdr") ? "chrome" : "header"));
   document.querySelectorAll("footer, .foot").forEach((el) => push(el, "footer"));
   document.querySelectorAll("main, section, .sec, .band-dark, .final, #join, .eqband").forEach((el) => {
     const rect = el.getBoundingClientRect();
