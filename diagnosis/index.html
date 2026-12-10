@@ -344,7 +344,7 @@ function startDiagnosis(domain, errId, btn) {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ variant: "standard", domain: cleaned, success_url: successUrl, cancel_url: cancelUrl })
+    body: JSON.stringify({ variant: "standard", brand_domain: cleaned, success_url: successUrl, cancel_url: cancelUrl })
   }).then(function (resp) {
     if (resp.status === 401 || resp.status === 403) {
       showToast("This checkout needs a logged-in account. Log in (top right), then choose Get the diagnosis again.");
