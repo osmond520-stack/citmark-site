@@ -1386,10 +1386,10 @@
     var body = finalBand ? tr("Domain in, report out. No call needed.") : tr("Enter your domain. Same 225 runs across five engines, on your brand.");
     var trust = '<ul class="ctrust"><li>' + esc(tr("One-off, no auto-renewal")) + '</li>' +
       (isZh() ? '' : '<li>' + esc("Full refund before delivery. Clear rules after.") + '</li>') +
-      '<li>' + esc(tr("Usually within 3 business days")) + '</li></ul>';
+      '<li>' + esc(tr("Usually within 3 business days once your profile is complete")) + '</li></ul>';
     return '<section class="cband ' + (finalBand ? "final" : "first") + '" data-conv="' + esc(slot) + '"><div class="cb-l"><h2>' + esc(title) + '</h2><p>' + esc(body) + '</p></div><div class="cb-r">' +
       domainForm(slot, finalBand ? "dom-final-band" : "dom-hero-band") +
-      '<p class="cfine">' + esc(tr("$29 one-off · Card, Alipay, or Apple/Google Pay · Usually within 3 business days")) + '</p>' +
+      '<p class="cfine">' + esc(tr("$29 one-off · Card, Alipay, or Apple/Google Pay · Usually within 3 business days once your profile is complete")) + '</p>' +
       checkoutHint() +
       '<p class="cfree">' + esc(tr("Not ready?")) + ' <a data-slot="' + esc(slot) + '" data-target="teaser" href="' + esc(emailHref(slot)) + '">' + esc(tr("Try 1 question free")) + '</a></p>' +
       (finalBand ? trust : '') + '</div></section>';
