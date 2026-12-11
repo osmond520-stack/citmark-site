@@ -131,6 +131,7 @@ body.paused #buy-hero,body.paused #buy-final{opacity:.48;pointer-events:none;fil
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<script src="/assets/attribution.js?v=d0ecc39ceb"></script>
 <script>
 var CHECKOUT_URL = "/billing/checkout/diagnosis";
 var FUNNEL_EVENTS_URL = "/public/funnel-events";
@@ -269,14 +270,8 @@ function sampleToken(value) {
   return v;
 }
 function sampleAttribution() {
-  var out = {};
-  try {
-    var src = sampleToken(sessionStorage.getItem("citmark_sample_src"));
-    var slot = sampleToken(sessionStorage.getItem("citmark_sample_slot"));
-    if (src) out.src = src;
-    if (slot) out.slot = slot;
-  } catch (e) {}
-  return out;
+  if (window.CitMarkAttribution) return CitMarkAttribution.read();
+  return {};
 }
 /* Prefill only. Never starts checkout and never changes the checkout request. */
 function prefillDiagnosisFromQuery() {
@@ -292,10 +287,7 @@ function prefillDiagnosisFromQuery() {
   }
   var src = sampleToken(q.get("src"));
   var slot = sampleToken(q.get("slot"));
-  try {
-    if (src) sessionStorage.setItem("citmark_sample_src", src);
-    if (slot) sessionStorage.setItem("citmark_sample_slot", slot);
-  } catch (e) {}
+  if (window.CitMarkAttribution) CitMarkAttribution.capture(src, slot);
   if (src) {
     fetch(FUNNEL_EVENTS_URL, {
       method: "POST",
@@ -342,13 +334,17 @@ function startDiagnosis(domain, errId, btn) {
     btn.removeAttribute("aria-busy");
     if (!document.body.classList.contains("paused")) btn.removeAttribute("disabled");
   };
-  var successUrl = window.location.origin + "/diagnosis/?diag_paid=29";
-  var cancelUrl = window.location.origin + "/diagnosis/#buy";
+  var checkoutBody = { variant: "standard", brand_domain: cleaned };
+  var attr = sampleAttribution();
+  if (attr.src) checkoutBody.src = attr.src;
+  if (attr.slot) checkoutBody.slot = attr.slot;
+  checkoutBody.success_url = window.location.origin + "/diagnosis/?diag_paid=29";
+  checkoutBody.cancel_url = window.location.origin + "/diagnosis/#buy";
   fetch(CHECKOUT_URL, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ variant: "standard", brand_domain: cleaned, success_url: successUrl, cancel_url: cancelUrl })
+    body: JSON.stringify(checkoutBody)
   }).then(function (resp) {
     if (resp.status === 401 || resp.status === 403) {
       showToast("This checkout needs a logged-in account. Log in (top right), then choose Get the diagnosis again.");

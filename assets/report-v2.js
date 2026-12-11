@@ -1314,6 +1314,9 @@
       cancel_url: "https://citmark.com/report/"
     };
     if (page.voucher && page.voucher.code) body.voucher_code = page.voucher.code;
+    var attr = (window.CitMarkAttribution && CitMarkAttribution.read()) || {};
+    if (attr.src) body.src = attr.src;
+    if (attr.slot) body.slot = attr.slot;
     var msg = document.getElementById("checkout-msg");
     fetch("/billing/checkout", {
       method: "POST",
