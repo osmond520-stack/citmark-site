@@ -13,7 +13,7 @@
   var MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
   function token(value) {
     var v = String(value || "");
-    return /^[A-Za-z0-9-]{1,64}$/.test(v) ? v : "";
+    return /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : "";
   }
   function capture(src, slot) {
     var s = token(src);
