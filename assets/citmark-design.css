@@ -30,6 +30,7 @@
   --cm-radius-lg: 1.25rem;
   --cm-radius-xl: 1.75rem;
   --cm-radius-pill: 999px;
+  --cm-card-inset: clamp(1rem, 2.5vw, 1.7rem);
   --cm-focus-width: 2px;
   --cm-motion-fast: 180ms;
   --cm-motion-enter: 560ms;

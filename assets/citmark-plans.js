@@ -2,8 +2,8 @@ import {animateDisclosure, motionTime, slidingPill, springIn} from "./citmark-in
 
 for (const component of document.querySelectorAll(".cm-pricing")) {
   const periods = {
-    monthly: {price: "$99", unit: "/mo", tier: "growth", alternative: "$249/qtr also available", otherTier: "growth-90"},
-    quarterly: {price: "$249", unit: "/qtr", tier: "growth-90", alternative: "$99/mo also available", otherTier: "growth"},
+    monthly: {price: "$99", unit: "/mo", tier: "growth", alternative: "Quarterly ($249 / 90 days)", otherTier: "growth-90"},
+    quarterly: {price: "$249", unit: "/90 days", tier: "growth-90", alternative: "Monthly ($99 / month)", otherTier: "growth"},
   };
   const billing = component.querySelector(".billing-toggle");
   const billingOptions = billing.querySelector(".billing-options");
@@ -21,7 +21,7 @@ for (const component of document.querySelectorAll(".cm-pricing")) {
     growthAlternative.href = "/signup/?tier=" + period.otherTier;
     growthAlternative.textContent = period.alternative;
     positionBillingPill(input.closest("label"), animate);
-    if (animate) springIn(growthDigits, {distance: 12, duration: motionTime("price")});
+    if (animate) springIn(growthDigits, {distance: 5, duration: motionTime("price")});
   }
 
   billing.addEventListener("change", (event) => setBilling(event.target, true));
