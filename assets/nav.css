@@ -43,7 +43,7 @@ section[id],
   position: sticky;
   top: 0;
   z-index: 80;
-  background: var(--bg);
+  background: #12110F;
 }
 /* Skip links sit before the bar in the document and share its z-index, so a
    focused one would paint underneath. Lift it above the bar. */
@@ -75,7 +75,7 @@ a.skip:focus-visible {
   font: inherit;
   font-size: 15px;
   font-weight: 500;
-  color: var(--ink-2);
+  color: #B8B3A7;
   padding: 6px 0;
   position: relative;
   background: none;
@@ -89,16 +89,16 @@ a.skip:focus-visible {
   line-height: 1.2;
 }
 .hdr .nav-links > a:hover,
-.hdr .pd-btn:hover { color: var(--ink); }
+.hdr .pd-btn:hover { color: #F4F1EA; }
 .hdr .pd-btn .caret {
   transition: transform .22s var(--ease, cubic-bezier(.2, .7, .2, 1));
-  color: var(--ink-3);
+  color: #B8B3A7;
   margin-top: 1px;
 }
 .hdr .pd-btn[aria-expanded="true"],
 .hdr .pd-btn.on,
 .hdr .nav-links > a.on {
-  color: var(--ink);
+  color: #F4F1EA;
   font-weight: 650;
 }
 .hdr .pd-btn[aria-expanded="true"] .caret { transform: rotate(180deg); color: var(--or-ink); }
@@ -111,7 +111,7 @@ a.skip:focus-visible {
   right: 0;
   bottom: -2px;
   height: 2px;
-  background: var(--or);
+  background: #FF7A45;
 }
 .hdr .nav-links > a:focus-visible,
 .hdr .pd-btn:focus-visible,
@@ -124,8 +124,9 @@ a.skip:focus-visible {
   border-radius: 6px;
 }
 .hdr .btn:focus-visible { border-radius: 999px; }
-.hdr .nav-r > a:first-child { color: var(--ink); text-decoration: none; }
-.hdr .logo { white-space: nowrap; }
+.hdr .nav-r > a:first-child { color: #F4F1EA; text-decoration: none; }
+.hdr .topbar-auth { color: #F4F1EA; }
+.hdr .logo { white-space: nowrap; color: #F4F1EA; }
 
 .pd { position: static; display: inline-flex; }
 .scrim {
@@ -158,7 +159,8 @@ a.skip:focus-visible {
     height: 38px;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid #F4F1EA;
+    color: #F4F1EA;
     border-radius: 50%;
     background: none;
     cursor: pointer;

@@ -7,7 +7,7 @@
 <link rel="preload" href="/assets/fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jetbrains-mono-400-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<link rel="stylesheet" href="/assets/citmark.css?v=93da75c548">
+<link rel="stylesheet" href="/assets/citmark.css?v=24be361b22">
 <style id="shell-v2">
 /* shell-v2: site-v1 package shell (citmark.css SS1-4/18/19 + SS21 shell lines), production wiring marked [prod] */
 :root{
@@ -66,7 +66,7 @@ a{color:inherit;text-decoration:none}
 .nav-links a.on:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--or)}
 .nav-r{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:600}
 .nav-menu{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:15px;white-space:nowrap;background:var(--or-ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:15px;white-space:nowrap;background:var(--or);color:#141311}.btn:hover{background:#FF7A45;color:#141311}
 .btn.ink{background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn.lg{min-height:52px;font-size:16px;padding:0 26px}
@@ -189,7 +189,7 @@ html { scrollbar-gutter: stable; }
 header.nav .nav-links a{color:var(--ink)}
 header.nav .nav-r>a:not(.btn){color:var(--ink)}
 .mmenu a{color:var(--ink)}
-</style>
+header.nav .logo{color:#F4F1EA}header.nav .nav-r>a:first-child{color:#F4F1EA}header.nav .nav-links a{color:#B8B3A7}header.nav .nav-links a:hover{color:#F4F1EA}header.nav .pd-btn{color:#B8B3A7}header.nav .pd-btn:hover{color:#F4F1EA}</style>
 <style id="auth-skin">
 /* [prod] batch-E re-skin: package auth card (BATCH-E mocks) over the live auth machine.
    State visibility replicates the live mode matrix; copy is live verbatim. */
@@ -271,7 +271,7 @@ header.nav .nav-r>a:not(.btn){color:var(--ink)}
 .auth-card-demo-toast { transition: opacity .15s ease, visibility 0s linear .15s !important; }
 @media (max-width:600px){.auth-wrap{padding:64px 0}.auth-card{padding:28px 22px 24px}.auth-h1{font-size:26px}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
 </head>
 <body>
 <div class="hdr" id="hdr"><header class="wrap nav">

@@ -86,7 +86,7 @@ function footerFaq(html) {
 
 function ensureAssets(html) {
   if (!html.includes("/assets/nav.css")) {
-    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/assets/nav.css?v=de581cb88a">\n</head>');
+    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">\n</head>');
   }
   if (!html.includes("/assets/nav.js")) {
     if (/src="\/assets\/menu-reset\.js(?:\?v=[0-9a-fA-F]+)?"/.test(html)) {
