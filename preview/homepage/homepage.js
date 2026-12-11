@@ -1,9 +1,31 @@
-import {animateDisclosure, motionTime, revealOnScroll, springIn} from "/assets/citmark-interactions.js";
+import {animateDisclosure, growBars, motionTime, revealOnScroll, slidingPill, springIn} from "/assets/citmark-interactions.js";
 
 const tabList = document.querySelector(".bench-rail");
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
 const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
 const stackedRail = window.matchMedia("(max-width: 47rem)");
+const positionTabPill = slidingPill(tabList, tabs);
+const ranking = document.querySelector(".ranking");
+const bars = ranking.querySelectorAll(".rank-track i");
+let rankingRevealed = false;
+
+function revealRanking() {
+  rankingRevealed = true;
+  delete ranking.dataset.barsPending;
+  growBars(bars);
+}
+
+if ("IntersectionObserver" in window) {
+  ranking.dataset.barsPending = "";
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    revealRanking();
+  }, {threshold: 0.12});
+  observer.observe(ranking);
+} else {
+  revealRanking();
+}
 
 function syncTabDirection() {
   tabList.setAttribute("aria-orientation", stackedRail.matches ? "horizontal" : "vertical");
@@ -16,7 +38,11 @@ function selectTab(index, animate = true) {
     tab.tabIndex = selected ? 0 : -1;
     panels[position].hidden = !selected;
   }
-  if (animate) springIn(panels[index], {distance: 8});
+  positionTabPill(tabs[index], animate);
+  if (animate) {
+    springIn(panels[index], {distance: 8});
+    if (panels[index].contains(ranking) && rankingRevealed) revealRanking();
+  }
 }
 
 for (const [index, tab] of tabs.entries()) {
@@ -41,9 +67,9 @@ for (const [index, tab] of tabs.entries()) {
   });
 }
 
+tabList.hidden = false;
 selectTab(0, false);
 syncTabDirection();
-tabList.hidden = false;
 stackedRail.addEventListener?.("change", syncTabDirection);
 
 const periods = {
@@ -51,20 +77,27 @@ const periods = {
   quarterly: {price: "$249", unit: "/qtr", tier: "growth-90", alternative: "$99/mo also available", otherTier: "growth"},
 };
 const billing = document.querySelector(".billing-toggle");
+const billingOptions = billing.querySelector(".billing-options");
+const positionBillingPill = slidingPill(billingOptions, billingOptions.querySelectorAll("label"));
 const growthPrice = document.getElementById("growth-price");
+const growthDigits = growthPrice.querySelector(".price-digits > span");
 const growthCta = document.getElementById("growth-cta");
 const growthAlternative = document.querySelector(".plan-alternative a");
 
-billing.addEventListener("change", (event) => {
-  const period = periods[event.target.value];
-  growthPrice.firstElementChild.textContent = period.price;
+function setBilling(input, animate) {
+  const period = periods[input.value];
+  growthDigits.textContent = period.price;
   growthPrice.lastElementChild.textContent = period.unit;
   growthCta.href = "/signup/?tier=" + period.tier;
   growthAlternative.href = "/signup/?tier=" + period.otherTier;
   growthAlternative.textContent = period.alternative;
-  springIn(growthPrice, {distance: 9});
-});
+  positionBillingPill(input.closest("label"), animate);
+  if (animate) springIn(growthDigits, {distance: 12, duration: motionTime("price")});
+}
+
+billing.addEventListener("change", (event) => setBilling(event.target, true));
 billing.hidden = false;
+setBilling(billing.querySelector(":checked"), false);
 
 document.querySelectorAll("[data-disclosure]").forEach(animateDisclosure);
 document.querySelectorAll("[data-intro]").forEach((element, index) => {

@@ -1,21 +1,25 @@
 /* Shared visual variables. Include fonts-v2.css before this file. */
 :root {
   color-scheme: light;
-  --cm-page: #fff;
+  --cm-page: #faf9f6;
   --cm-surface: #fff;
   --cm-surface-soft: #f6f6f7;
   --cm-surface-pressed: #ededf0;
   --cm-ink: #151516;
   --cm-muted: #56565f;
+  --cm-heading-secondary: #746c63;
   --cm-line: #dddde2;
   --cm-line-strong: #b9b9c3;
+  --cm-line-hover: #9e9890;
   --cm-action: #17171a;
   --cm-action-text: #fff;
   --cm-endcap: #f1f1f4;
   --cm-data-bar: #3d3e49;
-  --cm-data-bar-soft: #aaaab7;
+  --cm-rail-active: #f0ede8;
   --cm-accent: #e8541e;
   --cm-accent-text: #ad3710;
+  --cm-accent-tint: #fff3ec;
+  --cm-accent-line: #f3dace;
   --cm-shadow-surface: 0 1px 2px rgb(23 23 34 / 5%), 0 14px 42px -29px rgb(23 23 34 / 22%);
   --cm-shadow-float: 0 3px 7px rgb(23 23 34 / 5%), 0 35px 80px -48px rgb(23 23 34 / 32%);
   --cm-font-head: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -30,6 +34,10 @@
   --cm-motion-fast: 180ms;
   --cm-motion-enter: 560ms;
   --cm-motion-disclosure: 360ms;
+  --cm-motion-pill: 450ms;
+  --cm-motion-price: 400ms;
+  --cm-motion-chart: 420ms;
+  --cm-motion-chart-stagger: 40ms;
   --cm-motion-stagger: 65ms;
   --cm-ease-out: cubic-bezier(.2, .75, .2, 1);
   --cm-ease-in-out: cubic-bezier(.3, 0, .2, 1);
@@ -45,14 +53,21 @@
   --cm-surface-pressed: #272833;
   --cm-ink: #f6f6fa;
   --cm-muted: #b3b3c0;
+  --cm-heading-secondary: #a7a8b7;
   --cm-line: #333540;
   --cm-line-strong: #555969;
+  --cm-line-hover: #777d92;
   --cm-action: #f3f3f7;
   --cm-action-text: #151516;
   --cm-endcap: #1b1d26;
   --cm-data-bar: #bec2d7;
-  --cm-data-bar-soft: #747b96;
+  --cm-rail-active: #272833;
   --cm-accent-text: #ff9069;
+  --cm-accent-tint: #302321;
+  --cm-accent-line: #5a392f;
+  --cm-glow-warm: rgb(232 84 30 / 16%);
+  --cm-glow-cool: rgb(157 170 210 / 14%);
+  --cm-edge-light: rgb(208 215 244 / 25%);
   --cm-shadow-surface: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 42px -29px rgb(0 0 0 / 75%);
   --cm-shadow-float: 0 5px 12px rgb(0 0 0 / 22%), 0 35px 80px -48px rgb(0 0 0 / 85%);
 }
@@ -62,6 +77,10 @@
     --cm-motion-fast: 0ms;
     --cm-motion-enter: 0ms;
     --cm-motion-disclosure: 0ms;
+    --cm-motion-pill: 0ms;
+    --cm-motion-price: 0ms;
+    --cm-motion-chart: 0ms;
+    --cm-motion-chart-stagger: 0ms;
     --cm-motion-stagger: 0ms;
   }
 }

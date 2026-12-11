@@ -39,7 +39,7 @@
     <section class="shell hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow hero-label" data-intro><span aria-hidden="true"></span> AI search visibility</p>
-        <h1 id="hero-title" data-intro>Find where AI sends<br class="wide-only"> buyers to your rivals.</h1>
+        <h1 id="hero-title" data-intro>Find where AI sends<br class="wide-only"> buyers <span>to your rivals.</span></h1>
         <p class="hero-deck" data-intro>See which brands AI recommends when your buyers ask for advice. Then get English copy you can publish and re-test those same questions to see what changed.</p>
         <div class="actions" data-intro>
           <a class="button button-ink" href="/diagnosis/">Get the $29 snapshot <span aria-hidden="true">↗</span></a>
@@ -47,69 +47,71 @@
         </div>
       </div>
 
-      <section class="workbench" id="sample-report" aria-labelledby="workbench-title" data-intro>
-        <div class="bench-top">
-          <h2 id="workbench-title">Visibility workbench</h2>
-          <p>US wire-free robotic mowers</p>
-        </div>
-        <div class="bench-body">
-          <div class="bench-rail" role="tablist" aria-label="Workbench views" aria-orientation="vertical" hidden>
-            <button id="tab-visibility" role="tab" type="button" aria-selected="true" aria-controls="visibility">Mentions</button>
-            <button id="tab-sources" role="tab" type="button" aria-selected="false" aria-controls="sources" tabindex="-1">Cited domains</button>
-            <button id="tab-copy" role="tab" type="button" aria-selected="false" aria-controls="copy" tabindex="-1">English rewrite</button>
-            <button id="tab-retest" role="tab" type="button" aria-selected="false" aria-controls="retest" tabindex="-1">Re-test</button>
+      <div class="bench-stage">
+        <section class="workbench" id="sample-report" aria-labelledby="workbench-title" data-intro>
+          <div class="bench-top">
+            <h2 id="workbench-title">Visibility workbench</h2>
+            <p>US wire-free robotic mowers</p>
           </div>
-          <div class="bench-panels">
-            <section class="bench-panel" id="visibility" role="tabpanel" aria-labelledby="tab-visibility" tabindex="0">
-              <dl class="bench-metrics">
-                <div><dt>Measured answers</dt><dd>225</dd></div>
-                <div><dt>No challenger named</dt><dd class="key-number">68.9%</dd></div>
-                <div><dt>Citations to top domain</dt><dd>60</dd></div>
-              </dl>
-              <figure class="ranking" aria-labelledby="ranking-title">
-                <figcaption id="ranking-title">Brand mention rate <span>Share of 225 answers</span></figcaption>
-                <ul class="rank-list">
-                  <li><span>Mammotion</span><span class="rank-track" aria-hidden="true"><i style="--share:80%"></i></span><strong>80.0%</strong></li>
-                  <li><span>Segway Navimow</span><span class="rank-track" aria-hidden="true"><i style="--share:76.9%"></i></span><strong>76.9%</strong></li>
-                  <li><span>Husqvarna</span><span class="rank-track" aria-hidden="true"><i style="--share:52.4%"></i></span><strong>52.4%</strong></li>
-                  <li class="challenger"><span>Sunseeker</span><span class="rank-track" aria-hidden="true"><i style="--share:15.6%"></i></span><strong>15.6%</strong></li>
-                  <li class="challenger"><span>Lymow</span><span class="rank-track" aria-hidden="true"><i style="--share:9.3%"></i></span><strong>9.3%</strong></li>
-                  <li class="challenger"><span>Yarbo</span><span class="rank-track" aria-hidden="true"><i style="--share:7.1%"></i></span><strong>7.1%</strong></li>
-                  <li class="challenger"><span>Anthbot</span><span class="rank-track" aria-hidden="true"><i style="--share:6.7%"></i></span><strong>6.7%</strong></li>
-                  <li class="challenger"><span>Hookii</span><span class="rank-track" aria-hidden="true"><i style="--share:1.8%"></i></span><strong>1.8%</strong></li>
-                </ul>
-              </figure>
-            </section>
-            <section class="bench-panel" id="sources" role="tabpanel" aria-labelledby="tab-sources" tabindex="0">
-              <h3>Where the answers got their facts</h3>
-              <p class="panel-deck">The most cited domain was a manufacturer’s own US site.</p>
-              <ol class="domain-list">
-                <li><strong>us.mammotion.com</strong><span class="key-number">60 citations</span></li>
-                <li><strong>reviewed.com</strong><span>29 citations</span></li>
-                <li><strong>pcmag.com</strong><span>27 citations</span></li>
-              </ol>
-              <p class="fine-print">Domain ranking uses attributable citations from Google AI Mode, ChatGPT, and Gemini. Citation counts can include multiple links from one answer.</p>
-            </section>
-            <section class="bench-panel" id="copy" role="tabpanel" aria-labelledby="tab-copy" tabindex="0">
-              <h3>Turn a vague claim into a useful answer</h3>
-              <p class="panel-deck">Example comparison-page rewrite using facts from this measured baseline.</p>
-              <div class="copy-pair">
-                <div><p class="eyebrow">Before</p><p>Many reliable brands make wire-free robotic lawn mowers for US buyers.</p></div>
-                <div><p class="eyebrow">After</p><p>In our December 2026 US study of wire-free robotic mowers, AI answers named Mammotion in 180 of 225 runs (80.0%) and Segway Navimow in 173 (76.9%).</p></div>
-              </div>
-            </section>
-            <section class="bench-panel" id="retest" role="tabpanel" aria-labelledby="tab-retest" tabindex="0">
-              <h3>Use the same questions after you publish</h3>
-              <p class="panel-deck">A re-test compares mentions and citations against the baseline.</p>
-              <div class="retest-sample">
-                <p class="eyebrow">Buyer question from the study</p>
-                <p>Best robotic lawn mower for steep slopes</p>
-                <dl><div><dt>Sunseeker baseline</dt><dd>0 of 15 answers</dd></div><div><dt>After publishing</dt><dd>No follow-up measurement</dd></div></dl>
-              </div>
-            </section>
+          <div class="bench-body">
+            <div class="bench-rail" role="tablist" aria-label="Workbench views" aria-orientation="vertical" hidden>
+              <button id="tab-visibility" role="tab" type="button" aria-selected="true" aria-controls="visibility">Mentions</button>
+              <button id="tab-sources" role="tab" type="button" aria-selected="false" aria-controls="sources" tabindex="-1">Cited domains</button>
+              <button id="tab-copy" role="tab" type="button" aria-selected="false" aria-controls="copy" tabindex="-1">English rewrite</button>
+              <button id="tab-retest" role="tab" type="button" aria-selected="false" aria-controls="retest" tabindex="-1">Re-test</button>
+            </div>
+            <div class="bench-panels">
+              <section class="bench-panel" id="visibility" role="tabpanel" aria-labelledby="tab-visibility" tabindex="0">
+                <dl class="bench-metrics">
+                  <div><dt>Measured answers</dt><dd>225</dd></div>
+                  <div class="metric-accent"><dt>No challenger named</dt><dd class="key-number">68.9%</dd></div>
+                  <div><dt>Citations to top domain</dt><dd>60</dd></div>
+                </dl>
+                <figure class="ranking" aria-labelledby="ranking-title">
+                  <figcaption id="ranking-title">Brand mention rate <span>Share of 225 answers</span></figcaption>
+                  <ul class="rank-list">
+                    <li><span>Mammotion</span><span class="rank-track" aria-hidden="true"><i style="--share:80%"></i></span><strong>80.0%</strong></li>
+                    <li><span>Segway Navimow</span><span class="rank-track" aria-hidden="true"><i style="--share:76.9%"></i></span><strong>76.9%</strong></li>
+                    <li><span>Husqvarna</span><span class="rank-track" aria-hidden="true"><i style="--share:52.4%"></i></span><strong>52.4%</strong></li>
+                    <li class="challenger"><span>Sunseeker</span><span class="rank-track" aria-hidden="true"><i style="--share:15.6%"></i></span><strong>15.6%</strong></li>
+                    <li class="challenger"><span>Lymow</span><span class="rank-track" aria-hidden="true"><i style="--share:9.3%"></i></span><strong>9.3%</strong></li>
+                    <li class="challenger"><span>Yarbo</span><span class="rank-track" aria-hidden="true"><i style="--share:7.1%"></i></span><strong>7.1%</strong></li>
+                    <li class="challenger"><span>Anthbot</span><span class="rank-track" aria-hidden="true"><i style="--share:6.7%"></i></span><strong>6.7%</strong></li>
+                    <li class="challenger"><span>Hookii</span><span class="rank-track" aria-hidden="true"><i style="--share:1.8%"></i></span><strong>1.8%</strong></li>
+                  </ul>
+                </figure>
+              </section>
+              <section class="bench-panel" id="sources" role="tabpanel" aria-labelledby="tab-sources" tabindex="0">
+                <h3>Where the answers got their facts</h3>
+                <p class="panel-deck">The most cited domain was a manufacturer’s own US site.</p>
+                <ol class="domain-list">
+                  <li><strong>us.mammotion.com</strong><span class="key-number">60 citations</span></li>
+                  <li><strong>reviewed.com</strong><span>29 citations</span></li>
+                  <li><strong>pcmag.com</strong><span>27 citations</span></li>
+                </ol>
+                <p class="fine-print">Domain ranking uses attributable citations from Google AI Mode, ChatGPT, and Gemini. Citation counts can include multiple links from one answer.</p>
+              </section>
+              <section class="bench-panel" id="copy" role="tabpanel" aria-labelledby="tab-copy" tabindex="0">
+                <h3>Turn a vague claim into a useful answer</h3>
+                <p class="panel-deck">Example comparison-page rewrite using facts from this measured baseline.</p>
+                <div class="copy-pair">
+                  <div><p class="eyebrow">Before</p><p>Many reliable brands make wire-free robotic lawn mowers for US buyers.</p></div>
+                  <div><p class="eyebrow">After</p><p>In our December 2026 US study of wire-free robotic mowers, AI answers named Mammotion in 180 of 225 runs (80.0%) and Segway Navimow in 173 (76.9%).</p></div>
+                </div>
+              </section>
+              <section class="bench-panel" id="retest" role="tabpanel" aria-labelledby="tab-retest" tabindex="0">
+                <h3>Use the same questions after you publish</h3>
+                <p class="panel-deck">A re-test compares mentions and citations against the baseline.</p>
+                <div class="retest-sample">
+                  <p class="eyebrow">Buyer question from the study</p>
+                  <p>Best robotic lawn mower for steep slopes</p>
+                  <dl><div><dt>Sunseeker baseline</dt><dd>0 of 15 answers</dd></div><div><dt>After publishing</dt><dd>No follow-up measurement</dd></div></dl>
+                </div>
+              </section>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
       <div class="engine-strip">
         <p>Five engines in every plan, at no extra charge</p>
         <ul aria-label="Standard engines"><li>ChatGPT</li><li>Gemini</li><li>Google AI Mode</li><li>Perplexity</li><li>DeepSeek</li></ul>
@@ -172,8 +174,10 @@
           </div>
           <fieldset class="billing-toggle" hidden>
             <legend>Growth billing</legend>
-            <label><input type="radio" name="growth-billing" value="monthly" checked><span>Monthly</span></label>
-            <label><input type="radio" name="growth-billing" value="quarterly"><span>Quarterly</span></label>
+            <div class="billing-options">
+              <label><input type="radio" name="growth-billing" value="monthly" checked><span>Monthly</span></label>
+              <label><input type="radio" name="growth-billing" value="quarterly"><span>Quarterly</span></label>
+            </div>
           </fieldset>
         </div>
         <article class="snapshot-card" data-reveal>
@@ -192,7 +196,7 @@
           <article class="plan plan-featured" data-reveal>
             <div class="plan-title"><h3>Growth</h3><span class="plan-badge">Rewrite + re-test</span></div>
             <p class="plan-description">Improve the pages buyers find.</p>
-            <p class="plan-price" id="growth-price" aria-live="polite"><span>$99</span><small>/mo</small></p>
+            <p class="plan-price" id="growth-price" aria-live="polite" aria-atomic="true"><span class="price-digits"><span>$99</span></span><small>/mo</small></p>
             <p class="plan-alternative"><a href="/signup/?tier=growth-90">$249/qtr also available</a></p>
             <ul><li>6,000 runs/mo</li><li>All five standard engines</li><li>Ready-to-publish English rewrites</li><li>Post-publish re-tests</li><li>Full source URLs</li></ul>
             <a class="button button-ink" id="growth-cta" href="/signup/?tier=growth">Start Growth <span aria-hidden="true">↗</span></a>
