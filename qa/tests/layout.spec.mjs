@@ -14,6 +14,15 @@ const shard = process.env.QA_SHARD || "1/1";
 const [index, total] = shard.split("/").map(Number);
 const mine = pages.filter((_, i) => i % total === (index - 1));
 const tokens = JSON.parse(fs.readFileSync(path.join(qaDir, "design-tokens.json"), "utf8"));
+const thresholds = JSON.parse(fs.readFileSync(path.join(qaDir, "thresholds.json"), "utf8"));
+const advisory = Object.entries(thresholds)
+  .filter(([id, rule]) => id.startsWith("L-") && rule && rule.level === "warn")
+  .map(([id]) => id);
+let layoutExceptions = [];
+try {
+  layoutExceptions = JSON.parse(fs.readFileSync(path.join(qaDir, "allowlist", "layout-exceptions.json"), "utf8")).entries || [];
+} catch {}
+const policy = { advisory, exceptions: layoutExceptions };
 const outFile = process.env.QA_RESULTS || path.join(qaDir, "out", "results-visual.json");
 const shotDir = process.env.QA_SHOTS || path.join(qaDir, "out", "screenshots");
 const results = [];
@@ -38,7 +47,7 @@ test("layout scan", async ({ page }) => {
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const measured = await page.evaluate(measurePage);
       for (const shadow of measured.shadows || []) seenShadows.add(shadow.token);
-      results.push(...interpretMeasure(measured, entry.path, width, tokens));
+      results.push(...interpretMeasure(measured, entry.path, width, tokens, policy));
       const label = `${width[0]}x${width[1]}`;
       if (process.env.QA_SKIP_SHOTS !== "1" && keyWidths.has(label)) {
         const file = path.join(shotDir, slug(entry.path), `${label}.png`);

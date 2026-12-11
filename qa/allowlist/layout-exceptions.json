@@ -1,0 +1,21 @@
+{
+  "_note": "Named page-scoped exceptions for layout checks (D9 route, 2026-12-10). Each entry names one check on one page, optionally narrowed by a key prefix. A matching finding is reported as a warning tagged [excepted] instead of gating. An entry whose expires date has passed makes the gate fail with 'layout exception expired' until it is renewed or removed. Growth of this file is governed by the qa-baseline-approved label, like every allowlist.",
+  "entries": [
+    {
+      "page": "/login/",
+      "check": "L-07",
+      "key": "L-07|/login/|div.wrap|",
+      "reason": "CI-only finding (main run 48443183932): div.wrap mixes hard shadows (orange, ink) in the CI environment; not reproduced locally. Named page-scoped exception per the D9 route (2026-12-10) — the L-07 family is not downgraded.",
+      "expires": "2027-01-31",
+      "exit": "container-parity"
+    },
+    {
+      "page": "/login/",
+      "check": "L-08",
+      "key": "L-08|/login/|#pdbtn|",
+      "reason": "CI-only finding (main run 48443183932): #pdBtn renders with native appearance auto in the CI Chromium; not reproduced locally. Named page-scoped exception per the D9 route (2026-12-10) — the L-08 family is not downgraded.",
+      "expires": "2027-01-31",
+      "exit": "container-parity"
+    }
+  ]
+}
