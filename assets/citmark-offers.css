@@ -1,0 +1,83 @@
+/* Page layout for the two purchase surfaces. Controls and cards use the shared components. */
+[data-cm-page] *, [data-cm-page] *::before, [data-cm-page] *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--cm-page); color: var(--cm-ink);
+  font: 400 1rem/1.65 var(--cm-font-body);
+}
+:focus-visible { outline: var(--cm-focus-width) solid var(--cm-ink); outline-offset: 3px; }
+.cm-offer h2, .cm-offer h3, .cm-offer h4, .cm-offer p, .cm-offer ul, .cm-offer ol { margin: 0; }
+.cm-offer h3, .cm-offer h4 {
+  font-family: var(--cm-font-head); line-height: 1.15; letter-spacing: -.034em;
+}
+.cm-offer h3 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); }
+.cm-offer h4 { font-size: 1.02rem; }
+.cm-offer a:not(.button) { color: inherit; text-underline-offset: .2em; }
+.cm-offer .cm-section-title { margin-bottom: clamp(1.05rem, 2.7vw, 1.8rem); }
+.cm-offer .cm-hero { padding-bottom: clamp(2rem, 4vw, 3.3rem); }
+.cm-offer .cm-hero-deck { max-width: 39rem; }
+.cm-offer .cm-hero h1 { max-width: 16ch; }
+.cm-offer-band { background: var(--cm-surface-soft); border-block: 1px solid var(--cm-line); }
+
+.cm-offer-plans .plans { gap: 1rem; }
+.cm-offer-plans .snapshot-card { margin-bottom: 1rem; }
+.cm-offer-plans .plan-description { margin-top: .42rem; }
+.cm-offer-plans .plan-price { margin-top: 1.1rem; margin-bottom: .2rem; }
+.cm-offer-plans .plan-featured { border-color: var(--cm-accent-line); }
+.cm-offer-plans .plan-featured:hover, .cm-offer-plans .plan-featured:focus-within {
+  border-color: var(--cm-accent-text);
+}
+.cm-offer-table { padding: 0; }
+.cm-offer-table table { table-layout: fixed; }
+.cm-offer-table thead th:first-child { width: 29%; }
+.cm-offer-table th, .cm-offer-table td {
+  padding: .8rem clamp(.35rem, 1.8vw, 1.25rem); overflow-wrap: anywhere; vertical-align: top;
+}
+
+.cm-grid-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+.cm-rule { display: grid; align-content: start; gap: .65rem; }
+.cm-rule .cm-note + .cm-note { margin-top: 0; }
+.cm-rule ul { list-style: none; padding: 0; display: grid; gap: .28rem; }
+.cm-rule .cm-eyebrow { color: var(--cm-accent-text); }
+.cm-flow { list-style: none; padding: 0; }
+.cm-offer .cm-diagnosis-start { padding-bottom: 0; }
+.cm-offer .cm-order-card .cm-section-title { margin: 0; }
+.cm-checkout-error { display: none; color: var(--cm-accent-text); font-weight: 700; }
+.cm-checkout-error.show { display: block; }
+.cm-order-form input[aria-invalid="true"] { border-color: var(--cm-accent-text); }
+#checkout-pause strong { display: block; }
+.cm-checkout-overlay {
+  position: fixed; z-index: 90; inset: 0; display: grid; place-items: center;
+  padding: 1rem; background: rgb(0 0 0 / 62%);
+}
+.cm-checkout-dialog { display: grid; gap: .8rem; width: min(100%, 26rem); }
+.cm-checkout-dialog h2, .cm-checkout-dialog p { margin: 0; }
+.cm-checkout-toast {
+  position: fixed; z-index: 91; inset: auto 1rem 1.25rem; width: max-content; max-width: calc(100% - 2rem);
+  margin-inline: auto; padding: .7rem 1rem; border-radius: var(--cm-radius-md);
+  background: var(--cm-action); color: var(--cm-action-text); text-align: center;
+}
+
+.cm-offer-faq-grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(1rem, 5vw, 4rem); }
+.cm-offer-faq .cm-disclosure:first-child { border-top: 1px solid var(--cm-line); }
+.cm-offer-faq .cm-disclosure summary { gap: .65rem; padding-block: .8rem; }
+.cm-offer-endcap {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-top: clamp(2.6rem, 6vw, 5.6rem); padding: clamp(1.3rem, 4vw, 3rem);
+}
+.cm-offer-endcap .cm-note { margin-top: .35rem; }
+.cm-offer-endcap .button { flex-shrink: 0; }
+
+@media (max-width: 47rem) {
+  .cm-grid-three, .cm-offer-faq-grid { grid-template-columns: minmax(0, 1fr); }
+  .cm-offer-faq-grid .cm-section-title { margin-bottom: 0; }
+  .cm-offer-plans .billing-toggle { margin-inline: auto 0; }
+  .cm-offer-endcap { flex-direction: column; align-items: flex-start; }
+  .cm-offer-table th, .cm-offer-table td { font-size: .78rem; }
+}
+@media (min-width: 47.01rem) {
+  .cm-offer-plans .plan-description { min-height: 2.7em; }
+}
+@media (max-width: 32rem) {
+  .cm-offer-table thead th:first-child { width: 26%; }
+  .cm-offer-table th, .cm-offer-table td { padding: .52rem .24rem; font-size: .68rem; }
+}
