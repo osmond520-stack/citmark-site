@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-cm-theme="light">
+<html lang="en" data-cm-theme="light" data-cm-page="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,12 +11,14 @@
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/citmark-design.css">
   <link rel="stylesheet" href="./homepage.css">
+  <link rel="stylesheet" href="/assets/citmark-public.css">
   <script src="/assets/citmark-theme.js"></script>
+  <script type="module" src="/assets/citmark-public.js"></script>
   <script type="module" src="./homepage.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="site-header">
+  <a class="skip-link" href="#main" data-cm-legacy-header>Skip to content</a>
+  <div class="site-header" data-cm-legacy-header>
     <header class="shell header-inner">
       <a class="wordmark" href="./" aria-label="CitMark home">CitMark<span>.</span></a>
       <nav class="primary-nav" aria-label="Primary">

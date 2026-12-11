@@ -2,6 +2,8 @@
 
 Load `assets/fonts/fonts-v2.css` and `assets/citmark-design.css`. Set `data-cm-theme="light"` on the root and load `assets/citmark-theme.js` in the head to restore an explicit theme before paint. The shared theme script binds buttons with `data-cm-theme-toggle`.
 
+The homepage preview, pricing, English sample report, and diagnosis use `assets/citmark-public.css` and `assets/citmark-public.js` for the shared header and footer. The three subpages use `assets/citmark-page-themes.css` to map their existing layouts to the shared palette. The sample report retains its language controls and report links, and the two marketing pages retain their site directory in the footer.
+
 | Role | `--cm-*` variables | Usage |
 | --- | --- | --- |
 | Canvas and surfaces | page, surface, surface-soft, surface-pressed, endcap | Light uses warm white `#FAF9F6` for the canvas and pure white for the workbench and pricing cards. Dark uses charcoal layers. |
