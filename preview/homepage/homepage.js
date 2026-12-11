@@ -1,4 +1,4 @@
-import {animateDisclosure, growBars, motionTime, revealOnScroll, slidingPill, springIn} from "/assets/citmark-interactions.js";
+import {growBars, motionTime, revealOnScroll, slidingPill, springIn} from "/assets/citmark-interactions.js";
 
 const tabList = document.querySelector(".bench-rail");
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
@@ -72,34 +72,6 @@ selectTab(0, false);
 syncTabDirection();
 stackedRail.addEventListener?.("change", syncTabDirection);
 
-const periods = {
-  monthly: {price: "$99", unit: "/mo", tier: "growth", alternative: "$249/qtr also available", otherTier: "growth-90"},
-  quarterly: {price: "$249", unit: "/qtr", tier: "growth-90", alternative: "$99/mo also available", otherTier: "growth"},
-};
-const billing = document.querySelector(".billing-toggle");
-const billingOptions = billing.querySelector(".billing-options");
-const positionBillingPill = slidingPill(billingOptions, billingOptions.querySelectorAll("label"));
-const growthPrice = document.getElementById("growth-price");
-const growthDigits = growthPrice.querySelector(".price-digits > span");
-const growthCta = document.getElementById("growth-cta");
-const growthAlternative = document.querySelector(".plan-alternative a");
-
-function setBilling(input, animate) {
-  const period = periods[input.value];
-  growthDigits.textContent = period.price;
-  growthPrice.lastElementChild.textContent = period.unit;
-  growthCta.href = "/signup/?tier=" + period.tier;
-  growthAlternative.href = "/signup/?tier=" + period.otherTier;
-  growthAlternative.textContent = period.alternative;
-  positionBillingPill(input.closest("label"), animate);
-  if (animate) springIn(growthDigits, {distance: 12, duration: motionTime("price")});
-}
-
-billing.addEventListener("change", (event) => setBilling(event.target, true));
-billing.hidden = false;
-setBilling(billing.querySelector(":checked"), false);
-
-document.querySelectorAll("[data-disclosure]").forEach(animateDisclosure);
 document.querySelectorAll("[data-intro]").forEach((element, index) => {
   springIn(element, {delay: index * motionTime("stagger")});
 });

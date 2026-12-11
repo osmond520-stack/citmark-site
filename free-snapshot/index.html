@@ -474,6 +474,16 @@ function validDomain(d) {
   return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(d)
     && d.length <= 253;
 }
+// The homepage passes a search value only; the visitor still reviews and submits the full form.
+(function prefillFromHomepage() {
+  var query = landingQuery();
+  var value = query && (query.get("prefill") || "").trim();
+  if (!value || query.has("r") || query.has("verify") || query.has("verified")) return;
+  var domain = cleanDomain(value);
+  var isDomain = validDomain(domain) && !/\s/.test(value);
+  var field = document.getElementById(isDomain ? "domain" : "brandName");
+  if (!field.value) field.value = (isDomain ? domain : value).slice(0, field.maxLength);
+})();
 function validEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 }

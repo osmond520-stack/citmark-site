@@ -10,44 +10,27 @@
   <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/citmark-design.css">
+  <link rel="stylesheet" href="/assets/citmark-components.css">
   <link rel="stylesheet" href="./homepage.css">
   <link rel="stylesheet" href="/assets/citmark-public.css">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js"></script>
+  <script type="module" src="/assets/citmark-plans.js"></script>
   <script type="module" src="./homepage.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main" data-cm-legacy-header>Skip to content</a>
-  <div class="site-header" data-cm-legacy-header>
-    <header class="shell header-inner">
-      <a class="wordmark" href="./" aria-label="CitMark home">CitMark<span>.</span></a>
-      <nav class="primary-nav" aria-label="Primary">
-        <a href="#study">Field study</a>
-        <a href="#workflow">How it works</a>
-        <a href="#pricing">Pricing</a>
-      </nav>
-      <div class="header-controls">
-        <button class="theme-button" type="button" data-cm-theme-toggle aria-label="Dark mode" aria-pressed="false" hidden>
-          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15.1A8.6 8.6 0 0 1 8.9 4 8.7 8.7 0 1 0 20 15.1Z"/></svg>
-          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
-        </button>
-        <a class="sign-in" href="/?auth=login">Sign in</a>
-        <a class="button button-ink header-cta" href="/diagnosis/">Start a snapshot</a>
-      </div>
-    </header>
-  </div>
-
   <main id="main">
-    <section class="shell hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow hero-label" data-intro><span aria-hidden="true"></span> AI search visibility</p>
-        <h1 id="hero-title" data-intro>Find where AI sends<br class="wide-only"> buyers <span>to your rivals.</span></h1>
-        <p class="hero-deck" data-intro>See which brands AI recommends when your buyers ask for advice. Then get English copy you can publish and re-test those same questions to see what changed.</p>
-        <div class="actions" data-intro>
-          <a class="button button-ink" href="/diagnosis/">Get the $29 snapshot <span aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="#study">See the field study <span aria-hidden="true">↓</span></a>
-        </div>
-        <a class="hero-free-link" href="/free-snapshot/" data-intro>Or run a free public snapshot <span aria-hidden="true">→</span></a>
+    <section class="cm-shell" aria-labelledby="hero-title">
+      <div class="cm-hero">
+        <p class="cm-eyebrow" data-intro>AI search visibility</p>
+        <h1 id="hero-title" data-intro>Find where AI sends buyers <em>to your rivals.</em></h1>
+        <p class="cm-hero-deck" data-intro>See who AI recommends when buyers ask for advice. Publish English rewrites and re-test the same questions to see what changed.</p>
+        <form class="cm-capsule" action="/free-snapshot/" method="get" data-intro>
+          <label class="cm-visually-hidden" for="home-snapshot">Enter your brand or domain</label>
+          <input id="home-snapshot" name="prefill" type="text" maxlength="253" placeholder="Enter your brand or domain" required>
+          <button class="button button-ink" type="submit">Run free snapshot <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="hero-paid-link" data-intro>Need the full 225-run audit? <a href="/diagnosis/">Get the $29 Deep Diagnosis <span aria-hidden="true">↗</span></a></p>
       </div>
 
       <div class="bench-stage">
@@ -128,6 +111,17 @@
           <h2 id="study-title">Five brands missed most of the shortlist.</h2>
           <p class="section-deck">We asked 15 questions US shoppers ask about wire-free robotic mowers, across five engines and three rounds. In 155 of 225 answers, AI named none of the five challenger brands we tracked.</p>
           <a class="text-link" href="#sample-report">See the brand breakdown <span aria-hidden="true">↑</span></a>
+          <div class="benchmark-links">
+            <p class="eyebrow">Cross-border brand benchmarks</p>
+            <ul>
+              <li><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/anker/">Anker</a></li>
+              <li><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/dji/">DJI</a></li>
+              <li><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/roborock/">Roborock</a></li>
+              <li><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/dreame/">Dreame</a></li>
+              <li><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/ecoflow/">EcoFlow</a></li>
+            </ul>
+            <a class="text-link" href="/ai-visibility-leaderboard/cross-border-consumer-brands/">Explore all 34 brand benchmarks <span aria-hidden="true">→</span></a>
+          </div>
         </div>
         <dl class="study-proof" data-reveal>
           <div>
@@ -167,6 +161,27 @@
       </div>
     </section>
 
+    <section class="cm-section section-band" aria-labelledby="loop-comparison-title">
+      <div class="cm-shell cm-grid-two">
+        <div data-reveal>
+          <p class="cm-eyebrow">Monitoring and follow-through</p>
+          <h2 class="cm-section-title" id="loop-comparison-title">Measure the gap. Then close it.</h2>
+          <p class="cm-note">Monitoring shows who gets named. With CitMark Growth, you can publish a rewrite and see what changed on the questions that mattered.</p>
+          <a class="text-link" href="/compare/">Compare vs. rivals <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="cm-card cm-table-scroll" data-reveal>
+          <table aria-label="Monitoring-only tools and CitMark Growth">
+            <thead><tr><th scope="col">Workflow</th><th scope="col">Monitoring only</th><th scope="col">CitMark Growth</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Engine coverage</th><td>Varies by tool</td><td>All five included</td></tr>
+              <tr><th scope="row">English copy to publish</th><td>—</td><td>Included</td></tr>
+              <tr><th scope="row">Re-test the same questions after publishing</th><td>—</td><td>Included</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-band" id="pricing" aria-labelledby="pricing-title">
       <div class="shell">
         <div class="pricing-heading" data-reveal>
@@ -175,6 +190,9 @@
             <h2 id="pricing-title">Start with one snapshot.</h2>
             <p class="section-deck">Choose ongoing monitoring or the full rewrite and re-test workflow when you’re ready.</p>
           </div>
+        </div>
+        <!-- BEGIN shared pricing -->
+        <div class="cm-pricing">
           <fieldset class="billing-toggle" hidden>
             <legend>Growth billing</legend>
             <div class="billing-options">
@@ -182,65 +200,66 @@
               <label><input type="radio" name="growth-billing" value="quarterly"><span>Quarterly</span></label>
             </div>
           </fieldset>
-        </div>
-        <article class="snapshot-card" data-reveal>
-          <div><h3>One-Time Snapshot</h3><p>225 runs, three next steps, and a $29 credit you can use once toward Growth within 30 days.</p></div>
-          <p class="snapshot-price">$29 <small>one-time</small></p>
-          <a class="button button-ink" href="/diagnosis/">Get the snapshot <span aria-hidden="true">↗</span></a>
-        </article>
-        <div class="plans">
-          <article class="plan" data-reveal>
-            <h3>Monitoring</h3>
-            <p class="plan-description">Track visibility over time.</p>
-            <p class="plan-price">$49<small>/mo</small></p>
-            <ul><li>3,000 runs/mo</li><li>All five standard engines</li><li>Ongoing visibility monitoring</li></ul>
-            <a class="button button-outline" href="/signup/?tier=monitoring">Start Monitoring <span aria-hidden="true">↗</span></a>
+          <article class="snapshot-card cm-card" data-reveal>
+            <div><h3>One-Time Snapshot</h3><p>225 runs, three next steps, and a $29 credit you can use once toward Growth within 30 days.</p></div>
+            <p class="snapshot-price">$29 <small>one-time</small></p>
+            <a class="button button-ink" href="/diagnosis/">Get the snapshot <span aria-hidden="true">↗</span></a>
           </article>
-          <article class="plan plan-featured" data-reveal>
-            <div class="plan-title"><h3>Growth</h3><span class="plan-badge">Rewrite + re-test</span></div>
-            <p class="plan-description">Improve the pages buyers find.</p>
-            <p class="plan-price" id="growth-price" aria-live="polite" aria-atomic="true"><span class="price-digits"><span>$99</span></span><small>/mo</small></p>
-            <p class="plan-alternative"><a href="/signup/?tier=growth-90">$249/qtr also available</a></p>
-            <ul><li>6,000 runs/mo</li><li>All five standard engines</li><li>Ready-to-publish English rewrites</li><li>Post-publish re-tests</li><li>Full source URLs</li></ul>
-            <a class="button button-ink" id="growth-cta" href="/signup/?tier=growth">Start Growth <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="plan" data-reveal>
-            <h3>Team</h3>
-            <p class="plan-description">Run the workflow across brands. Available by request.</p>
-            <p class="plan-price">$299<small>/mo</small></p>
-            <ul><li>15,000 runs/mo</li><li>Up to 5 brands</li><li>All five standard engines</li><li>English rewrites and re-tests</li><li>Full source URLs</li></ul>
-            <a class="button button-outline" href="mailto:support@citmark.com?subject=CitMark%20Team%20access">Request Team access <span aria-hidden="true">↗</span></a>
-          </article>
-        </div>
-
-        <details class="comparison" data-disclosure>
-          <summary>Compare what’s included<span class="disclosure-icon" aria-hidden="true"></span></summary>
-          <div class="comparison-body">
-            <div class="table-scroll" role="region" aria-label="Plan comparison" tabindex="0">
-              <table aria-label="What each CitMark plan includes">
-                <thead><tr><th scope="col">Included</th><th scope="col">Snapshot</th><th scope="col">Monitoring</th><th scope="col">Growth</th><th scope="col">Team</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Runs</th><td>225 once</td><td>3,000/mo</td><td>6,000/mo</td><td>15,000/mo</td></tr>
-                  <tr><th scope="row">Standard engines</th><td>All five</td><td>All five</td><td>All five</td><td>All five</td></tr>
-                  <tr><th scope="row">Ongoing monitoring</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-                  <tr><th scope="row">English rewrites and re-tests</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
-                  <tr><th scope="row">Full source URLs</th><td>Top 3 domains only</td><td>No</td><td>Yes</td><td>Yes</td></tr>
-                  <tr><th scope="row">$29 Snapshot credit</th><td>Included</td><td>No</td><td>Redeemable</td><td>No</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="plans">
+            <article class="plan cm-card" data-reveal>
+              <h3>Monitoring</h3>
+              <p class="plan-description">Track visibility over time.</p>
+              <p class="plan-price">$49<small>/mo</small></p>
+              <ul><li>3,000 runs/mo</li><li>All five standard engines</li><li>Ongoing visibility monitoring</li><li>Top 3 cited domains</li></ul>
+              <a class="button button-outline" href="/signup/?tier=monitoring">Start Monitoring <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="plan plan-featured cm-card" data-reveal>
+              <div class="plan-title"><h3>Growth</h3><span class="plan-badge">Rewrite + re-test</span></div>
+              <p class="plan-description">Improve the pages buyers find.</p>
+              <p class="plan-price" id="growth-price" aria-live="polite" aria-atomic="true"><span class="price-digits"><span>$99</span></span><small>/mo</small></p>
+              <p class="plan-alternative"><a href="/signup/?tier=growth-90">$249/qtr also available</a></p>
+              <ul><li>6,000 runs/mo</li><li>All five standard engines</li><li>Ready-to-publish English rewrites</li><li>Post-publish re-tests</li><li>Full source URLs</li></ul>
+              <a class="button button-ink" id="growth-cta" href="/signup/?tier=growth">Start Growth <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="plan cm-card" data-reveal>
+              <h3>Team</h3>
+              <p class="plan-description">Run the workflow across brands. Available by request.</p>
+              <p class="plan-price">$299<small>/mo</small></p>
+              <ul><li>15,000 runs/mo</li><li>Up to 5 brands</li><li>All five standard engines</li><li>English rewrites and re-tests</li><li>Full source URLs</li></ul>
+              <a class="button button-outline" href="/contact/">Request Team access <span aria-hidden="true">↗</span></a>
+            </article>
           </div>
-        </details>
+
+          <details class="comparison" data-disclosure>
+            <summary>Compare what’s included<span class="disclosure-icon" aria-hidden="true"></span></summary>
+            <div class="comparison-body">
+              <div class="cm-table-scroll" role="region" aria-label="Plan comparison" tabindex="0">
+                <table aria-label="What each CitMark plan includes">
+                  <thead><tr><th scope="col">Included</th><th scope="col">Snapshot</th><th scope="col">Monitoring</th><th scope="col">Growth</th><th scope="col">Team</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Runs</th><td>225 once</td><td>3,000/mo</td><td>6,000/mo</td><td>15,000/mo</td></tr>
+                    <tr><th scope="row">Standard engines</th><td>All five</td><td>All five</td><td>All five</td><td>All five</td></tr>
+                    <tr><th scope="row">Ongoing monitoring</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                    <tr><th scope="row">English rewrites and re-tests</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+                    <tr><th scope="row">Full source URLs</th><td>Top 3 domains only</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+                    <tr><th scope="row">$29 Snapshot credit</th><td>Included</td><td>No</td><td>Redeemable</td><td>No</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+        <!-- END shared pricing -->
       </div>
     </section>
 
     <section class="section shell faq-layout" id="faq" aria-labelledby="faq-title">
       <div data-reveal><p class="eyebrow">FAQ</p><h2 id="faq-title">Before you start.</h2></div>
       <div>
-        <details data-disclosure><summary>What counts as a run?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>One question answered by one engine in one round. The snapshot tests 15 questions across five engines and three rounds for 225 runs.</p></div></details>
-        <details data-disclosure><summary>What do I get with a snapshot?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>A baseline report, a voice walkthrough, the top three cited domains, and three recommended next steps. We deliver within three business days.</p></div></details>
-        <details data-disclosure><summary>How does the $29 credit work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Use it once within 30 days on Growth monthly or quarterly. It applies to Growth only.</p></div></details>
-        <details data-disclosure><summary>Will publishing a rewrite guarantee mentions?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>AI engines decide what to cite. A re-test lets you measure whether mentions and citations changed on the same buyer questions after you publish.</p></div></details>
+        <details class="cm-disclosure" data-disclosure><summary>What counts as a run?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>One question answered by one engine in one round. The snapshot tests 15 questions across five engines and three rounds for 225 runs.</p></div></details>
+        <details class="cm-disclosure" data-disclosure><summary>What do I get with a snapshot?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>A baseline report, a voice walkthrough, the top three cited domains, and three recommended next steps. We deliver within three business days.</p></div></details>
+        <details class="cm-disclosure" data-disclosure><summary>How does the $29 credit work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Use it once within 30 days on Growth monthly or quarterly. It applies to Growth only.</p></div></details>
+        <details class="cm-disclosure" data-disclosure><summary>Will publishing a rewrite guarantee mentions?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>AI engines decide what to cite. A re-test lets you measure whether mentions and citations changed on the same buyer questions after you publish.</p></div></details>
       </div>
     </section>
 
@@ -252,14 +271,6 @@
     </section>
   </main>
 
-  <footer class="shell site-footer">
-    <a class="wordmark" href="./" aria-label="CitMark home">CitMark<span>.</span></a>
-    <nav aria-label="Legal and support">
-      <a href="/terms/">Terms</a>
-      <a href="/privacy/">Privacy</a>
-      <a href="/terms/#:~:text=4.%20Refunds">Refund Policy</a>
-      <a href="mailto:support@citmark.com">support@citmark.com</a>
-    </nav>
-  </footer>
+
 </body>
 </html>
