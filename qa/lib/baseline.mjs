@@ -88,6 +88,19 @@ export function evaluateBaseline({ results, baseline, thresholds, root, baseRef,
   if (unmatched.length) problems.push(`${unmatched.length} new failure(s) not in the baseline`);
   if (stale.length) problems.push(`${stale.length} stale baseline entry — delete it`);
 
+  const exceptionsFile = path.join(root, "qa/allowlist/layout-exceptions.json");
+  if (fs.existsSync(exceptionsFile)) {
+    try {
+      const entries = JSON.parse(fs.readFileSync(exceptionsFile, "utf8")).entries || [];
+      const today = new Date().toISOString().slice(0, 10);
+      for (const entry of entries) {
+        if (entry && entry.expires && entry.expires < today) {
+          problems.push(`layout exception expired: ${entry.check} ${entry.page} — renew or remove`);
+        }
+      }
+    } catch {}
+  }
+
   const baseFile = "qa/baseline/known-failures.json";
   const base = baseJson(root, baseRef, baseFile);
   let growth = null;

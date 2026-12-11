@@ -3,7 +3,7 @@ import { hit } from "./result.mjs";
 const BAD_BORDER = /outset|inset|groove|ridge/;
 const SYSTEM_FONT = /^(arial|times|system-ui|-apple-system|"segoe ui")/i;
 
-export function interpretMeasure(measure, page, width, tokens) {
+export function interpretMeasure(measure, page, width, tokens, policy = {}) {
   const results = [];
   const label = `${width[0]}x${width[1]}`;
   if (measure.overflow > 1) {
@@ -175,6 +175,23 @@ export function interpretMeasure(measure, page, width, tokens) {
       detail: "Rendered text repeats on the page",
       evidence: row.text
     }));
+  }
+  const advisory = new Set(policy.advisory || []);
+  const exceptions = policy.exceptions || [];
+  const today = new Date().toISOString().slice(0, 10);
+  for (const row of results) {
+    const ex = exceptions.find((e) => e && e.check === row.id && e.page === page
+      && (!e.key || row.key.startsWith(e.key))
+      && (!e.expires || e.expires >= today));
+    if (ex) {
+      if (row.status === "fail") row.status = "warn";
+      if (row.status === "warn") row.detail = `${row.detail} [excepted: layout-exceptions.json]`;
+      continue;
+    }
+    if (advisory.has(row.id) && row.status === "fail") {
+      row.status = "warn";
+      row.detail = `${row.detail} [advisory: font-metrics]`;
+    }
   }
   return results;
 }
