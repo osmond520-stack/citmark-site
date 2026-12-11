@@ -60,9 +60,17 @@ button { color: inherit; }
 .hero-label { display: inline-flex; align-items: center; gap: .65rem; }
 .hero-label span { width: 1rem; height: 1px; background: var(--cm-line-strong); }
 .hero h1 { margin: .9rem auto 1.25rem; font-size: clamp(3rem, 6.55vw, 6.2rem); letter-spacing: -.043em; line-height: .98; }
-.hero h1 span { color: var(--cm-heading-secondary); }
+.hero h1 span {
+  color: var(--cm-heading-secondary); font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic; font-weight: 400; letter-spacing: -.02em; white-space: nowrap;
+}
 .hero-deck { max-width: 40rem; margin-inline: auto; color: var(--cm-muted); font-size: clamp(1rem, 1.65vw, 1.2rem); }
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.65rem; }
+.hero-free-link {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; margin-top: .25rem;
+  padding-inline: .25rem; color: var(--cm-muted); font-size: .84rem; text-underline-offset: .22em;
+}
+.hero-free-link:hover { color: var(--cm-ink); }
 
 .workbench {
   position: relative; width: min(100%, 65rem); margin-inline: auto;
