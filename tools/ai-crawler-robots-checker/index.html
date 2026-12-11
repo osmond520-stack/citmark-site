@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI crawler robots.txt checker — CitMark</title>
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://citmark.com/tools/ai-crawler-robots-checker/">
+<meta name="description" content="Paste robots.txt and see if GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is blocked at the root.">
+<meta property="og:title" content="AI crawler robots.txt checker — CitMark">
+<meta property="og:description" content="Paste robots.txt and see if GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is blocked at the root.">
+<meta property="og:image" content="https://citmark.com/og.jpg">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
+<link rel="stylesheet" href="/assets/citmark.css?v=24be361b22">
+<style>
+  body.guide-page .hero,
+  body.guide-page .hero.sub{display:block;min-height:0;grid-template-columns:minmax(0,1fr)}
+  body.guide-page .article{max-width:760px}
+  body.guide-page .article p,
+  body.guide-page .article li,
+  body.guide-page .display,
+  body.guide-page .h2,
+  body.guide-page .lead,
+  body.guide-page pre,
+  body.guide-page code{overflow-wrap:anywhere}
+  body.guide-page pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:14px;font-size:13px}
+  body.guide-page textarea{width:100%;min-height:220px;font:14px/1.5 ui-monospace,monospace;padding:12px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+  @media (max-width:900px){body.guide-page textarea{font-size:16px}}
+  body.guide-page .tool-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+  body.guide-page .result{margin-top:22px}
+  body.guide-page .result li{padding:12px 0;border-top:1px solid var(--ink)}
+  @media (max-width:1100px){body.guide-page .nav-links{display:none}}
+  @media (max-width:980px){
+    body.guide-page .foot-g{grid-template-columns:1fr 1fr}
+    body.guide-page .foot-g>:first-child{grid-column:1 / -1}
+    body.guide-page .foot-b{display:block}
+    body.guide-page .foot-b span{display:block;margin-top:8px}
+  }
+</style>
+<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
+</head>
+<body class="guide-page">
+<div class="hdr" id="hdr"><header class="wrap nav">
+<a class="logo" href="/">CitMark<i>.</i></a>
+<nav class="nav-links" aria-label="Main">
+ <div class="pd" id="pd">
+  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="mega" id="pdPanel" role="group" aria-label="Product">
+ <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+ <div class="mega-cols">
+  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
+   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
+  </section>
+  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
+   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+  </section>
+  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
+   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
+    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+  </section>
+ </div>
+ <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
+</div>
+ </div>
+ <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
+</nav>
+<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
+<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+</header></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="mpanel" id="mobileMenu">
+ <div class="m-scroll">
+  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
+  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
+ </div>
+ <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
+</div>
+<section class="wrap hero sub">
+  <div>
+    <span class="label">— Free tool</span>
+    <h1 class="display" style="margin-top:20px">See if robots.txt blocks the AI crawlers</h1>
+    <p class="lead">Paste a robots.txt file. The check runs in your browser and reports whether GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is disallowed at the root.</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap guide-col article">
+    <h2 class="h2">Paste the file</h2>
+    <p>A specific group wins over <code>User-agent: *</code>. An empty Disallow does not block. Disallow of a single folder does not count as blocking the whole site. Nothing is uploaded.</p>
+    <label for="robots">robots.txt</label>
+    <textarea id="robots" spellcheck="false" aria-label="robots.txt"></textarea>
+    <div class="tool-row"><button class="btn" id="check" type="button">Check crawlers</button><span id="status" role="status"></span></div>
+    <div class="result" id="result"></div>
+  </div>
+</section>
+<section class="sec paper">
+  <div class="wrap guide-col article">
+    <h2 class="h2">A robots file is not a measurement</h2>
+    <p>Opening or closing a crawler does not tell you whether ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, or DeepSeek names the brand. The file you pasted is not that measurement. A $29 deep diagnosis asks 15 buyer questions across those five engines, three rounds each, and shows Top 3 source domains. Full source URLs belong to Growth and Team, not to this checker and not to Monitoring.</p>
+    <p>Every claim links to the exact AI answer. This page only reads the text you pasted.</p>
+    <p style="margin-top:18px"><a class="btn" href="/diagnosis/">Start a diagnosis</a></p>
+  </div>
+</section>
+<footer class="wrap foot">
+  <div class="foot-g">
+    <div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div>
+    <div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/diagnosis/">Diagnosis</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+    <div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+    <div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div>
+  </div>
+  <div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></span></div>
+</footer>
+<script type="module">
+import { checkRobots } from "./check.mjs";
+const input = document.getElementById("robots");
+const result = document.getElementById("result");
+const status = document.getElementById("status");
+document.getElementById("check").addEventListener("click", () => {
+  const rows = checkRobots(input.value);
+  status.textContent = rows.some((row) => row.blocked) ? "At least one crawler is blocked at the root." : "None of the five crawlers is blocked at the root.";
+  const items = rows.map((row) => {
+    const fix = row.fix ? `<pre>${row.fix.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]))}</pre>` : "";
+    return `<li><b>${row.bot}</b> ${row.blocked ? "Blocked at /" : "Not blocked at /"}${fix}</li>`;
+  }).join("");
+  result.innerHTML = `<ul class="checks">${items}</ul>`;
+});
+</script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+</body>
+</html>

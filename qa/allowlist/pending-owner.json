@@ -1,0 +1,554 @@
+{
+  "phrasings": [
+    {
+      "topic": "auto_recheck",
+      "text": "Because the concessions are in the table, not just the text: every row where Otterly wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival price or plan change we spot — and at least every three months.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Because the concessions are in the table, not just the text: every row where Peec wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival price or plan change we spot — and at least every three months.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Because the concessions are in the table, not just the text: every row where Profound wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival plan change we spot — and at least every three months.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Because the concessions are in the table, not just the text: every row where Scrunch wins is tagged Their win, every fact carries the check date on this page, and we re-check on any rival price or plan change we spot — and at least every three months.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Checks are started manually.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Data as of 2026-11-24 · This page is re-checked on the comparison-page review cadence; changes are logged, never silent.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Each check is started manually.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Every check is started manually today.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Fix it, re-check, then measure — in that order.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "If you believe that’s wrong, continue — we’ll re-check.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Measured numbers aren't corrected here; if a run looks wrong, say so and we'll re-check the run.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "One shared run pool — each check is started manually.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "The facts are re-checked on any rival plan change we spot and at least every three months, and the check date at the top moves with the re-verification.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "This page is re-checked on the same review cadence as our comparison pages; any change is logged, never silent.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "We re-check on any rival pricing or plan change we spot, and at least every three months; the date moves when the facts are re-verified, not before.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "We'll re-check the run behind it.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "auto_recheck",
+      "text": "Weekly prompt figures are capacity across five engines, not automatic daily checks.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "legacy_plans",
+      "text": "Peec Starter — $95/mo (Peec lists a 15% discount for annual billing)",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "legacy_plans",
+      "text": "Profound retired its Starter and Growth plans in September 2026; the $399 and $499 prices attached to them are no longer available to new subscribers — that is from Profound's own pricing FAQ.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "legacy_plans",
+      "text": "Profound retired its Starter and Growth plans in September 2026; the $399 and $499 prices attached to them are no longer available to new subscribers — that is from Profound’s own pricing FAQ.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "legacy_plans",
+      "text": "Starter $295/mo (published; includes 3,600 credits and 11 models); a free Essential tier includes $25 credit.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "legacy_plans",
+      "text": "That volume falls inside Peec Starter's 4,500 answers a month.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "(2) Forgot to cancel and got auto-renewed: contact us within 7 days of the renewal charge, and the new period’s usage is below the same limits.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "A new subscription is fully refundable within 48 hours of first activation if your usage is below 150 runs (Monitoring), 300 (Growth), 300 (Growth · 90 days) or 750 (Team) — just email us.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "All subscriptions: full refund within 48 hours of first activation if usage is below your plan’s limit (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "Countries by tier run 1 / 3 / 3 / unlimited on Enterprise (its pricing table, Countries row); Peec's own comparison page says it serves 80+ countries (peec.ai/comparison/peec-vs-profound).",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "Full refund within 48 hours of first activation if usage is below 150 runs; cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "Full refund within 48 hours of first activation if usage is below 300 runs; cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "Full refund within 48 hours of first activation if usage is below 750 runs; cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "Full refund within 48 hours of first activation if usage is below the plan's threshold (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "limits",
+      "text": "Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "\"Faster\" without the starting point is not a cite.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "A homepage that was never cited contributes nothing, no matter how many ads point at it.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "A term here describes a count you can point at: a question, an engine, a round, or a domain an answer cited.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "Every claim links to the exact AI answer, and a stability claim points at the three rounds, not at a slide title.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "If you cannot point at the question, the engine, and the round, you do not have a finding.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "That is exactly why the work starts with measurement: check what the engines say today, change what the evidence points to, and re-measure.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "The point of the 225 observations is that the unflattering cells stay on the page.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "The point of the retest is to see whether that URL entered that answer.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "The rest of the citation layer points at reviews, retailers and other third-party pages.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "Treat it as the diagnostic starting point — the list of questions worth investigating first.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "points",
+      "text": "When a buyer asks which product held up, the answer often points at a forum thread or a review that compared real use.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "A new subscription is fully refundable within 48 hours of first activation if your usage is below 150 runs (Monitoring), 300 (Growth), 300 (Growth · 90 days) or 750 (Team) — just email us.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "A period that has already started is not refunded pro rata — not by day, not by month.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Accounts terminated for fraud or abuse aren't eligible for refunds.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is refundable before delivery.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Add-on packs are refundable until runs start to be deducted.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "After 7 days, or for any other reason: no refund.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "After a complete delivery, no refund for subjective reasons such as a mention rate lower than you expected.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "After delivery, a full refund is available for 7 days, but only for an objective error on our side — for example, we tested the wrong brand.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "All subscriptions: full refund within 48 hours of first activation if usage is below your plan’s limit (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Before delivery: full refund, any time — cancel before the report goes out and you get everything back.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Billing errors are verified against our payment records and corrected in full: if you were overcharged we refund the difference; duplicate charges are refunded in full.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Deep diagnosis ($29, one-off): full refund any time before delivery.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Don't abuse the service: no reselling measurements, no scraping, no gaming the scores, no creating duplicate accounts to claim multiple refunds or evade limits.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund any time before delivery.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund before delivery.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund if no runs have been deducted yet.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund within 48 hours of first activation if usage is below 150 runs; cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund within 48 hours of first activation if usage is below 300 runs; cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund within 48 hours of first activation if usage is below 750 runs; cancel anytime.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refund within 48 hours of first activation if usage is below the plan's threshold (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "If a diagnosis is refunded, its voucher is voided at the same time.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "If the failure or error was on our side, we'll re-run or correct it; if a report can't be produced at all, our refund policy applies (see \"What is your refund policy?\").",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Includes a voucher equal to the $29 paid, good for 30 days toward Growth monthly or Growth · 90 days; single use, never toward Monitoring, no balance refunded.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "It never applies to Monitoring ($49), and no balance is refunded or carried over.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Monthly plans ($49 / $99 / $299) are not refundable mid-period once active.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "No refund once deduction has started.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "One-off · 225 measured runs · Card, Alipay, or Apple/Google Pay · Usually within 3 business days · Full refund any time before delivery.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "One-off add-on packs ($19 / $55): full refund if no runs have been deducted yet; once deduction has started, no refund.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Plans, vouchers, and refunds",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Refunded · unavailable",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Refunded diagnosis: its voucher code is voided at the same time.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Refunds and billing help",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Refunds go to your original payment method.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "See Refunds below and our Terms for the full policy.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Single use, never toward Monitoring, no balance refunded.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Straight answers about CitMark — pricing, measurement, refunds, and data.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "The $29 deep diagnosis is fully refundable before delivery, and within 7 days after delivery if there is an objective error such as a mis-identified brand; a lower-than-expected mention rate on its own isn't a refund reason.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "The $29 deep diagnosis is refundable before delivery, and within 7 days after delivery only for an objective error such as a mis-identified brand.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "The Growth · 90 days plan ($249) locks in the 90-day discount price: cancel mid-term and it stops renewing when the 90 days end, with no refund for the remaining months.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "This diagnosis was refunded, so its report and voice briefing are not shown.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Two exceptions — full refund: (1) First activation, bought by mistake: within 48 hours of your first subscription, and actual usage below Monitoring 150 runs / Growth 300 runs / Growth · 90 days 300 runs / Team 750 runs.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "What is your refund policy?",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Within 7 days after delivery, a refund only if there is an objective error on our side, such as a mis-identified brand.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Within 7 days after delivery: full refund only for an objective error, such as testing the wrong brand.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Within 7 days after delivery: full refund only if there is an objective error, such as a mis-identified brand.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "You can cancel and get a full refund any time before the report goes out.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "You can request a refund by contacting support.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "A Shopify brand can read the cells and the three domains, then decide whether the longer export is worth a different plan.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "A Shopify store needs pages an answer can quote",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Authorization tokens: Google / Shopify / Search Console OAuth tokens.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Connection tokens — Google or Shopify OAuth tokens, only if you connect those services.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Connection tokens (only if you connect Google or Shopify): stored encrypted — never in plain text, never in logs.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Continue with Shopify",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Email code — 6 digits",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "If you registered with Google or Shopify, sign in with that method instead — there's no separate CitMark password to reset.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Overseas small businesses — cross-border sellers, Shopify stores, independent brands selling internationally.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Search Console and Shopify credentials and connection records are deleted when you disconnect.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Search Console search data (Google OAuth, read-only webmasters.readonly scope, used only for your own measurement); and Shopify store, product and order aggregates (merchant OAuth with minimum scopes, aggregates only — we never take customer personal details).",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Shopify brandsProduct pages, prices, and the English a buyer actually types.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Shopify gives a store a homepage, collections, and product pages.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Shows password log-ins only (not Google or Shopify).",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Verification can use a code by text, call or email, a DNS TXT record, or your Shopify sign-in.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "Works with any platform — Shopify, Wix, WordPress or custom: if you can type your domain, you're set.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "You can create a CitMark account in three ways: with Google, with email and password, or through Shopify.",
+      "added": "2026-12-05"
+    },
+    {
+      "topic": "signup_methods",
+      "text": "You can sign in to CitMark three ways: with Google, with email and password, or with Shopify.",
+      "added": "2026-12-05"
+    }
+  ]
+}

@@ -18,7 +18,7 @@
   .field-cta.field-cta,.final .field-cta.field-cta{flex-direction:column;align-items:stretch;gap:8px;padding:8px;border-radius:16px;width:100%;max-width:none}
   .final .field-cta.field-cta{margin-left:auto;margin-right:auto}
   .field-cta.field-cta input,.field-cta.field-cta input.ph{flex:none;width:100%;min-height:48px;padding:0 14px;border-radius:10px;background:rgba(20,19,17,.05)}
-  .final .field-cta.field-cta input,.final .field-cta.field-cta input.ph{background:rgba(244,241,234,.08)}
+  .final .field-cta.field-cta input,.final .field-cta.field-cta input.ph{background:rgba(244,244,241,.08)}
   .field-cta.field-cta .btn{width:100%;min-height:50px;border-radius:10px;white-space:normal;text-align:center}
 }
 
@@ -31,3 +31,19 @@
 .inline-cta .waitlist:not(.field-cta){max-width:none}
 .inline-cta .consent{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)}
 .inline-cta .consent a{color:var(--accent-deep);text-decoration:underline}
+
+/* iOS Safari zooms the viewport when a focused field is under 16px.
+   Desktop sizes stay as written; only the phone and tablet band is raised. */
+@media (max-width: 900px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  input[type="tel"],
+  input:not([type]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

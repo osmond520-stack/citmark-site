@@ -1,0 +1,4 @@
+# Share links keep /r/<token> in the browser and serve the static shell.
+# Status 200 is a rewrite, not a redirect. No "!" so an existing file under /r/ still wins.
+# Same rule as netlify.toml. Netlify uses the first match.
+/r/*  /r/index.html  200

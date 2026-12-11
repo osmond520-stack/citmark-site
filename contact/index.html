@@ -6,18 +6,18 @@
 <title>Contact — CitMark</title>
 <meta name="description" content="Contact CitMark: support@citmark.com for general questions, security@citmark.com for security issues.">
 <link rel="canonical" href="https://citmark.com/contact/">
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
 <style>
-:root{
-  --bg:#F4F1EA; --bg-raise:#FBF9F4; --card:#ffffff; --ink:#141311; --ink-2:#4B463C; --ink-3:#6F685C;
-  --line:#E2DBCD; --line-soft:#EDE8DC;
-  --accent:#E8541E; --accent-deep:#C2410C; --dark:#12110F; --dark-2:#1C1A17; --on-dark:#F4F1EA; --on-dark-2:#B8B3A7;
+:root{--bg-sink:#ECECEA;
+  --bg:#F4F4F1; --bg-raise:#FFFFFF; --card:#ffffff; --ink:#141311; --ink-2:#4B463C; --ink-3:#6F685C;
+  --line:#DCDAD2; --line-soft:var(--bg-sink);
+  --accent:#E8541E; --accent-deep:#C2410C; --dark:#12110F; --dark-2:#1C1A17; --on-dark:#F4F4F1; --on-dark-2:#B8B3A7;
   --serif:"Instrument Serif",Georgia,serif;
   --sans:"Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background:var(--bg);color-scheme:light}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 40px}
@@ -41,8 +41,8 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .topnav a.cur{color:var(--ink);font-weight:600;box-shadow:0 2px 0 var(--accent)}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:20px}
 .login-link{font-size:15px;font-weight:600;text-decoration:none}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-weight:700;font-size:15.5px;border:none;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none;transition:background .15s}
-.btn:hover{background:var(--accent-deep)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#141311;font-weight:700;font-size:15.5px;border:none;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn:hover{background:#FF7A45;color:#141311}
 .btn-dark{background:var(--ink)}
 .btn-dark:hover{background:#000}
 .burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
@@ -93,7 +93,7 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .rt-head{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:#a49e93;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.22)}
 .rt-row{border-bottom:1px solid rgba(255,255,255,.13);font-size:15.5px}
 .rt-row .brand{font-weight:600;display:flex;align-items:center;gap:10px}
-.you-badge{background:var(--accent);color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:2.5px 6px}
+.you-badge{background:var(--accent);color:#141311;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:2.5px 6px}
 .rt-row.you{box-shadow:inset 3px 0 0 var(--accent);background:rgba(232,73,15,.06)}
 .rt-row .score{font-weight:800;font-size:17px;text-align:right}
 .rt-row .score small{font-size:.62em;color:#a49e93;font-weight:600}
@@ -232,7 +232,7 @@ h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spac
 .docmain a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:860px){.docmain{padding:40px 20px 56px}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style id="marketing-shell">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style id="marketing-shell">
 header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6}
 header.nav{padding-block:0;display:flex;align-items:center;justify-content:space-between;height:76px;white-space:nowrap;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4);border:0}
 header.nav .logo,footer.foot .logo{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
@@ -241,7 +241,7 @@ header.nav .nav-links{display:flex;gap:36px;border:0;font-size:15px;font-weight:
 header.nav .nav-links a{color:var(--ink-2,var(--ink));padding:6px 0;text-decoration:none}
 header.nav .nav-r{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
 header.nav .nav-r>a:first-child{color:var(--ink);text-decoration:none}
-header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;background:#E8541E;color:#fff}
+header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;background:#E8541E;color:#141311}
 header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cursor:pointer}
 .nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
 .nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
@@ -277,11 +277,48 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 }
 @media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
-</style>
+header.nav .logo{color:#F4F1EA}header.nav .nav-r>a:first-child{color:#F4F1EA}header.nav .nav-links a{color:#B8B3A7}header.nav .nav-links a:hover{color:#F4F1EA}header.nav .pd-btn{color:#B8B3A7}header.nav .pd-btn:hover{color:#F4F1EA}</style>
+<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
 </head>
 <body>
-<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a></nav><div class="nav-r"><a href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="burger" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
-<nav class="mmenu" id="mmenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/pricing/#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
+<div class="hdr" id="hdr"><header class="wrap nav">
+<a class="logo" href="/">CitMark<i>.</i></a>
+<nav class="nav-links" aria-label="Main">
+ <div class="pd" id="pd">
+  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="mega" id="pdPanel" role="group" aria-label="Product">
+ <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+ <div class="mega-cols">
+  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
+   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
+  </section>
+  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
+   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+  </section>
+  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
+   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
+    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+  </section>
+ </div>
+ <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
+</div>
+ </div>
+ <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
+</nav>
+<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
+<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+</header></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="mpanel" id="mobileMenu">
+ <div class="m-scroll">
+  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
+  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
+ </div>
+ <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
+</div>
 <main class="docmain">
 <h1>Contact</h1>
 <p>We'd love to hear from you. Here's where to reach us:</p>
@@ -290,13 +327,7 @@ footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;backgro
 <ul><li>The email address on your CitMark workspace</li><li>What happened, and what you expected to happen</li><li>Steps to reproduce it, or a screenshot if you have one</li></ul>
 <p>We read every message. For product questions, check our <a href="/methodology/">Methodology</a> and <a href="/pricing/">FAQ</a> first — most answers are already there.</p>
 </main>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/pricing/#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
-<script>
-const burger = document.getElementById("burger"), mmenu = document.getElementById("mmenu");
-burger.addEventListener("click", () => {
-  const open = mmenu.classList.toggle("open");
-  burger.setAttribute("aria-expanded", open);
-});
-</script>
-<script src="/assets/menu-reset.js"></script></body>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script></body>
 </html>

@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "path": "diagnosis/index.html",
+      "rule": "example.com",
+      "reason": "The diagnosis form tells the visitor to enter a domain like example.com. It is a format hint, not a placeholder brand."
+    }
+  ]
+}

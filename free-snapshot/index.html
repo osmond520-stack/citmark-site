@@ -1,17 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Public AI Visibility Snapshot — CitMark</title>
+<!doctype html><html lang="en"><head>
+<meta property="og:description" content="The CitMark free public snapshot shows how a brand appears in AI answers."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Public AI Visibility Snapshot — CitMark</title>
 <meta name="description" content="The CitMark free public snapshot shows how a brand appears in AI answers.">
 <meta property="og:title" content="Free Public AI Visibility Snapshot — CitMark">
 <meta property="og:url" content="https://citmark.com/free-snapshot/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css"><link rel="canonical" href="https://citmark.com/free-snapshot/">
-<link rel="stylesheet" href="/assets/citmark.css">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec"><link rel="canonical" href="https://citmark.com/free-snapshot/">
+<link rel="stylesheet" href="/assets/citmark.css?v=24be361b22">
 <style id="shell-v2">
 /* shell-v2: site-v1 package shell (citmark.css SS1-4/18/19 + SS21 shell lines), production wiring marked [prod] */
 :root{
   /* color */
-  --bg:#F4F1EA;        /* page base, off-white */
-  --paper:#FBF9F4;     /* raised surface / alternate section */
-  --line:#E2DBCD;      /* hairlines on light */
+  --bg:#F4F4F1;        /* page base, off-white */
+  --paper:#FFFFFF;     /* raised surface / alternate section */
+  --line:#DCDAD2;      /* hairlines on light */
   --ink:#141311;       /* primary text, strong rules */
   --ink-2:#4B463C;     /* body text */
   --ink-3:#6F685C;     /* secondary text (AA on bg) */
@@ -23,7 +24,7 @@
   --dark:#12110F;      /* report band + final CTA only */
   --dark-2:#1C1A17;    /* surface on dark */
   --dark-line:#2C2925;
-  --on-dark:#F4F1EA;
+  --on-dark:#F4F4F1;
   --on-dark-2:#B8B3A7;
   /* type */
   --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
@@ -43,7 +44,7 @@
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -63,7 +64,7 @@ a{color:inherit;text-decoration:none}
 .nav-links a.on:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--or)}
 .nav-r{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:600}
 .nav-menu{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:15px;white-space:nowrap;background:var(--or);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:15px;white-space:nowrap;background:var(--or);color:#141311}.btn:hover{background:#FF7A45;color:#141311}
 .btn.ink{background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn.lg{min-height:52px;font-size:16px;padding:0 26px}
@@ -87,7 +88,7 @@ a{color:inherit;text-decoration:none}
 .foot li{list-style:none;font-size:15px;margin-bottom:10px;color:var(--ink)}
 .foot-b{display:flex;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
 /* [prod] sticky header w/ barsfix legibility (package nav is static in the mock) */
-header.nav{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.88);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+header.nav{position:sticky;top:0;z-index:60;background:rgba(244,244,241,.88);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
 /* [prod] mobile menu panel (package shows the button; panel is production) */
 .nav-menu{background:none;border:none;cursor:pointer;color:var(--ink)}
 .mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:var(--nav-h);z-index:59}
@@ -112,13 +113,14 @@ header.nav{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.88);bac
 .final .form-msg{min-height:20px;font-size:14px;margin-top:12px;color:var(--on-dark-2)}
 .final .form-msg.err{color:#ffb59d}
 .fcta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
-.btn.ghostd{background:transparent;color:var(--on-dark);box-shadow:inset 0 0 0 1.5px rgba(244,241,234,.55)}
+.btn.ghostd{background:transparent;color:var(--on-dark);box-shadow:inset 0 0 0 1.5px rgba(244,244,241,.55)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nowrap{white-space:nowrap}
 .fineprint{margin-top:18px;font-size:12.5px;line-height:1.6;color:var(--ink-3);text-align:center}
 /* page geometry aligned to SPEC 3b3a410d (package type scale + .sec rhythm) */
 body{font-size:16px;line-height:1.6}
-h1{font-family:var(--f-sans);font-size:64px;line-height:1.02;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+h1{font-family:var(--f-sans);font-size:54px;line-height:1.02;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+h1.display{font-size:min(54px,var(--t-display))}
 h2{font-family:var(--f-sans);font-size:52px;line-height:1.04;font-weight:800;letter-spacing:-.042em;text-wrap:balance}
 .final h2{font-size:58px;line-height:1.03;letter-spacing:-.045em;max-width:880px}
 .it{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--or)}
@@ -154,12 +156,15 @@ section{padding:72px 0}
 .foot-b{flex-direction:column;gap:8px}
 }
 @media (prefers-color-scheme:dark){
-:root{--bg:#F4F1EA;--paper:#FBF9F4;--line:#E2DBCD;--ink:#141311;--ink-2:#4B463C;--ink-3:#6F685C;--mute:#9A9385;--or:#E8541E;--or-ink:#C2410C;--or-2:#FF7A45;--dark:#12110F;--dark-2:#1C1A17;--on-dark:#F4F1EA;--on-dark-2:#B8B3A7}
+:root{--bg:#F4F4F1;--paper:#FFFFFF;--line:#DCDAD2;--ink:#141311;--ink-2:#4B463C;--ink-3:#6F685C;--mute:#9A9385;--or:#E8541E;--or-ink:#C2410C;--or-2:#FF7A45;--dark:#12110F;--dark-2:#1C1A17;--on-dark:#F4F4F1;--on-dark-2:#B8B3A7}
 body{background:var(--bg);color:var(--ink)}
 }
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script><style>
-.snap-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:start;padding:96px 0 64px}
+.snap-hero{display:grid;grid-template-columns:1.05fr .95fr;grid-template-areas:"intro form" "details form";grid-template-rows:auto 1fr;column-gap:64px;align-items:start;padding:96px 0 64px}
+.snap-intro{grid-area:intro}
+.snap-details{grid-area:details}
+.snap-hero>.snap-form{grid-area:form}
 .snap-form{background:#fff;border:1.5px solid var(--ink);border-radius:var(--r-card);box-shadow:10px 10px 0 var(--or);padding:32px}
 .snap-form h3{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
 .snap-form .sub{color:var(--ink-2);font-size:15px;margin-bottom:24px}
@@ -183,21 +188,62 @@ body{background:var(--bg);color:var(--ink)}
 .faq-row{border-top:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:1fr 1.6fr;gap:32px}
 .faq-row h4{font-size:17px;font-weight:800;letter-spacing:-.02em}
 .faq-row p{color:var(--ink-2);font-size:15.5px}
-@media (max-width:600px){.snap-hero{display:block;padding:72px 0 64px}.snap-form{margin-top:36px;padding:24px 20px}.snap-steps{display:block}.snap-step{padding:22px 0 4px}.snap-step+.snap-step{border-left:none;border-top:1px solid var(--line);padding-left:0}.faq-row{display:block}.faq-row h4{margin-bottom:8px}}
-</style><link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+@media (max-width:600px){
+.snap-hero{display:flex;flex-direction:column;align-items:stretch;padding:16px 0 48px;gap:12px}
+.snap-form{padding:14px 20px 16px}
+.snap-form .sub{margin-bottom:10px}
+.snap-form .f-field{margin-bottom:10px}
+.snap-form .f-field label{margin-bottom:6px}
+.snap-form .f-field input{padding-block:9px}
+.snap-form .ts-wrap{margin-top:8px}
+.snap-steps{display:block}.snap-step{padding:22px 0 4px}.snap-step+.snap-step{border-left:none;border-top:1px solid var(--line);padding-left:0}.faq-row{display:block}.faq-row h4{margin-bottom:8px}}
+</style><link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
+<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
 </head><body>
-<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
-<nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
-
+<div class="hdr" id="hdr"><header class="wrap nav">
+<a class="logo" href="/">CitMark<i>.</i></a>
+<nav class="nav-links" aria-label="Main">
+ <div class="pd" id="pd">
+  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="mega" id="pdPanel" role="group" aria-label="Product">
+ <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+ <div class="mega-cols">
+  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
+   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
+  </section>
+  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
+   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+  </section>
+  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
+   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
+    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+  </section>
+ </div>
+ <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
+</div>
+ </div>
+ <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
+</nav>
+<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
+<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+</header></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="mpanel" id="mobileMenu">
+ <div class="m-scroll">
+  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
+  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
+ </div>
+ <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
+</div>
 <main class="wrap">
   <section class="snap-hero">
-    <div>
+    <div class="snap-intro">
       <p class="label">— Free public snapshot</p>
       <h1 class="display" style="margin-top:18px">See how AI sees your brand — <span class="serif" style="color:var(--or)">free</span></h1>
-      <p class="lead" style="margin-top:24px;max-width:520px">One free public scan of your brand's visibility across ChatGPT, Perplexity and Gemini — all three engines, one snapshot.</p>
-      <p style="margin-top:20px;color:var(--ink-2);max-width:520px">We ask the three engines 3 buyer questions about your category — the kind your customers ask before they know your name — and email you a snapshot showing, question by question, whether your brand was mentioned, which competitors were named, and how your brand scored.</p>
-      <p style="margin-top:20px;color:var(--ink-2);max-width:520px">One free check: 3 questions × 3 engines (ChatGPT, Perplexity, Gemini), no account and no card.</p>
     </div>
     <form class="snap-form" id="snapForm" novalidate>
       <h3>Run your free snapshot</h3>
@@ -206,15 +252,20 @@ body{background:var(--bg);color:var(--ink)}
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free check fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free public snapshot fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="btn" id="submitBtn" type="submit">Get my free snapshot</button>
-      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free check fair.</p>
+      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free public snapshot fair.</p>
       <div class="state ok" id="stateOk"></div>
       <div class="state err" id="stateErr"></div>
       <div class="state ok" id="stateDropped"></div>
       <div class="state" id="stateWait" style="background:var(--bg);border:1px solid var(--line);color:var(--ink-2)"></div>
     </form>
+    <div class="snap-details">
+      <p class="lead" style="margin-top:24px;max-width:520px">One free public scan of your brand's visibility across ChatGPT, Perplexity and Gemini — all three engines, one snapshot.</p>
+      <p style="margin-top:20px;color:var(--ink-2);max-width:520px">We ask the three engines 3 buyer questions about your category — the kind your customers ask before they know your name — and email you a snapshot showing, question by question, whether your brand was mentioned, which competitors were named, and how your brand scored.</p>
+      <p style="margin-top:20px;color:var(--ink-2);max-width:520px">One free public snapshot: 3 questions × 3 engines (ChatGPT, Perplexity, Gemini), no account and no card.</p>
+    </div>
   </section>
   <div class="card report-card" id="reportPanel" hidden><div class="r-loading" id="reportBody">Loading your report…</div></div>
 
@@ -241,12 +292,12 @@ body{background:var(--bg);color:var(--ink)}
     <p class="label">— Questions</p>
     <h2 class="h2" style="margin:16px 0 36px">Straight <span class="serif" style="color:var(--or)">answers</span></h2>
     <div class="faq-row"><h4>Is the snapshot really free?</h4><p>Yes. One snapshot is free — no card, no account, no charge when it ends. We email the report to the address you give us. The check is rate-limited to one snapshot per email per day to keep it fair.</p></div>
-    <div class="faq-row"><h4>Is this a free plan or a free trial?</h4><p>Neither. A free plan would be an ongoing account with limits; a trial would be full access that expires. This is a single free check: we run 3 questions across ChatGPT, Perplexity and Gemini once, and send you the results.</p></div>
-    <div class="faq-row"><h4>How is this different from the free teaser in an account?</h4><p>This public snapshot asks 3 buyer questions across 3 engines (ChatGPT, Perplexity, Gemini) and emails you the report; no account is needed. The free teaser inside a CitMark account asks 1 question across 5 engines (ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode) for 3 rounds. They are two separate free checks.</p></div>
+    <div class="faq-row"><h4>Is this a free plan or a free trial?</h4><p>Neither. A free plan would be an ongoing account with limits; a trial would be full access that expires. This is a single free public snapshot: we run 3 questions across ChatGPT, Perplexity and Gemini once, and send you the results.</p></div>
+    <div class="faq-row"><h4>How is the free public snapshot different from the free email test?</h4><p>This public snapshot asks 3 buyer questions across 3 engines (ChatGPT, Perplexity, Gemini) and emails you the report; no account is needed. The free email test asks 1 question across 5 engines (ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek) for 3 rounds. They are two separate offers.</p></div>
     <div class="faq-row"><h4>What do I get in the report?</h4><p>Your visibility score, the answer to each question, whether your brand was mentioned, and which competitors were named instead — question by question, engine by engine.</p></div>
   </section>
 </main>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><style id="fs-prod">
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><style id="fs-prod">
 /* [prod] live-form wiring on the package token set: functional state colors kept from live semantics */
 .snap-form{--bad:#B3261E;--warn:#7A5A00;--warn-soft:#FBF3D9;--good-soft:#E5F3E9;--bad-soft:#F9E8E5}
 .snap-form .err{display:none;color:var(--bad);font-size:13px;font-weight:600;margin-top:6px}
@@ -284,18 +335,6 @@ body{background:var(--bg);color:var(--ink)}
 </style>
 <script>
 (function () {
-  var navToggle = document.getElementById("navToggle");
-  var mobileMenu = document.getElementById("mobileMenu");
-  function setMenu(open) {
-    mobileMenu.classList.toggle("open", open);
-    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  navToggle.addEventListener("click", function () { setMenu(!mobileMenu.classList.contains("open")); });
-  mobileMenu.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { setMenu(false); }); });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && mobileMenu.classList.contains("open")) { setMenu(false); navToggle.focus(); } });
-  document.addEventListener("click", function (ev) { if (mobileMenu.classList.contains("open") && !ev.target.closest("header.nav")) setMenu(false); });
-
   document.querySelectorAll(".faq-item").forEach(function (item) {
     var q = item.querySelector(".faq-q");
     q.addEventListener("click", function () {
@@ -324,11 +363,16 @@ body{background:var(--bg);color:var(--ink)}
       var email = (input.value || "").trim();
       msg.className = "form-msg"; msg.textContent = "";
       if (!EMAIL_RE.test(email)) {
+        if (!msg.id) msg.id = (form.id || input.id || "email") + "-err";
+        msg.setAttribute("role", "alert");
         input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", msg.id);
         msg.textContent = "That email doesn't look complete — check it and try again.";
         msg.classList.add("show", "err"); input.focus(); return;
       }
       input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      if (msg.getAttribute("role") === "alert") msg.setAttribute("role", "status");
       window.location.href = "/signup/";
     });
   });
@@ -403,6 +447,7 @@ function onloadTurnstileCallback() {
       "expired-callback": onTurnstileExpired,
       "error-callback": onTurnstileError,
       theme: "light",
+      language: "en",
       size: "normal"
     });
   } catch (e) {
@@ -972,6 +1017,7 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 </script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 </body></html>

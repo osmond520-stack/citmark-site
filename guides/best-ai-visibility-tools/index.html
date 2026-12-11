@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
-    <meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
+    <meta name="color-scheme" content="light">
     <meta name="description" content="Six tools that track whether AI engines mention your brand, checked against the same criteria on the same day — engine coverage, auditability, drafts, pricing transparency, entry price." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="The best AI visibility tools — CitMark" />
@@ -13,7 +13,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Does AI recommend your business? — CitMark" />
+    <meta name="twitter:title" content="The best AI visibility tools — CitMark">
     <meta name="twitter:description" content="Six tools that track whether AI engines mention your brand, checked against the same criteria on the same day — engine coverage, auditability, drafts, pricing transparency, entry price." />
     <link rel="icon" href="data:," />
     <title>The best AI visibility tools — CitMark</title>
@@ -28,7 +28,7 @@
       
       
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
 
         --bg-raise: #ffffff;
         --bg-sink: #ececea;
@@ -50,7 +50,7 @@
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        .report-mock {
           --bg: #0e1011;
           --bg-raise: #171a1c;
           --bg-sink: #101314;
@@ -166,7 +166,7 @@
         transition: background .15s ease, transform .15s ease;
         white-space: nowrap;
       }
-      .btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+      .btn:hover { background: #FF7A45; border-color: #FF7A45; color: #141311; }
       .btn:active { transform: translateY(1px); }
       .btn.small { padding: 8px 16px; font-size: 15px; }
       .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
@@ -1143,9 +1143,9 @@ tr.sr-dots{display:none}
 /* shell-v2: site-v1 package shell (citmark.css SS1-4/18/19 + SS21 shell lines), production wiring marked [prod] */
 :root{
   /* color */
-  --bg:#F4F1EA;        /* page base, off-white */
-  --paper:#FBF9F4;     /* raised surface / alternate section */
-  --line:#E2DBCD;      /* hairlines on light */
+  --bg:#F4F4F1;        /* page base, off-white */
+  --paper:#FFFFFF;     /* raised surface / alternate section */
+  --line:#DCDAD2;      /* hairlines on light */
   --ink:#141311;       /* primary text, strong rules */
   --ink-2:#4B463C;     /* body text */
   --ink-3:#6F685C;     /* secondary text (AA on bg) */
@@ -1157,14 +1157,14 @@ tr.sr-dots{display:none}
   --dark:#12110F;      /* report band + final CTA only */
   --dark-2:#1C1A17;    /* surface on dark */
   --dark-line:#2C2925;
-  --on-dark:#F4F1EA;
+  --on-dark:#F4F4F1;
   --on-dark-2:#B8B3A7;
   /* type */
   --f-sans:"Plus Jakarta Sans",system-ui,sans-serif;
   --f-num:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,monospace;
   --f-serif:"Instrument Serif",Georgia,serif;  /* italic accent: at most one phrase per heading, never in body copy */
-  --t-display:64px; --t-h2:52px; --t-h3:32px; --t-h4:22px;
+  --t-display:54px; --t-h2:52px; --t-h3:32px; --t-h4:22px;
   --t-lead:19px; --t-body:16px; --t-small:14px; --t-label:12px;
   --t-score-xl:112px; --t-score-l:72px;
   /* space (4-base) */
@@ -1177,7 +1177,7 @@ tr.sr-dots{display:none}
   --shadow-ink:5px 5px 0 var(--ink);
   --shadow-or:10px 10px 0 var(--or);
 }
-:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:#EDE8DC}
+:root{--sans:var(--f-sans);--mono:var(--f-mono);--accent:var(--or);--accent-deep:var(--or-ink);--bg-raise:var(--paper);--card:#fff;--line-soft:var(--bg-sink)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1197,7 +1197,7 @@ a{color:inherit;text-decoration:none}
 .nav-links a.on:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--or)}
 .nav-r{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:600}
 .nav-menu{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:15px;white-space:nowrap;background:var(--or);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:15px;white-space:nowrap;background:var(--or);color:#141311}.btn:hover{background:#FF7A45;color:#141311}
 .btn.ink{background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn.lg{min-height:52px;font-size:16px;padding:0 26px}
@@ -1221,7 +1221,7 @@ a{color:inherit;text-decoration:none}
 .foot li{list-style:none;font-size:15px;margin-bottom:10px;color:var(--ink)}
 .foot-b{display:flex;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
 /* [prod] sticky header w/ barsfix legibility (package nav is static in the mock) */
-header.nav{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.88);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
+header.nav{position:sticky;top:0;z-index:60;background:rgba(244,244,241,.88);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
 /* [prod] mobile menu panel (package shows the button; panel is production) */
 .nav-menu{background:none;border:none;cursor:pointer;color:var(--ink)}
 .mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:var(--nav-h);z-index:59}
@@ -1245,13 +1245,13 @@ header.nav{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.88);bac
 .final .form-msg{min-height:20px;font-size:14px;margin-top:12px;color:var(--on-dark-2)}
 .final .form-msg.err{color:#ffb59d}
 .fcta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
-.btn.ghostd{background:transparent;color:var(--on-dark);box-shadow:inset 0 0 0 1.5px rgba(244,241,234,.55)}
+.btn.ghostd{background:transparent;color:var(--on-dark);box-shadow:inset 0 0 0 1.5px rgba(244,244,241,.55)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nowrap{white-space:nowrap}
 .fineprint{margin-top:18px;font-size:12.5px;line-height:1.6;color:var(--ink-3);text-align:center}
 /* page geometry aligned to SPEC 3b3a410d (package type scale + .sec rhythm) */
 body{font-size:16px;line-height:1.6}
-h1{font-family:var(--f-sans);font-size:64px;line-height:1.02;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+h1{font-family:var(--f-sans);font-size:54px;line-height:1.02;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
 h2{font-family:var(--f-sans);font-size:52px;line-height:1.04;font-weight:800;letter-spacing:-.042em;text-wrap:balance}
 .final h2{font-size:58px;line-height:1.03;letter-spacing:-.045em;max-width:880px}
 .it{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--or)}
@@ -1287,7 +1287,7 @@ section{padding:72px 0}
 .foot-b{flex-direction:column;gap:8px}
 }
 @media (prefers-color-scheme:dark){
-:root{--bg:#F4F1EA;--paper:#FBF9F4;--line:#E2DBCD;--ink:#141311;--ink-2:#4B463C;--ink-3:#6F685C;--mute:#9A9385;--or:#E8541E;--or-ink:#C2410C;--or-2:#FF7A45;--dark:#12110F;--dark-2:#1C1A17;--on-dark:#F4F1EA;--on-dark-2:#B8B3A7}
+:root{--bg:#F4F4F1;--paper:#FFFFFF;--line:#DCDAD2;--ink:#141311;--ink-2:#4B463C;--ink-3:#6F685C;--mute:#9A9385;--or:#E8541E;--or-ink:#C2410C;--or-2:#FF7A45;--dark:#12110F;--dark-2:#1C1A17;--on-dark:#F4F4F1;--on-dark-2:#B8B3A7}
 body{background:var(--bg);color:var(--ink)}
 }
 .sec-head .sec-kicker,section .sec-kicker{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.14em;color:var(--or-ink)}
@@ -1337,15 +1337,15 @@ body{background:var(--bg);color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:80px}
 
 .card{background:#fff;border:2px solid var(--ink);padding:28px 30px}
-.card.feature{box-shadow:var(--shadow-or)}      /* max ONE feature card per viewport */
+.card.feature{border-radius:var(--r-card);box-shadow:var(--shadow-or)}      /* max ONE feature card per viewport */
 .card.quiet{background:var(--paper);border:1px solid var(--line)}
 .ticket .hd{display:flex;justify-content:space-between;gap:12px}
 .ticket .tg{display:inline-block;margin-top:14px;background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;padding:5px 9px}
 .ticket .l{margin-top:16px;font-size:16px;line-height:1.5}
 .ticket .l .label{display:block;margin-bottom:4px;font-size:11px}
 .ticket .l s{color:var(--ink-3);text-decoration-color:var(--or);text-decoration-thickness:2px}
-.ticket .dr{background:#F6F2EA;padding:12px 14px;border-left:4px solid var(--or)}
-.ticket .st{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:2px dashed #DDD6C8;font-size:14px;font-weight:650}.ticket .st b{color:var(--or-ink)}
+.ticket .dr{background:var(--bg);padding:12px 14px;border-left:4px solid var(--or)}
+.ticket .st{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:2px dashed var(--line);font-size:14px;font-weight:650}.ticket .st b{color:var(--or-ink)}
 
 .split{display:grid;grid-template-columns:1fr 560px;gap:80px;align-items:center}
 .split.rev{grid-template-columns:560px 1fr}
@@ -1496,7 +1496,7 @@ body{background:var(--bg);color:var(--ink)}
   .split,.split.rev{display:flex;flex-direction:column;gap:40px;align-items:stretch}
   .split.rev>:first-child{order:2}
   .card{padding:22px 20px}
-  .card.feature{box-shadow:6px 6px 0 var(--or)}
+  .card.feature{border-radius:var(--r-card);box-shadow:var(--shadow-or)}
   .steps span{padding:12px 10px;font-size:11.5px}
   .price-strip{display:block}
   .tiers{flex-direction:column;align-items:stretch;gap:0;margin-top:var(--s6);border-top:2px solid var(--ink)}
@@ -1543,12 +1543,116 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 /* · 20: loop diagram scales to its split column (was overflowing it 860-910) */
 @media (max-width:1260px){.split>*{min-width:0}.guide-loop{max-width:100%}}
 </style>
-<link rel="stylesheet" href="/assets/forms-fix.css"><link rel="stylesheet" href="/assets/buttons-fix.css"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style>header.nav .nav-r .btn{border:0}@media (max-width:360px){.nav-r>a:first-child{display:none}}</style>
+<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
+
+<style id="token-lock">
+/* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
+:root{
+  color-scheme:light;
+  --bg:#F4F4F1;
+  --paper:#FFFFFF;
+  --bg-raise:#FFFFFF;
+  --bg-sink:#ECECEA;
+  --card:#FFFFFF;
+  --raise:#FFFFFF;
+  --sink:var(--bg-sink);
+  --skin:#fff4ec;
+  --ink:#141311;
+  --ink-2:#4B463C;
+  --ink-3:#6F685C;
+  --muted:#6F685C;
+  --mute:#9A9385;
+  --line:#DCDAD2;
+  --line-strong:#DCDAD2;
+  --line-soft:var(--bg-sink);
+  --accent:#E8541E;
+  --accent-deep:#C2410C;
+  --or:#E8541E;
+  --or-ink:#C2410C;
+  --or-2:#FF7A45;
+  --accent-soft:rgba(232,84,30,.10);
+  --dark:#12110F;
+  --dark-2:#1C1A17;
+  --on-dark:#F4F4F1;
+  --on-dark-2:#B8B3A7;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:light;
+    --bg:#F4F4F1;
+    --paper:#FFFFFF;
+    --bg-raise:#FFFFFF;
+    --bg-sink:#ECECEA;
+    --card:#FFFFFF;
+    --raise:#FFFFFF;
+    --ink:#141311;
+    --ink-2:#4B463C;
+    --ink-3:#6F685C;
+    --muted:#6F685C;
+    --mute:#9A9385;
+    --line:#DCDAD2;
+    --line-strong:#DCDAD2;
+    --accent:#E8541E;
+    --accent-deep:#C2410C;
+    --or:#E8541E;
+    --or-ink:#C2410C;
+    --or-2:#FF7A45;
+    --accent-soft:rgba(232,84,30,.10);
+    --dark:#12110F;
+    --dark-2:#1C1A17;
+    --good:#177245;
+    --good-soft:#e4f2e9;
+    --warn:#9a6a00;
+    --warn-soft:#faf0d7;
+    --bad:#b3261e;
+    --bad-soft:#fbe9e7;
+  }
+}
+html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
+</style>
+
+<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
 </head>
 <body class="session-ready">
-<header class="wrap nav"><a class="logo" href="/">CitMark<i>.</i></a><nav class="nav-links"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a></nav><div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a><button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="#141311" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="#141311" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="#141311" stroke-width="1.8"/></svg></button></div></header>
-<nav class="mmenu" id="mobileMenu"><a href="/product/">Product</a><a href="/#sample-report">Sample report</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="#faq">FAQ</a><a href="/?auth=login">Log in</a></nav>
+<div class="hdr" id="hdr"><header class="wrap nav">
+<a class="logo" href="/">CitMark<i>.</i></a>
+<nav class="nav-links" aria-label="Main">
+ <div class="pd" id="pd">
+  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="mega" id="pdPanel" role="group" aria-label="Product">
+ <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+ <div class="mega-cols">
+  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
+   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
+  </section>
+  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
+   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+  </section>
+  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
+   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
+    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+  </section>
+ </div>
+ <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
+</div>
+ </div>
+ <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
+</nav>
+<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
+<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+</header></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="mpanel" id="mobileMenu">
+ <div class="m-scroll">
+  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
+  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
+ </div>
+ <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
+</div>
 <main id="top"><article class="guide-article">
 <section class="wrap hero sub guide">
  <div class="copy">
@@ -1557,7 +1661,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
   <p class="lead">Six tools that track whether AI engines mention your brand, checked against the same criteria on the same day. We make one of them — so our entry lists our shortcomings in the same format as everyone else's.</p>
   <p style="margin-top:20px"><a class="link" href="/compare/">Compare CitMark head to head</a></p>
  </div>
- <div class="guide-visual"><div class="guide-rank m-hide"><span class="label ink">— The criteria</span><ol><li><b>Engine coverage.</b><i>1</i></li><li><b>Auditable per question.</b><i>2</i></li><li><b>From measurement to a draft.</b><i>3</i></li><li><b>Quota and pricing transparency.</b><i>4</i></li><li><b>Entry price.</b><i>5</i></li></ol></div><div><div class="card feature guide-answer"><span class="label">— One list, one yardstick</span><p class="ans">Six tools that track whether AI engines mention your brand — our own entry lists our shortcomings in the same format as everyone else's.</p></div><p class="cap">Facts on this page checked December 1, 2026 against each tool's public pages. Illustrative layout — not a scan, no scores.</p></div></div>
+ <div class="guide-visual"><div class="guide-rank m-hide"><span class="label ink">— The criteria</span><ol><li><b>Engine coverage.</b><i>1</i></li><li><b>Auditable per question.</b><i>2</i></li><li><b>From measurement to a draft.</b><i>3</i></li><li><b>Quota and pricing transparency.</b><i>4</i></li><li><b>Entry price.</b><i>5</i></li></ol></div><div><div class="card feature guide-answer"><span class="label">— One list, one yardstick</span><p class="ans">Six tools that track whether AI engines mention your brand — our own entry lists our shortcomings in the same format as everyone else's.</p></div><p class="cap">Facts on this page checked December 5, 2026 against each tool's public pages. Illustrative layout — not a scan, no scores.</p></div></div>
 </section>
 
 <section class="sec paper">
@@ -1568,7 +1672,7 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
    <p style="margin-top:28px">Five criteria, published before the list, with no numeric weights — the weights depend on your situation, which is why the picking section at the end gives different answers for different needs:</p>
   </div>
   <div class="rows"><div class="row wide"><span class="n">01</span><div class="t">Engine coverage.</div><div class="d">How many AI engines the tool actually tracks on the plans you can buy.</div></div><div class="row wide"><span class="n">02</span><div class="t">Auditable per question.</div><div class="d">Whether you can see the individual questions and answers behind a score, or only the score.</div></div><div class="row wide"><span class="n">03</span><div class="t">From measurement to a draft.</div><div class="d">Whether the tool stops at showing you the problem, or carries the work through to a correction you can send.</div></div><div class="row wide"><span class="n">04</span><div class="t">Quota and pricing transparency.</div><div class="d">Whether the unit you are charged in — credits, responses, points — is published, and what it buys.</div></div><div class="row wide"><span class="n">05</span><div class="t">Entry price.</div><div class="d">The cheapest way in, at the prices published on the day this page was checked.</div></div></div>
-  <div class="guide-col"><p style="margin-top:24px">Facts on this page checked December 1, 2026 against each tool's public pages.</p></div>
+  <div class="guide-col"><p style="margin-top:24px">Facts on this page checked December 5, 2026 against each tool's public pages.</p></div>
  </div>
 </section>
 
@@ -1576,8 +1680,8 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
  <div class="wrap">
   <div class="tool"><div class="guide-col"><h2 class="h2">Otterly</h2><div style="margin-top:20px">
       <p><b>What it is.</b> AI search visibility tracking — brand visibility and sentiment analysis, AI search optimization, and a GEO audit, with a wide surface of free tools.</p>
-      <p><b>Where it genuinely wins.</b> Breadth you can start cheaply: 8 engines on the shelf (ChatGPT, Google AI Overviews, Google AI Mode, Perplexity, Bing AI Mode, Grok, Gemini, Claude), unlimited countries and languages on every plan, a GEO Audit plus 14 free tools, and a free trial.</p>
-      <p><b>Its shortcomings, as published.</b> Paid plans enable 4 of the 8 engines, metered in credits — and Claude costs 3 credits per answer, so the shelf is wider than any single plan. It is a dashboard: it shows scores, audits and gaps, and the fixing stays with you.</p>
+      <p><b>Where it genuinely wins.</b> Breadth you can start cheaply: 11 engines on the shelf (checked Dec 5, 2026), including Bing AI Mode, Grok, Claude, Naver and DeepSeek, unlimited countries and languages on every plan, a GEO Audit plus 14 free tools, and a free trial.</p>
+      <p><b>Its shortcomings, as published.</b> Each plan enables a subset (4 shown on Lite), metered in credits — and Claude costs 3 credits per answer, so the shelf is wider than any single plan. It is a dashboard: it shows scores, audits and gaps, and the fixing stays with you.</p>
       <p><b>Price.</b> From €29/mo (Lite, shown in EUR); the mid tier, Standard, is €189/mo.</p>
     </div></div></div><div class="tool"><div class="guide-col"><h2 class="h2">Profound</h2><div style="margin-top:20px">
       <p><b>What it is.</b> The enterprise benchmark: an AI Marketer agent plus answer-engine insights, sold as one enterprise product.</p>
@@ -1586,23 +1690,23 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
       <p><b>Price.</b> Enterprise, custom — no public prices.</p>
     </div></div></div><div class="tool"><div class="guide-col"><h2 class="h2">Peec</h2><div style="margin-top:20px">
       <p><b>What it is.</b> AI search analytics, built for teams tracking several markets.</p>
-      <p><b>Where it genuinely wins.</b> Multi-market breadth: a self-serve pool of 8 engines, country slots by plan, unlimited languages, and a claimed reach of 80+ countries.</p>
+      <p><b>Where it genuinely wins.</b> Multi-market breadth: a self-serve pool of 9 models, country slots by plan, unlimited languages, and a claimed reach of 80+ countries.</p>
       <p><b>Its shortcomings, as published.</b> Each plan chooses 3 engines from the pool, and Claude is not in the self-serve pool at all — it appears only on Enterprise, via API. There is no free tier, though there is a no-credit-card trial.</p>
-      <p><b>Price.</b> From $95/mo on annual billing; Pro is $245/mo.</p>
+      <p><b>Price.</b> $95/mo (Peec lists a 15% discount for annual billing); Pro is $245/mo.</p>
     </div></div></div><div class="tool"><div class="guide-col"><h2 class="h2">Scrunch</h2><div style="margin-top:20px">
       <p><b>What it is.</b> AI visibility plus optimization execution: citation targets, pages optimized, pages generated, and agent pages.</p>
-      <p><b>Where it genuinely wins.</b> It goes past measuring: the Core plan includes 10 pages optimized and 10 pages generated a month, across 8 LLMs — a measure-and-produce tool, not just a tracker.</p>
+      <p><b>Where it genuinely wins.</b> It goes past measuring: the Core plan includes 10 pages optimized and 10 pages generated a month, across ChatGPT, Perplexity, Gemini, Google AIO, Google AI Mode, Microsoft Copilot, Grok and Meta AI, plus a 7-day free trial — a measure-and-produce tool, not just a tracker.</p>
       <p><b>Its shortcomings, as published.</b> The entry price is the highest self-serve one on this list, and the producing layer is aimed at teams ready to publish generated pages, which is not every team's policy.</p>
       <p><b>Price.</b> From $250/mo (Core).</p>
     </div></div></div><div class="tool"><div class="guide-col"><h2 class="h2">AthenaHQ</h2><div style="margin-top:20px">
       <p><b>What it is.</b> “Action on AI Search” — tracking plus an agent layer: a recommendation engine and a content optimization agent.</p>
       <p><b>Where it genuinely wins.</b> The widest engine count here — 11 models — and an action layer that works on and off your pages, with share-of-voice and citation tracking.</p>
-      <p><b>Its shortcomings, as published.</b> Its Starter price is not published: the pricing page and homepage we checked state credits (3,600 a month, one credit per AI response) and paid add-ons, but no dollar figure — so its entry price can't be compared here.</p>
-      <p><b>Price.</b> Not published (checked November 23, 2026); Enterprise is custom.</p>
+      <p><b>Its shortcomings, as published.</b> Enterprise is custom, and the free Essential tier is a $25 credit rather than a full measurement plan.</p>
+      <p><b>Price.</b> Starter $295/mo (published; includes 3,600 credits and 11 models); a free Essential tier includes $25 credit. Enterprise is custom.</p>
     </div></div></div><div class="tool"><div class="guide-col"><h2 class="h2">CitMark</h2><div style="margin-top:20px">
       <p><b>What it is.</b> The Measure–Diagnose–Draft loop: measure whether AI engines mention and cite your brand, diagnose what is keeping you out, and draft the corrections into your approval inbox.</p>
       <p><b>Where it genuinely wins.</b> The loop closes: every answer behind a score is recorded and auditable per question, the diagnosis becomes a draft written from your confirmed facts, and the monthly run allowance is printed on the pricing page for every plan, and a one-off $29 deep diagnosis is a low-cost way in.</p>
-      <p><b>Our shortcomings, in the same format.</b> Five engines are on sale (ChatGPT, Gemini, Perplexity, Google AI Overviews and AI Mode; Growth and above add a DeepSeek comparison view, which is not a monitored engine). Bing AI Mode is not on sale. Coverage is a single market in English — no multi-country or multi-language breadth. There is no free tier and no trial account; the free faces are a public snapshot (3 questions × 3 engines, no account) and an in-account teaser (1 question × 5 engines × 3 rounds) — the same no-free-tier shape as Peec's stance, and unlike Otterly's trial. There is no content-generation or agent-execution layer — fixes are drafts in an approval inbox, and you send them. There is no sentiment or share-of-voice metric face; the score is a single mention-rate caliber. And our quota unit is a monthly run allowance per plan (3,000 to 15,000 runs), a different system from everyone else's credits and responses — the two don't convert, so compare the workloads, not the units.</p>
+      <p><b>Our shortcomings, in the same format.</b> Five engines are on sale (ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek). Bing AI Mode is not on sale. Coverage is a single market in English — no multi-country or multi-language breadth. There is no free tier and no trial account; the free faces are a free public snapshot (3 questions × 3 engines) and a free email test (1 question × 5 engines × 3 rounds) — the same no-free-tier shape as Peec's stance, and unlike Otterly's trial. There is no content-generation or agent-execution layer — fixes are drafts in an approval inbox, and you send them. There is no sentiment or share-of-voice metric face; the score is a single mention-rate caliber. And our quota unit is a monthly run allowance per plan (3,000 to 15,000 runs), a different system from everyone else's credits and responses — the two don't convert, so compare the workloads, not the units.</p>
       <p><b>Price.</b> From $49/mo (Monitoring); a one-off $29 deep diagnosis is the cheapest way in.</p>
     </div></div></div>
  </div>
@@ -1615,11 +1719,11 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
    <h2 class="h2">Different criteria, different first place</h2>
    <div style="margin-top:28px">
       <p>There is no single winner on this page, because the criteria rank differently by need:</p>
-      <p><b>Widest shelf, cheapest start:</b> Otterly — 8 engines from €29, with free tools before you pay.</p>
+      <p><b>Widest shelf, cheapest start:</b> Otterly — 11 engines from €29, with free tools before you pay.</p>
       <p><b>Enterprise depth and agents that act:</b> Profound — if your procurement can run an enterprise process.</p>
       <p><b>Many markets and languages:</b> Peec — built for multi-country tracking.</p>
       <p><b>Measurement that also produces pages:</b> Scrunch — if you want the tool to generate, not just report.</p>
-      <p><b>The widest engine count with an action layer:</b> AthenaHQ — 11 models, if its unpublished entry price clears your bar once quoted.</p>
+      <p><b>The widest engine count with an action layer:</b> AthenaHQ — 11 models, at $295/mo.</p>
       <p><b>The closed loop on a small budget:</b> CitMark — measurement that ends in a draft you can send, from $49/mo or a one-off $29 diagnosis, with a five-engine shelf that is narrower than most here. That trade is stated, not hidden.</p>
     </div>
   </div>
@@ -1637,8 +1741,8 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 </section>
 <section class="sec tight" data-rv><div class="wrap"><p><a href="/guides/">← All guides</a></p></div></section>
 </article></main>
-<section class="final" id="join" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F1EA"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Free snapshot</span><h2>See how AI sees<br><span class="nowrap">your brand — <span class="serif">free</span></span></h2><p class="sub">One free check of your brand's visibility across ChatGPT, Perplexity and Gemini.</p><div class="cta"><a class="btn lg" href="/free-snapshot/">Get my free snapshot →</a></div><div class="fine long">Free public snapshot — 3 questions × 3 engines (ChatGPT, Perplexity, Gemini). Your report is emailed to you. A free snapshot, not a free plan and not a free trial. The free teaser inside an account is a separate format: 1 question × 5 engines × 3 rounds.</div></div></section>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
+<section class="final" id="join" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200"><g fill="none" stroke="#F4F4F1"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g></svg><div class="wrap in"><span class="label">— Free snapshot</span><h2>See how AI sees<br><span class="nowrap">your brand — <span class="serif">free</span></span></h2><p class="sub">One free public snapshot of your brand's visibility across ChatGPT, Perplexity and Gemini.</p><div class="cta"><a class="btn lg" href="/free-snapshot/">Get my free snapshot →</a></div><div class="fine long">Free public snapshot — 3 questions × 3 engines (ChatGPT, Perplexity, Gemini). Your report is emailed to you. A free snapshot, not a free plan and not a free trial. The free email test is a separate format: 1 question × 5 engines × 3 rounds.</div></div></section>
+<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div><p class="tm-note" style="margin:16px 0 0;font-size:13px;color:var(--ink-3,#6f685c)">Third-party trademarks belong to their respective owners.</p></footer>
 
 
 <style id="guide-frame-notes">
@@ -1664,29 +1768,9 @@ section.sec, section.sec.tight, section.hero, section.hero.guide { padding-botto
 </style>
 
 <script>(function(){document.querySelectorAll(".guide-article .faq .q").forEach(function(q){q.addEventListener("click",function(){var open=q.classList.toggle("open");var pm=q.querySelector(".pm");if(pm)pm.textContent=open?"\u2013":"+";});});})();</script>
-<script>
-(function () {
-  const toggle = document.getElementById("navToggle");
-  const menu = document.getElementById("mobileMenu");
-  function setOpen(open) {
-    menu.classList.toggle("open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  toggle.addEventListener("click", () => setOpen(!menu.classList.contains("open")));
-  document.addEventListener("click", event => {
-    if (event.target.closest("nav.mmenu a") || !event.target.closest("header.nav, nav.mmenu")) setOpen(false);
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && menu.classList.contains("open")) {
-      setOpen(false);
-      toggle.focus();
-    }
-  });
-})();
-</script>
-<script src="/assets/menu-reset.js"></script>
-<script src="/assets/motion.js"></script>
+<script src="/assets/nav.js?v=c35f3c0294"></script>
+<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
+<script src="/assets/motion.js?v=9f0d08327d"></script>
 <script>
 /* Guides tool list: this section is ~4,929px tall at 390px, so it can never
    reach the global 0.25 reveal threshold on mobile (max ~18% visible) and

@@ -1,0 +1,38 @@
+{
+  "status": "confirmed",
+  "confirmed_on": "2026-12-05",
+  "note": "Owner confirmed the canonical names and made this rule blocking. Visible copy may not say teaser, free check, or free trial for these concepts. Existing hits stay in the ratchet baseline; a new hit fails.",
+  "concepts": [
+    {
+      "id": "free_public_snapshot",
+      "canonical": "Free public snapshot",
+      "questions": 3,
+      "engines": 3,
+      "rounds": 1,
+      "total": 9,
+      "engine_names": ["ChatGPT", "Perplexity", "Gemini"]
+    },
+    {
+      "id": "free_email_test",
+      "canonical": "Free email test",
+      "questions": 1,
+      "engines": 5,
+      "rounds": 3,
+      "total": 15
+    }
+  ],
+  "forbidden": ["teaser", "free check", "free trial"],
+  "known_phrases": [
+    "free public snapshot",
+    "free snapshot",
+    "public snapshot",
+    "free email test",
+    "free question",
+    "free test",
+    "free run",
+    "teaser",
+    "free check",
+    "free trial"
+  ],
+  "internal_terms": ["seat", "slot", "surface", "pool", "teaser"]
+}

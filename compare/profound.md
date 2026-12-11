@@ -2,7 +2,7 @@
 
 Profound is the enterprise benchmark for AI visibility — the deepest security and automation in the category. Since September 2026 it is also enterprise-only: there is no self-serve Profound to buy. This page concedes the depth, then compares how you actually get each tool.
 
-Facts on this page checked November 21, 2026 against Profound's public pages.
+Facts on this page checked December 5, 2026 against Profound's public pages.
 
 ## Where Profound genuinely wins
 
@@ -32,7 +32,7 @@ If those are your deciding rows, buy Profound — sincerely.
 
 |  | CitMark | Profound |
 | --- | --- | --- |
-| **Their win** — Answer engines | 5 (Growth and above add a DeepSeek comparison view) | Up to 10 |
+| **Their win** — Answer engines | 5, including DeepSeek | Up to 10 |
 | Domains tracked | 1–10 by plan | Unlimited |
 | Seats | Not charged per seat | Unlimited |
 
@@ -62,7 +62,7 @@ If those are your deciding rows, buy Profound — sincerely.
 | **Their win** — Agent automation | — | AI Marketer, on credits |
 | Free plan | ✓ (public snapshot, 3 questions × 3 engines; in-account teaser, 1 question × 5 engines × 3 rounds) | — (enterprise demo only) |
 
-Facts on this page checked November 21, 2026 against Profound's pricing & feature pages.
+Facts on this page checked December 5, 2026 against Profound's pricing & feature pages.
 
 ## The difference
 
@@ -102,7 +102,7 @@ Book a demo, run an enterprise process, sign a custom contract. Profound retired
 
 No Profound price is quoted on this page, because Profound publishes none.
 
-Facts on this page checked November 21, 2026 against Profound's pricing page; CitMark prices from our pricing page.
+Facts on this page checked December 5, 2026 against Profound's pricing page; CitMark prices from our pricing page.
 
 ## Asked, answered straight
 

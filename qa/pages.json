@@ -1,0 +1,1176 @@
+{
+  "pages": [
+    {
+      "path": "/404.html",
+      "file": "404.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/about/",
+      "file": "about/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/activate/",
+      "file": "activate/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-content-gaps/",
+      "file": "ai-content-gaps/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/3f-ul-gear/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/3f-ul-gear/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/52toys/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/52toys/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/anker/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/anker/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/baseus/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/baseus/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/bluetti/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/bluetti/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/cider/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/cider/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/dji/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/dji/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/dreame/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/dreame/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/earfun/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/earfun/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/ecoflow/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/ecoflow/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/ecovacs/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/ecovacs/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/flexispot/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/flexispot/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/iniu/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/iniu/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/insta360/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/insta360/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/into-you/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/into-you/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/jackery/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/jackery/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/judydoll/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/judydoll/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/kaleidos/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/kaleidos/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/keychron/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/keychron/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/laifen/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/laifen/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/lilysilk/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/lilysilk/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/miniso/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/miniso/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/moondrop/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/moondrop/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/narwal/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/narwal/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/naturehike/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/naturehike/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/neakasa/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/neakasa/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/oneplus/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/oneplus/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/petkit/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/petkit/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/petlibro/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/petlibro/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/pop-mart/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/pop-mart/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/roborock/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/roborock/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/shein/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/shein/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/shokz/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/shokz/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-leaderboard/cross-border-consumer-brands/ugreen/",
+      "file": "ai-visibility-leaderboard/cross-border-consumer-brands/ugreen/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/ai-visibility-monitoring/",
+      "file": "ai-visibility-monitoring/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/claim-brand/",
+      "file": "claim-brand/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/claim/",
+      "file": "claim/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/compare/",
+      "file": "compare/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/compare/otterly/",
+      "file": "compare/otterly/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/compare/peec/",
+      "file": "compare/peec/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/compare/profound/",
+      "file": "compare/profound/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/compare/scrunch/",
+      "file": "compare/scrunch/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/contact/",
+      "file": "contact/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "form button[type='submit'], a[href^='mailto:']"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/dashboard/",
+      "file": "dashboard/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/diagnosis/",
+      "file": "diagnosis/index.html",
+      "key": true,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "#buy-hero button[type='submit']"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/docs/design/report-v2/design-ref.html",
+      "file": "docs/design/report-v2/design-ref.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/dpa/",
+      "file": "dpa/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/faq/",
+      "file": "faq/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/free-snapshot/",
+      "file": "free-snapshot/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "#submitBtn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/ai-search-visibility/",
+      "file": "glossary/ai-search-visibility/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/citation-share/",
+      "file": "glossary/citation-share/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/geo-rewrite-loop/",
+      "file": "glossary/geo-rewrite-loop/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/google-ai-mode/",
+      "file": "glossary/google-ai-mode/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/google-ai-overviews/",
+      "file": "glossary/google-ai-overviews/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/google-aio-ai-mode/",
+      "file": "glossary/google-aio-ai-mode/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/",
+      "file": "glossary/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/intent-share/",
+      "file": "glossary/intent-share/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/interception-rate/",
+      "file": "glossary/interception-rate/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/measured-runs/",
+      "file": "glossary/measured-runs/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/source-domain-authority/",
+      "file": "glossary/source-domain-authority/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/glossary/stability-score/",
+      "file": "glossary/stability-score/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guide/1803/",
+      "file": "guide/1803/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guide/1903/",
+      "file": "guide/1903/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guide/",
+      "file": "guide/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/ai-search-visibility-for-shopify-brands/",
+      "file": "guides/ai-search-visibility-for-shopify-brands/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/ai-visibility-checklist-for-dtc-brands/",
+      "file": "guides/ai-visibility-checklist-for-dtc-brands/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/ai-visibility-checklist-for-saas/",
+      "file": "guides/ai-visibility-checklist-for-saas/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/ai-visibility-for-b2b-saas-alternatives/",
+      "file": "guides/ai-visibility-for-b2b-saas-alternatives/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/ai-visibility-for-cross-border-ecommerce-brands/",
+      "file": "guides/ai-visibility-for-cross-border-ecommerce-brands/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/best-ai-visibility-tools/",
+      "file": "guides/best-ai-visibility-tools/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/check-if-chatgpt-mentions-your-brand/",
+      "file": "guides/check-if-chatgpt-mentions-your-brand/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/check-if-chatgpt-recommends-your-brand/",
+      "file": "guides/check-if-chatgpt-recommends-your-brand/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/geo-vs-seo/",
+      "file": "guides/geo-vs-seo/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/google-ai-mode-vs-ai-overviews-for-brands/",
+      "file": "guides/google-ai-mode-vs-ai-overviews-for-brands/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/how-ai-search-picks-brands/",
+      "file": "guides/how-ai-search-picks-brands/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/how-to-get-cited-by-chatgpt/",
+      "file": "guides/how-to-get-cited-by-chatgpt/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/how-to-get-cited-by-perplexity/",
+      "file": "guides/how-to-get-cited-by-perplexity/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/how-to-measure-ai-search-visibility-accurately/",
+      "file": "guides/how-to-measure-ai-search-visibility-accurately/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/how-to-structure-faq-pages-for-ai-citations/",
+      "file": "guides/how-to-structure-faq-pages-for-ai-citations/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/how-to-write-comparison-pages-for-ai-search/",
+      "file": "guides/how-to-write-comparison-pages-for-ai-search/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/",
+      "file": "guides/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/what-is-geo/",
+      "file": "guides/what-is-geo/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/why-ai-recommends-competitors/",
+      "file": "guides/why-ai-recommends-competitors/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/guides/why-reddit-and-third-party-reviews-matter-for-ai-search/",
+      "file": "guides/why-reddit-and-third-party-reviews-matter-for-ai-search/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/help/",
+      "file": "help/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/",
+      "file": "index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": true,
+      "primaryCta": [
+        "form[data-source='hero'] button[type='submit']"
+      ],
+      "alignExceptions": [],
+      "components": [
+        ".hero"
+      ]
+    },
+    {
+      "path": "/login/",
+      "file": "login/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/methodology/",
+      "file": "methodology/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/pricing/",
+      "file": "pricing/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        ".ladder .rung[data-tier='diagnosis'] a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/privacy/",
+      "file": "privacy/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/product/ai-readiness/",
+      "file": "product/ai-readiness/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/product/fix-a-bad-mention/",
+      "file": "product/fix-a-bad-mention/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/product/",
+      "file": "product/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        ".a-cta a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/product/monitoring/",
+      "file": "product/monitoring/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/product/win-citations/",
+      "file": "product/win-citations/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "a.btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/r/",
+      "file": "r/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/report/",
+      "file": "report/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/reset-password/",
+      "file": "reset-password/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/results/",
+      "file": "results/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/sample-report/",
+      "file": "sample-report/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "#play-btn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/security/",
+      "file": "security/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/signup/",
+      "file": "signup/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "button[type='submit'], #authCardGoogleBtn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/subprocessors/",
+      "file": "subprocessors/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/success/",
+      "file": "success/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/terms/",
+      "file": "terms/index.html",
+      "key": false,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/tools/ai-crawler-robots-checker/",
+      "file": "tools/ai-crawler-robots-checker/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/tools/faq-schema-generator/",
+      "file": "tools/faq-schema-generator/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
+      "path": "/tools/",
+      "file": "tools/index.html",
+      "key": true,
+      "indexable": true,
+      "snapshotIdAllowed": false,
+      "primaryCta": [
+        "#snapForm button[type='submit'], #submitBtn"
+      ],
+      "alignExceptions": [],
+      "components": []
+    }
+  ]
+}
