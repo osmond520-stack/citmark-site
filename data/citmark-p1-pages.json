@@ -25,7 +25,7 @@
         ["Choose your follow-through", "Monitoring tracks visibility. Growth adds publishable English rewrites and re-tests after you publish."]
       ],
       "faqs": [
-        ["Which plans include monitoring?", "Monitoring includes 3,000 runs per month at $49/mo. Growth includes 6,000 runs per month at $99/mo or Quarterly ($249 / 90 days). Team includes 15,000 runs per month at $299/mo, by request."],
+        ["Which plans include monitoring?", "Monitoring includes 3,000 runs per month at $49/mo. Growth includes 6,000 runs per month at $99/mo or Quarterly ($249 / 90 days). Team is $299/mo, with Up to 5 brands and 15,000 runs/mo, by request."],
         ["Does a mention guarantee a citation?", "No. A mention names the brand in the answer. A citation is a source the engine points to. The two measures are tracked separately."]
       ]
     },
@@ -36,11 +36,11 @@
       "cards": [
         ["Start with answers", "Find the questions where a competitor is named and your brand is missing."],
         ["Separate source types", "See whether the engine relies on a review, a retailer, a community, or the rival’s own page."],
-        ["Prioritize what to change", "Deep Diagnosis shows your top three source domains. Growth adds full source URLs, English drafts, and same-question re-tests."]
+        ["Prioritize what to change", "Deep Diagnosis shows the Top 3 source domains. Growth adds full source URLs, English drafts, and same-question re-tests."]
       ],
       "faqs": [
         ["Does a rewrite guarantee a citation?", "Engines decide what to cite. Re-testing the same questions shows whether they cite different sources after you publish."],
-        ["Which sources are in the $29 report?", "The report shows the top three cited domains. Growth and Team include the full source URL list."]
+        ["Which sources are in the $29 report?", "The report shows the Top 3 source domains. Growth and Team include the full source URL list."]
       ]
     },
     "fix-a-bad-mention": {

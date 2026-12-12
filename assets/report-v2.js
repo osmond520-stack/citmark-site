@@ -941,7 +941,7 @@
       '<p>In this 15 \u00d7 5 \u00d7 3 test (225 runs), ' + esc(report.brand) + ' was absent on ' + esc(report.absentCount) + ' questions, ' + esc(report.rival) + ' led on ' + esc(report.rivalLeadCount) + ', and we found ' + esc(report.sourceLinkCount) + ' external source links that shape what the engines recommend.</p>' +
       '<p>Growth re-tests your questions after you rewrite, so you can see what moved.</p></div>' +
       '<div class="cmp"><div class="r"><span>What you get</span><span>This diagnosis</span><span>Growth</span></div>' + rows + '</div>' +
-      '<div class="plans"><div class="plan best"><div class="ph"><b>Growth \u00b7 90 days</b><span class="chip good">Save $48</span></div><div class="pay">$249<small> / 90 days</small></div><p>One 90-day term. Three months at $99 would cost $297.</p><button class="btn primary multi" type="button" data-upgrade="growth-90">Choose Growth \u00b7 90 days</button><p class="fine">Card, Alipay, or Apple/Google Pay.</p></div>' +
+      '<div class="plans"><div class="plan best"><div class="ph"><b>Growth Quarterly ($249 / 90 days)</b><span class="chip good">Save $48</span></div><div class="pay">$249<small> / 90 days</small></div><p>One 90-day term. Three months at $99 would cost $297.</p><button class="btn primary multi" type="button" data-upgrade="growth-90">Choose Growth Quarterly</button><p class="fine">Card, Alipay, or Apple/Google Pay.</p></div>' +
       '<div class="plan"><div class="ph"><b>Growth, monthly</b></div><div class="pay">$99<small> / month</small></div><p>Billed monthly.</p><button class="btn ghost multi" type="button" data-upgrade="growth">Choose Growth monthly</button><p class="fine">Card or Apple/Google Pay.</p></div></div>' +
       note + '<p class="checkout-msg" id="checkout-msg" hidden></p></section>';
   }
@@ -1023,7 +1023,7 @@
     var cards = (data.groups || []).map(function (row) {
       return '<div class="ac"><div class="n">' + esc(row.count) + '</div><h3>' + esc(row.title) + '</h3><p>' + esc(row.blurb) + '</p></div>';
     }).join('');
-    var lock = kind === "buyer" ? '<div class="lock">' + ICON_LOCK + '<span>This diagnosis shows your top 3 source domains. Full original source URLs are included with Growth and Team.</span></div>' : '';
+    var lock = kind === "buyer" ? '<div class="lock">' + ICON_LOCK + '<span>Deep Diagnosis shows the Top 3 source domains. Full source URLs are included in Growth and Team.</span></div>' : '';
     var intro = esc(zhLine("sourcesIntro", { n: report.sourceLinkCount }, "Links as returned with the answers. The four groups below add up to all " + report.sourceLinkCount + " links found."));
     return '<section class="card"><div class="sec-head"><span class="eyebrow">' + esc(tr("Sources")) + '</span><h2>' + esc(tr("What the engines read before they answer")) + '</h2><p>' + intro + '</p></div>' +
       '<h3 class="sub-h" style="margin-top:0;padding-top:0;border-top:0">' + esc(tr("Top 3 source domains")) + '</h3><div class="doms">' + domains + '</div>' + lock + '<div class="cards4">' + cards + '</div></section>';
@@ -1094,8 +1094,8 @@
     var inline = page.view === "sample" && !isPublicSample ? '<p class="cinline" data-conv="after-raw"><span>' + esc(tr("Want to read these answers for your own brand?")) + '</span><a data-slot="after-raw" data-target="diagnosis" href="' + esc(diagHref("after-raw")) + '">' + esc(tr("See it on my brand")) + ' ' + ICON_ARROW + '</a></p>' : '';
     var heading = isPublicSample ? zhLine("sampleRawHeading", { n: all.length }, all.length + " logged runs") : tr("All 225 answers");
     var intro = isPublicSample
-      ? tr("Filter by engine, read example answers, and see which runs returned no answer. Your paid report keeps the same audit trail.")
-      : tr("Every claim links to the exact AI answer. Full answer text, citations and a per-round stability label are kept exactly as the engines returned them.");
+      ? tr("Every claim links to the exact AI answer. Filter by engine, read example answers, and see which runs returned no answer.")
+      : tr("Every claim links to the exact AI answer. Read the answer and its run status in the log.");
     return '<section class="card"><div class="sec-head"><span class="eyebrow">' + esc(tr("Raw evidence")) + '</span><h2>' + esc(heading) + '</h2><p>' + esc(intro) + '</p></div>' +
       '<details class="raw" id="raw-log"><summary><span class="s">' + esc(tr("Show the raw log")) + '<span>' + summary + '</span></span>' + ICON_RAW + '</summary>' +
       '<div class="raw-in"><div class="seg" id="raw-filters">' + filters + '</div><div id="raw-rows"></div><div class="rawfoot" id="raw-foot"><span data-raw-count></span><button class="btn ghost sm" type="button" data-load-more>' + esc(tr("Load more")) + '</button></div></div></details>' + inline + '</section>';

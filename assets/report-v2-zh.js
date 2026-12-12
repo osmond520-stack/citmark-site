@@ -20,7 +20,7 @@
     "Use your $29 diagnosis credit toward Growth within 30 days.": "诊断附送 $29 抵扣券，30 天内可全额抵扣 Growth。",
     "Explore a Growth rewrite example": "查看 Growth 英文改稿示例",
     "Growth adds English rewrites and re-tests after you publish. The controls below show sample drafts for fictional brands.": "Growth 提供英文改稿，并在上线后复测原题。下方可以查看虚构品牌的示例稿。",
-    "Filter by engine, read example answers, and see which runs returned no answer. Your paid report keeps the same audit trail.": "可以按引擎筛选、查看原句，并找到没有返回答案的记录。付费报告也保留同样的证据链。",
+    "Every claim links to the exact AI answer. Filter by engine, read example answers, and see which runs returned no answer.": "每条结论都链接到对应的 AI 原始回答。可以按引擎筛选、查看示例答案，并找到没有返回答案的记录。",
     "See what AI tells": "看看 AI 怎样",
     "your buyers.": "向买家谈论你的品牌。",
     "One payment gets you 225 runs, the evidence, a voice briefing, and a prioritized fix list.": "一次付费，拿到 225 次实测、原始证据、语音简报和按优先级排列的修改清单。",
@@ -442,6 +442,41 @@
     step.title = fixes[i][0];
     step.body = fixes[i][1];
   });
+
+  var draftSources = {
+    "Q1": [
+      "品牌选购指南页",
+      "当时引擎引的是评测合辑与竞品官网购买指南；Sample Rival 15/15 全占"
+    ],
+    "Q2": [
+      "对比页 FAQ 节",
+      "当时引擎引的是竞品自己的 FAQ 页"
+    ],
+    "Q4": [
+      "口碑/保修页",
+      "当时引擎引的是评测站与一条 Reddit 讨论"
+    ],
+    "Q9": [
+      "保修/耐久页",
+      "当时引擎引的是竞品的保修页；本题有一轮引擎超时缺口，缺席按有效轮计"
+    ],
+    "Q10": [
+      "产品页规格节",
+      "当时引擎引的是评测合辑"
+    ],
+    "Q14": [
+      "购买指南页",
+      "当时引擎引的是竞品的购买指南页"
+    ]
+  };
+  if (report.sec06) {
+    (report.sec06.piece2 || []).forEach(function (item) {
+      var copy = draftSources[item.qid];
+      if (!copy) return;
+      item.target = copy[0];
+      item.cited = copy[1];
+    });
+  }
 
   var kinds = {
     "reddit.com": "Reddit 讨论",

@@ -1,235 +1,44 @@
-<!doctype html><html lang="en"><head>
-<meta property="og:description" content="CitMark Terms of Service."><meta charset="utf-8">
+<!doctype html>
+<html lang="en" data-cm-page="docs" data-cm-theme="light">
+<head>
+<meta property="og:description" content="CitMark Terms of Service.">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terms of Service — CitMark</title>
 <meta property="og:title" content="Terms of Service — CitMark">
 <meta property="og:url" content="https://citmark.com/terms/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
-
 <meta name="description" content="CitMark Terms of Service." />
 <link rel="canonical" href="https://citmark.com/terms/" />
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<style>
-:root{
-  --bg:#F4F4F1; --bg-raise:#FFFFFF; --card:#ffffff; --ink:#141311; --ink-2:#4B463C; --ink-3:#6F685C;
-  --line:#DCDAD2; --line-soft:rgba(20,19,17,.09);
-  --accent:#E8541E; --accent-deep:#C2410C; --dark:#12110F; --dark-2:#1C1A17;
-  --serif:"Instrument Serif",Georgia,serif;
-  --sans:"Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;background:var(--bg);color-scheme:light}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
-.eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep)}
-.eyebrow::before{content:"— "}
-h1{font-size:clamp(40px,4.6vw,64px);font-weight:800;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
-.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
-.it-org{color:var(--accent)}
-.it-grey{color:var(--ink-3)}
-.lede{font-size:18.5px;line-height:1.55;color:var(--ink-2)}
-.lede strong{color:var(--ink);font-weight:700}
-.topbar{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line)}
-.topbar-in{display:flex;align-items:center;gap:34px;height:72px}
-.wordmark{font-family:"Bricolage Grotesque",var(--sans);font-weight:800;font-size:22px;letter-spacing:-.01em;text-decoration:none}
-.wordmark i{font-style:normal;color:var(--accent)}
-.topnav{display:flex;gap:28px;margin-left:12px}
-.topnav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);padding:6px 0}
-.topnav a:hover{color:var(--ink)}
-.topnav a.cur{color:var(--ink);font-weight:600;box-shadow:0 2px 0 var(--accent)}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:20px}
-.login-link{font-size:15px;font-weight:600;text-decoration:none}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#141311;font-weight:700;font-size:15.5px;border:none;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none;transition:background .15s}
-.btn:hover{background:#FF7A45;color:#141311}
-.btn-dark{background:var(--ink)}
-.btn-dark:hover{background:#000}
-.burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
-.burger span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px}
-.mmenu{display:none;border-bottom:1px solid var(--line);background:var(--bg);padding:10px 0 16px}
-.mmenu.open{display:block}
-.mmenu a{display:block;padding:11px 40px;font-size:16.5px;font-weight:600;text-decoration:none}
-.mmenu a.cur{color:var(--accent-deep)}
-.pillform{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:5px;box-shadow:5px 5px 0 var(--ink);max-width:520px}
-.pillform input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:var(--sans);font-size:16px;padding:10px 16px;color:var(--ink)}
-.pillform input::placeholder{color:var(--ink-3)}
-.pillform .btn{white-space:nowrap}
-.form-note{margin-top:14px;font-size:13.5px;color:var(--ink-3)}
-.textlink{font-weight:700;text-decoration:underline;text-underline-offset:4px;display:inline-block;margin-top:20px}
-.closing{background:var(--dark);color:#fff;padding:88px 0 96px;text-align:center;position:relative;overflow:hidden}
-.closing .eyebrow{color:#ff8a50}
-.closing h2{color:#fff;max-width:24ch;margin:18px auto 34px}
-.closing h2 .it{color:#ff8a50}
-.closing .pillform{margin:0 auto;background:transparent;border-color:rgba(255,255,255,.4);box-shadow:none}
-.closing .pillform input{color:#fff}
-.closing .pillform input::placeholder{color:#a49e93}
-.closing .form-note{color:#a49e93}
-.footer{padding:64px 0 34px}
-.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
-.foot-brand p{margin-top:14px;font-size:14.5px;color:var(--ink-2);max-width:30ch}
-.foot-col h4{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px}
-.foot-col a{display:block;text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);padding:4.5px 0}
-.foot-col a:hover{color:var(--ink)}
-.foot-bottom{border-top:1px solid var(--line-soft);margin-top:46px;padding-top:22px;display:flex;justify-content:space-between;gap:24px;font-size:13px;color:var(--ink-3);flex-wrap:wrap}
-@media (max-width:900px){
-  .topnav,.top-right .login-link{display:none}
-  .burger{display:inline-flex}
-  .wrap{padding:0 20px}
-  .mmenu a{padding-left:20px;padding-right:20px}
-}
-@media (max-width:700px){
-  body{font-size:16px}
-  .foot-grid{grid-template-columns:1fr 1fr}
-  .pillform{flex-direction:column;align-items:stretch;border-radius:18px;padding:7px;gap:7px}
-  .pillform input{padding:12px 14px}
-  .pillform .btn{justify-content:center;padding:14px 22px;min-height:48px}
-  .closing .pillform{flex-direction:column}
-  .closing{padding:64px 0 72px}
-}
-.doc{max-width:780px;margin:0 auto;padding:0 40px}
-.doc-hero{padding:64px 0 4px}
-.doc h1{font-size:clamp(30px,3.4vw,46px);line-height:1.08}
-.doc .lede{margin-top:16px}
-.doc-body{padding:24px 0 74px}
-.doc-body h2{font-size:24px;line-height:1.2;margin:38px 0 12px;letter-spacing:-.01em}
-.doc-body h3{font-size:19px;margin:28px 0 10px}
-.doc-body p{margin:0 0 14px}
-.doc-body hr{border:none;border-top:1px solid var(--line);margin:40px 0 6px}
-.doc-body a{color:var(--accent-deep)}
-@media(max-width:860px){.doc{padding:0 20px}.doc-hero{padding-top:46px}}
-</style><style id="doc-page">
-.doc-meta{font-family:var(--mono);font-size:12px;color:var(--ink-3);margin:14px 0 0}
-.doc-body ul{margin:0 0 14px;padding-left:22px}
-.doc-body li{margin:0 0 6px}
-.doc-body table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15.5px;line-height:1.5}
-.doc-body th,.doc-body td{border:0;border-bottom:1px solid var(--line-soft);padding:12px;text-align:left;vertical-align:top}
-.doc-body th{font-size:13.5px;font-weight:700;color:var(--ink-2)}
-@media (max-width:700px){
-.doc-body th{display:none}
-.doc-body td{display:block;border-bottom:0;padding:3px 12px}
-.doc-body tr{display:block;border-bottom:1px solid var(--line-soft);padding:8px 0}
-}
-</style>
-<style id="docframe-fix">
-/* batch-B frame values: topbar 76/64 (TD ruling 2026-11-24) */
-.topbar .topbar-in{height:75px}
-@media (max-width:900px){.topbar .topbar-in{height:63px}}
-.doc h1{font-size:52px}
-@media (max-width:700px){.doc h1{font-size:34px}}
-.doc{font-size:16px;line-height:1.6}
-</style>
-<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style id="marketing-shell">
-header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6}
-header.nav{padding-block:0;display:flex;align-items:center;justify-content:space-between;height:76px;white-space:nowrap;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4);border:0}
-header.nav .logo,footer.foot .logo{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
-header.nav .logo i,footer.foot .logo i{color:#E8541E;font-style:normal}
-header.nav .nav-links{display:flex;gap:36px;border:0;font-size:15px;font-weight:500}
-header.nav .nav-links a{color:var(--ink-2,var(--ink));padding:6px 0;text-decoration:none}
-header.nav .nav-r{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
-header.nav .nav-r>a:first-child{color:var(--ink);text-decoration:none}
-header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;background:#E8541E;color:#141311}
-header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cursor:pointer}
-.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
-.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
-.nav-menu[aria-expanded="true"] .mb2{opacity:0}
-.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
-nav.mmenu{display:none;position:sticky;top:76px;z-index:59;padding:8px 20px 14px;background:var(--bg);border-bottom:1px solid var(--line);font:600 16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
-nav.mmenu a{display:block;padding:11px 2px;color:var(--ink);text-decoration:none;border:0;border-bottom:1px solid var(--line)}
-nav.mmenu a:last-child{border-bottom:0}
-footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;background:var(--bg)}
-.foot .foot-g{display:grid;grid-template-columns:1fr repeat(3,160px);gap:32px}
-.foot .tag{font-size:15px;color:var(--ink-2,var(--ink));margin:12px 0 0;max-width:320px}
-.foot h5{font:500 11.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink-3,#6F685C);margin:0 0 14px}
-.foot ul{margin:0;padding:0}
-.foot li{list-style:none;font-size:15px;margin-bottom:10px}
-.foot a{color:var(--ink);text-decoration:none}
-.foot .foot-b{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3,#6F685C)}
-@media (max-width:1024px){header.wrap.nav,footer.wrap.foot{padding-inline:40px}header.nav .nav-links{gap:20px}header.nav .nav-r{gap:12px}}
-@media (max-width:900px){
-  header.nav .nav-links{display:none}
-  header.nav .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
-  nav.mmenu.open{display:block}
-  .foot .foot-g{grid-template-columns:1fr 1fr;gap:28px}
-  .foot .foot-g>:first-child{grid-column:1/-1}
-}
-@media (max-width:600px){
-  header.wrap.nav,footer.wrap.foot{padding-inline:20px}
-  header.nav{height:64px}
-  nav.mmenu{top:64px}
-  header.nav .logo{font-size:22px}
-  header.nav .nav-r{font-size:14px}
-  header.nav .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
-  .foot .foot-b{flex-direction:column;gap:8px}
-}
-@media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
-@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
-header.nav .logo{color:#F4F1EA}header.nav .nav-r>a:first-child{color:#F4F1EA}header.nav .nav-links a{color:#B8B3A7}header.nav .nav-links a:hover{color:#F4F1EA}header.nav .pd-btn{color:#B8B3A7}header.nav .pd-btn:hover{color:#F4F1EA}</style>
-<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
-
-<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
+<link rel="stylesheet" href="/assets/citmark-design.css">
+<link rel="stylesheet" href="/assets/citmark-components.css">
+<link rel="stylesheet" href="/assets/citmark-public.css">
+<link rel="stylesheet" href="/assets/citmark-p1.css">
+<link rel="stylesheet" href="/assets/citmark-docs.css">
+<script src="/assets/citmark-theme.js"></script>
+<script type="module" src="/assets/citmark-public.js"></script>
+<script type="module" src="/assets/citmark-p1.js"></script>
 </head>
 <body>
-<div class="hdr" id="hdr"><header class="wrap nav">
-<a class="logo" href="/">CitMark<i>.</i></a>
-<nav class="nav-links" aria-label="Main">
- <div class="pd" id="pd">
-  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="mega" id="pdPanel" role="group" aria-label="Product">
- <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
- <div class="mega-cols">
-  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
-   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
-  </section>
-  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
-   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-  </section>
-  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
-   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
-    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
-  </section>
- </div>
- <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
+<main class="cm-shell cm-p1 cm-docs" id="top">
+<section class="cm-hero" aria-labelledby="page-title">
+<p class="cm-eyebrow">Legal</p>
+<h1 id="page-title">Terms of <em>Service</em></h1>
+<p class="cm-doc-effective"><strong>Effective date:</strong> November 29, 2026</p>
+
+</section>
+
+<div class="cm-doc-body cm-doc-legal">
+<section class="cm-card cm-doc-part" data-reveal>
+<h2>1. What CitMark does</h2><p>CitMark measures how often AI assistants mention your brand in their answers — <em>measured, not modeled</em>. We explain what we find and suggest what to do next. In short: we credibly measure, explain, and improve your visibility in AI answers.</p>
+<p>CitMark, operated by Tao Yu.</p><h2>2. Your account</h2><p>You need an account to use CitMark. Keep your login credentials safe — you're responsible for activity under your account.</p><h2 data-rv>3. Plans and billing</h2><p>Current plans and prices are on our <strong>pricing page</strong> — that's the source of truth. Subscriptions renew automatically each billing period until you cancel. You can cancel anytime; access continues until the end of the current period.</p><p>Payments are processed by <strong>Creem</strong>, our merchant of record. We never see, handle, or store your card details.</p><h2 data-rv>4. Refunds</h2><ul><li><strong>Cancel anytime.</strong> You won't be charged for the next period, and the period you've already paid for stays active until it ends. We don't refund pro rata, by the day or by the month: monthly plans ($49 / $99 / $299) are not refunded mid-period once active, and the Growth Quarterly ($249 / 90 days) plan is a locked 90-day discount price — if you cancel mid-term it stops renewing when the 90 days end, and the remaining months aren't prorated.</li><li><strong>Subscriptions — two cases get a full refund:</strong> (a) within 48 hours of your first subscription, if your actual usage is below 150 runs on Monitoring, 300 on Growth, 300 on Growth Quarterly, or 750 on Team; (b) you forgot to cancel and were auto-renewed — contact support within 7 days of the renewal charge, and the new period's usage is below the same limit for your plan.</li><li><strong>One-off add-on packs ($19 / $55):</strong> full refund if no runs have been deducted yet; once deduction has started, no refund.</li><li><strong>Deep diagnosis ($29, one-off):</strong> full refund any time before delivery. Within 7 days after delivery, a refund only if there is an objective error on our side, such as a mis-identified brand. After a complete delivery, no refund for subjective reasons such as a mention rate lower than you expected. If a diagnosis is refunded, its voucher is voided at the same time.</li><li><strong>Billing errors</strong> (duplicate or wrong charges) are always fixed: tell us and we'll sort it out within 24 hours.</li><li>Accounts terminated for fraud or abuse aren't eligible for refunds.</li><li>Refunds go to your original payment method. We initiate within <strong>3 business days</strong>; banks usually take <strong>5–10 business days</strong> to show it.</li></ul>
+<h2 data-rv>5. Fair use</h2><p>Don't abuse the service: no reselling measurements, no scraping, no gaming the scores, no creating duplicate accounts to claim multiple refunds or evade limits. We may suspend or terminate accounts that do.</p><h2 data-rv>6. Your data</h2><p>How we collect, use, and protect your data is described in our <a href="/privacy/">Privacy Policy</a>. The short version: your data is yours — we never sell it, workspaces are strictly isolated, and deleting your account deletes your data from our live systems within 30 days.</p><h2 data-rv>7. What we don't promise</h2><p>CitMark measures visibility; it doesn't control AI assistants. We don't promise rankings, recommendations, or any specific business outcome. The service is provided "as is."</p><h2 data-rv>8. Liability</h2><p>To the maximum extent permitted by law, our total liability for any claim is limited to what you paid us in the 12 months before the claim.</p><p>To the maximum extent permitted by law, we are not liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of profits, revenue, business, business interruption, goodwill, or data — even if we were advised that such damages or losses might occur.</p><h2 data-rv>9. Indemnity</h2><p>You agree to indemnify, defend, and hold harmless CitMark from any third-party claims, damages, losses, liabilities, fines, costs, and expenses (including reasonable legal fees) arising from: (a) the brands, domains, content, and questions you ask us to track; (b) your use of the service in violation of these terms or applicable law; or (c) your violation of any third-party rights in connection with your use of the service. This indemnity is one-way: it runs from you to CitMark only. This indemnity does not cover claims arising from defects in the service itself or from CitMark's own negligence or wilful misconduct. The total amount you owe under this indemnity will not exceed what you paid us in the 12 months before the claim.</p><h2 data-rv>10. Changes</h2><p>We'll post updates here with a new effective date. Material changes get an email notice before they take effect.</p><h2 data-rv>11. Contact</h2><p>Questions about these terms: <strong>support@citmark.com</strong>.</p>
+</section>
 </div>
- </div>
- <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
-</nav>
-<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
-<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-</header></div>
-<div class="scrim" id="scrim" aria-hidden="true"></div>
-<div class="mpanel" id="mobileMenu">
- <div class="m-scroll">
-  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
-  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
- </div>
- <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
-</div>
-<main><div class="doc">
-<div class="doc-hero"><h1>Terms of Service</h1><p class="doc-meta"><strong>Effective date:</strong> November 29, 2026</p></div>
-<div class="doc-body"><h2>1. What CitMark does</h2><p>CitMark measures how often AI assistants mention your brand in their answers — <em>measured, not modeled</em>. We explain what we find and suggest what to do next. In short: we credibly measure, explain, and improve your visibility in AI answers.</p>
-<p>CitMark, operated by Tao Yu.</p><h2>2. Your account</h2><p>You need an account to use CitMark. Keep your login credentials safe — you're responsible for activity under your account.</p><h2 data-rv>3. Plans and billing</h2><p>Current plans and prices are on our <strong>pricing page</strong> — that's the source of truth. Subscriptions renew automatically each billing period until you cancel. You can cancel anytime; access continues until the end of the current period.</p><p>Payments are processed by <strong>Creem</strong>, our merchant of record. We never see, handle, or store your card details.</p><h2 data-rv>4. Refunds</h2><ul><li><strong>Cancel anytime.</strong> You won't be charged for the next period, and the period you've already paid for stays active until it ends. We don't refund pro rata, by the day or by the month: monthly plans ($49 / $99 / $299) are not refunded mid-period once active, and the Growth · 90 days plan ($249) is a locked 90-day discount price — if you cancel mid-term it stops renewing when the 90 days end, and the remaining months aren't prorated.</li><li><strong>Subscriptions — two cases get a full refund:</strong> (a) within 48 hours of your first subscription, if your actual usage is below 150 runs on Monitoring, 300 on Growth, 300 on Growth · 90 days, or 750 on Team; (b) you forgot to cancel and were auto-renewed — contact support within 7 days of the renewal charge, and the new period's usage is below the same limit for your plan.</li><li><strong>One-off add-on packs ($19 / $55):</strong> full refund if no runs have been deducted yet; once deduction has started, no refund.</li><li><strong>Deep diagnosis ($29, one-off):</strong> full refund any time before delivery. Within 7 days after delivery, a refund only if there is an objective error on our side, such as a mis-identified brand. After a complete delivery, no refund for subjective reasons such as a mention rate lower than you expected. If a diagnosis is refunded, its voucher is voided at the same time.</li><li><strong>Billing errors</strong> (duplicate or wrong charges) are always fixed: tell us and we'll sort it out within 24 hours.</li><li>Accounts terminated for fraud or abuse aren't eligible for refunds.</li><li>Refunds go to your original payment method. We initiate within <strong>3 business days</strong>; banks usually take <strong>5–10 business days</strong> to show it.</li></ul>
-<h2 data-rv>5. Fair use</h2><p>Don't abuse the service: no reselling measurements, no scraping, no gaming the scores, no creating duplicate accounts to claim multiple refunds or evade limits. We may suspend or terminate accounts that do.</p><h2 data-rv>6. Your data</h2><p>How we collect, use, and protect your data is described in our <a href="/privacy/">Privacy Policy</a>. The short version: your data is yours — we never sell it, workspaces are strictly isolated, and deleting your account deletes your data from our live systems within 30 days.</p><h2 data-rv>7. What we don't promise</h2><p>CitMark measures visibility; it doesn't control AI assistants. We don't promise rankings, recommendations, or any specific business outcome. The service is provided "as is."</p><h2 data-rv>8. Liability</h2><p>To the maximum extent permitted by law, our total liability for any claim is limited to what you paid us in the 12 months before the claim.</p><p>To the maximum extent permitted by law, we are not liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of profits, revenue, business, business interruption, goodwill, or data — even if we were advised that such damages or losses might occur.</p><h2 data-rv>9. Indemnity</h2><p>You agree to indemnify, defend, and hold harmless CitMark from any third-party claims, damages, losses, liabilities, fines, costs, and expenses (including reasonable legal fees) arising from: (a) the brands, domains, content, and questions you ask us to track; (b) your use of the service in violation of these terms or applicable law; or (c) your violation of any third-party rights in connection with your use of the service. This indemnity is one-way: it runs from you to CitMark only. This indemnity does not cover claims arising from defects in the service itself or from CitMark's own negligence or wilful misconduct. The total amount you owe under this indemnity will not exceed what you paid us in the 12 months before the claim.</p><h2 data-rv>10. Changes</h2><p>We'll post updates here with a new effective date. Material changes get an email notice before they take effect.</p><h2 data-rv>11. Contact</h2><p>Questions about these terms: <strong>support@citmark.com</strong>.</p></div>
-</div></main>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
-<script>
-/* ---------- forms + menu ---------- */
-document.querySelectorAll("form[data-lead]").forEach(f => {
-  f.addEventListener("submit", ev => {
-    ev.preventDefault();
-    const inp = f.querySelector("input[type=email]");
-    const v = (inp.value || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { f.classList.add("err"); inp.focus(); return; }
-    f.classList.remove("err");
-    location.href = "/signup/?email=" + encodeURIComponent(v);
-  });
-});
-</script>
-<script src="/assets/nav.js?v=c35f3c0294"></script>
-<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
-<script src="/assets/motion.js?v=9f0d08327d"></script>
-</body></html>
+
+
+</main>
+
+</body>
+</html>
