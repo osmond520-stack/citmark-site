@@ -52,7 +52,7 @@
     <ol class="auth-points points-register">
       <li><span>01</span>No password yet. Set it from the email after checkout.</li>
       <li><span>02</span>The full $29 applies once toward Growth within 30 days.</li>
-      <li><span>03</span>It does not apply to Monitoring. The 90-day plan is one charge.</li>
+      <li><span>03</span>Cancel anytime. No annual lock-in.</li>
     </ol>
     <ol class="auth-points points-login">
       <li><span>01</span>Use the email and password on this account.</li>
@@ -103,7 +103,7 @@
           <button class="button button-ink capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
           <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
         </form>
-        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms of Service</a> and acknowledge our <span class="keep-together"><a href="/privacy/">Privacy Policy</a>.</span></p>
+        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</p>
         <div class="auth-card-pending" id="authCardPending">
           <div class="mailmark"><svg width="28" height="22" viewBox="0 0 28 22"><rect x="1.5" y="1.5" width="25" height="19" rx="3" fill="none" stroke="#E8541E" stroke-width="2"/><path d="M3 4l11 8 11-8" fill="none" stroke="#E8541E" stroke-width="2"/></svg></div>
           <h2 class="cm-section-title">Check your inbox to finish signing up.</h2>
@@ -214,7 +214,7 @@
     if (footText) footText.textContent = mode === "register" ? "Already have an account?" : "New to CitMark?";
     if (toggle) toggle.textContent = mode === "register" ? "Log in" : "Sign up";
     if (pwInput) pwInput.setAttribute("autocomplete", mode === "register" ? "new-password" : "current-password");
-    if (mode === "register") showMsg("After payment, we'll email you a link to set your password and claim your account.", false);
+    if (mode === "register") showMsg("We'll email your password link after checkout.", false);
     else showMsg("", false);
   }
   function setResetMode(on) {

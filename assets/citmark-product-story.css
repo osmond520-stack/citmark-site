@@ -51,7 +51,7 @@
 }
 .cm-story-close h2, .cm-story-close .cm-section-title { color: #f4f1ea; margin-bottom: .35rem; }
 .cm-story-close p { color: rgb(244 241 234 / 76%); max-width: 40rem; }
-.cm-story-close .button { background: #fff; border-color: #fff; color: #141311; }
+.cm-story-close .button { background: var(--cm-accent); border-color: var(--cm-accent); color: #fff; }
 @media (max-width: 47rem) {
   .cm-story-split, .cm-story-bar { grid-template-columns: minmax(0, 1fr); }
   .cm-story-close { align-items: start; }
