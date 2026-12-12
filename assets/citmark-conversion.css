@@ -1,7 +1,19 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--cm-header-height) + 1rem); }
+html:is([data-cm-page="login"], [data-cm-page="claim"]):not([data-cm-theme="dark"]) { --cm-page: #F4F1EA; }
+html:is([data-cm-page="login"], [data-cm-page="claim"]) .button-ink { background: var(--cm-accent); border-color: var(--cm-accent); color: #fff; }
 body { margin: 0; background: var(--cm-page); color: var(--cm-ink); font: 1rem/1.6 var(--cm-font-body); }
+.claim-layout { width: min(100%, 29rem); margin-inline: auto; }
+.claim-card .claim-state, .claim-msg, .resend-note { display: none; }
+.claim-card.mode-form .state-form, .claim-card.mode-expired .state-expired, .claim-card.mode-success .state-success { display: block; }
+.claim-card.mode-success .claim-foot, .claim-card.mode-expired .claim-foot { display: none; }
+.claim-intro { margin: 0 0 1rem; color: var(--cm-muted); }
+.claim-msg.show, .resend-note.show { display: block; margin-top: .7rem; }
+.claim-msg.show { color: var(--cm-conversion-error, #a8261d); }
+.claim-foot { margin-top: 1rem; text-align: center; color: var(--cm-muted); font-size: .9rem; }
+.claim-foot a { color: var(--cm-accent-text); font-weight: 750; }
+.claim-card .state-success .button { margin-top: .4rem; }
 a { color: inherit; text-underline-offset: .2em; }
 h1, h2, h3, p { margin: 0; }
 .conversion-main {
