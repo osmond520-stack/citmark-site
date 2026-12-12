@@ -13,7 +13,10 @@ button { color: inherit; }
 :focus-visible { outline: var(--cm-focus-width) solid var(--cm-ink); outline-offset: 4px; }
 .shell { width: min(100% - 3rem, 73rem); margin-inline: auto; }
 .eyebrow { font: 500 .73rem/1.5 var(--cm-font-data); letter-spacing: .095em; text-transform: uppercase; color: var(--cm-muted); }
-.key-number { color: var(--cm-accent-text); }
+.key-number { color: var(--cm-accent); }
+.home-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .45rem 1.2rem; margin-top: 1.15rem; }
+.home-actions .text-link { margin-top: 0; color: var(--cm-muted); font-size: .86rem; }
+.benchmark-note { flex-basis: 100%; margin: 0; max-width: 40rem; color: var(--cm-muted); font-size: .85rem; line-height: 1.45; }
 .hero-paid-link { font-size: .84rem; color: var(--cm-muted); }
 .hero-paid-link a { font-weight: 750; text-underline-offset: .2em; }
 .benchmark-links, .benchmark-links ul { display: flex; align-items: center; flex-wrap: wrap; }
