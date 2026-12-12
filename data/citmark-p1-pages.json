@@ -75,7 +75,7 @@
   "competitors": {
     "peec": {
       "name": "Peec AI", "plan": "Starter", "price": "$95/month",
-      "coverage_summary": "Peec Starter includes three active models. Extra models are billed separately.",
+      "bottom_line": ["Peec Starter starts at $95/mo.", "Three active models. Extras cost more.", "Peec Agent drafts; Impact tracks trends."],
       "engines": "Three active models. Each extra Starter model costs $35/mo on monthly billing or $30/mo on annual billing.",
       "rewrite": "Peec Agent drafts and edits copy using its own credit allowance.",
       "retest": "Impact shows trends around completed actions using ongoing tracking.",
@@ -84,7 +84,7 @@
     },
     "otterly": {
       "name": "OtterlyAI", "plan": "Lite", "price": "US$29/month (US pricing)",
-      "coverage_summary": "OtterlyAI lets you choose engines. More engines can mean fewer tracked prompts within the same credit budget.",
+      "bottom_line": ["OtterlyAI Lite starts at US$29/mo.", "More engines can mean fewer prompts.", "Lite lists audits and recommendations."],
       "engines": "Choose at least three engines. More engines or higher-credit engines reduce the prompts available within the same budget.",
       "rewrite": "Lite lists recommendations and page audits. Publish-ready rewrites aren’t listed.",
       "retest": "Daily tracking. A dedicated post-publish re-test isn’t listed.",
@@ -93,7 +93,7 @@
     },
     "profound": {
       "name": "Profound", "plan": "Enterprise for brands", "price": "Custom quote",
-      "coverage_summary": "Profound lists up to 11 answer engines on a custom Enterprise plan for brands.",
+      "bottom_line": ["Profound Enterprise is custom-priced.", "Up to 11 engines on a custom plan.", "Profound documents a manual re-check."],
       "engines": "Up to 11 answer engines on a custom Enterprise plan.",
       "rewrite": "AI Marketer and Agents draft content using plan credits.",
       "retest": "Profound documents a manual same-question re-check. A packaged re-test isn’t listed in Enterprise pricing.",
@@ -102,7 +102,7 @@
     },
     "scrunch": {
       "name": "Scrunch", "plan": "Core", "price": "$250/month",
-      "coverage_summary": "Scrunch Core lists eight platforms; its published list excludes DeepSeek.",
+      "bottom_line": ["Scrunch Core starts at $250/mo.", "Eight listed platforms; no DeepSeek.", "Core lists generation and daily tracking."],
       "engines": "Eight platforms on Core, counting Google AI Overviews and AI Mode separately. DeepSeek isn’t listed.",
       "rewrite": "Core includes 10 pages generated and 10 pages optimized.",
       "retest": "Daily tracking. A dedicated post-publish re-test isn’t listed on Core.",

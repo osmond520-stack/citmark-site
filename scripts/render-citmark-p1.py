@@ -137,20 +137,20 @@ def products(records):
         yield route, layout(route, "product", data["label"], title, description, metadata, faq(data["faqs"]) + related(links), intro=intro)
 
 
-def comparison_summary(entry="", coverage=""):
+def comparison_summary(context):
     rows = [
-        ("Start with $29", "Get a 225-run baseline. Apply the full $29 once toward Growth within 30 days.", entry),
-        ("Five engines. No engine fees.", "All five standard engines come with every CitMark plan.", coverage),
-        ("Publish a rewrite. Re-test it.", "Growth delivers English copy ready to publish and re-runs the same buyer questions to measure what changed.", ""),
+        ("Start with $29", "Get a 225-run baseline. Apply the full $29 once toward Growth within 30 days."),
+        ("Five engines. No engine fees.", "All five standard engines come with every CitMark plan."),
+        ("Publish a rewrite. Re-test it.", "Growth delivers English copy ready to publish and re-runs the same buyer questions to measure what changed."),
     ]
-    items = []
-    for title, benefit, context in rows:
-        note = f'<p class="cm-compare-context">{escape(context)}</p>' if context else ""
-        items.append(f'<li><h3>{escape(title)}</h3><p>{escape(benefit)}</p>{note}</li>')
+    items = "".join(
+        f'<li><h3>{escape(title)}</h3><p>{escape(benefit)}</p><p class="cm-compare-context">{escape(note)}</p></li>'
+        for (title, benefit), note in zip(rows, context)
+    )
     return (
         '<section class="cm-card cm-compare-bottom-line" aria-labelledby="bottom-line">'
         '<h2 class="cm-eyebrow" id="bottom-line">Bottom line</h2>'
-        f'<ul class="cm-grid-three">{"".join(items)}</ul></section>'
+        f'<ul class="cm-compare-advantages">{items}</ul></section>'
     )
 
 
@@ -185,7 +185,11 @@ def comparisons(records):
     links.extend([("/sample-report/", "See a sample diagnosis"), ("/pricing/", "See CitMark plans")])
     yield route, layout(route, "compare", "Tool comparison", title, description, metadata,
                         comparison_matrix(list(records.values()), overview=True) + related(links, "Explore the comparisons"),
-                        intro=comparison_summary())
+                        intro=comparison_summary([
+                            "Compared plans are subscription-based.",
+                            "Other plans vary by engine or credit limits.",
+                            "Dedicated re-tests vary by provider.",
+                        ]))
 
     for slug, record in records.items():
         route = f"/compare/{slug}/"
@@ -201,7 +205,7 @@ def comparisons(records):
         next_links = [("/compare/", "See all comparisons"), ("/sample-report/", "Open the sample report"), ("/pricing/", "See CitMark plans")]
         yield route, layout(route, "compare", "Tool comparison", ["CitMark vs", name], description, metadata,
                             comparison + related(next_links),
-                            intro=comparison_summary(f'{name} {record["plan"]}: {record["price"]}.', record["coverage_summary"]))
+                            intro=comparison_summary(record["bottom_line"]))
 
 
 def render_study_sections(data, search=False):
