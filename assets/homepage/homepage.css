@@ -42,6 +42,24 @@ button { color: inherit; }
   background: var(--cm-surface); box-shadow: var(--cm-shadow-float);
 }
 .bench-stage { position: relative; isolation: isolate; margin-top: 0; }
+[data-cm-theme="light"] .bench-stage::before {
+  content: ""; position: absolute; z-index: -1; inset: -10rem -2rem -3rem; pointer-events: none;
+  background:
+    radial-gradient(ellipse 64% 28% at 50% 24%, rgb(232 84 30 / 16%), transparent 72%),
+    radial-gradient(ellipse 80% 44% at 50% 34%, rgb(228 178 140 / 16%), transparent 75%),
+    linear-gradient(to right, rgb(20 19 17 / 7.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 19 17 / 7.5%) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 72% at 50% 42%, #000 38%, transparent 84%);
+}
+[data-cm-theme="light"] .workbench {
+  border-color: rgb(20 19 17 / 14%);
+  box-shadow: 0 32px 80px -24px rgb(20 19 17 / 18%), 0 4px 14px -4px rgb(20 19 17 / 7%);
+}
+[data-cm-theme="light"] .workbench::after {
+  content: ""; position: absolute; inset: -1px 1.15rem auto; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(232 84 30 / 85%) 50%, transparent);
+}
 [data-cm-theme="dark"] .bench-stage::before {
   content: ""; position: absolute; z-index: -1; inset: -11rem -2rem -3rem; pointer-events: none;
   background:
