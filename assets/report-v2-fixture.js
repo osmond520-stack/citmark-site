@@ -242,8 +242,8 @@
       voice: {
         caption: "Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language",
         tracks: {
-          en: { url: "/media/example-briefing-en.mp3", durationSeconds: 261.52 },
-          zh: { url: "/media/example-briefing-zh.mp3", durationSeconds: 269.096 }
+          en: { url: "/media/example-briefing-en.mp3" },
+          zh: { url: "/media/example-briefing-zh.mp3" }
         }
       },
       questions: questions,
@@ -290,7 +290,7 @@
       },
       sources: {
         topDomains: [
-          { domain: "reddit.com", kind: "Reddit discussion", count: 21 },
+          { domain: "reddit.com", kind: "Reddit discussion", count: 19 },
           { domain: "kettle-lab-reviews.example", kind: "Third-party review", count: 17 },
           { domain: "samplerival.example", kind: "Rival FAQ / compare page", count: 14 }
         ],

@@ -20,12 +20,34 @@
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
 <link rel="stylesheet" href="/assets/citmark-design.css">
 <link rel="stylesheet" href="/assets/citmark-components.css">
-<link rel="stylesheet" href="/assets/citmark-public.css">
+<link rel="stylesheet" href="/assets/citmark-public.css?v=089a2ef07b">
 <link rel="stylesheet" href="/assets/citmark-p1.css">
 <link rel="stylesheet" href="/assets/citmark-docs.css">
 <script src="/assets/citmark-theme.js"></script>
 <script type="module" src="/assets/citmark-public.js?v=20261212"></script>
 <script type="module" src="/assets/citmark-p1.js"></script>
+<style>
+#data .public-scan-list { list-style: none; padding: 0; }
+.public-scan-list > li {
+  display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .6rem;
+  border-top: 1px solid var(--cm-line); padding-block: .9rem;
+}
+#data .public-scan-table { margin-block: .8rem; font-variant-numeric: tabular-nums; }
+.public-scan-table :is(th, td) { text-align: start; }
+.public-scan-table th:first-child { width: 2.25rem; }
+.public-scan-table th:nth-child(3) { width: 6rem; }
+.public-scan-table th:last-child { width: 3.65rem; }
+.public-scan-table th[scope="row"] small { display: block; font-weight: 400; color: var(--cm-muted); }
+.public-scan-table th[scope="col"] { font-size: .8rem; color: var(--cm-muted); }
+.public-scan-table td:last-child { font-weight: 700; }
+@media (max-width: 32rem) {
+  .public-scan-list > li { grid-template-columns: minmax(0, 1fr); }
+  #data .public-scan-table :is(th, td) { padding-inline: .2rem; font-size: .78rem; }
+  .public-scan-table th:first-child { width: 1.05rem; }
+  .public-scan-table th:nth-child(3) { width: 3.85rem; }
+  .public-scan-table th:last-child { width: 3rem; }
+}
+</style>
 </head>
 <body>
 <main class="cm-shell cm-p1 cm-docs" id="top">
@@ -59,7 +81,17 @@
 </section><section class="cm-card cm-doc-part" id="directory" data-reveal>
 <div><div><span class="cm-eyebrow">— Directory</span><h2>All <span class="cm-doc-editorial">tools</span></h2></div><p>One card per live tool. If it is listed here, it runs today — nothing announced, nothing greyed out.</p></div><div class="cm-grid-two cm-card-grid"><article><h3>Free public snapshot</h3><p>A public scan: see whether ChatGPT, Perplexity and Gemini name your brand — 3 buyer questions × 3 engines, scored and emailed to you. No account needed; not the Free email test (1 question × 5 engines × 3 rounds).</p><a href="#snapForm">Run it on this page →</a></article><article><h3>Free email test</h3><p>Pick one high-intent buying question. We run it across 5 engines, 3 rounds each — 1 × 5 × 3 = 15 measured runs — and email you where your brand lands. Free, and it does not start the $29 diagnosis.</p><a href="/free-email-test/">Run the Free email test →</a></article></div>
 </section><section class="cm-card cm-doc-part" id="data" data-reveal>
-<div><span class="cm-eyebrow">— Data</span><h2>From the <span class="cm-doc-editorial">public scan</span></h2><p>Not tools — published results from CitMark’s public scan of cross-border consumer brands. The data itself is never edited silently.</p></div><ol><li><span class="cm-data-label">01</span><div><h3>Brand leaderboard</h3><p>Which brands AI names for cross-border consumer products, ranked from the scan — mentions, citations and scores per brand.</p><div class="cm-card cm-doc-index-item"><div><h4>Mentioned in AI answers</h4><p>Non-price questions, all three engines combined (n = 132 answers). 33 of the 82 tracked brands surfaced at least once.</p><div><span>#</span><span>Brand</span><span>Mentions</span><span>Rate</span></div><div><span class="cm-data-label">1</span><div><b>Roborock</b><span>roborock.com · Home</span></div><span>15 <small>of 132</small></span><span>11.4%</span></div><div><span class="cm-data-label">2</span><div><b>Anker</b><span>anker.com · Consumer electronics</span></div><span>11 <small>of 132</small></span><span>8.3%</span></div><div><span class="cm-data-label">3</span><div><b>Dreame</b><span>dreametech.com · Home</span></div><span>11 <small>of 132</small></span><span>8.3%</span></div><div><span class="cm-data-label">4</span><div><b>DJI</b><span>dji.com · Consumer electronics</span></div><span>8 <small>of 132</small></span><span>6.1%</span></div><div><span class="cm-data-label">5</span><div><b>Pop Mart</b><span>popmart.com · Designer toys & lifestyle</span></div><span>6 <small>of 132</small></span><span>4.5%</span></div><p class="cm-data-label">Cross-border consumer brands · data as of 2026-11-24 · 50 questions · ChatGPT · Perplexity · Gemini · <a href="/ai-visibility-leaderboard/cross-border-consumer-brands/">See the leaderboard</a></p></div></div></div></li><li><span class="cm-data-label">02</span><div><h3>Open questions</h3><p>Buyer questions where no tracked brand is named yet — the open seats in AI answers. <a href="/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">See open questions →</a></p></div></li><li><span class="cm-data-label">03</span><div><h3>Brand pages</h3><p>One page per tracked brand with its mentions and citations — for example, Anker. <a href="/ai-visibility-leaderboard/cross-border-consumer-brands/anker/">Open a brand page →</a></p></div></li></ol>
+<div><span class="cm-eyebrow">— Data</span><h2>From the <span class="cm-doc-editorial">public scan</span></h2><p>Not tools — published results from CitMark’s public scan of cross-border consumer brands. The data itself is never edited silently.</p></div><ol class="public-scan-list"><li><span class="cm-data-label" aria-hidden="true">01</span><div><h3>Brand leaderboard</h3><p>Which brands AI names for cross-border consumer products, ranked from the scan — mentions, citations and scores per brand.</p><div class="cm-card cm-doc-index-item"><div><h4>Mentioned in AI answers</h4><p>Non-price questions, all three engines combined (n = 132 answers). 33 of the 82 tracked brands surfaced at least once.</p><table class="public-scan-table" aria-label="Brands mentioned in AI answers">
+<thead><tr><th scope="col">#</th><th scope="col">Brand</th><th scope="col">Mentions</th><th scope="col">Rate</th></tr></thead>
+<tbody>
+<tr><td>1</td><th scope="row">Roborock<small>roborock.com · Home</small></th><td>15 <small>of 132</small></td><td>11.4%</td></tr>
+<tr><td>2</td><th scope="row">Anker<small>anker.com · Consumer electronics</small></th><td>11 <small>of 132</small></td><td>8.3%</td></tr>
+<tr><td>3</td><th scope="row">Dreame<small>dreametech.com · Home</small></th><td>11 <small>of 132</small></td><td>8.3%</td></tr>
+<tr><td>4</td><th scope="row">DJI<small>dji.com · Consumer electronics</small></th><td>8 <small>of 132</small></td><td>6.1%</td></tr>
+<tr><td>5</td><th scope="row">Pop Mart<small>popmart.com · Designer toys &amp; lifestyle</small></th><td>6 <small>of 132</small></td><td>4.5%</td></tr>
+</tbody>
+</table>
+<p class="cm-data-label">Cross-border consumer brands · data as of 2026-11-24 · 50 questions · ChatGPT · Perplexity · Gemini · <a href="/ai-visibility-leaderboard/cross-border-consumer-brands/">See the leaderboard</a></p></div></div></div></li><li><span class="cm-data-label" aria-hidden="true">02</span><div><h3>Open questions</h3><p>Buyer questions where no tracked brand is named yet — the open seats in AI answers. <a href="/ai-visibility-leaderboard/cross-border-consumer-brands/open-questions/">See open questions →</a></p></div></li><li><span class="cm-data-label" aria-hidden="true">03</span><div><h3>Brand pages</h3><p>One page per tracked brand with its mentions and citations — for example, Anker. <a href="/ai-visibility-leaderboard/cross-border-consumer-brands/anker/">Open a brand page →</a></p></div></li></ol>
 </section><section class="cm-card cm-doc-part"><h2>Site and markup tools</h2><ul><li><a href="/tools/faq-schema-generator/">FAQ schema generator</a></li><li><a href="/tools/ai-crawler-robots-checker/">AI crawler robots checker</a></li></ul></section>
 </div>
 <!-- BEGIN public reasons -->

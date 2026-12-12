@@ -1,0 +1,12 @@
+/* Legacy page content keeps its layout and uses the public theme tokens. */
+:root[data-cm-legacy-shell] {
+  background: var(--cm-page);
+  color-scheme: light;
+}
+:root[data-cm-legacy-shell][data-cm-theme="dark"] { color-scheme: dark; }
+
+[data-cm-legacy-shell] main :is(.ccard, .scard, input:not([type="checkbox"], [type="radio"]), textarea) {
+  background: var(--cm-surface);
+  color: var(--cm-ink);
+}
+[data-cm-legacy-shell] main .btn:not(.ghost) { color: var(--cm-action-text); }

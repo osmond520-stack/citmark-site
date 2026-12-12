@@ -92,7 +92,7 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
   <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
   <link rel="stylesheet" href="/assets/citmark-design.css">
   <link rel="stylesheet" href="/assets/citmark-components.css">
-  <link rel="stylesheet" href="/assets/citmark-public.css">
+  <link rel="stylesheet" href="/assets/citmark-public.css?v=089a2ef07b">
   <link rel="stylesheet" href="/assets/citmark-p1.css">
 {editorial_css}  <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js"></script>
