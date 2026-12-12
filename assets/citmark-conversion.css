@@ -1,7 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--cm-header-height) + 1rem); }
-html:is([data-cm-page="login"], [data-cm-page="claim"]):not([data-cm-theme="dark"]) { --cm-page: #F4F1EA; }
 html:is([data-cm-page="login"], [data-cm-page="signup"], [data-cm-page="claim"]) .buy-link { background: var(--cm-accent); border-color: var(--cm-accent); color: #fff; }
 body { margin: 0; background: var(--cm-page); color: var(--cm-ink); font: 1rem/1.6 var(--cm-font-body); }
 .claim-layout { width: min(100%, 29rem); margin-inline: auto; }
