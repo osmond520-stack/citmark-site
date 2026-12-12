@@ -220,39 +220,74 @@ details > div > p { padding: 0 .2rem .95rem; font-size: .9rem; color: var(--cm-m
   html { scroll-behavior: auto; }
 }
 
+.benchmark-strip {
+  background: #141311;
+  color: #f4f1ea;
+  border-top: 0;
+  border-bottom: 0;
+  padding-block: clamp(3.5rem, 6.5vw, 5.25rem);
+}
 .benchmark-strip .benchmark-grid {
   display: grid;
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: center;
-  padding-top: 3.5rem;
-  padding-bottom: 3.5rem;
-  border-top: 1px solid var(--cm-line);
-  border-bottom: 1px solid var(--cm-line);
+}
+.benchmark-strip .eyebrow {
+  color: #ff9069;
 }
 .benchmark-headline {
-  margin: .5rem 0 .75rem;
-  font: 700 clamp(1.45rem, 2.5vw, 2.05rem)/1.16 var(--cm-font-head);
+  margin: .55rem 0 .85rem;
+  font: 700 clamp(1.5rem, 2.5vw, 2.1rem)/1.16 var(--cm-font-head);
   letter-spacing: -.035em;
-  color: var(--cm-ink);
+  color: #ffffff;
 }
 .benchmark-copy .benchmark-note {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.4rem;
   max-width: 42ch;
+  color: rgba(244, 241, 234, .72);
+}
+.benchmark-strip .text-link {
+  color: #ffffff;
+  text-decoration-color: var(--cm-accent);
+}
+.benchmark-strip .text-link:hover {
+  color: #ff9069;
 }
 .benchmark-colhead {
   display: flex;
   justify-content: space-between;
-  padding-bottom: .55rem;
-  border-bottom: 1px solid var(--cm-line);
+  padding-bottom: .6rem;
+  border-bottom: 1px solid rgba(244, 241, 234, .16);
   font-size: .72rem;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--cm-muted);
+  color: rgba(244, 241, 234, .58);
 }
 .benchmark-board .benchmark-rows {
   margin: 0;
+}
+.benchmark-strip .benchmark-rows li {
+  border-bottom: 1px solid rgba(244, 241, 234, .12);
+}
+.benchmark-strip .benchmark-rows li:last-child {
+  border-bottom-color: rgba(244, 241, 234, .12);
+}
+.benchmark-strip .benchmark-rows a {
+  color: #f4f1ea;
+}
+.benchmark-strip .benchmark-rows a:hover .benchmark-name {
+  color: #ff9069;
+}
+.benchmark-strip .benchmark-rows strong {
+  color: #ffffff;
+}
+.benchmark-strip .benchmark-track {
+  background: rgba(244, 241, 234, .15);
+}
+.benchmark-strip .benchmark-track i {
+  background: var(--cm-accent);
 }
 @media (max-width: 860px) {
   .benchmark-strip .benchmark-grid {
