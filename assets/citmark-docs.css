@@ -423,3 +423,12 @@
 .cm-ed-ink-band .button-light:hover { background: #FFFFFF; }
 .cm-ed-ink-band .cm-p1-free { color: rgb(244 241 234 / 78%); }
 .cm-ed-ink-band .cm-p1-free:hover { color: #FFFFFF; }
+
+.cm-ed-split-media {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+}
+.cm-ed-split-media .cm-ed-chart { margin-top: 0; }
+@media (max-width: 47rem) {
+  .cm-ed-split-media { grid-template-columns: minmax(0, 1fr); }
+}
