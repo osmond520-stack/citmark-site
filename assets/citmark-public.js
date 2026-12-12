@@ -3,7 +3,7 @@ import {animateDisclosure, revealOnScroll, springIn} from "./citmark-interaction
 const view = document.documentElement.dataset.cmPage;
 const chinese = document.documentElement.matches(":lang(zh)");
 const local = (english, translated) => chinese ? translated : english;
-const home = "/preview/homepage/";
+const home = "/";
 const leaderboard = "/ai-visibility-leaderboard/cross-border-consumer-brands/";
 const product = [
   ["/product/", local("Overview", "产品总览")],
