@@ -115,62 +115,11 @@ function mountFooter(legacyFooter) {
   else document.body.append(footer);
 }
 
-function composeSample(main) {
-  const original = main.querySelector(".hero");
-  const heading = original?.querySelector("h1");
-  const brand = original?.querySelector(".meta dd")?.textContent;
-  if (!heading || !brand || !heading.textContent.endsWith(brand)) return;
-
-  const hero = document.createElement("section");
-  hero.className = "cm-hero cm-shell";
-  hero.setAttribute("aria-labelledby", "sample-title");
-  hero.innerHTML = '<p class="cm-eyebrow">Sample report</p>';
-  const verdict = original.querySelector(".verdict");
-  const subline = original.querySelector(".sub");
-  heading.id = "sample-title";
-  const label = document.createElement("em");
-  label.textContent = brand;
-  heading.replaceChildren(heading.textContent.slice(0, -brand.length), label);
-  subline.className = "cm-hero-deck";
-  hero.append(heading, subline);
-
-  const stats = main.querySelector(".stats");
-  const evidence = document.createElement("div");
-  evidence.className = "cm-report-evidence cm-card";
-  original.querySelector(".row1 .eyebrow").textContent = "Report overview";
-  evidence.append(...original.childNodes);
-  verdict.classList.add("cm-report-verdict");
-
-  const workspace = document.createElement("section");
-  workspace.className = "cm-report-workspace cm-card";
-  workspace.setAttribute("aria-labelledby", "sample-workbench");
-  workspace.innerHTML = '<h2 id="sample-workbench">Report workbench</h2>';
-  const toolbar = document.querySelector("#report-root > .top");
-  if (toolbar) {
-    toolbar.classList.add("cm-report-toolbar");
-    toolbar.querySelector(".logo").hidden = true;
-    workspace.append(toolbar);
-  }
-  workspace.append(stats, evidence);
-  original.replaceWith(workspace);
-  main.prepend(hero);
-
-  main.querySelectorAll(".card, .cband").forEach((card) => card.classList.add("cm-card"));
-  main.querySelectorAll(".qt, .doms").forEach((table) => table.classList.add("cm-table-frame"));
-
-  const contact = document.querySelector("#report-root > footer .foot-opt");
-  if (contact) {
-    contact.className = "cm-report-next";
-    main.append(contact);
-  }
-}
-
 const main = document.querySelector("main");
 if (main) {
   if (!main.id) main.id = "sample-main";
   main.setAttribute("tabindex", "-1");
   mountHeader(main);
-  if (view === "sample") composeSample(main);
   mountFooter(document.querySelector("footer"));
 
   document.querySelectorAll(".cm-disclosure").forEach(animateDisclosure);
@@ -178,7 +127,7 @@ if (main) {
   const scrolledSections = {
     pricing: "#pricing-main > section:not(.cm-hero)",
     diagnosis: "#top > section:not(.cm-hero)",
-    sample: "#report-root .sections > *",
+    sample: ".cm-sample-content [data-reveal], .cm-sample-stack > *, .cm-sample-endcap",
   };
   if (view in scrolledSections) {
     document.querySelectorAll(".cm-hero").forEach((hero) => springIn(hero, {distance: 8}));

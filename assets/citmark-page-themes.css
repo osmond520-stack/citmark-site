@@ -138,43 +138,10 @@ html[data-cm-page].mjs [data-rv] { opacity: 1; transform: none; transition: none
 [data-cm-page="diagnosis"] .wx-card, [data-cm-page="diagnosis"] .paid-guide { background: var(--cm-surface); }
 [data-cm-page="diagnosis"] .toast { background: var(--cm-action); color: var(--cm-action-text); }
 
-[data-cm-page="sample"] .cm-report-toolbar { background: var(--cm-surface-soft); }
-[data-cm-page="sample"] .cm-report-toolbar .top-in { min-height: 3rem; }
-[data-cm-page="sample"] .card { transition: border-color var(--cm-motion-fast) var(--cm-ease-out); }
-[data-cm-page="sample"] .stat .n { font-family: var(--cm-font-head); }
-[data-cm-page="sample"] .stats .sum-label + .stat {
-  background: var(--cm-accent-tint); border-color: var(--cm-accent-line);
-}
-[data-cm-page="sample"] .stats .sum-label + .stat .n { color: var(--cm-accent-text); }
-[data-cm-page="sample"] .cband {
-  background: var(--cm-endcap); color: var(--cm-ink); border: 1px solid var(--cm-line);
-}
-[data-cm-page="sample"] .cband h2 { color: var(--cm-ink); font-family: var(--cm-font-head); }
-[data-cm-page="sample"] .cband .cb-l p,
-[data-cm-page="sample"] .cband .cfine,
-[data-cm-page="sample"] .cband .cnote,
-[data-cm-page="sample"] .cband .cfree,
-[data-cm-page="sample"] .ctrust { color: var(--cm-muted); }
-[data-cm-page="sample"] .ctrust { border-color: var(--cm-line); }
-[data-cm-page="sample"] .cband .cfree a { color: var(--cm-ink); }
-[data-cm-page="sample"] .cband .field-err { color: var(--cm-accent-text); }
-[data-cm-page="sample"] .dform input[type="text"] {
-  color: var(--cm-ink); background: var(--cm-surface); border-color: var(--cm-line-strong);
-  border-radius: var(--cm-radius-pill);
-}
-[data-cm-page="sample"] .dform input[type="text"]::placeholder { color: var(--cm-muted); }
-[data-cm-page="sample"] .s06-paper, [data-cm-page="sample"] .cstick { background: var(--cm-surface); }
-[data-cm-page="sample"] .s06-paper { border-radius: var(--cm-radius-md); }
-[data-cm-page="sample"] :is(.play, .seg button.on, .lang a.on) {
-  background: var(--cm-action); border-color: var(--cm-action); color: var(--cm-action-text);
-}
-
 @media (hover: hover) {
   [data-cm-page="diagnosis"] .spa .a-gc > article:hover,
-  [data-cm-page="diagnosis"] .spa .a-ri > li:hover,
-  [data-cm-page="sample"] .card:hover { border-color: var(--cm-line-hover); }
+  [data-cm-page="diagnosis"] .spa .a-ri > li:hover { border-color: var(--cm-line-hover); }
 }
-
 
 [data-cm-page="diagnosis"] .spa .cm-detail-grid { display: grid; grid-template-columns: 1fr; gap: 1.7rem; }
 [data-cm-page="diagnosis"] .spa .cm-detail-grid .a-rl { position: static; }
@@ -187,18 +154,6 @@ html[data-cm-page].mjs [data-rv] { opacity: 1; transform: none; transition: none
 [data-cm-page="diagnosis"] .spa .cm-detail-section .a-gh > p { max-width: 64ch; }
 [data-cm-page="diagnosis"] .spa .a-strip .in { justify-content: center; }
 
-[data-cm-page="sample"] #sample-main .cm-hero { width: 100%; padding-top: 2.75rem; }
-[data-cm-page="sample"] .cm-report-workspace { display: grid; gap: 1rem; }
-[data-cm-page="sample"] .cm-report-workspace > h2 { font-size: 1.18rem; letter-spacing: -.025em; }
-[data-cm-page="sample"] .cm-report-workspace .cm-report-toolbar { border: 1px solid var(--cm-line); border-radius: var(--cm-radius-md); }
-[data-cm-page="sample"] .cm-report-workspace .cm-report-toolbar .top-in { padding-inline: .8rem; }
-[data-cm-page="sample"] .cm-report-workspace .stats { gap: .65rem; }
-[data-cm-page="sample"] .cm-report-workspace .stat,
-[data-cm-page="sample"] .cm-report-evidence { box-shadow: none; }
-[data-cm-page="sample"] .cm-report-evidence .row1 { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
-[data-cm-page="sample"] .cm-report-verdict { margin: .75rem 0; }
-[data-cm-page="sample"] .cm-report-next { margin-top: 1rem; color: var(--cm-muted); }
-[data-cm-page="sample"] .cm-table-frame { border-color: var(--cm-line); border-radius: var(--cm-radius-md); }
 @media (max-width: 47rem) {
   [data-cm-page="diagnosis"] .spa .cm-detail-grid .a-ri { grid-template-columns: minmax(0, 1fr); }
 }
