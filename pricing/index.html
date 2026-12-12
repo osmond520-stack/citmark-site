@@ -1,151 +1,17 @@
-<!doctype html><html lang="en"><head>
-<meta property="og:description" content="CitMark pricing: free email test, $29 deep diagnosis, $49 monitoring, $99 growth, $249 Growth · 90 days and $299 team plans."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing — CitMark</title>
+<!doctype html>
+<html lang="en" data-cm-theme="light" data-cm-page="pricing">
+<head>
+<meta property="og:description" content="CitMark pricing: Free snapshot, $29 Deep Diagnosis, $49 Monitoring, $99 Growth monthly, Growth Quarterly ($249 / 90 days), and $299 Team.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing — CitMark</title>
 <meta property="og:title" content="Pricing — CitMark">
 <meta property="og:url" content="https://citmark.com/pricing/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
-<meta name="description" content="CitMark pricing: free email test, $29 deep diagnosis, $49 monitoring, $99 growth, $249 Growth · 90 days and $299 team plans.">
+<meta name="description" content="CitMark pricing: Free snapshot, $29 Deep Diagnosis, $49 Monitoring, $99 Growth monthly, Growth Quarterly ($249 / 90 days), and $299 Team.">
 <link rel="canonical" href="https://citmark.com/pricing/">
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<link rel="stylesheet" href="/assets/citmark.css?v=24be361b22">
-<style id="pricing-table-tidy">
-/* canon v1r §8: durations/eases via var(--dur-*) tokens; remaining literals are standard-form sequence offsets (60ms stagger steps; 240/320/520/780/1500ms choreography offsets) and the 2.4s resident pulse period, annotated per §8. */
 
-/* Pricing table tidy (2026-11-24): hl bar flush, price column fixed + left, rows top-aligned. */
-.rung{align-items:start}
-@media (min-width:601px){.rung.hl{padding-left:0}}
-.rung .pp{text-align:left}
-@media (max-width:600px){
-.rung{grid-template-columns:1fr 172px}
-.rung.hl{padding-left:16px}
-}
-
-.rung{cursor:pointer}
-.rung:focus-visible{outline:2px solid var(--or);outline-offset:3px}
-.radar svg .ringline{stroke:#141311;stroke-opacity:.35;stroke-width:1.3}
-.radar svg .planlabel{fill:#6F685C;font-weight:400}
-.radar svg .tierdots{opacity:.22}
-.radar svg[data-sel="free"] .tierdots[data-tier="free"],
-.radar svg[data-sel="diagnosis"] .tierdots[data-tier="diagnosis"],
-.radar svg[data-sel="monitoring"] .tierdots[data-tier="monitoring"],
-.radar svg[data-sel="growth"] .tierdots[data-tier="growth"],
-.radar svg[data-sel="growth-90"] .tierdots[data-tier="growth-90"],
-.radar svg[data-sel="team"] .tierdots[data-tier="team"]{opacity:1}
-.radar svg[data-sel="free"] .ringline[data-tier="free"],
-.radar svg[data-sel="diagnosis"] .ringline[data-tier="diagnosis"],
-.radar svg[data-sel="monitoring"] .ringline[data-tier="monitoring"],
-.radar svg[data-sel="growth"] .ringline[data-tier="growth"],
-.radar svg[data-sel="growth-90"] .ringline[data-tier="growth-90"],
-.radar svg[data-sel="team"] .ringline[data-tier="team"]{stroke:#E8541E;stroke-opacity:.9;stroke-width:2}
-.radar svg[data-sel="free"] .planlabel[data-tier="free"],
-.radar svg[data-sel="diagnosis"] .planlabel[data-tier="diagnosis"],
-.radar svg[data-sel="monitoring"] .planlabel[data-tier="monitoring"],
-.radar svg[data-sel="growth"] .planlabel[data-tier="growth"],
-.radar svg[data-sel="growth-90"] .planlabel[data-tier="growth-90"],
-.radar svg[data-sel="team"] .planlabel[data-tier="team"]{fill:#E8541E;font-weight:600}
-@media (prefers-reduced-motion: no-preference){
-.rung{transition:background var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
-.radar svg .tierdots{transition:opacity var(--dur-base) var(--ease-out)}
-.radar svg .ringline{transition:stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.radar svg .filldisc{transition:r var(--dur-base) var(--ease-out)}
-}
-
-/* Ring entrance choreography (motion standard v1 §3.1, adapted): rings draw in,
-   engine dots expand from centre, centre dot pulses once. All start states are
-   gated on html.mjs + no-preference, so no-JS and reduced motion show final state. */
-@media (prefers-reduced-motion: no-preference){
-.mjs .radar svg .ringline{stroke-dasharray:100;stroke-dashoffset:100}
-.mjs .radar svg.play .ringline{stroke-dashoffset:0;transition:stroke-dashoffset var(--dur-slow) var(--ease-out),stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg.play .ringline[data-tier="diagnosis"]{transition:stroke-dashoffset var(--dur-slow) var(--ease-out) 60ms,stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg.play .ringline[data-tier="monitoring"]{transition:stroke-dashoffset var(--dur-slow) var(--ease-out) 120ms,stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg.play .ringline[data-tier="growth"]{transition:stroke-dashoffset var(--dur-slow) var(--ease-out) 180ms,stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg.play .ringline[data-tier="growth-90"]{transition:stroke-dashoffset var(--dur-slow) var(--ease-out) 240ms,stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg.play .ringline[data-tier="team"]{transition:stroke-dashoffset var(--dur-slow) var(--ease-out) 300ms,stroke var(--dur-base) var(--ease-out),stroke-opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg .tierdots{transform:scale(.55);transform-box:view-box;transform-origin:center}
-.mjs .radar svg.play .tierdots{transform:scale(1);transition:transform var(--dur-slow) var(--ease-out) 320ms,opacity var(--dur-base) var(--ease-out)}
-.mjs .radar svg .filldisc{opacity:0}
-.mjs .radar svg.play .filldisc{opacity:1;transition:opacity var(--dur-slow) var(--ease-out) 240ms,r var(--dur-base) var(--ease-out)}
-.mjs .radar svg .planlabel,.mjs .radar svg .centerlabel{opacity:0}
-.mjs .radar svg.play .planlabel,.mjs .radar svg.play .centerlabel{opacity:1;transition:opacity var(--dur-base) var(--ease-out) 520ms}
-.mjs .radar svg .centerdot{transform-box:view-box;transform-origin:center}
-.mjs .radar svg.play .centerdot{animation:cmpulse var(--dur-slow) var(--ease-out) 780ms 1,centerpulse 2.4s var(--ease-in-out) 1500ms infinite}
-@keyframes cmpulse{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
-.radar svg .centerdot{animation:centerpulse 2.4s var(--ease-in-out) infinite}
-.radar svg[data-sel="free"] .tierdots[data-tier="free"] circle,
-.radar svg[data-sel="diagnosis"] .tierdots[data-tier="diagnosis"] circle,
-.radar svg[data-sel="monitoring"] .tierdots[data-tier="monitoring"] circle,
-.radar svg[data-sel="growth"] .tierdots[data-tier="growth"] circle,
-.radar svg[data-sel="growth-90"] .tierdots[data-tier="growth-90"] circle,
-.radar svg[data-sel="team"] .tierdots[data-tier="team"] circle{animation:dotpulse 2.4s var(--ease-in-out) -.6s infinite}
-@keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.45}}
-@keyframes centerpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
-}
-h1.display{font-size:min(54px,var(--t-display))}
-</style>
-<style id="pricing-ink-fix">
-/* §11 ink-center optical alignment for the rung price /mo (pixel-centroid method):
-   number ink center sits 12.6px (52px size) / 9.5px (40px size, <=600px) above the /mo ink center on the shared baseline. */
-.rung .pp .now small{display:inline-block;transform:translateY(-12.6px)}
-@media (max-width:600px){ .rung .pp .now small{transform:translateY(-9.5px)} }
-</style>
-<style id="pricing-768-fix">
-/* #167-11: at 601-900px the 600px hero column + 500px radar + full topbar nav
-   overflowed the viewport by ~492px (scrollWidth 1260 at 768). Below 900px the
-   hero stacks to one column with the narrow radar, and the topbar collapses to
-   the burger (same behaviour the sheet already gives below 600px). Desktop
-   values are unchanged. Prices untouched. */
-.hero.sub{grid-template-columns:600px 1fr}
-.radar{width:500px}
-@media (max-width:900px){
-  .hero.sub{grid-template-columns:1fr}
-  .radar{width:100%;max-width:500px;margin:0 auto}
-  .radar .dsk{display:none}
-  .radar .mob{display:block}
-  .rung{grid-template-columns:1fr 172px}
-  .rung.hl{padding-left:16px}
-  .foot-g{grid-template-columns:1fr 1fr;gap:28px}
-  .foot-g>:first-child{grid-column:1/-1}
-  .nav-links{display:none}
-  .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
-}
-</style>
-<style id="pricing-mmenu-fix">
-.mmenu{display:none;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 14px;position:sticky;top:64px;z-index:59}
-.mmenu.open{display:block}
-.mmenu a{display:block;padding:11px 2px;font-weight:600;font-size:16px;color:var(--ink);border-bottom:1px solid var(--line)}
-.mmenu a:last-child{border-bottom:none}
-.mmenu a.on{color:var(--or-ink)}
-</style>
-<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85"><style id="fix-167-sweep">
-/* #167 15-24 · 16: hero stacks below 1260 (radar was pinned at 1260); rungs take compact 2-col form below 1140 (was 1110 — the runs quota text widened the .spec track, so the 5-col form overflowed 1110-1140) */
-@media (max-width:1260px){.hero.sub{grid-template-columns:1fr}.radar{width:100%;max-width:500px;margin:0 auto}}
-@media (max-width:1140px){.rung{grid-template-columns:1fr 172px}}
-/* · 17: FAQ stacks below 768 (right col was cut 610-760) */
-@media (max-width:768px){.faq-grid{display:block}.faq{margin-top:var(--s6)}}
-/* · 22: topbar fits 910-970 (links were wrapping) */
-@media (max-width:1024px){.nav-links{gap:20px}.nav-r{gap:12px}}
-@media (max-width:360px){.nav-r>a:first-child{display:none}}
-/* rev2: stack rungs below 360 — "Monitoring" (131px min-content) + 172px nowrap price column = 315px min, overflows the 280px content box at 320 (scrollWidth 335, pre-existing in the #181 candidate) */
-@media (max-width:360px){.rung{grid-template-columns:1fr}}
-.rnote{font-size:14px;font-weight:650;color:var(--ink);margin:12px 0 2px}
-</style>
-<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style id="pricing-faq-controls">
-#faq .faq .q{display:block}
-#faq .faq-q{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s5);text-align:left;padding:0;background:none;border:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
-#faq .faq-q:focus-visible{outline:2px solid var(--or-ink);outline-offset:4px}
-</style>
-<style id="pricing-fold">
-@media (max-width:600px){
-  .pricing-intro{display:flex;flex-direction:column}
-  .pricing-intro>.hero.sub,.pricing-intro>.hero.sub>.copy{display:contents}
-  .pricing-intro .copy>.label{align-self:flex-start;margin:16px var(--gutter) 0}
-  .pricing-intro .copy>h1{margin-inline:var(--gutter)}
-  .pricing-intro>.sec{padding-top:20px;padding-bottom:0}
-  /* The first action is now in the viewport, even when the tall ladder has not met the reveal threshold. */
-  .pricing-intro .ladder[data-rv]{opacity:1;transform:none}
-  .pricing-intro .copy>.lead,.pricing-intro .copy>.proofs{order:1;margin:24px var(--gutter) 0}
-  .pricing-intro .radar{order:2;width:calc(100% - 2 * var(--gutter))!important;margin:16px auto 0}
-}
-</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -164,7 +30,7 @@ h1.display{font-size:min(54px,var(--t-display))}
       "name": "How does the diagnosis voucher work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99) or Growth 90 days ($249), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over."
+        "text": "Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99/mo) or Quarterly ($249 / 90 days), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over."
       }
     },
     {
@@ -180,7 +46,7 @@ h1.display{font-size:min(54px,var(--t-display))}
       "name": "What if I cancel?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is refundable before delivery. Full terms are in our Terms. Your data is handled per our Privacy Policy."
+        "text": "You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below 150 runs for Monitoring, 300 for either Growth billing period, or 750 for Team, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is fully refundable any time before delivery. Within 7 days after delivery, a refund only if there is an objective error on our side, such as a mis-identified brand. Full terms are in our Terms. Your data is handled per our Privacy Policy."
       }
     },
     {
@@ -194,218 +60,127 @@ h1.display{font-size:min(54px,var(--t-display))}
   ]
 }
 </script>
-<link rel="stylesheet" href="/assets/radar-a.css?v=62d5bc3ed2">
 
-<style id="lead-form-state">
-.form-msg{margin-top:12px;font-size:14px;font-weight:650;line-height:1.45;color:#FF7A45}
-.form-msg:empty{display:none}
-.final input[aria-invalid="true"],.field-cta input[aria-invalid="true"]{outline:2px solid #FF7A45;outline-offset:2px}
-</style>
+<link rel="stylesheet" href="/assets/citmark-design.css">
+<link rel="stylesheet" href="/assets/citmark-public.css">
 
-<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
-</head><body><div class="hdr" id="hdr"><header class="wrap nav">
-<a class="logo" href="/">CitMark<i>.</i></a>
-<nav class="nav-links" aria-label="Main">
- <div class="pd" id="pd">
-  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="mega" id="pdPanel" role="group" aria-label="Product">
- <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
- <div class="mega-cols">
-  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
-   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
+<script src="/assets/citmark-theme.js"></script>
+<link rel="stylesheet" href="/assets/citmark-components.css">
+<link rel="stylesheet" href="/assets/citmark-offers.css">
+<link rel="stylesheet" href="/assets/citmark-editorial.css">
+<script type="module" src="/assets/citmark-public.js"></script>
+<script type="module" src="/assets/citmark-plans.js"></script>
+</head>
+<body>
+<main id="pricing-main" class="cm-offer">
+  <section class="cm-shell cm-hero" aria-labelledby="pricing-title">
+    <p class="cm-eyebrow">Pricing</p>
+    <h1 id="pricing-title">Same five engines. <em>Pick how far to go.</em></h1>
+    <p class="cm-hero-deck">$29 to see where you stand, $49 to keep watching, or Growth to rewrite and re-test. Five engines on every paid plan.</p>
   </section>
-  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
-   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+
+  <section class="cm-shell cm-offer-plans" aria-labelledby="plans-title">
+    <h2 class="cm-visually-hidden" id="plans-title">Plans and prices</h2>
+    <!-- BEGIN shared pricing -->
+    <div class="cm-pricing">
+      <fieldset class="billing-toggle" hidden>
+        <legend>Growth billing</legend>
+        <div class="billing-options">
+          <label><input type="radio" name="growth-billing" value="monthly" checked><span>Monthly</span></label>
+          <label><input type="radio" name="growth-billing" value="quarterly"><span>Quarterly ($249 / 90 days)</span></label>
+        </div>
+      </fieldset>
+      <article class="snapshot-card cm-card" data-reveal>
+        <div><h3>Deep Diagnosis</h3><p>225 runs, three next steps, and a $29 credit you can use once toward Growth within 30 days.</p></div>
+        <p class="snapshot-price">$29 <small>one-time</small></p>
+        <a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+      </article>
+      <div class="plans">
+        <article class="plan cm-card" data-reveal>
+          <h3>Monitoring</h3>
+          <p class="plan-description">Track visibility over time.</p>
+          <p class="plan-price"><span class="price-digits"><span>$49</span></span><small>/mo</small></p>
+          <p class="plan-alternative" aria-hidden="true"></p>
+          <ul><li>3,000 runs/mo</li><li>All five standard engines</li><li>Track the same questions over time</li><li>Top 3 cited domains</li></ul>
+          <a class="button button-outline" href="/signup/?tier=monitoring">Start Monitoring <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="plan plan-featured cm-card" data-reveal>
+          <div class="plan-title"><h3>Growth</h3><span class="plan-badge">Rewrite + re-test</span></div>
+          <p class="plan-description">English rewrites, then a re-test.</p>
+          <p class="plan-price" id="growth-price" aria-live="polite" aria-atomic="true"><span class="price-digits"><span>$99</span></span><small>/mo</small></p>
+          <p class="plan-alternative"><a href="/signup/?tier=growth-90">Quarterly ($249 / 90 days)</a></p>
+          <ul><li>6,000 runs/mo</li><li>All five standard engines</li><li>Ready-to-publish English rewrites</li><li>Post-publish re-tests</li><li>Full source URLs</li></ul>
+          <a class="button button-ink" id="growth-cta" href="/signup/?tier=growth">Start Growth <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="plan cm-card" data-reveal>
+          <h3>Team</h3>
+          <p class="plan-description">More than one brand. Available by request.</p>
+          <p class="plan-price"><span class="price-digits"><span>$299</span></span><small>/mo</small></p>
+          <p class="plan-alternative" aria-hidden="true"></p>
+          <ul><li>15,000 runs/mo</li><li>Up to 5 brands</li><li>All five standard engines</li><li>English rewrites and re-tests</li><li>Full source URLs</li></ul>
+          <a class="button button-outline" href="mailto:support@citmark.com?subject=CitMark%20Team%20access">Request Team access <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </div>
+    <!-- END shared pricing -->
   </section>
-  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
-   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
-    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
+
+  <section class="cm-shell cm-section" aria-labelledby="compare-title">
+    <h2 class="cm-section-title" id="compare-title">Compare plans</h2>
+    <div class="cm-table-scroll cm-comparison-table cm-editorial-table">
+      <!-- BEGIN shared comparison -->
+      <table aria-label="What each CitMark plan includes">
+        <thead><tr><th scope="col">Included</th><th scope="col">Diagnosis</th><th scope="col">Monitoring</th><th scope="col">Growth</th><th scope="col">Team</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Runs</th><td>225 once</td><td>3,000/mo</td><td>6,000/mo</td><td>15,000/mo</td></tr>
+          <tr><th scope="row">Standard engines</th><td>All five</td><td>All five</td><td>All five</td><td>All five</td></tr>
+          <tr><th scope="row">Ongoing monitoring</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">English rewrites and re-tests</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Full source URLs</th><td>Top 3 source domains</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">$29 diagnosis credit</th><td>Included</td><td>No</td><td>Redeemable</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <!-- END shared comparison -->
+    </div>
   </section>
- </div>
- <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
-</div>
- </div>
- <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
-</nav>
-<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
-<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-</header></div>
-<div class="scrim" id="scrim" aria-hidden="true"></div>
-<div class="mpanel" id="mobileMenu">
- <div class="m-scroll">
-  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
-  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
- </div>
- <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
-</div>
-<div class="pricing-intro">
-<section class="wrap hero sub pb0">
- <div class="copy">
-  <span class="label">— Pricing</span>
-  <h1 class="display">Same five engines. Plans differ in <span class="serif or">how much you measure.</span></h1>
-  <p class="lead">Every tier measures ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek. Higher tiers add runs and deeper follow-through. Every check is started manually today.</p>
-  <div class="proofs"><span>Checks on demand</span><span>Cancel anytime</span><span>No card to start</span></div>
- </div>
- <div class="radar da-price"><div class="dsk"><svg class="radar-svg da-chart" viewBox="0 0 560 560" role="img" aria-label="Five engines measured at every tier. Rings grow outward from Free email test to Team. 90-DAY is selected." data-sel="growth-90"><defs>
-<radialGradient id="da-disc-dsk" cx="50%" cy="50%" r="50%">
-<stop offset="0" stop-color="var(--paper)" stop-opacity=".7"/>
-<stop offset=".72" stop-color="var(--paper)" stop-opacity=".18"/>
-<stop offset="1" stop-color="var(--bg)" stop-opacity="0"/>
-</radialGradient>
-<radialGradient id="da-glow-dsk" cx="50%" cy="50%" r="50%">
-<stop offset="0" stop-color="var(--or)" stop-opacity=".22"/>
-<stop offset=".6" stop-color="var(--or)" stop-opacity=".06"/>
-<stop offset="1" stop-color="var(--or)" stop-opacity="0"/>
-</radialGradient>
-</defs><circle cx="280" cy="265" r="214" fill="url(#da-disc-dsk)"/><circle class="filldisc" cx="280" cy="265" r="168" fill="url(#da-glow-dsk)"/><line class="da-spoke" x1="280" y1="265" x2="162.4" y2="103.2"/><line class="da-spoke" x1="280" y1="265" x2="397.6" y2="103.2"/><line class="da-spoke" x1="280" y1="265" x2="470.2" y2="326.8"/><line class="da-spoke" x1="280" y1="265" x2="280.0" y2="465.0"/><line class="da-spoke" x1="280" y1="265" x2="89.8" y2="326.8"/><circle class="da-ring" data-tier="team" cx="280" cy="265" r="200" pathLength="100"/><circle class="da-ring" data-tier="growth-90" cx="280" cy="265" r="168" pathLength="100"/><circle class="da-ring" data-tier="growth" cx="280" cy="265" r="140" pathLength="100"/><circle class="da-ring" data-tier="monitoring" cx="280" cy="265" r="112" pathLength="100"/><circle class="da-ring" data-tier="diagnosis" cx="280" cy="265" r="84" pathLength="100"/><circle class="da-ring" data-tier="free" cx="280" cy="265" r="56" pathLength="100"/><g class="da-dots" data-tier="team"><circle cx="162.4" cy="103.2" r="1.8"/><circle cx="397.6" cy="103.2" r="1.8"/><circle cx="470.2" cy="326.8" r="1.8"/><circle cx="280.0" cy="465.0" r="1.8"/><circle cx="89.8" cy="326.8" r="1.8"/></g><g class="da-dots" data-tier="growth-90"><circle cx="181.3" cy="129.1" r="1.8"/><circle cx="378.7" cy="129.1" r="1.8"/><circle cx="439.8" cy="316.9" r="1.8"/><circle cx="280.0" cy="433.0" r="1.8"/><circle cx="120.2" cy="316.9" r="1.8"/></g><g class="da-dots" data-tier="growth"><circle cx="197.7" cy="151.7" r="1.8"/><circle cx="362.3" cy="151.7" r="1.8"/><circle cx="413.1" cy="308.3" r="1.8"/><circle cx="280.0" cy="405.0" r="1.8"/><circle cx="146.9" cy="308.3" r="1.8"/></g><g class="da-dots" data-tier="monitoring"><circle cx="214.2" cy="174.4" r="1.8"/><circle cx="345.8" cy="174.4" r="1.8"/><circle cx="386.5" cy="299.6" r="1.8"/><circle cx="280.0" cy="377.0" r="1.8"/><circle cx="173.5" cy="299.6" r="1.8"/></g><g class="da-dots" data-tier="diagnosis"><circle cx="230.6" cy="197.0" r="1.8"/><circle cx="329.4" cy="197.0" r="1.8"/><circle cx="359.9" cy="291.0" r="1.8"/><circle cx="280.0" cy="349.0" r="1.8"/><circle cx="200.1" cy="291.0" r="1.8"/></g><g class="da-dots" data-tier="free"><circle cx="247.1" cy="219.7" r="1.8"/><circle cx="312.9" cy="219.7" r="1.8"/><circle cx="333.3" cy="282.3" r="1.8"/><circle cx="280.0" cy="321.0" r="1.8"/><circle cx="226.7" cy="282.3" r="1.8"/></g><text class="planlabel" data-tier="team" x="280" y="68.5" text-anchor="middle" font-size="14" letter-spacing="0.9" fill="var(--ink-3)">TEAM</text><text class="planlabel" data-tier="growth-90" x="280" y="100.5" text-anchor="middle" font-size="14" letter-spacing="0.9" fill="var(--ink-3)">90-DAY</text><text class="planlabel" data-tier="growth" x="280" y="128.5" text-anchor="middle" font-size="14" letter-spacing="0.9" fill="var(--ink-3)">GROWTH</text><text class="planlabel" data-tier="monitoring" x="280" y="156.5" text-anchor="middle" font-size="14" letter-spacing="0.9" fill="var(--ink-3)">MONITORING</text><text class="planlabel" data-tier="diagnosis" x="280" y="184.5" text-anchor="middle" font-size="14" letter-spacing="0.9" fill="var(--ink-3)">DIAGNOSIS</text><text class="planlabel" data-tier="free" x="280" y="212.5" text-anchor="middle" font-size="14" letter-spacing="0.9" fill="var(--ink-3)">FREE EMAIL TEST</text><circle cx="280" cy="265" r="5" fill="var(--or)"/><text class="centerlabel" x="280" y="288" text-anchor="middle" font-size="14" letter-spacing="1.2" fill="var(--or)">YOUR QUESTIONS</text><text class="da-engine" x="144.0" y="78.0" text-anchor="end" font-size="15">DeepSeek</text><text class="da-engine" x="416.0" y="78.0" text-anchor="start" font-size="15">ChatGPT</text><text class="da-engine" x="448" y="332.0" text-anchor="start" font-size="15">Gemini</text><text class="da-engine" x="280.0" y="508.0" text-anchor="middle" font-size="15">Google AIO / AI Mode</text><text class="da-engine" x="118" y="332.0" text-anchor="end" font-size="15">Perplexity</text></svg></div><div class="mob"><svg class="radar-svg da-chart" viewBox="0 0 360 324" role="img" aria-label="Five engines measured at every tier. Rings grow outward from Free email test to Team. 90-DAY is selected." data-sel="growth-90" data-radii="free=22;diagnosis=36;monitoring=50;growth=64;growth-90=78;team=92"><defs>
-<radialGradient id="da-disc-mob" cx="50%" cy="50%" r="50%">
-<stop offset="0" stop-color="var(--paper)" stop-opacity=".7"/>
-<stop offset=".72" stop-color="var(--paper)" stop-opacity=".18"/>
-<stop offset="1" stop-color="var(--bg)" stop-opacity="0"/>
-</radialGradient>
-<radialGradient id="da-glow-mob" cx="50%" cy="50%" r="50%">
-<stop offset="0" stop-color="var(--or)" stop-opacity=".22"/>
-<stop offset=".6" stop-color="var(--or)" stop-opacity=".06"/>
-<stop offset="1" stop-color="var(--or)" stop-opacity="0"/>
-</radialGradient>
-</defs><circle cx="180" cy="156" r="108" fill="url(#da-disc-mob)"/><circle class="filldisc" cx="180" cy="156" r="78" fill="url(#da-glow-mob)"/><line class="da-spoke" x1="180" y1="156" x2="125.9" y2="81.6"/><line class="da-spoke" x1="180" y1="156" x2="234.1" y2="81.6"/><line class="da-spoke" x1="180" y1="156" x2="267.5" y2="184.4"/><line class="da-spoke" x1="180" y1="156" x2="180.0" y2="248.0"/><line class="da-spoke" x1="180" y1="156" x2="92.5" y2="184.4"/><circle class="da-ring" data-tier="team" cx="180" cy="156" r="92" pathLength="100"/><circle class="da-ring" data-tier="growth-90" cx="180" cy="156" r="78" pathLength="100"/><circle class="da-ring" data-tier="growth" cx="180" cy="156" r="64" pathLength="100"/><circle class="da-ring" data-tier="monitoring" cx="180" cy="156" r="50" pathLength="100"/><circle class="da-ring" data-tier="diagnosis" cx="180" cy="156" r="36" pathLength="100"/><circle class="da-ring" data-tier="free" cx="180" cy="156" r="22" pathLength="100"/><g class="da-dots" data-tier="team"><circle cx="125.9" cy="81.6" r="1.8"/><circle cx="234.1" cy="81.6" r="1.8"/><circle cx="267.5" cy="184.4" r="1.8"/><circle cx="180.0" cy="248.0" r="1.8"/><circle cx="92.5" cy="184.4" r="1.8"/></g><g class="da-dots" data-tier="growth-90"><circle cx="134.2" cy="92.9" r="1.8"/><circle cx="225.8" cy="92.9" r="1.8"/><circle cx="254.2" cy="180.1" r="1.8"/><circle cx="180.0" cy="234.0" r="1.8"/><circle cx="105.8" cy="180.1" r="1.8"/></g><g class="da-dots" data-tier="growth"><circle cx="142.4" cy="104.2" r="1.8"/><circle cx="217.6" cy="104.2" r="1.8"/><circle cx="240.9" cy="175.8" r="1.8"/><circle cx="180.0" cy="220.0" r="1.8"/><circle cx="119.1" cy="175.8" r="1.8"/></g><g class="da-dots" data-tier="monitoring"><circle cx="150.6" cy="115.5" r="1.8"/><circle cx="209.4" cy="115.5" r="1.8"/><circle cx="227.6" cy="171.5" r="1.8"/><circle cx="180.0" cy="206.0" r="1.8"/><circle cx="132.4" cy="171.5" r="1.8"/></g><g class="da-dots" data-tier="diagnosis"><circle cx="158.8" cy="126.9" r="1.8"/><circle cx="201.2" cy="126.9" r="1.8"/><circle cx="214.2" cy="167.1" r="1.8"/><circle cx="180.0" cy="192.0" r="1.8"/><circle cx="145.8" cy="167.1" r="1.8"/></g><g class="da-dots" data-tier="free"><circle cx="167.1" cy="138.2" r="1.8"/><circle cx="192.9" cy="138.2" r="1.8"/><circle cx="200.9" cy="162.8" r="1.8"/><circle cx="180.0" cy="178.0" r="1.8"/><circle cx="159.1" cy="162.8" r="1.8"/></g><circle cx="180" cy="156" r="5" fill="var(--or)"/><text class="centerlabel" text-anchor="middle" font-size="16" fill="var(--or)"><tspan x="180" y="164">YOUR</tspan><tspan x="180" y="182">QUESTIONS</tspan></text><text class="da-engine" x="112" y="58" text-anchor="end" font-size="16">DeepSeek</text><text class="da-engine" x="248" y="58" text-anchor="start" font-size="16">ChatGPT</text><text class="da-engine" x="262" y="214" text-anchor="start" font-size="16">Gemini</text><text class="da-engine" text-anchor="middle" font-size="16"><tspan x="180" y="268">Google AIO /</tspan><tspan x="180" y="286">AI Mode</tspan></text><text class="da-engine" x="98" y="214" text-anchor="end" font-size="16">Perplexity</text></svg><ul class="da-planlist"><li data-tier="team">TEAM</li><li data-tier="growth-90">90-DAY</li><li data-tier="growth">GROWTH</li><li data-tier="monitoring">MONITORING</li><li data-tier="diagnosis">DIAGNOSIS</li><li data-tier="free">FREE EMAIL TEST</li></ul></div><div class="radar-cap"><span class="pill">Same five engines at every tier — plans differ in how much you measure</span></div><p class="small" style="text-align:center;margin-top:12px">All five engines — ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, DeepSeek — on every tier.</p>
-  <p class="rnote" style="text-align:center;margin-top:14px">All subscriptions: full refund within 48 hours of first activation if usage is below your plan’s limit (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); cancel anytime.</p></div>
-</section>
-<section class="sec pb0"><div class="wrap">
-  <div class="ladder" data-rv>
-  <div class="rung" data-tier="diagnosis" tabindex="0" role="button" aria-pressed="false"><div class="tn">Deep diagnosis<small>15 buyer questions × 5 engines × 3 rounds — 225 runs, a 3–5 minute voice briefing and a 3-step fix list. Delivered usually within 3 business days once your profile is complete.</small></div>
- <div class="eng"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="6.0" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="10.6" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="15.2" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="19.8" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="24.4" fill="none" stroke="#E8541E" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="29.0" fill="none" stroke="#141311" stroke-opacity="0.14" stroke-width="1"/><circle cx="30" cy="30" r="2.5" fill="#E8541E"/></svg><div><b>5</b> <em>engines</em><span>ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div></div>
- <div class="spec"><b>225 runs</b></div>
- <div class="pp"><div class="now">$29<small> one-off</small></div></div>
- <div class="go" style="text-align:right"><a class="btn ink" href="/diagnosis/">Start →</a></div></div>
-  <div class="rung hl" data-tier="growth-90" tabindex="0" role="button" aria-pressed="true"><div class="tn">Growth · 90 days<small>Everything in Growth, for a full 90 days — full source URLs, monthly voice and English rewrite drafts. Checks are started manually.</small></div>
- <div class="eng"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="6.0" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="10.6" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="15.2" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="19.8" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="24.4" fill="none" stroke="#E8541E" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="29.0" fill="none" stroke="#141311" stroke-opacity="0.14" stroke-width="1"/><circle cx="30" cy="30" r="2.5" fill="#E8541E"/></svg><div><b>5</b> <em>engines</em><span>ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div></div>
- <div class="spec"><b>6,000 runs</b></div>
- <div class="pp"><div class="now">$249<small> / 90 days</small></div><div class="was">$83/mo equivalent</div></div>
- <div class="go" style="text-align:right"><a class="btn" href="/signup/?tier=growth-90">Start →</a></div></div>
-  <p class="rnote">Full refund within 48 hours of first activation if usage is below 300 runs; cancel anytime.</p>
-  <div class="rung" data-tier="growth" tabindex="0" role="button" aria-pressed="false"><div class="tn">Growth<small>6,000 runs a month — full source URLs, monthly voice and English rewrite drafts. Checks are started manually.</small></div>
- <div class="eng"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="6.0" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="10.6" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="15.2" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="19.8" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="24.4" fill="none" stroke="#E8541E" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="29.0" fill="none" stroke="#141311" stroke-opacity="0.14" stroke-width="1"/><circle cx="30" cy="30" r="2.5" fill="#E8541E"/></svg><div><b>5</b> <em>engines</em><span>ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div></div>
- <div class="spec"><b>6,000 runs</b></div>
- <div class="pp"><div class="now">$99<small>/mo</small></div></div>
- <div class="go" style="text-align:right"><a class="btn ink" href="/signup/?tier=growth">Start →</a></div></div>
-  <p class="rnote">Full refund within 48 hours of first activation if usage is below 300 runs; cancel anytime.</p>
-  <div class="rung" data-tier="team" tabindex="0" role="button" aria-pressed="false"><div class="tn">Team<small>For multi-brand teams: a shared 15,000-run pool across up to 5 brands, with read-only reporting. By reservation.</small></div>
- <div class="eng"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="6.0" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="10.6" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="15.2" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="19.8" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="24.4" fill="none" stroke="#E8541E" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="29.0" fill="none" stroke="#141311" stroke-opacity="0.14" stroke-width="1"/><circle cx="30" cy="30" r="2.5" fill="#E8541E"/></svg><div><b>5</b> <em>engines</em><span>ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div></div>
- <div class="spec"><b>15,000 runs</b></div>
- <div class="pp"><div class="now">$299<small> / month</small></div><div class="was">By reservation</div></div>
- <div class="go" style="text-align:right"><a class="btn ink" href="/contact/">Reserve →</a></div></div>
-  <p class="rnote">Full refund within 48 hours of first activation if usage is below 750 runs; cancel anytime.</p>
-  <div class="rung" data-tier="monitoring" tabindex="0" role="button" aria-pressed="false"><div class="tn">Monitoring <span class="label" style="margin-left:6px">Lighter option</span><small>3,000 runs a month, with a Top 3 source preview. The light way to keep watching. Checks are started manually.</small></div>
- <div class="eng"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="6.0" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="10.6" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="15.2" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="19.8" fill="none" stroke="#141311" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="24.4" fill="none" stroke="#E8541E" stroke-opacity="1" stroke-width="1.6"/><circle cx="30" cy="30" r="29.0" fill="none" stroke="#141311" stroke-opacity="0.14" stroke-width="1"/><circle cx="30" cy="30" r="2.5" fill="#E8541E"/></svg><div><b>5</b> <em>engines</em><span>ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div></div>
- <div class="spec"><b>3,000 runs</b></div>
- <div class="pp"><div class="now">$49<small>/mo</small></div></div>
- <div class="go" style="text-align:right"><a class="btn ink" href="/signup/?tier=monitoring">Start →</a></div></div>
-  <p class="rnote">Full refund within 48 hours of first activation if usage is below 150 runs; cancel anytime.</p>
- </div>
- <p class="teaser-line" style="margin-top:16px">Or start free — one question, five engines, three rounds. <a href="/diagnosis/">Try one free question →</a></p>
- <p class="disclaim" style="margin-top:16px">Diagnosis voucher: equal to what you paid, good for 30 days toward Growth or Growth · 90 days. Single use, never toward Monitoring, no balance refunded. All five engines — ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek — are measured on every tier.</p>
- <p class="disclaim" style="margin-top:10px">Add-on packs, one-off for paying subscribers: 1,000 runs for $19 or 3,000 runs for $55.</p>
-</div></section>
-</div>
-<section class="sec paper pb0"><div class="wrap two" data-rv>
- <div><span class="label">— In every subscription</span><h2 class="h2" style="margin-top:16px">The full loop, <span class="serif">at every tier.</span></h2></div>
- <ul class="bullets" style="margin-top:0">
-  <li>Visibility score with a 95% Wilson band, per engine</li>
-  <li>Who gets cited instead of you — citation gaps, wrong facts, page readiness</li>
-  <li>Correction drafts in your approval inbox, from your confirmed facts only</li>
-  <li>Checked on demand whenever you start a snapshot. Each check is started manually.</li>
- </ul>
-</div></section>
-<section class="sec pb0" id="faq"><div class="wrap faq-grid" data-rv>
- <div><span class="label">— FAQ</span><h2 class="h2" style="margin-top:16px">Straight answers.</h2></div>
- <div class="faq">
-  <div class="q open"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-1" aria-expanded="true">What does the $29 deep diagnosis include?<span class="pm" aria-hidden="true">–</span></button></h4><p id="pricing-faq-answer-1">15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days once your profile is complete.</p></div>
-  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-2" aria-expanded="false">How does the diagnosis voucher work?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-2">Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99) or Growth 90 days ($249), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over.</p></div>
-  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-3" aria-expanded="false">Can I upgrade or downgrade later?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-3">Yes. Please contact our support team and we’ll sort it out with you.</p></div>
-  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-4" aria-expanded="false">What if I cancel?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-4">You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below Monitoring 150 / Growth 300 / Growth · 90 days 300 / Team 750 runs, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is refundable before delivery. Full terms are in our <a href="/terms/">Terms</a>. Your data is handled per our Privacy Policy.</p></div>
-  <div class="q"><h4><button type="button" class="faq-q" aria-controls="pricing-faq-answer-5" aria-expanded="false">Do you charge per seat or per check?<span class="pm" aria-hidden="true">+</span></button></h4><p id="pricing-faq-answer-5">No. One plan covers your brand — you don’t pay per seat. Checks draw from your plan’s monthly runs, and a diagnosis is a single one-off purchase.</p></div>
- </div>
-</div></section>
-<section class="final" data-rv><svg class="rings" width="1200" height="1200" viewBox="0 0 1200 1200" aria-hidden="true"><g class="da-drift" fill="none" stroke="var(--on-dark)"><circle cx="600" cy="600" r="580" stroke-opacity="0.05"/><circle cx="600" cy="600" r="440" stroke-opacity="0.06"/><circle cx="600" cy="600" r="300" stroke-opacity="0.07"/><circle cx="600" cy="600" r="160" stroke-opacity="0.09"/></g><circle cx="600" cy="600" r="4" fill="var(--or-2)" fill-opacity=".4"/></svg><div class="wrap in"><span class="label">— Close the gap</span><h2>Start free — one question, five engines, three rounds. <span class="serif">Upgrade</span> when it earns it.</h2><form class="field-cta" data-lead novalidate><input type="email" name="email" placeholder="you@yoursite.com" aria-label="Your site email" autocomplete="email"><button class="btn" type="submit">Create your free account →</button></form><p class="form-msg" id="pricing-lead-error" role="alert"></p><div class="fine">Free email test included · no card required</div></div></section>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer><script>
-(function () {
-  document.querySelectorAll("form[data-lead]").forEach(function (f) {
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var input = f.querySelector("input[type=email]");
-      var v = (input.value || "").trim();
-      var msg = f.parentElement.querySelector(".form-msg");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
-        if (msg) {
-          msg.id = msg.id || "pricing-lead-error";
-          msg.textContent = "Enter a valid email address.";
-          msg.setAttribute("role", "alert");
-          input.setAttribute("aria-invalid", "true");
-          input.setAttribute("aria-describedby", msg.id);
-        }
-        input.focus();
-        return;
-      }
-      input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
-      if (msg) msg.textContent = "";
-      location.href = "/signup/?email=" + encodeURIComponent(v);
-    });
-  });
-  var burger = document.getElementById("burger"), menu = document.getElementById("mmenu");
-  if (burger && menu) burger.addEventListener("click", function () {
-    var open = menu.classList.toggle("open");
-    burger.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  document.querySelectorAll("#faq .faq-q").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var open = button.closest(".q").classList.toggle("open");
-      button.setAttribute("aria-expanded", String(open));
-      var pm = button.querySelector(".pm");
-      if (pm) pm.textContent = open ? "\u2013" : "+";
-    });
-  });
-})();
-</script>
-<script src="/assets/motion.js?v=9f0d08327d"></script>
-<script>
-(function () {
-  var RADII = { free: 56, diagnosis: 84, monitoring: 112, growth: 140, 'growth-90': 168, team: 200 };
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.rung[data-tier]'));
-  var svgs = Array.prototype.slice.call(document.querySelectorAll('.radar svg'));
-  function select(tier) {
-    rows.forEach(function (r) {
-      var on = r.getAttribute('data-tier') === tier;
-      r.classList.toggle('hl', on);
-      r.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    svgs.forEach(function (sv) {
-      sv.setAttribute('data-sel', tier);
-      var fill = sv.querySelector('.filldisc');
-      var map = RADII;
-      var raw = sv.getAttribute('data-radii');
-      if (raw) {
-        map = {};
-        raw.split(';').forEach(function (pair) {
-          var bits = pair.split('=');
-          if (bits.length === 2) map[bits[0]] = parseFloat(bits[1]);
-        });
-      }
-      if (fill && map[tier]) fill.setAttribute('r', map[tier]);
-    });
-  }
-  rows.forEach(function (r) {
-    var tier = r.getAttribute('data-tier');
-    r.addEventListener('click', function () { select(tier); });
-    r.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(tier); }
-    });
-  });
-})();
-</script>
-<script src="/assets/nav.js?v=c35f3c0294"></script>
-<script src="/assets/menu-reset.js?v=decfb5f2b0"></script></body></html>
+
+  <section class="cm-offer-band" aria-labelledby="rules-title">
+    <div class="cm-shell cm-section">
+      <h2 class="cm-section-title" id="rules-title">How billing works</h2>
+      <div class="cm-editorial-rows">
+        <article class="cm-editorial-row">
+          <p class="cm-eyebrow cm-editorial-label">Credit</p>
+          <h3>$29 Growth credit</h3>
+          <p class="cm-note">Apply it to Growth within 30 days.</p>
+        </article>
+        <article class="cm-editorial-row">
+          <p class="cm-eyebrow cm-editorial-label">Usage</p>
+          <h3>Subscriber add-ons</h3>
+          <p class="cm-note"><strong>$19</strong> / 1,000 runs · <strong>$55</strong> / 3,000 runs</p>
+        </article>
+        <article class="cm-editorial-row">
+          <p class="cm-eyebrow cm-editorial-label">Refund</p>
+          <h3>48-hour full refund</h3>
+          <p class="cm-note">For eligible first subscriptions.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cm-shell cm-section cm-offer-faq" id="faq" aria-labelledby="pricing-faq-title">
+    <h2 class="cm-section-title" id="pricing-faq-title">Common questions</h2>
+      <div>
+      <details class="cm-disclosure" data-disclosure><summary>What does the $29 deep diagnosis include?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p id="pricing-faq-answer-1">15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days once your profile is complete.</p></div></details>
+      <details class="cm-disclosure" data-disclosure><summary>How does the diagnosis voucher work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p id="pricing-faq-answer-2">Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99/mo) or Quarterly ($249 / 90 days), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over.</p></div></details>
+      <details class="cm-disclosure" data-disclosure><summary>Can I upgrade or downgrade later?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p id="pricing-faq-answer-3">Yes. Please contact our support team and we’ll sort it out with you.</p></div></details>
+      <details class="cm-disclosure" data-disclosure><summary>What if I cancel?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p id="pricing-faq-answer-4">You can cancel anytime. You won’t be charged again, and the period you’ve already paid for stays active until it ends — we don’t refund pro rata by the day or the month. Full refunds: within 48 hours of your first subscription if usage is below 150 runs for Monitoring, 300 for either Growth billing period, or 750 for Team, or within 7 days of an auto-renewal charge if you forgot to cancel and the new period’s usage is below the same limits. Add-on packs are refundable until runs start to be deducted; the $29 diagnosis is fully refundable any time before delivery. Within 7 days after delivery, a refund only if there is an objective error on our side, such as a mis-identified brand. Full terms are in our <a href="/terms/">Terms</a>. Your data is handled per our Privacy Policy.</p></div></details>
+      <details class="cm-disclosure" data-disclosure><summary>Do you charge per seat or per check?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p id="pricing-faq-answer-5">No. One plan covers your brand — you don’t pay per seat. Checks draw from your plan’s monthly runs, and a diagnosis is a single one-off purchase.</p></div></details>
+      </div>
+    <aside class="cm-offer-endcap cm-editorial-endcap" aria-labelledby="pricing-free-title">
+      <div><h3 id="pricing-free-title">See where your brand stands.</h3><p class="cm-note">Start with a free snapshot.</p></div>
+      <a class="button button-ink" href="/free-snapshot/">Run a free snapshot <span aria-hidden="true">↗</span></a>
+    </aside>
+  </section>
+</main>
+</body>
+</html>

@@ -1,211 +1,108 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-cm-page="docs" data-cm-theme="light">
 <head>
-<meta property="og:image" content="https://citmark.com/og.jpg">
-<meta property="og:url" content="https://citmark.com/guides/how-ai-search-picks-brands/">
-<meta property="og:description" content="One prompt is a sample of one. A stable read of a brand takes 15 buyer questions, five AI engines, and three rounds.">
-<meta property="og:title" content="Why one AI search cannot show if a brand is stable — CitMark">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why one AI search cannot show if a brand is stable — CitMark</title>
-<link rel="icon" href="data:,">
-<link rel="canonical" href="https://citmark.com/guides/how-ai-search-picks-brands/">
-<meta name="description" content="One prompt is a sample of one. A stable read of a brand takes 15 buyer questions, five AI engines, and three rounds.">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light">
+<meta name="description" content="One prompt is one cell. A brand looks stable only after 15 buyer questions, five engines, and three rounds." />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="One AI answer is not a measurement — CitMark" />
+<meta property="og:description" content="One prompt is one cell. A brand looks stable only after 15 buyer questions, five engines, and three rounds." />
+<meta property="og:image" content="https://citmark.com/og.jpg" />
+<meta property="og:url" content="https://citmark.com/guides/how-ai-search-picks-brands/" />
+<link rel="canonical" href="https://citmark.com/guides/how-ai-search-picks-brands/" />
+<title>One AI answer is not a measurement — CitMark</title>
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<link rel="stylesheet" href="/assets/citmark.css?v=24be361b22">
-<style>
-  body.guide-page .hero,
-  body.guide-page .hero.sub{display:block;min-height:0;grid-template-columns:minmax(0,1fr)}
-  body.guide-page .article{max-width:760px}
-  body.guide-page .article p,
-  body.guide-page .article li,
-  body.guide-page .display,
-  body.guide-page .h2,
-  body.guide-page .lead{overflow-wrap:anywhere}
-  body.guide-page .guide-col{max-width:none}
-  body.guide-page .guide-pull{max-width:none}
-  body.guide-page .guide-facts{max-width:none}
-  @media (max-width:1100px){
-    body.guide-page .nav-links{display:none}
-  }
-  @media (max-width:980px){
-    body.guide-page .foot-g{grid-template-columns:1fr 1fr}
-    body.guide-page .foot-g>:first-child{grid-column:1 / -1}
-    body.guide-page .foot-b{display:block}
-    body.guide-page .foot-b span{display:block;margin-top:8px}
-    body.guide-page .guide-stats{display:block}
-    body.guide-page .guide-stats .st{border-left:0!important;padding-left:0!important}
-  }
-  @media (max-width:860px){
-    body.guide-page .guide-facts{display:block}
-    body.guide-page .guide-facts p+p{border-left:none;padding-left:0;border-top:2px solid var(--ink)}
-  }
-</style>
-<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
-<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
+<link rel="stylesheet" href="/assets/citmark-design.css">
+<link rel="stylesheet" href="/assets/citmark-components.css">
+<link rel="stylesheet" href="/assets/citmark-public.css">
+<link rel="stylesheet" href="/assets/citmark-p1.css">
+<link rel="stylesheet" href="/assets/citmark-docs.css">
+<link rel="stylesheet" href="/assets/citmark-editorial.css">
+<script src="/assets/citmark-theme.js"></script>
+<script type="module" src="/assets/citmark-public.js"></script>
+<script type="module" src="/assets/citmark-p1.js"></script>
 </head>
-<body class="guide-page">
-<div class="hdr" id="hdr"><header class="wrap nav">
-<a class="logo" href="/">CitMark<i>.</i></a>
-<nav class="nav-links" aria-label="Main">
- <div class="pd" id="pd">
-  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="mega" id="pdPanel" role="group" aria-label="Product">
- <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
- <div class="mega-cols">
-  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
-   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
-  </section>
-  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
-   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-  </section>
-  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
-   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
-    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
-  </section>
- </div>
- <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
-</div>
- </div>
- <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
+<body>
+<main class="cm-shell cm-p1 cm-docs cm-guide-reading" id="top">
+<section class="cm-hero" aria-labelledby="page-title">
+<p class="cm-eyebrow">GEO guides</p>
+<h1 id="page-title">One AI answer is <em>not a measurement.</em></h1>
+<p class="cm-hero-deck">Ask once and you have a sample of one. Stability shows up after 15 questions, five engines, and three rounds.</p>
+
+</section>
+<div class="cm-doc-body">
+<nav class="cm-guide-toc" aria-label="On this page">
+  <p class="cm-eyebrow">On this page</p>
+  <ol>
+    <li><a href="#guide-section-1">The paragraph you pasted is not the market.</a></li>
+    <li><a href="#guide-section-2">A miss that survives the repeats is the page to write.</a></li>
+    <li><a href="#faq">What this does not tell you.</a></li>
+  </ol>
 </nav>
-<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
-<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-</header></div>
-<div class="scrim" id="scrim" aria-hidden="true"></div>
-<div class="mpanel" id="mobileMenu">
- <div class="m-scroll">
-  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
-  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
- </div>
- <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
-</div>
-<section class="wrap hero sub">
-  <div>
-    <span class="label">— Guide</span>
-    <h1 class="display" style="margin-top:20px">One AI answer is not a measurement</h1>
-    <p class="lead">Ask one question, in one engine, on one afternoon, and you have a sample of one. A brand looks stable only after the same kind of question has been asked 15 ways, across five engines, on three separate rounds.</p>
+
+<section class="cm-ed-anchors" aria-label="The size of a real sample">
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">1</span><span class="cm-ed-stat-label">prompt is one cell</span></div>
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">15</span><span class="cm-ed-stat-label">different jobs</span></div>
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">5</span><span class="cm-ed-stat-label">engines</span></div>
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">225</span><span class="cm-ed-stat-label">observations</span></div>
+</section>
+<section class="cm-doc-part" data-reveal id="guide-section-1">
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— One draw</span>
+      <h2>The paragraph you pasted is not the market.</h2>
+      <p>Wording, engine, and day all move the names. “Best kettle for a small kitchen” and “which kettle if I have no counter space” are the same job for a shopper and two prompts for a model.</p>
+      <p>The five engines are ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek. They do not share one index. One prompt is 1 of 225.</p>
+    </div>
+    <div class="cm-ed-viz" aria-hidden="true">
+      <div class="cm-ed-viz-search"><span class="cm-ed-viz-dot"></span><span>best kettle for a small kitchen</span></div>
+      <div class="cm-ed-viz-ai-body">One afternoon names three brands. The next engine names a different three.</div>
+      <div class="cm-ed-viz-sources"><span class="cm-ed-viz-chip">review site</span><span class="cm-ed-viz-chip">forum</span><span class="cm-ed-viz-chip is-accent">brand page</span></div>
+    </div>
   </div>
 </section>
-
-<section class="sec">
-  <div class="wrap guide-col article">
-    <h2 class="h2">A single lookup feels decisive. It is not.</h2>
-    <p>Someone on the team pastes a buyer question into ChatGPT, reads the paragraph that comes back, and treats the brand names in that paragraph as the market. If the brand is there, the afternoon feels fine. If it is missing, the afternoon becomes a rewrite of the homepage. Neither reaction is earned yet.</p>
-    <p>The paragraph is one draw from a moving set. The next account, the next wording, and the next engine can name a different set of brands. A decision made from one draw will chase noise. The useful question is narrower: which brands keep showing up when the draw is repeated under rules you can explain.</p>
-    <p class="guide-pull">Stability is the set of brands that survive the repeats. Everything else is a single afternoon.</p>
-    <p>That is why a screenshot of one answer cannot tell you whether AI search picks a brand. It can only tell you that this prompt, this engine, and this moment produced that list. The list is real. It is not yet a pattern.</p>
+<section class="cm-doc-part" data-reveal id="guide-section-2">
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— How to read it</span>
+      <h2>A miss that survives the repeats is the page to write.</h2>
+      <p>A one-off miss shows up in one round or one engine, then disappears. Watch it. A stable miss fails in several engines and still fails on a later round. That is the page.</p>
+      <p>Write 15 questions the way a buyer would, including the awkward ones. Do not polish them until they match your homepage, and do not edit a question between rounds. Three rounds are the smallest set that can show a pattern. A second search the same evening is not a round.</p>
+    </div>
+    <div class="cm-ed-chart" aria-label="One prompt against the full sample">
+      <span class="cm-ed-chart-title">Sample size</span>
+      <div class="cm-ed-chart-row"><div class="cm-ed-chart-meta"><span>One prompt</span><strong>1</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:4%"></div></div></div>
+      <div class="cm-ed-chart-row is-accent"><div class="cm-ed-chart-meta"><span>15 × 5 × 3</span><strong>225</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:100%"></div></div></div>
+      <span class="cm-ed-chart-foot">A new job needs a new question and its own three rounds.</span>
+    </div>
   </div>
 </section>
-
-<section class="sec paper">
-  <div class="wrap">
-    <div class="guide-stats">
-      <div class="st main"><span class="n">15</span><span class="lb">buyer questions, each one a job to be done</span></div>
-      <div class="mob-row">
-        <div class="st"><span class="n">5</span><span class="lb">engines, asked the same questions</span></div>
-        <div class="st"><span class="n">3</span><span class="lb">rounds, on different days</span></div>
+<section class="cm-doc-part" id="faq" data-reveal>
+  <div class="cm-doc-faq-grid">
+    <div><span class="cm-eyebrow">— Limits</span><h2>What this does <span class="cm-doc-editorial">not</span> tell you.</h2></div>
+    <div class="cm-doc-disclosures">
+      <details class="cm-disclosure"><summary>Will we be named tomorrow on a question we never asked?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>No. Fifteen questions cover the jobs you chose. A new job needs its own three rounds.</p></div></details>
+      <details class="cm-disclosure"><summary>Which sentence inside the engine caused the mention?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>You can see the pages the engine cited. You cannot see a private weight. Spend the week on the questions that failed in the open.</p></div></details>
+      <details class="cm-disclosure"><summary>Can another round replace writing the page?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>No. If the failed question has no page and no answer, another round mostly repeats the gap.</p></div></details>
+    </div>
+  </div>
+</section>
+<section class="cm-ed-ink-band" data-reveal>
+  <div class="cm-ed-split">
+    <div class="cm-ed-split-head"><span class="cm-eyebrow">— Your own questions</span><h2>Count the cells, not the screenshot.</h2></div>
+    <div class="cm-ed-split-body">
+      <p>A $29 diagnosis asks 15 buyer questions on ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek, then repeats them for three rounds. You get the Top 3 source domains. Full source URLs are Growth and Team, not this diagnosis and not Monitoring.</p>
+      <div class="cm-p1-actions">
+        <a class="button-light" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+        <a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a>
       </div>
-      <p class="cap">15 questions × 5 engines × 3 rounds = 225 observations. One prompt is 1 of those 225. The five engines are ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek.</p>
     </div>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wrap guide-col article">
-    <h2 class="h2">What actually moves between two answers</h2>
-    <p>Three things change even when the person asking thinks they repeated themselves.</p>
-    <p><b>The wording.</b> "Best kettle for a small kitchen" and "which kettle should I buy if I have almost no counter space" are the same job for a shopper and two different prompts for a model. Brands that win the short form can vanish in the long form. If you only ask the short form, you will "fix" a page that was never the problem, or you will celebrate a mention that the longer, more natural question never produces.</p>
-    <p><b>The engine.</b> ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek do not share one index or one habit of citation. One of them may lean on a review article. Another may lean on a forum thread or on a page of the brand's own site. A brand can be the first name in one engine and absent in the next, on the same day, for the same question. Averaging those two results by memory, without writing them down, is how teams talk themselves into a trend.</p>
-    <p><b>The day.</b> A page that was crawled last week may be missing today, and a new page may enter. Three rounds on different days are there to separate a durable miss from a bad hour. Two identical rounds taken ten minutes apart mostly tell you that the engine cached the first one.</p>
-    <div class="guide-facts">
-      <p><b>A one-off miss</b> shows up in a single round or a single engine, then disappears when the question is repeated. It is a reason to watch, not a reason to rebuild the site.</p>
-      <p><b>A stable miss</b> is the same question failing in several engines and still failing on a later round. That is the page worth writing, because the absence survived the noise.</p>
-    </div>
-  </div>
-</section>
-
-<section class="sec paper">
-  <div class="wrap guide-col article">
-    <h2 class="h2">Why the questions have to sound like buyers</h2>
-    <p>Fifteen is not a long list of synonyms. It is a set of distinct jobs. A person buying a kettle does not ask fifteen versions of "best kettle." They ask about a small kitchen, a glass carafe, a quiet boil, a price ceiling, a gift, a replacement for a dead unit, a comparison with the brand they already own, and the worry that the last one leaked. Each of those is a different page on a site that is doing its job, and a different chance for an engine to name or skip a brand.</p>
-    <p>Write the fifteen the way a buyer would type them, including the awkward ones. Polishing a question until it matches the language on your homepage makes the test circular: you are asking the engine to repeat your copy back to you. The questions should be collectable from sales calls, support mail, and the phrasing people use before they know your product exists.</p>
-    <p>Keep each question stable once the rounds begin. Editing a question between round one and round two throws away the comparison. If a question was badly formed, retire it and add a new one. Do not quietly improve it and then claim the brand "started appearing."</p>
-    <p>Fifteen is also a ceiling that a small team can actually read. A hundred questions produce a dashboard nobody opens. Fifteen, asked properly, produce a stack of answers a person can mark: named, absent, or named for the wrong reason.</p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap guide-col article">
-    <h2 class="h2">Five engines, because they do not share a brain</h2>
-    <p>The five are ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek. They are included because a buyer can use any of them, not because they are a ranking of quality. Leaving one out means you can be invisible in the engine your best customer actually opens.</p>
-    <p>Google has two consumer surfaces, an overview panel and an AI Mode chat, and they do not always cite the same pages. CitMark still counts them as one measurement seat, Google AIO / AI Mode. A miss that shows up only after a follow-up question still belongs to that one seat.</p>
-    <p>Read each engine against itself first. A brand that is absent in Perplexity on all three rounds, and present in ChatGPT on all three, is not "down a little." It is missing in one place people use and present in another. The fix, if there is one, is the source that engine keeps citing, not a generic push for more content.</p>
-    <p>Do not collapse the five into a single score and then forget which engine missed. The score is a summary for the team meeting. The engines are the work. A stable absence in two engines is a clearer assignment than a middling average across all five.</p>
-  </div>
-</section>
-
-<section class="sec paper">
-  <div class="wrap guide-col article">
-    <h2 class="h2">Three rounds are the smallest number that can show a pattern</h2>
-    <p>One round is a photograph. Two rounds can still be a coincidence, especially if they were taken close together. Three rounds, spaced across different days, are the smallest design that lets a miss persist or fade.</p>
-    <p>Before round two, do not change the site. The second round is a check on the first, not a verdict on an edit you made at lunch. If you change the site between them, you will never know whether the first result was noise. Make the edits after you know which questions fail in more than one engine and still fail on a later day.</p>
-    <p>The third round is where a fix can be judged, and only against the original questions. If the brand now appears for a question you rewrote, you learned nothing about the edit. If it appears for the original question, in the engines where it was stably absent, you have a result you can keep.</p>
-    <p>This is also why a second casual search the same evening is not a round. It does not clear the cache of your own attention. You will remember the brands you hoped to see and skip the ones you have already explained away.</p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap guide-col article">
-    <h2 class="h2">How to read the stack once you have it</h2>
-    <p>Mark each of the 225 cells as named, absent, or named for the wrong reason. Wrong reason matters. A brand that appears as a cautionary example is not a brand that was recommended. Counting it as a win inflates the result and sends the team to protect a mention they should want rewritten.</p>
-    <p>Then sort the questions, not the engines. A question the brand passes everywhere is not the work. A question it fails in one engine, once, is a watch item. A question it fails in several engines on more than one round is the page to write: a direct answer, in the buyer's words, on a URL that can be cited. One page per failed question beats a new slogan on the homepage.</p>
-    <p>Keep the original question attached to that page. When the next round runs, the prompt should be the question, not a description of the page you just published. You are testing whether the engines can find the answer, not whether you can remember it.</p>
-    <p>Share the marked stack, not a cropped screenshot of the flattering cell. A cropped cell is how a single lookup sneaks back into the decision. The point of the 225 observations is that the unflattering cells stay on the page.</p>
-  </div>
-</section>
-
-<section class="sec paper">
-  <div class="wrap guide-col article">
-    <h2 class="h2">What this does not tell you</h2>
-    <p>It does not tell you that a brand will be named tomorrow for a question you never asked. Fifteen questions cover the jobs you chose. A new job needs a new question and its own three rounds. Adding it to the story without measuring it is the single-lookup habit again.</p>
-    <p>It does not tell you which sentence inside an engine caused the mention. You can see the pages that were cited when the engine shows them. You cannot see a private weight. Guessing the weight, then rewriting the whole site to match the guess, spends the week on a theory. Spend it on the questions that failed in the open.</p>
-    <p>It does not replace a look at the site itself. If the failed question has no page, no heading, and no answer, the measurement has done its job by pointing at that gap. Another round before the page exists will mostly repeat the gap.</p>
-  </div>
-</section>
-
-<section class="sec" id="faq">
-  <div class="wrap guide-col article">
-    <h2 class="h2">Questions teams ask before they run it</h2>
-    <p><b>Can we start with one engine and add the others later?</b> You can, and you will not know whether the brand is stable. The engines disagree often enough that a clean result in ChatGPT can sit next to a blank result in Perplexity. Add the cheaper engines only if you are explicit that the result is partial.</p>
-    <p><b>Can we run the three rounds on the same day?</b> Only if you accept that you measured a single day. A crawl, a news story, or a forum thread can dominate that day and be gone on Thursday. The spacing is the measurement.</p>
-    <p><b>Should we count a mention in the sources as a mention in the answer?</b> No. A buyer reads the answer. A brand that appears only in a footnote was not picked. Record it as a source if you want, and do not call it a recommendation.</p>
-    <p><b>What do we do with a question that is unstable in every engine?</b> Leave it in the set so you can see that it is unstable. Do not average it into a false sense of movement. An unstable question is a bad candidate for a rewrite, because you cannot tell whether the rewrite worked.</p>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap in">
-    <span class="label">— Diagnosis</span>
-    <h2>Run the 15 × 5 × 3 on your own domain</h2>
-    <p class="fine" style="max-width:560px;margin:16px auto 0;line-height:1.55">The $29 deep diagnosis asks 15 buyer questions across ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and DeepSeek, then repeats the set for three rounds. You get the cells, not a single screenshot.</p>
-    <p style="margin-top:28px"><a class="btn lg" href="/diagnosis/">Start a diagnosis</a></p>
-  </div>
-</section>
-
-<footer class="wrap foot">
-  <div class="foot-g">
-    <div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div>
-    <div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/diagnosis/">Diagnosis</a></li><li><a href="/guides/">Guides</a></li></ul></div>
-    <div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div>
-    <div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div>
-  </div>
-  <div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></span></div>
-</footer>
-<script src="/assets/motion.js?v=9f0d08327d"></script>
-<script src="/assets/nav.js?v=c35f3c0294"></script>
+<p style="margin-top:1.75rem"><a href="/guides/" style="color:var(--cm-muted);font-size:.9rem;font-weight:700;text-underline-offset:.2em">← All guides</a></p>
+</div>
+</main>
 </body>
 </html>

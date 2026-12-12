@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-cm-page="docs" data-cm-theme="light">
 <head>
 <meta property="og:description" content="Straight answers about CitMark — pricing, measurement, refunds, and data.">
 <meta charset="utf-8">
@@ -8,469 +8,29 @@
 <meta property="og:title" content="Help Center — CitMark">
 <meta property="og:url" content="https://citmark.com/help/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
-
 <meta name="description" content="Straight answers about CitMark — pricing, measurement, refunds, and data.">
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<style>
-:root{
-  --bg:#F4F4F1; --paper:#FFFFFF; --bg-raise:var(--paper); --card:#ffffff; --ink:#141311; --ink-2:#55504a; --ink-3:#6F685C;
-  --line:#DCDAD2; --line-soft:rgba(20,19,17,.09);
-  --accent:#E8541E; --accent-deep:#C2410C; --dark:#12110F; --dark-2:#1C1A17;
-  --serif:"Instrument Serif",Georgia,serif;
-  --sans:"Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
-.eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep)}
-.eyebrow::before{content:"— "}
-h1{font-size:clamp(40px,4.6vw,64px);font-weight:800;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
-.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
-.it-org{color:var(--accent)}
-.it-grey{color:var(--ink-3)}
-.lede{font-size:18.5px;line-height:1.55;color:var(--ink-2)}
-.lede strong{color:var(--ink);font-weight:700}
-/* ---------- topbar ---------- */
-.topbar{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line)}
-.topbar-in{display:flex;align-items:center;gap:34px;height:72px}
-.wordmark{font-family:"Bricolage Grotesque",var(--sans);font-weight:800;font-size:22px;letter-spacing:-.01em;text-decoration:none}
-.wordmark i{font-style:normal;color:var(--accent)}
-.topnav{display:flex;gap:28px;margin-left:12px}
-.topnav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);padding:6px 0}
-.topnav a:hover{color:var(--ink)}
-.topnav a.cur{color:var(--ink);font-weight:600;box-shadow:0 2px 0 var(--accent)}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:20px}
-.login-link{font-size:15px;font-weight:600;text-decoration:none}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#141311;font-weight:700;font-size:15.5px;border:none;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none;transition:background .15s}
-.btn:hover{background:#FF7A45;color:#141311}
-.btn-dark{background:var(--ink)}
-.btn-dark:hover{background:#000}
-.burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
-.burger span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px}
-.mmenu{display:none;border-bottom:1px solid var(--line);background:var(--bg);padding:10px 0 16px}
-.mmenu.open{display:block}
-.mmenu a{display:block;padding:11px 40px;font-size:16.5px;font-weight:600;text-decoration:none}
-.mmenu a.cur{color:var(--accent-deep)}
-/* ---------- email pill form ---------- */
-.pillform{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:5px;box-shadow:5px 5px 0 var(--ink);max-width:520px}
-.pillform input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:var(--sans);font-size:16px;padding:10px 16px;color:var(--ink)}
-.pillform input::placeholder{color:var(--ink-3)}
-.pillform .btn{white-space:nowrap}
-.form-note{margin-top:14px;font-size:13.5px;color:var(--ink-3)}
-.pillform.err{box-shadow:5px 5px 0 var(--accent-deep);border-color:var(--accent-deep)}
-/* ---------- hero ---------- */
-.hero{padding:70px 0 66px;border-bottom:1px solid var(--line)}
-.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center}
-.hero h1{margin:18px 0 22px}
-.hero .pillform{margin-top:30px}
-.radar-box{max-width:560px;margin-left:auto;width:100%}
-.radar-cap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
-.cap-pill{background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;border-radius:999px;padding:8px 18px;text-align:center}
-.scan-tag{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;border:1px solid var(--line);border-radius:6px;padding:7px 12px;color:var(--ink-2);background:var(--bg-raise)}
-.scan-tag b{color:var(--accent);font-weight:600}
-/* ---------- why rows ---------- */
-.why{padding:72px 0 78px;border-bottom:1px solid var(--line)}
-.why h2{margin:16px 0 44px}
-.why h2 .row2{display:block;color:var(--accent)}
-.why-rows{border-top:1px solid var(--ink)}
-.why-row{display:grid;grid-template-columns:110px 1fr auto;gap:26px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
-.why-num{font-size:34px;font-weight:800;letter-spacing:-.02em}
-.why-row h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:5px}
-.why-row p{color:var(--ink-2);font-size:16.5px;max-width:56ch}
-.why-tag{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--accent-deep);text-decoration:line-through;text-transform:uppercase;white-space:nowrap}
-/* ---------- dark report ---------- */
-.report{background:var(--dark);color:#f2efe9;padding:76px 0 84px}
-.report .eyebrow{color:#ff8a50}
-.report h2{color:#fff;max-width:22ch}
-.report h2 .it{color:#ff8a50}
-.report-top{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:start}
-.bignums{display:flex;gap:54px;margin-top:38px;flex-wrap:wrap}
-.bignum .n{font-size:clamp(52px,5.6vw,84px);font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff}
-.bignum .n small{font-size:.32em;font-weight:600;color:#a49e93;letter-spacing:0}
-.bignum.you .n{color:var(--accent)}
-.bignum .cap{margin-top:10px;font-size:14.5px;color:#c9c4ba}
-.bignum .cap b{color:#fff;font-weight:700}
-.report .scan-tag{margin-top:30px;display:inline-block;background:transparent;border-color:rgba(255,255,255,.25);color:#c9c4ba}
-.polar-box{max-width:470px;margin-left:auto;width:100%}
-.polar-cap{margin-top:12px;font-size:13.5px;color:#c9c4ba;text-align:center}
-.polar-legend{display:flex;gap:20px;justify-content:center;margin-top:8px;font-size:13px;color:#c9c4ba}
-.polar-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
-.rtable{margin-top:58px;border-top:1px solid rgba(255,255,255,.22)}
-.rt-head,.rt-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr .7fr;gap:18px;align-items:center;padding:15px 10px}
-.rt-row{grid-template-areas:"brand e1 e2 e3 score"}
-.rt-head{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:#a49e93;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.22)}
-.rt-row{border-bottom:1px solid rgba(255,255,255,.13);font-size:15.5px}
-.rt-row .brand{font-weight:600;display:flex;align-items:center;gap:10px}
-.you-badge{background:var(--accent);color:#141311;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:2.5px 6px}
-.rt-row.you{box-shadow:inset 3px 0 0 var(--accent);background:rgba(232,73,15,.06)}
-.rt-row .score{font-weight:800;font-size:17px;text-align:right}
-.rt-row .score small{font-size:.62em;color:#a49e93;font-weight:600}
-.rt-row.you .score{color:var(--accent)}
-.dots{display:inline-flex;gap:4px;margin-right:9px;vertical-align:middle}
-.dots i{width:8px;height:8px;border-radius:50%;background:#5c574f;display:inline-block}
-.dots i.on{background:#e8e4db}
-.rt-row.you .dots i.on{background:var(--accent)}
-.ecount{font-family:var(--mono);font-size:12.5px;color:#a49e93}
-.report-foot{margin-top:22px;display:flex;justify-content:space-between;gap:30px;align-items:flex-start}
-.report-note{font-size:13.5px;line-height:1.6;color:#a49e93;max-width:76ch}
-.showall{font-size:14px;font-weight:700;color:#fff;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;background:none;border:none;cursor:pointer;font-family:var(--sans)}
-/* ---------- draft section ---------- */
-.draft{padding:76px 0 84px;border-bottom:1px solid var(--line)}
-.draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-.draft h2{margin:16px 0 20px}
-.draft p{color:var(--ink-2);max-width:48ch}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin-top:38px}
-.seg a{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.1em;padding:11px 20px;text-decoration:none;color:var(--ink)}
-.seg a + a{border-left:1.5px solid var(--ink)}
-.seg a.on{background:var(--ink);color:#fff}
-.inbox-card{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;box-shadow:7px 7px 0 var(--accent);padding:26px 28px}
-.inbox-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;border-bottom:1px solid var(--line-soft);padding-bottom:13px}
-.inbox-tag{display:inline-block;background:var(--ink);color:#fff;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;border-radius:4px;padding:4px 9px;margin:18px 0 14px}
-.inbox-label{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin-top:16px}
-.inbox-said{font-size:16.5px;margin-top:5px}
-.inbox-said s{text-decoration-color:var(--accent);text-decoration-thickness:2px}
-.inbox-fact{font-size:16.5px;font-weight:600;margin-top:5px}
-.inbox-draftbox{background:#fdf3ec;border-left:3px solid var(--accent);padding:14px 16px;font-size:15.5px;line-height:1.55;margin-top:6px}
-.inbox-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);margin-top:20px;padding-top:15px;font-size:13.5px;font-weight:600}
-.inbox-foot .sent{color:var(--accent-deep)}
-/* ---------- about page ---------- */
-.ab-hero{padding:70px 0 66px;border-bottom:1px solid var(--line)}
-.ab-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
-.ab-hero h1{margin:18px 0 22px}
-.outside-box{max-width:500px;margin-left:auto;width:100%}
-.outside-cap{text-align:center;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin-top:10px}
-.ab-rows{padding:70px 0 76px;border-bottom:1px solid var(--line)}
-.ab-row{display:grid;grid-template-columns:110px 1fr;gap:26px;padding:28px 0;border-bottom:1px solid var(--line);align-items:baseline}
-.ab-row:first-child{border-top:1px solid var(--ink)}
-.ab-row .why-num{font-size:34px;font-weight:800;letter-spacing:-.02em}
-.ab-row h3{display:inline;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-right:14px}
-.ab-row p{display:inline;color:var(--ink-2);font-size:16.5px}
-.diff{padding:74px 0 84px;border-bottom:1px solid var(--line)}
-.diff h2{margin:16px 0 40px}
-.diff-table{border-top:1px solid var(--ink)}
-.diff-row{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:30px;padding:19px 4px;border-bottom:1px solid var(--line);align-items:baseline}
-.diff-row.head{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);padding:13px 4px}
-.diff-row.head .cm{color:var(--accent-deep)}
-.diff-row .k{font-weight:700;font-size:16.5px}
-.diff-row .ent{color:var(--ink-2);font-size:16px}
-.diff-row .cm{font-weight:700;font-size:16px}
-@media (max-width:960px){
-  .ab-hero-grid{grid-template-columns:1fr}
-  .outside-box{margin:8px auto 0}
-}
-@media (max-width:700px){
-  .ab-row{grid-template-columns:56px 1fr;gap:14px}
-  .ab-row .why-num{font-size:25px}
-  .ab-row h3{display:block;margin-bottom:5px}
-  .ab-row p{display:block}
-  .diff-row{grid-template-columns:1fr;gap:5px;padding:17px 2px}
-  .diff-row.head{display:none}
-  .diff-row .cm::before{content:"CitMark — ";color:var(--accent-deep)}
-  .diff-row .ent::before{content:"Enterprise tools — ";color:var(--ink-3)}
-}
-/* ---------- pricing strip ---------- */
-.pstrip{padding:72px 0 80px;border-bottom:1px solid var(--line)}
-.pstrip-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:56px}
-.pstrip h2{margin:16px 0 18px}
-.pstrip p{color:var(--ink-2);max-width:40ch}
-.textlink{font-weight:700;text-decoration:underline;text-underline-offset:4px;display:inline-block;margin-top:20px}
-.pcols{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start}
-.pcol .tier{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
-.pcol .price{font-size:clamp(30px,2.8vw,42px);font-weight:800;letter-spacing:-.02em;margin-top:8px}
-.pcol .price small{font-size:.42em;color:var(--ink-3);font-weight:600}
-.pcol.hot .price{color:var(--accent)}
-.pcol .spec{margin-top:7px;font-size:14.5px;color:var(--ink-2)}
-/* ---------- closing ---------- */
-.closing{background:var(--dark);color:#fff;padding:88px 0 96px;text-align:center;position:relative;overflow:hidden}
-.closing .eyebrow{color:#ff8a50}
-.closing h2{color:#fff;max-width:24ch;margin:18px auto 34px}
-.closing h2 .it{color:#ff8a50}
-.closing .pillform{margin:0 auto;background:transparent;border-color:rgba(255,255,255,.4);box-shadow:none}
-.closing .pillform input{color:#fff}
-.closing .pillform input::placeholder{color:#a49e93}
-.closing .form-note{color:#a49e93}
-/* ---------- footer ---------- */
-.footer{padding:64px 0 34px}
-.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
-.foot-brand p{margin-top:14px;font-size:14.5px;color:var(--ink-2);max-width:30ch}
-.foot-col h4{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px}
-.foot-col a{display:block;text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);padding:4.5px 0}
-.foot-col a:hover{color:var(--ink)}
-.foot-bottom{border-top:1px solid var(--line-soft);margin-top:46px;padding-top:22px;display:flex;justify-content:space-between;gap:24px;font-size:13px;color:var(--ink-3);flex-wrap:wrap}
-/* ---------- responsive ---------- */
-@media (max-width:960px){
-  .hero-grid,.report-top,.draft-grid,.pstrip-grid{grid-template-columns:1fr}
-  .radar-box,.polar-box{margin:8px auto 0}
-  .pcols{gap:26px}
-}
-@media (max-width:900px){
-  .topnav{display:none}
-  .burger{display:inline-flex}
-  .wrap{padding:0 20px}
-  .mmenu a{padding-left:20px;padding-right:20px}
-}
-@media (max-width:700px){
-  body{font-size:16.5px}
-  .hero{padding:46px 0 52px}
-  .why,.draft,.pstrip{padding:52px 0 58px}
-  .report{padding:54px 0 60px}
-  .why-row{grid-template-columns:64px 1fr;gap:16px;padding:22px 0}
-  .why-num{font-size:26px}
-  .why-tag{display:none}
-  .rt-head{display:none}
-  .rt-row{grid-template-columns:1fr 1fr auto;grid-template-areas:"brand brand score" "e1 e2 e3";row-gap:9px;padding:16px 6px}
-  .rt-row .brand{grid-area:brand}
-  .rt-row .score{grid-area:score}
-  .bignums{gap:34px}
-  .pcols{grid-template-columns:1fr;gap:22px}
-  .foot-grid{grid-template-columns:1fr 1fr}
-  .pillform{flex-direction:column;align-items:stretch;border-radius:18px;padding:7px;gap:7px}
-  .pillform input{padding:12px 14px}
-  .pillform .btn{justify-content:center;padding:14px 22px;min-height:48px}
-  .closing .pillform{flex-direction:column}
-  .seg a{padding:11px 14px}
-  .inbox-card{padding:22px 20px}
-  .report-foot{flex-direction:column;gap:14px}
-}
-</style>
-<style>
-  :root{
-    --raise:var(--paper); --sink:#ede8de;
-    --muted:#55504a; --line-strong:rgba(20,19,17,.3);
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-    font-size:17px;line-height:1.6}
-  .wrap{max-width:780px;margin:0 auto;padding:40px 20px 64px}
-  header h1{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.08;letter-spacing:-.018em;margin:8px 0}
-  header p{color:var(--muted);margin:0 0 20px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-  .chips a{border:1px solid var(--line-strong);background:var(--raise);color:var(--ink);
-    border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
-  .card{background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px}
-  .card h2{font-size:20px;margin:0 0 8px}
-  .card h3{font-size:16px;margin:16px 0 4px}
-  .card p{margin:0 0 10px}
-  .card ul{margin:0 0 10px;padding-left:20px}
-  .card li{margin:0 0 6px}
-  .muted{color:var(--muted)}
-  .small{font-size:14px}
-  .founding{border:2px solid var(--accent)}
-  .founding .tag{display:inline-block;background:var(--accent);color:#141311;
-    font-size:12px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 10px;margin-bottom:8px}
-@media (max-width:700px){}
-  .tier{border:1px solid var(--line);border-radius:12px;padding:14px}
-  .tier .name{font-weight:800}
-  .tier .promo{font-size:24px;font-weight:800;margin:2px 0}
-  .tier .promo span{font-size:14px;font-weight:600;color:var(--muted)}
-  .tier .std{color:var(--muted);font-size:14px}
-  .tier .std s{margin-right:4px}
-  .tier .badge{display:inline-block;background:#fff1e9;color:#c23a08;
-    font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:2px 8px}
-  .tier p{font-size:14px;color:var(--muted);margin:6px 0 0}
-  .faq-group{font-size:17px;margin:22px 0 10px}
-  details{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px;background:var(--raise)}
-  details summary{font-weight:700;cursor:pointer}
-  details summary:focus-visible{outline:2px solid #E8541E;outline-offset:3px}
-  details p{margin:8px 0 0}
-  details ul{margin:8px 0 0;padding-left:20px}
-  a{color:var(--ink)}
-  @media (max-width:520px){
-    
-  }
-</style>
 <link rel="canonical" href="https://citmark.com/help/" />
-<style id="docframe-fix">
-/* batch-B frame values: topbar 76/64, H1 52/34 (QA #7128711992) */
-.topbar .topbar-in{height:75px;padding:0 40px}
-.topbar .topbar-in{max-width:1180px;justify-content:space-between}
-.topbar .topbar-in a,.topbar .topbar-in .btn{white-space:nowrap}
-header h1{font-size:52px}
-@media (max-width:900px){.topbar .topbar-in{height:63px;padding:0 20px}}
-@media (max-width:400px){.top-right{gap:10px}.top-right .btn{padding:11px 16px}}
-@media (max-width:700px){header h1{font-size:34px}}
-</style>
-<style id="fix-167-sweep">
-/* #167 15-24 · 23: topbar fits 360 (was +8px); footer links stay one line */
-@media (max-width:400px){.topbar-in{gap:12px;padding:0 16px}.top-right{gap:8px}.top-right .btn{padding:11px 12px}}
-@media (max-width:360px){.top-right .login-link{display:none}}
-.foot-grid a{white-space:nowrap}
-</style>
-<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style id="marketing-shell">
-header.wrap.nav,footer.wrap.foot{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:120px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6}
-header.nav{padding-block:0;display:flex;align-items:center;justify-content:space-between;height:76px;white-space:nowrap;position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4);border:0}
-header.nav .logo,footer.foot .logo{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
-header.nav .logo i,footer.foot .logo i{color:#E8541E;font-style:normal}
-header.nav .nav-links{display:flex;gap:36px;border:0;font-size:15px;font-weight:500}
-header.nav .nav-links a{color:var(--ink-2,var(--ink));padding:6px 0;text-decoration:none}
-header.nav .nav-r{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
-header.nav .nav-r>a:first-child{color:var(--ink);text-decoration:none}
-header.nav .nav-r .btn{margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;font:700 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;background:#E8541E;color:#141311}
-header.nav .nav-menu{display:none;background:none;color:var(--ink);padding:0;cursor:pointer}
-.nav-menu path{stroke:currentColor;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
-.nav-menu[aria-expanded="true"] .mb1{transform:translateY(5px) rotate(45deg)}
-.nav-menu[aria-expanded="true"] .mb2{opacity:0}
-.nav-menu[aria-expanded="true"] .mb3{transform:translateY(-5px) rotate(-45deg)}
-nav.mmenu{display:none;position:sticky;top:76px;z-index:59;padding:8px 20px 14px;background:var(--bg);border-bottom:1px solid var(--line);font:600 16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
-nav.mmenu a{display:block;padding:11px 2px;color:var(--ink);text-decoration:none;border:0;border-bottom:1px solid var(--line)}
-nav.mmenu a:last-child{border-bottom:0}
-footer.wrap.foot{border-top:2px solid var(--ink);padding-block:64px 40px;background:var(--bg)}
-.foot .foot-g{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,160px);gap:32px}
-.foot .tag{font-size:15px;color:var(--ink-2,var(--ink));margin:12px 0 0;max-width:320px}
-.foot h5{font:500 11.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink-3,#6F685C);margin:0 0 14px}
-.foot ul{margin:0;padding:0}
-.foot li{list-style:none;font-size:15px;margin-bottom:10px}
-.foot a{color:var(--ink);text-decoration:none}
-.foot .foot-b{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3,#6F685C)}
-@media (max-width:1024px){header.wrap.nav,footer.wrap.foot{padding-inline:40px}header.nav .nav-links{gap:20px}header.nav .nav-r{gap:12px}}
-@media (max-width:900px){
-  header.nav .nav-links{display:none}
-  header.nav .nav-menu{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:50%}
-  nav.mmenu.open{display:block}
-  .foot .foot-g{grid-template-columns:1fr 1fr;gap:28px}
-  .foot .foot-g>:first-child{grid-column:1/-1}
-}
-@media (max-width:600px){
-  header.wrap.nav,footer.wrap.foot{padding-inline:20px}
-  header.nav{height:64px}
-  nav.mmenu{top:64px}
-  header.nav .logo{font-size:22px}
-  header.nav .nav-r{font-size:14px}
-  header.nav .nav-r .btn{min-height:38px;padding:0 14px;font-size:13.5px}
-  .foot .foot-b{flex-direction:column;gap:8px}
-}
-@media (max-width:360px){header.nav .nav-r>a:first-child{display:none}}
-@media (prefers-reduced-motion:reduce){.nav-menu path{transition:none}}
-header.nav .logo{color:#F4F1EA}header.nav .nav-r>a:first-child{color:#F4F1EA}header.nav .nav-links a{color:#B8B3A7}header.nav .nav-links a:hover{color:#F4F1EA}header.nav .pd-btn{color:#B8B3A7}header.nav .pd-btn:hover{color:#F4F1EA}</style>
-<link rel="stylesheet" href="/assets/motion.css?v=dcf584ac85">
-
-
-<style id="token-lock">
-/* Bundle 5: current light tokens. Wins over this page's older palette and any dark-scheme override. */
-:root{
-  color-scheme:light;
-  --bg:#F4F4F1;
-  --paper:#FFFFFF;
-  --bg-raise:#FFFFFF;
-  --bg-sink:#ECECEA;
-  --card:#FFFFFF;
-  --raise:#FFFFFF;
-  --sink:var(--bg-sink);
-  --skin:#fff4ec;
-  --ink:#141311;
-  --ink-2:#4B463C;
-  --ink-3:#6F685C;
-  --muted:#6F685C;
-  --mute:#9A9385;
-  --line:#DCDAD2;
-  --line-strong:#DCDAD2;
-  --line-soft:var(--bg-sink);
-  --accent:#E8541E;
-  --accent-deep:#C2410C;
-  --or:#E8541E;
-  --or-ink:#C2410C;
-  --or-2:#FF7A45;
-  --accent-soft:rgba(232,84,30,.10);
-  --dark:#12110F;
-  --dark-2:#1C1A17;
-  --on-dark:#F4F4F1;
-  --on-dark-2:#B8B3A7;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:light;
-    --bg:#F4F4F1;
-    --paper:#FFFFFF;
-    --bg-raise:#FFFFFF;
-    --bg-sink:#ECECEA;
-    --card:#FFFFFF;
-    --raise:#FFFFFF;
-    --ink:#141311;
-    --ink-2:#4B463C;
-    --ink-3:#6F685C;
-    --muted:#6F685C;
-    --mute:#9A9385;
-    --line:#DCDAD2;
-    --line-strong:#DCDAD2;
-    --accent:#E8541E;
-    --accent-deep:#C2410C;
-    --or:#E8541E;
-    --or-ink:#C2410C;
-    --or-2:#FF7A45;
-    --accent-soft:rgba(232,84,30,.10);
-    --dark:#12110F;
-    --dark-2:#1C1A17;
-    --good:#177245;
-    --good-soft:#e4f2e9;
-    --warn:#9a6a00;
-    --warn-soft:#faf0d7;
-    --bad:#b3261e;
-    --bad-soft:#fbe9e7;
-  }
-}
-html,body{background:var(--bg);color:var(--ink);overflow-x:clip}
-</style>
-
-
-<style id="skip-link">
-.skip{position:absolute;left:16px;top:12px;padding:8px 14px;background:#141311;color:#F4F4F1;border-radius:999px;font-weight:700;z-index:80;transform:translateY(-160%);text-decoration:none}
-.skip:focus{transform:none}
-main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
-</style>
-
-<link rel="stylesheet" href="/assets/nav.css?v=95a040863d">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
+<link rel="stylesheet" href="/assets/citmark-design.css">
+<link rel="stylesheet" href="/assets/citmark-components.css">
+<link rel="stylesheet" href="/assets/citmark-public.css">
+<link rel="stylesheet" href="/assets/citmark-p1.css">
+<link rel="stylesheet" href="/assets/citmark-docs.css">
+<script src="/assets/citmark-theme.js"></script>
+<script type="module" src="/assets/citmark-public.js"></script>
+<script type="module" src="/assets/citmark-p1.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to Help Center</a>
-<div class="hdr" id="hdr"><header class="wrap nav">
-<a class="logo" href="/">CitMark<i>.</i></a>
-<nav class="nav-links" aria-label="Main">
- <div class="pd" id="pd">
-  <button class="pd-btn" id="pdBtn" type="button" aria-expanded="false" aria-controls="pdPanel" aria-haspopup="true">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="mega" id="pdPanel" role="group" aria-label="Product">
- <a class="mega-head" href="/product/"><span class="mh-l"><span class="label">— Product</span><span class="mh-t">Overview</span></span><span class="mh-d">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span><span class="mh-go"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
- <div class="mega-cols">
-  <section class="mc" aria-labelledby="gA"><h3 class="label ink" id="gA">Monitor</h3>
-   <a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <div class="loop" aria-hidden="true"><span class="label">The loop</span><div class="steps2"><span>Measure</span><i>→</i><span>Diagnose</span><i>→</i><span>Draft</span></div><div class="re">→ re-measures</div></div>
-  </section>
-  <section class="mc" aria-labelledby="gB"><h3 class="label ink" id="gB">Diagnose &amp; fix</h3>
-   <a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-  </section>
-  <section class="mc" aria-labelledby="gC"><h3 class="label ink" id="gC">Try it</h3>
-   <a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
-   <a class="feat" href="/sample-report/"><svg class="rad" width="86" height="86" viewBox="0 0 86 86" fill="none" aria-hidden="true"><circle cx="43" cy="43" r="40" stroke="#F4F4F1" stroke-opacity=".16"/><circle cx="43" cy="43" r="27" stroke="#F4F4F1" stroke-opacity=".22"/><circle cx="43" cy="43" r="14" stroke="#F4F4F1" stroke-opacity=".3"/><circle cx="43" cy="43" r="4" fill="#E8541E"/><circle cx="66" cy="27" r="3" fill="#F4F4F1"/><circle cx="20" cy="56" r="3" fill="#F4F4F1" fill-opacity=".6"/></svg>
-    <span class="label">Sample data</span><span class="ft">Sample report</span><span class="fd">Sample data: how AI answers see Demo Brewgear.</span><span class="fgo"><svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span></a>
-  </section>
- </div>
- <div class="mega-foot"><span class="label ink">Every plan measures</span><span class="eng">ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek</span></div>
-</div>
- </div>
- <a href="/pricing/">Pricing</a><a href="/compare/">Compare</a><a href="/about/">About</a><a href="/faq/">FAQ</a>
-</nav>
-<div class="nav-r"><a class="topbar-auth" href="/?auth=login">Log in</a><a class="btn" href="/signup/">Get started</a>
-<button class="nav-menu" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path class="mb1" d="M0 1h16" stroke="currentColor" stroke-width="1.8"/><path class="mb2" d="M0 6h16" stroke="currentColor" stroke-width="1.8"/><path class="mb3" d="M0 11h16" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-</header></div>
-<div class="scrim" id="scrim" aria-hidden="true"></div>
-<div class="mpanel" id="mobileMenu">
- <div class="m-scroll">
-  <button class="m-row" id="mProd" type="button" aria-expanded="false" aria-controls="mAcc">Product<svg class="caret" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-  <div class="m-acc" id="mAcc"><a class="mi ov" href="/product/"><span class="mt">Overview</span><span class="md">Measure. Diagnose. Draft. — the whole loop, from your confirmed facts.</span></a><div class="mg label ink">Monitor</div><a class="mi" href="/product/monitoring/"><span class="mt">AI visibility monitoring</span><span class="md">The same buyer questions put to every engine, every answer recorded.</span></a><div class="mg label ink">Diagnose &amp; fix</div><a class="mi" href="/diagnosis/"><span class="mt">Deep diagnosis</span><span class="md">See exactly where AI sends your buyers.</span></a><a class="mi" href="/product/win-citations/"><span class="mt">Win citations</span><span class="md">Find the sources that cite your rivals, not you — and draft the outreach.</span></a><a class="mi" href="/product/fix-a-bad-mention/"><span class="mt">Fix a bad mention</span><span class="md">Classify what is wrong, out of date or mismatched, then draft the correction.</span></a><a class="mi" href="/product/ai-readiness/"><span class="mt">AI readiness</span><span class="md">Check the basics engines depend on, before the first measurement run.</span></a><div class="mg label ink">Try it</div><a class="mi" href="/tools/"><span class="mt">Free tools</span><span class="md">Run the free AI-visibility snapshot and browse the public scan data.</span></a><a class="mi" href="/sample-report/"><span class="mt">Sample report</span><span class="md">Sample data: how AI answers see Demo Brewgear.</span></a></div>
-  <a class="m-row" href="/pricing/">Pricing</a><a class="m-row" href="/compare/">Compare</a><a class="m-row" href="/about/">About</a><a class="m-row" href="/faq/">FAQ</a><a class="m-row" href="/?auth=login">Log in</a>
- </div>
- <div class="m-foot"><a class="btn" href="/signup/">Get started</a></div>
-</div>
-<main id="main" class="wrap">
-
-<header>
-  <h1>Help Center</h1>
-  <p>Straight answers about CitMark — pricing, measurement, refunds, and data.</p>
-  <nav class="chips">
+<main class="cm-shell cm-p1 cm-docs" id="main">
+<section class="cm-hero" aria-labelledby="page-title">
+<p class="cm-eyebrow">Help center</p>
+<h1 id="page-title">Find the answer <em>you need.</em></h1>
+<p class="cm-hero-deck">Get help with plans, measurement, refunds, and your data.</p>
+<!-- BEGIN public actions -->
+<div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
+<!-- END public actions -->
+</section>
+<nav class="cm-p1-links">
     <a href="#pricing">Pricing</a>
     <a href="#how">How it works</a>
     <a href="#faq">FAQ</a>
@@ -478,24 +38,19 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
     <a href="#privacy">Privacy &amp; data</a>
     <a href="#contact">Contact</a>
   </nav>
-</header>
-
-<section class="card founding" id="diagnosis" tabindex="-1">
-  <span class="tag">DEEP DIAGNOSIS</span>
+<div class="cm-doc-body">
+<section class="cm-card cm-doc-part" id="diagnosis" data-reveal>
+<span class="cm-eyebrow">DEEP DIAGNOSIS</span>
   <h2>Deep diagnosis — $29, one-off</h2>
-  <p>The only paid entry: 15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days once your profile is complete. Every diagnosis comes with a voucher equal to what you paid, good for 30 days toward Growth monthly ($99) or Growth · 90 days ($249) — never toward Monitoring ($49).</p>
-</section>
-
-<section class="card" id="pricing" tabindex="-1">
-  <h2>Pricing</h2>
-  <p>Simple pricing, no surprises. Every tier measures the same five engines — ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek; tiers differ in runs and depth.</p>
+  <p>15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list, the Top 3 source domains, and the competitor share table. Every claim links to the exact AI answer. Delivered usually within 3 business days once your profile is complete. Every diagnosis comes with a voucher equal to what you paid, good for 30 days toward Growth monthly ($99/mo) or Growth Quarterly ($249 / 90 days) — never toward Monitoring ($49).</p>
+</section><section class="cm-card cm-doc-part" id="pricing" data-reveal>
+<h2>Pricing</h2>
+  <p>Every paid tier measures the same five engines — ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek; tiers differ in runs and depth.</p>
   <p>Plans and current prices are on the <a href="/pricing/">pricing page</a>.</p>
-  <p>Six tiers: a free email test (1 question × 5 engines × 3 rounds); a $29 deep diagnosis (one-off); Monitoring $49/month (3,000 runs); Growth $99/month (6,000 runs); Growth · 90 days $249 (same full benefits as Growth, for 90 days); Team $299 / month (15,000 runs, by reservation).</p>
-  <p class="small">Cancel anytime — your access continues until the end of the current billing period. See <a href="#refunds">Refunds</a> below and our <a href="/terms">Terms</a> for the full policy.</p>
-</section>
-
-<section class="card" id="how" data-rv tabindex="-1">
-  <h2>How it works</h2>
+  <p>Try a free email test (1 question × 5 engines × 3 rounds) or buy a one-time $29 Deep Diagnosis. Monitoring $49/mo (3,000 runs); Growth $99/mo (6,000 runs); Growth Quarterly ($249 / 90 days), with the same benefits; Team $299/mo (Up to 5 brands, 15,000 runs/mo, by request). Full source URLs are included in Growth and Team. Monitoring does not include full source URLs.</p>
+  <p class="cm-doc-fine">Cancel anytime — your access continues until the end of the current billing period. See <a href="#refunds">Refunds</a> below and our <a href="/terms">Terms</a> for the full policy.</p>
+</section><section class="cm-card cm-doc-part" id="how" data-reveal>
+<h2>How it works</h2>
   <p><strong>The short version:</strong> we ask AI assistants the questions your buyers actually ask, and record whether your brand gets mentioned in the answers. Measured, not modeled.</p>
   <ul>
     <li><strong>Organic visibility only</strong> — whether AI assistants name your brand on their own in answers to real buying questions. Paid placements are never counted in your score.</li>
@@ -505,56 +60,54 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
     <li><strong>What counts</strong> — visibility score = answers mentioning your brand ÷ valid answers × 100. Failed or timed-out runs don't count toward the score — they're reported separately as an error rate.</li>
     <li><strong>What you get</strong> — with each report: your score change, what drove it, and 3 concrete actions — on-site, off-site, and technical.</li>
   </ul>
-  <p class="small muted">We don't guarantee AI recommendations or rankings — no honest tool can. We measure credibly, explain plainly, and help you improve.</p>
-</section>
+  <p class="cm-doc-fine cm-note">We don't guarantee AI recommendations or rankings — no honest tool can. We measure credibly, explain plainly, and help you improve.</p>
+</section><section class="cm-card cm-doc-part" id="faq" data-reveal>
+<h2>FAQ</h2>
+  <h3 class="cm-doc-faq-group">Getting started</h3>
+<details class="cm-disclosure"><summary>How do I create an account?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
 
-<section id="faq" tabindex="-1">
-  <h2 style="font-size:20px;margin:24px 0 4px">FAQ</h2>
-  <h3 class="faq-group">Getting started</h3>
-<details>
-<summary>How do I create an account?</summary>
 <p>You can create a CitMark account in three ways: <strong>with Google, with email and password, or through Shopify</strong>. Pick whichever you use most — you can start measuring your AI search visibility right after signing up.</p>
-</details>
-<details>
-<summary>What sign-in methods can I use?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What sign-in methods can I use?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>You can sign in to CitMark three ways: <strong>with Google, with email and password, or with Shopify</strong>. Use the same method you registered with.</p>
-</details>
-<details>
-<summary>I forgot my password — how do I reset it?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>I forgot my password — how do I reset it?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>On the sign-in page, choose <strong>Forgot password</strong>, enter the email address on your account, and follow the reset link we email you to set a new password. If you registered with Google or Shopify, sign in with that method instead — there&#x27;s no separate CitMark password to reset.</p>
-</details>
-<details>
-<summary>Do I need to connect Google Analytics, or add a tracking code to my site?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>Do I need to connect Google Analytics, or add a tracking code to my site?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>No — there&#x27;s nothing to connect, and nothing to install.</p>
 <p>CitMark measures your visibility by asking the AI engines real buyer questions directly and recording what comes back: whether your brand is mentioned, and which sources the answers cite.</p>
 <p>Your scores are built entirely from those answers. They don&#x27;t depend on analytics access, a tracking code, or your site&#x27;s traffic — so no setup on your side is needed before measuring, and connecting an analytics account wouldn&#x27;t change a score.</p>
 <p>The two views answer different questions. Analytics can tell you what visitors did after they arrived; CitMark tells you whether the engines put you in front of them in the first place.</p>
 <p>If you&#x27;re trying to line the two up and want a hand reading what your reports do show, contact support and we&#x27;ll walk through it with you.</p>
-</details>
-<h3 class="faq-group">Plans and pricing</h3>
-<details>
-<summary>How much does CitMark cost?</summary>
-<p>CitMark has six tiers. A free email test (1 question × 5 engines × 3 rounds, $0); a $29 deep diagnosis (one-off); Monitoring $49/month (3,000 runs); Growth $99/month (6,000 runs); Growth · 90 days $249 (same full benefits as Growth, for 90 days); Team $299 / month (15,000 runs, by reservation). Every tier measures the same five engines; higher tiers add runs and depth.</p>
-</details>
-<details>
-<summary>What does the $29 deep diagnosis include?</summary>
-<p>15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Delivered usually within 3 business days once your profile is complete.</p>
-</details>
-<details>
-<summary>How does the diagnosis voucher work?</summary>
-<p>Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99) or Growth · 90 days ($249), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over.</p>
-</details>
-<details>
-<summary>How do I change my plan (upgrade or switch)?</summary>
+</div></details>
+<h3 class="cm-doc-faq-group">Plans and pricing</h3>
+<details class="cm-disclosure"><summary>How much does CitMark cost?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
+<p>CitMark offers a free email test (1 question × 5 engines × 3 rounds) and a one-time $29 Deep Diagnosis. Monitoring $49/mo (3,000 runs); Growth $99/mo (6,000 runs); Growth Quarterly ($249 / 90 days), with the same benefits; Team $299/mo (Up to 5 brands, 15,000 runs/mo, by request). Full source URLs are included in Growth and Team. Monitoring does not include full source URLs. Every paid tier measures the same five engines; higher tiers add runs and depth.</p>
+</div></details>
+<details class="cm-disclosure"><summary>What does the $29 deep diagnosis include?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
+<p>15 buyer questions × 5 engines × 3 rounds — 225 runs — plus a 3–5 minute voice briefing, a 3-step fix list, the Top 3 source domains, and the competitor share table. Every claim links to the exact AI answer. Delivered usually within 3 business days once your profile is complete.</p>
+</div></details>
+<details class="cm-disclosure"><summary>How does the diagnosis voucher work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
+<p>Every diagnosis comes with a voucher equal to what you paid ($29). It is good for 30 days toward Growth monthly ($99/mo) or Growth Quarterly ($249 / 90 days), single use. It never applies to Monitoring ($49), and no balance is refunded or carried over.</p>
+</div></details>
+<details class="cm-disclosure"><summary>How do I change my plan (upgrade or switch)?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Use the plan-change option in your account settings to record the change you want. <strong>Plan changes are handled by our team, and we&#x27;ll be in touch to complete yours</strong> — you don&#x27;t need to do anything else after recording it.</p>
-</details>
-<details>
-<summary>What are add-on packs (extra runs)?</summary>
-<p>If you need more runs than your plan includes, you can buy an add-on pack: 1,000 runs for $19, or 3,000 runs for $55. Add-on packs are for paying subscribers only. Your add-on balance carries over month to month while your subscription is active.</p>
-</details>
-<h3 class="faq-group">Refunds and billing help</h3>
-<details>
-<summary>What is your refund policy?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What are add-on packs (extra runs)?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
+<p>If you need more runs than your plan includes, you can buy an add-on pack: $19 / 1,000 runs or $55 / 3,000 runs. Add-on packs are for paying subscribers only. Your add-on balance carries over month to month while your subscription is active.</p>
+</div></details>
+<h3 class="cm-doc-faq-group">Refunds and billing help</h3>
+<details class="cm-disclosure"><summary>What is your refund policy?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>You can request a refund by contacting support.</p>
 <p><strong>Deep diagnosis ($29, one-off)</strong></p>
 <ul>
@@ -563,59 +116,59 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <li>After a complete delivery, no refund for subjective reasons such as a mention rate lower than you expected.</li>
 <li>If a diagnosis is refunded, its voucher is voided at the same time.</li>
 </ul>
-<p><strong>Subscriptions (Monitoring $49, Growth $99, Growth · 90 days $249, Team $299)</strong></p>
+<p><strong>Subscriptions (Monitoring $49, Growth $99, Growth Quarterly ($249 / 90 days), Team $299)</strong></p>
 <ul>
 <li>Cancel anytime in My plan (Creem Customer Portal): one click, no further charges. Your current period keeps running until it ends.</li>
-<li>A period that has already started is not refunded pro rata — not by day, not by month. Monthly plans ($49 / $99 / $299) are not refundable mid-period once active. The Growth · 90 days plan ($249) locks in the 90-day discount price: cancel mid-term and it stops renewing when the 90 days end, with no refund for the remaining months.</li>
-<li><strong>Two exceptions — full refund:</strong> (1) First activation, bought by mistake: within 48 hours of your first subscription, and actual usage below Monitoring 150 runs / Growth 300 runs / Growth · 90 days 300 runs / Team 750 runs. (2) Forgot to cancel and got auto-renewed: contact us within 7 days of the renewal charge, and the new period’s usage is below the same limits.</li>
+<li>A period that has already started is not refunded pro rata — not by day, not by month. Monthly plans ($49 / $99 / $299) are not refundable mid-period once active. The Growth Quarterly ($249 / 90 days) plan locks in the 90-day discount price: cancel mid-term and it stops renewing when the 90 days end, with no refund for the remaining months.</li>
+<li><strong>Two exceptions — full refund:</strong> (1) First activation, bought by mistake: within 48 hours of your first subscription, and actual usage below Monitoring 150 runs / Growth 300 runs / Growth Quarterly 300 runs / Team 750 runs. (2) Forgot to cancel and got auto-renewed: contact us within 7 days of the renewal charge, and the new period’s usage is below the same limits.</li>
 </ul>
 <p><strong>One-off add-on packs ($19 / $55)</strong></p>
 <ul>
 <li>Full refund if no runs have been deducted yet. No refund once deduction has started.</li>
 </ul>
 <p>If we charged you the wrong amount, tell us — billing errors are corrected in full.</p>
-</details>
-<details>
-<summary>I was charged the wrong amount / charged twice — what do I do?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>I was charged the wrong amount / charged twice — what do I do?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Contact support and tell us what looks wrong — the amount, the date, and what you expected. Billing errors are verified against our payment records and <strong>corrected in full</strong>: if you were overcharged we refund the difference; duplicate charges are refunded in full.</p>
-</details>
-<h3 class="faq-group">What CitMark measures</h3>
-<details>
-<summary>What does CitMark measure, and what does the score mean?</summary>
+</div></details>
+<h3 class="cm-doc-faq-group">What CitMark measures</h3>
+<details class="cm-disclosure"><summary>What does CitMark measure, and what does the score mean?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>CitMark measures <strong>how visible your brand is in AI search</strong>: whether ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek mention you when people ask questions in your category, and what they say about you. Your visibility score summarizes that picture across the engines your plan covers, so you can track whether you&#x27;re being mentioned more — and more accurately — over time.</p>
 <p>CitMark&#x27;s job is to credibly measure, explain, and improve your visibility in AI search.</p>
-</details>
-<details>
-<summary>What is AI search visibility monitoring?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What is AI search visibility monitoring?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>AI search visibility monitoring means <strong>checking, systematically and over time, how AI assistants answer the questions your buyers actually ask — and whether your brand appears in those answers</strong>. Instead of trying a question once yourself, you run a fixed set of category questions across ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek, record every answer, and turn it into a visibility score: the share of answers that mention you.</p>
 <p>Because the same questions can be re-run, you can see your visibility move — and because every score is built from recorded answers, you can always check what it rests on.</p>
-</details>
-<details>
-<summary>What is the confidence interval next to my score?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What is the confidence interval next to my score?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Next to a CitMark score you&#x27;ll see a range — for example, <strong>50 (33–67)</strong>. That range is a <strong>95% confidence interval</strong>: the band where the score&#x27;s true value most plausibly sits, given how many answers it was measured from.</p>
 <p>The width is information, not decoration. With few answers behind a score, the band is wide and the number is rough; as the sample grows, the band narrows and the number firms up.</p>
 <p>We always show the sample size next to the score, and any result based on fewer than 30 answers is flagged as low-sample — so you can tell at a glance how much weight a score can bear.</p>
-</details>
-<details>
-<summary>What is llms.txt?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What is llms.txt?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>llms.txt is <strong>a small file that tells AI what your site is about</strong>: a plain-text file at your site&#x27;s root that lays out your key pages and what they cover, in a format AI systems can read easily.</p>
 <p>It&#x27;s simple to add. One honest caveat: no AI provider has confirmed that llms.txt changes how they crawl or cite a site, so treat it as good housekeeping — not as a visibility lever by itself.</p>
-</details>
-<details>
-<summary>Which AI engines does each plan monitor?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>Which AI engines does each plan monitor?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Every tier monitors the same five engines: <strong>ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek</strong>. Tiers differ in runs and depth — not in engines.</p>
-</details>
-<details>
-<summary>How often does CitMark check my brand?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>How often does CitMark check my brand?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Two kinds of runs work differently:</p>
 <ul>
 <li><strong>Free email test</strong> — runs once, on demand. You submit one question, we run it across the five engines, three rounds each. There is no schedule and no recurring run.</li>
 <li><strong>Subscription monitoring</strong> — You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</li>
 <li>Tiers differ in runs and depth — not in engines.</li>
 </ul>
-</details>
-<details>
-<summary>What kinds of questions does CitMark track for my brand?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What kinds of questions does CitMark track for my brand?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Two kinds — and the difference matters more than the count.</p>
 <ul>
 <li><strong>Category questions</strong> are what buyers ask before they know your name: &quot;best invoicing tool for a two-person agency&quot;, &quot;air purifier for a small bedroom&quot;. These are the baseline of your score, because they show whether AI engines bring you up unprompted, in front of people who were never going to search for you directly.</li>
@@ -623,22 +176,22 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 </ul>
 <p>CitMark never mixes the two into one number. Branded questions almost always look flattering — an engine that is asked about you by name will usually talk about you — so blending them in would inflate the score while hiding the category gaps where new buyers are won and lost. Each type is reported as its own layer, with its own sample size.</p>
 <p>Every question in your set is versioned: if a question&#x27;s wording changes, it becomes a new version, and results are never averaged across versions. That discipline is what makes period-to-period comparisons mean anything.</p>
-</details>
-<details>
-<summary>I asked ChatGPT the same question three times and got three different answers — none mentioned us. How can any tool claim to measure this?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>I asked ChatGPT the same question three times and got three different answers — none mentioned us. How can any tool claim to measure this?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>You&#x27;re describing the core difficulty of this category, not a flaw in your test: a single AI answer is one sample, and samples vary. Any single check — yours or a tool&#x27;s — proves almost nothing on its own.</p>
 <p>Measurement starts where single answers stop. CitMark asks a fixed, versioned set of questions repeatedly, across several AI engines, and reports your mention rate together with how many answers sit behind it and a confidence range. A brand that appears in 2 of 3 answers is a coin toss; a brand that appears in 40 of 120 answers is a measurement.</p>
 <p>When a layer doesn&#x27;t have enough answers yet, we label it &quot;insufficient sample&quot; instead of dressing it up as a score.</p>
 <p>So the honest claim is narrow: we can&#x27;t tell you what ChatGPT will say next Tuesday at 9am. We can tell you, credibly and repeatably, how often engines mention you across many real buyer questions — and whether that&#x27;s moving.</p>
-</details>
-<h3 class="faq-group">Improving your visibility</h3>
-<details>
-<summary>How does CitMark help me improve, not just measure?</summary>
+</div></details>
+<h3 class="cm-doc-faq-group">Improving your visibility</h3>
+<details class="cm-disclosure"><summary>How does CitMark help me improve, not just measure?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Measuring is only half of it. Each CitMark report includes <strong>concrete next steps</strong> for the questions and pages where you&#x27;re missing: what to change, and in what order. Then the next runs show whether your visibility actually moved — so a fix is something you can verify, not just hope for.</p>
 <p>One boundary we won&#x27;t cross: AI engines decide for themselves what to mention and cite, so we never promise a ranking or a result — we promise a clear gap, a specific fix, and honest re-measurement.</p>
-</details>
-<details>
-<summary>Where do I start? How do I prioritize what to fix first?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>Where do I start? How do I prioritize what to fix first?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Start where buyers actually are. Your score comes from <strong>category questions</strong> — the &quot;best X for Y&quot; questions people ask before they know your name — so the gaps that matter most are the category questions where your brand never appears while competitors do.</p>
 <p>A practical order:</p>
 <p>1. <strong>Find your absences.</strong> List the category questions with a mention rate of zero (or near it). Ignore your branded-question results for this — a brand people already search by name is not where growth is hiding.</p>
@@ -646,9 +199,9 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <p>3. <strong>Follow the report&#x27;s order for those questions.</strong> Each report&#x27;s recommendations are already sequenced for the questions and pages where you&#x27;re missing; work them in that order rather than picking at random.</p>
 <p>4. <strong>Fix one batch, then re-measure.</strong> Change a coherent set of pages, let the next runs come in, and see whether the mention rate actually moved before starting the next batch.</p>
 <p>One caution: a high score on branded questions can feel reassuring while category visibility — the part that brings new buyers — stays flat. Prioritize by category absence, not by which number looks worst.</p>
-</details>
-<details>
-<summary>I made changes — how do I tell whether they&#x27;re working?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>I made changes — how do I tell whether they&#x27;re working?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Judge changes the way the score is built — in layers, over repeated runs, never from a single answer.</p>
 <ul>
 <li><strong>Compare like with like.</strong> A before/after comparison only holds when the question set is the same version with the same mix. If the questions changed, you&#x27;re comparing two different measurements.</li>
@@ -657,9 +210,9 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <li><strong>Let the range narrow.</strong> As more runs accumulate, the confidence range tightens and real movement separates from noise. A change that worked shows up as a sustained shift in the layer it targeted — for example, category questions where you were absent starting to name you.</li>
 </ul>
 <p>What we won&#x27;t do is call a result early. If the data can&#x27;t support a verdict yet, the report says so.</p>
-</details>
-<details>
-<summary>What kinds of changes help AI engines mention my brand?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>What kinds of changes help AI engines mention my brand?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>AI engines mention brands they can find, understand, and quote. The changes that help are the ones that make your facts easy to do all three with:</p>
 <ul>
 <li><strong>State your facts plainly, in one place.</strong> What you offer, who it&#x27;s for, where you operate, what it costs — written as clear statements on your own pages. Engines repeat facts they can lift cleanly; if your key facts are scattered, vague, or locked in images and scripts, there&#x27;s nothing solid to repeat.</li>
@@ -668,9 +221,9 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <li><strong>Give engines a map.</strong> An llms.txt file tells AI systems what your site is about and where the key pages are (see &quot;What is llms.txt?&quot;). It&#x27;s a map, not a lever — it helps engines find the facts; the facts still have to be there.</li>
 </ul>
 <p>Then measure: these changes work through mentions and citations over repeated runs, which is exactly what your reports track. No honest tool can promise an engine will mention you — anyone who guarantees that is selling certainty the engines themselves don&#x27;t offer.</p>
-</details>
-<details>
-<summary>Why does the exact wording of a question change the result?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>Why does the exact wording of a question change the result?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Because an AI engine doesn&#x27;t answer the <em>topic</em> — it answers the <em>sentence</em>.</p>
 <ul>
 <li>Short, list-shaped questions (&quot;best CRM for freelancers&quot;) invite a list of brands.</li>
@@ -682,9 +235,9 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <p>1. <strong>A fixed, versioned question set.</strong> If the wording drifts, the measurement drifts with it — you&#x27;d be tracking the questions, not your visibility. Your tracked questions are locked and versioned so a score change means the answers changed, not the ruler.</p>
 <p>2. <strong>No verdicts from a single answer.</strong> Even the identical question can draw a different answer on a different run. Scores come from repeated runs across engines, reported with their sample sizes — so the variation you&#x27;re seeing is measured, not hidden.</p>
 <p>If a result ever looks strange, this is the first place to look: check the exact wording and the sample size behind the number before concluding anything about your brand.</p>
-</details>
-<details>
-<summary>An AI engine is saying wrong things about my brand. What can I do?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>An AI engine is saying wrong things about my brand. What can I do?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>First, separate two different problems — they have different fixes.</p>
 <p><strong>If the error is in the AI engine&#x27;s answer:</strong> CitMark keeps the underlying answers behind your scores, together with the sources each answer cited — so you can open the exact answer that&#x27;s wrong and see where it most likely picked the fact up. Engines assemble answers from the pages they draw on; a wrong price, a stale product name, or a service you no longer offer usually traces back to a page that still says it — yours, or a listing or profile about you.</p>
 <p>The fix happens at the source:</p>
@@ -692,32 +245,32 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <p>2. <strong>Correct it where it lives.</strong> Fix your own pages first (and keep the corrected fact consistent everywhere — see &quot;What kinds of changes help AI engines mention my brand?&quot;), then the third-party listings and profiles you control.</p>
 <p>3. <strong>Re-measure.</strong> Engines pick up corrected sources over subsequent runs. There is no switch that edits an AI answer directly — we can&#x27;t order an engine to change what it says, and neither can anyone else. What we can do is show you exactly what was said, where it came from, and whether it changes once the source is fixed.</p>
 <p><strong>If the error is in CitMark&#x27;s own data</strong> — a mis-attributed answer, a citation attached to the wrong question — tell us. We verify it against the recorded run and correct it; measuring credibly is the whole product, so data errors are on us to fix.</p>
-</details>
-<details>
-<summary>I tried another brand-tracking tool and the data made no sense. Why would yours be any different?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>I tried another brand-tracking tool and the data made no sense. Why would yours be any different?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Fair question — and the right standard. Data you can&#x27;t check is data you shouldn&#x27;t pay for. Three things make CitMark&#x27;s numbers checkable rather than a matter of trust:</p>
 <p>First, every score is built from answers you can open: the underlying AI answers and the sources they cited are kept behind the number, so a surprising result can be traced to what was actually said.</p>
 <p>Second, the method is published in plain terms — which questions, which engines, how the rate is calculated — including the discipline that branded questions (&quot;what is [brand]?&quot;) are never blended into category questions (&quot;best tool for X&quot;), which is one of the easiest ways to manufacture a flattering score.</p>
 <p>Third, when the sample behind a number is too small to support it, the report says &quot;insufficient sample&quot; instead of printing false precision.</p>
 <p>If a number still looks wrong, that&#x27;s a support conversation we want to have — bring the question and we&#x27;ll walk the underlying answers with you.</p>
-</details>
-<h3 class="faq-group">Your data and privacy</h3>
-<details>
-<summary>Can I export my results?</summary>
+</div></details>
+<h3 class="cm-doc-faq-group">Your data and privacy</h3>
+<details class="cm-disclosure"><summary>Can I export my results?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>There&#x27;s no self-service export button yet — but your results are always readable in two places: your <strong>snapshot report</strong> (what each run found) and your <strong>dashboard</strong>, where your scores, the underlying answers, and the cited sources live.</p>
 <p>If you need your results as a file — for your own records, or to share with a client or your team — contact support and our team will prepare it for you manually.</p>
 <p>One distinction: if what you&#x27;re asking for is a copy of your <strong>personal data</strong> (everything we hold about you as an individual), write to us the same way — those requests are handled individually, and we&#x27;ll tell you exactly what happens next.</p>
-</details>
-<details>
-<summary>How do I request an export or deletion of my data?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>How do I request an export or deletion of my data?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Contact our support team and tell us whether you&#x27;d like an <strong>export</strong> of your data or its <strong>deletion</strong>. We&#x27;ll confirm your request and handle it from there — you don&#x27;t need to prepare anything.</p>
-</details>
-<details>
-<summary>How do I unsubscribe from emails?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>How do I unsubscribe from emails?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Use the <strong>unsubscribe link</strong> at the bottom of any CitMark email, and you&#x27;ll stop receiving that kind of message. If you&#x27;d rather, contact support and we&#x27;ll take you off the list.</p>
-</details>
-<details>
-<summary>How long does CitMark keep my data?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>How long does CitMark keep my data?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>How long we keep your data depends on the kind of data:</p>
 <ul>
 <li><strong>Account and workspace data</strong> — your brands, settings and measurement history: kept until you delete your account.</li>
@@ -727,21 +280,19 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <li><strong>Anonymized measurement data</strong> may be kept for category benchmarks — it no longer identifies you or your site.</li>
 </ul>
 <p>Full detail is in our Privacy Policy (&quot;How long we keep it&quot; and &quot;Your rights: export and delete&quot;).</p>
-</details>
-<details>
-<summary>Where do the numbers in CitMark&#x27;s data briefs come from?</summary>
+</div></details>
+<details class="cm-disclosure"><summary>Where do the numbers in CitMark&#x27;s data briefs come from?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
+
 <p>Our published data briefs use <strong>anonymized, aggregated numbers only</strong>: every figure pools at least 10 unrelated sites over a window of at least one week, and no brief ever shows a single site&#x27;s data.</p>
 <p>Your own numbers appear only in your own dashboard — never in a public brief. If we ever feature a named customer as a case study, that happens only with that customer&#x27;s written consent, case by case.</p>
-</details>
-<h3 class="faq-group">Problems and reports</h3>
-<details>
-<summary>My report failed or the data looks wrong — what happens?</summary>
-<p>Tell support what looks wrong — which report, and what you expected to see. We&#x27;ll re-check the run behind it. If the failure or error was on our side, we&#x27;ll re-run or correct it; if a report can&#x27;t be produced at all, our refund policy applies (see &quot;What is your refund policy?&quot;).</p>
-</details>
-</section>
+</div></details>
+<h3 class="cm-doc-faq-group">Problems and reports</h3>
+<details class="cm-disclosure"><summary>My report failed or the data looks wrong — what happens?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer">
 
-<section class="card" id="refunds" data-rv tabindex="-1">
-  <h2>Refunds</h2>
+<p>Tell support what looks wrong — which report, and what you expected to see. We&#x27;ll re-check the run behind it. If the failure or error was on our side, we&#x27;ll re-run or correct it; if a report can&#x27;t be produced at all, our refund policy applies (see &quot;What is your refund policy?&quot;).</p>
+</div></details>
+</section><section class="cm-card cm-doc-part" id="refunds" data-reveal>
+<h2>Refunds</h2>
   <p>You can request a refund by contacting support.</p>
 <p><strong>Deep diagnosis ($29, one-off)</strong></p>
 <ul>
@@ -750,11 +301,11 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 <li>After a complete delivery, no refund for subjective reasons such as a mention rate lower than you expected.</li>
 <li>If a diagnosis is refunded, its voucher is voided at the same time.</li>
 </ul>
-<p><strong>Subscriptions (Monitoring $49, Growth $99, Growth · 90 days $249, Team $299)</strong></p>
+<p><strong>Subscriptions (Monitoring $49, Growth $99, Growth Quarterly ($249 / 90 days), Team $299)</strong></p>
 <ul>
 <li>Cancel anytime in My plan (Creem Customer Portal): one click, no further charges. Your current period keeps running until it ends.</li>
-<li>A period that has already started is not refunded pro rata — not by day, not by month. Monthly plans ($49 / $99 / $299) are not refundable mid-period once active. The Growth · 90 days plan ($249) locks in the 90-day discount price: cancel mid-term and it stops renewing when the 90 days end, with no refund for the remaining months.</li>
-<li><strong>Two exceptions — full refund:</strong> (1) First activation, bought by mistake: within 48 hours of your first subscription, and actual usage below Monitoring 150 runs / Growth 300 runs / Growth · 90 days 300 runs / Team 750 runs. (2) Forgot to cancel and got auto-renewed: contact us within 7 days of the renewal charge, and the new period’s usage is below the same limits.</li>
+<li>A period that has already started is not refunded pro rata — not by day, not by month. Monthly plans ($49 / $99 / $299) are not refundable mid-period once active. The Growth Quarterly ($249 / 90 days) plan locks in the 90-day discount price: cancel mid-term and it stops renewing when the 90 days end, with no refund for the remaining months.</li>
+<li><strong>Two exceptions — full refund:</strong> (1) First activation, bought by mistake: within 48 hours of your first subscription, and actual usage below Monitoring 150 runs / Growth 300 runs / Growth Quarterly 300 runs / Team 750 runs. (2) Forgot to cancel and got auto-renewed: contact us within 7 days of the renewal charge, and the new period’s usage is below the same limits.</li>
 </ul>
 <p><strong>One-off add-on packs ($19 / $55)</strong></p>
 <ul>
@@ -762,52 +313,38 @@ main :is(section,header):focus{outline:2px solid #C2410C;outline-offset:4px}
 </ul>
 <p>If we charged you the wrong amount, tell us — billing errors are corrected in full.</p>
 <p>Contact support and tell us what looks wrong — the amount, the date, and what you expected. Billing errors are verified against our payment records and <strong>corrected in full</strong>: if you were overcharged we refund the difference; duplicate charges are refunded in full.</p>
-  <p class="small">Full policy: <a href="/terms">Terms of Service</a>.</p>
-</section>
-
-<section class="card" id="privacy" data-rv tabindex="-1">
-  <h2>Privacy &amp; data</h2>
+  <p class="cm-doc-fine">Full policy: <a href="/terms">Terms of Service</a>.</p>
+</section><section class="cm-card cm-doc-part" id="privacy" data-reveal>
+<h2>Privacy &amp; data</h2>
   <ul>
     <li><strong>Your data is yours.</strong> Workspaces are strictly isolated, and we never sell data.</li>
     <li><strong>Export or delete:</strong> contact our support team and tell us whether you&#x27;d like an <strong>export</strong> of your data or its <strong>deletion</strong>. We&#x27;ll confirm your request and handle it from there — you don&#x27;t need to prepare anything.</li>
     <li><strong>Retention:</strong> account and workspace data is kept until you delete your account; after deletion, personal data is removed from live systems within 30 days, and encrypted backups rotate out within about 90 days.</li>
     <li><strong>Payment details:</strong> card data never touches our systems — payments are handled by our payment provider.</li>
   </ul>
-  <p class="small">Full policy: <a href="/privacy">Privacy Policy</a>. Security issues: <a href="mailto:security@citmark.com">security@citmark.com</a>.</p>
-</section>
-
-<section class="card" id="contact" data-rv tabindex="-1">
-  <h2>Contact</h2>
+  <p class="cm-doc-fine">Full policy: <a href="/privacy">Privacy Policy</a>. Security issues: <a href="mailto:security@citmark.com">security@citmark.com</a>.</p>
+</section><section class="cm-card cm-doc-part" id="contact" data-reveal>
+<h2>Contact</h2>
   <p><strong>General questions, billing, and privacy requests:</strong> <a href="mailto:support@citmark.com">support@citmark.com</a><br>
   <strong>Security issues:</strong> <a href="mailto:security@citmark.com">security@citmark.com</a></p>
-  <p class="small muted">If you write in about a problem, it helps to include: the email address on your CitMark workspace; what happened, and what you expected to happen; steps to reproduce it, or a screenshot if you have one.</p>
+  <p class="cm-doc-fine cm-note">If you write in about a problem, it helps to include: the email address on your CitMark workspace; what happened, and what you expected to happen; steps to reproduce it, or a screenshot if you have one.</p>
 </section>
-
+</div>
+<!-- BEGIN public reasons -->
+<section class="cm-p1-section " data-reveal>
+<h2 class="cm-section-title">Why teams choose CitMark</h2><div class="cm-grid-three cm-card-grid">
+<article class="cm-card cm-p1-text-card"><h3>Start with $29</h3><p class="cm-note">Measure 225 runs first. Apply the full $29 as a one-time Growth credit within 30 days.</p></article>
+<article class="cm-card cm-p1-text-card"><h3>Five engines included</h3><p class="cm-note">ChatGPT, Gemini, Google AI Overviews (AIO) &amp; AI Mode, Perplexity, and DeepSeek. They come standard with no separate engine fee.</p></article>
+<article class="cm-card cm-p1-text-card"><h3>Publish, then verify</h3><p class="cm-note">Growth delivers publishable English rewrites. After you publish, re-test the same buyer questions and compare mentions and citations.</p></article>
+</div>
+</section>
+<!-- END public reasons -->
+<!-- BEGIN public endcap -->
+<section class="cm-p1-section cm-card cm-p1-endcap" data-reveal>
+<div><h2 class="cm-section-title">Get a baseline for <em>your own brand.</em></h2><p class="cm-note">See who gets named, what gets cited, and what to fix first.</p></div><div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
+</section>
+<!-- END public endcap -->
 </main>
-<footer class="wrap foot"><div class="foot-g"><div><a class="logo" href="/">CitMark<i>.</i></a><p class="tag">AI visibility measurement for small, independent brands.</p></div><div><h5>PRODUCT</h5><ul><li><a href="/product/">Product</a></li><li><a href="/#sample-report">Sample report</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h5>COMPANY</h5><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li></ul></div><div><h5>LEGAL</h5><ul><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Service</a></li></ul></div></div><div class="foot-b"><span>Payments are processed by Creem, our merchant of record. We never see or store your card details.</span><span><strong>Contact us: <a href="mailto:support@citmark.com">support@citmark.com</a></strong></span></div></footer>
-<script>
-document.querySelectorAll("form[data-lead]").forEach(f => {
-  f.addEventListener("submit", ev => {
-    ev.preventDefault();
-    const inp = f.querySelector("input[type=email]");
-    const v = (inp.value || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { f.classList.add("err"); inp.focus(); return; }
-    f.classList.remove("err");
-    location.href = "/signup/?email=" + encodeURIComponent(v);
-  });
-});
-document.querySelectorAll(".chips a[href^='#']").forEach(function (link) {
-  link.addEventListener("click", function () {
-    var id = link.getAttribute("href").slice(1);
-    var target = document.getElementById(id);
-    if (!target) return;
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-    window.requestAnimationFrame(function () { target.focus(); });
-  });
-});
-</script>
-<script src="/assets/nav.js?v=c35f3c0294"></script>
-<script src="/assets/menu-reset.js?v=decfb5f2b0"></script>
-<script src="/assets/motion.js?v=9f0d08327d"></script>
+
 </body>
 </html>

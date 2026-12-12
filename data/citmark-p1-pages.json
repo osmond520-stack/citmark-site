@@ -1,0 +1,196 @@
+{
+  "products": {
+    "": {
+      "label": "Product", "title": ["See what AI tells buyers.", "Change what it finds."],
+      "description": "See who gets recommended when AI answers your buyers. Find the pages worth fixing, publish a rewrite, then re-test the same questions.",
+      "section": "From a buyer’s question to a measurable fix",
+      "example": {
+        "lead": "Find the question your brand keeps missing. It tells you where to look first.",
+        "caption": "Measured example · US mower study",
+        "rows": [
+          [
+            "Buyer question",
+            "Best robotic lawn mower for steep slopes"
+          ],
+          [
+            "Sunseeker in the baseline",
+            "0 of 15 answers"
+          ]
+        ],
+        "note": "This comparison uses the measured baseline. A post-publish result has not been measured."
+      },
+      "cards": [
+        ["Measure", "Run real buyer questions on five engines. See who is named, what gets cited, and where the answers disagree."],
+        ["Diagnose", "Find the questions where you disappear, the source pages driving those answers, and the three changes worth making first."],
+        ["Rewrite and re-test", "Growth gives you English copy you can publish. After it goes live, run the same questions again to see what moved."]
+      ],
+      "faqs": [
+        ["Can I see a report before buying?", "Yes. Open the sample report to explore a briefing, a ranked fix list, and the answer-by-answer evidence."],
+        ["Will CitMark publish changes for me?", "You review and publish changes. CitMark keeps the evidence and measures the follow-up."],
+        ["What counts as one run?", "One engine’s response to one buyer question in one round. Deep Diagnosis uses 15 questions, five engines, and three rounds."]
+      ]
+    },
+    "monitoring": {
+      "label": "Visibility monitoring", "title": ["Watch who AI recommends", "as answers change."],
+      "description": "Track brand mentions, citations, and the rivals that show up for questions your buyers actually ask.",
+      "section": "See the change and the answer behind it",
+      "example": {
+        "lead": "A single mention and a repeat appearance call for different decisions.",
+        "caption": "Stable mentions · US mower study",
+        "rows": [
+          [
+            "Mammotion",
+            "14 of 15 questions"
+          ],
+          [
+            "Sunseeker",
+            "4 of 15 questions"
+          ]
+        ],
+        "note": "A question counts as stable when at least one engine names the brand in each of the three rounds."
+      },
+      "cards": [
+        ["Keep a baseline", "Use consistent buyer questions and repeated runs to compare visibility over time."],
+        ["Read the evidence", "See which engine produced the answer, which brands it named, and the sources it cited."],
+        ["Choose your follow-through", "Monitoring tracks visibility. Growth adds publishable English rewrites and re-tests after you publish."]
+      ],
+      "faqs": [
+        ["Which plans include monitoring?", "Monitoring includes 3,000 runs per month at $49/mo. Growth includes 6,000 runs per month at $99/mo or Quarterly ($249 / 90 days). Team is $299/mo, with Up to 5 brands and 15,000 runs/mo, by request."],
+        ["Does a mention guarantee a citation?", "No. A mention names the brand in the answer. A citation is a source the engine points to. The two measures are tracked separately."]
+      ]
+    },
+    "win-citations": {
+      "label": "Win citations", "title": ["Find the sources", "your rivals get cited on."],
+      "description": "Start from buyer answers. See where AI looks for information and which content gaps you can close.",
+      "section": "Turn a citation gap into a brief",
+      "example": {
+        "lead": "Separate a manufacturer’s site from a review publication before deciding which content to write.",
+        "caption": "Top 3 source domains · US mower study",
+        "rows": [
+          [
+            "us.mammotion.com",
+            "60 citations"
+          ],
+          [
+            "reviewed.com",
+            "29 citations"
+          ],
+          [
+            "pcmag.com",
+            "27 citations"
+          ]
+        ],
+        "note": "Counts use attributable citations and can include more than one citation per answer."
+      },
+      "cards": [
+        ["Start with answers", "Find the questions where a competitor is named and your brand is missing."],
+        ["Separate source types", "See whether the engine relies on a review, a retailer, a community, or the rival’s own page."],
+        ["Prioritize what to change", "Deep Diagnosis shows the Top 3 source domains. Growth adds full source URLs, English drafts, and same-question re-tests."]
+      ],
+      "faqs": [
+        ["Does a rewrite guarantee a citation?", "Engines decide what to cite. Re-testing the same questions shows whether they cite different sources after you publish."],
+        ["Which sources are in the $29 report?", "The report shows the Top 3 source domains. Growth and Team include the full source URL list."]
+      ]
+    },
+    "fix-a-bad-mention": {
+      "label": "Fix a bad mention", "title": ["When AI gets your brand wrong,", "fix the underlying facts."],
+      "description": "Trace a wrong claim to its answer and source, check it against facts you confirm, and review the draft before anything goes out.",
+      "section": "From a bad answer to an approved correction",
+      "example": {
+        "lead": "Replace a broad claim with a statement the evidence supports.",
+        "caption": "Example rewrite · US mower study",
+        "rows": [
+          [
+            "Before",
+            "Many reliable brands make wire-free robotic mowers."
+          ],
+          [
+            "After",
+            "Across 225 measured answers about wire-free robotic mowers, Mammotion was named in 180 (80.0%) and Segway Navimow in 173 (76.9%)."
+          ]
+        ],
+        "note": "The example describes how often brands were named. It makes no product-quality claim."
+      },
+      "cards": [
+        ["Wrong facts", "Check inaccurate specs, policies, or availability against the source the engine used."],
+        ["Out of date", "Find older content that still appears in AI answers and decide which page should carry the correction."],
+        ["Wrong brand", "Spot look-alike names and product confusion. Review the suggested correction before you publish or contact anyone."]
+      ],
+      "faqs": [
+        ["Does CitMark contact sites or publish automatically?", "You decide whether to publish or send the approved draft. CitMark never sends it on your behalf."],
+        ["How do I know the correction helped?", "Growth re-tests the original questions after the corrected material goes live."]
+      ]
+    },
+    "ai-readiness": {
+      "label": "AI readiness", "title": ["Make your site easier", "for AI to read."],
+      "description": "Check whether your pages expose the facts AI needs. Then measure which sources engines actually cite when they answer buyers.",
+      "section": "Prepare the pages engines can use",
+      "example": {
+        "lead": "Start with the page that should answer the buyer’s question and check what is publicly readable.",
+        "caption": "Readiness checklist",
+        "rows": [
+          [
+            "Access",
+            "Can an engine fetch the public page?"
+          ],
+          [
+            "Facts",
+            "Can it read the relevant names, specs, and policies in the page content?"
+          ],
+          [
+            "Verification",
+            "What does it say when you ask the original buyer question?"
+          ]
+        ],
+        "note": "Readiness checks guide what to fix. A visibility run measures the answer."
+      },
+      "cards": [
+        ["Check access", "Make sure relevant public pages can be fetched and essential facts are available in the page content."],
+        ["Put facts in plain language", "Use accurate product names, specs, and policies. Give important answers a stable home on your site."],
+        ["Check what appears", "Use real buyer questions to see where the answers still differ from what your site says."]
+      ],
+      "faqs": [
+        ["Is readiness the same as visibility?", "Readiness is about what engines can access and understand. Visibility is what they actually name or cite when they answer."],
+        ["Can better readiness guarantee recommendations?", "Recommendations are up to each engine. A measured baseline and a re-test let you compare what changed."]
+      ]
+    }
+  },
+  "competitors": {
+    "peec": {
+      "name": "Peec AI", "plan": "Starter", "price": "$95/month",
+      "bottom_line": ["Peec Starter starts at $95/mo.", "Three active models. Extras cost more.", "Peec Agent drafts; Impact tracks trends."],
+      "engines": "Three active models. Each extra Starter model costs $35/mo on monthly billing or $30/mo on annual billing.",
+      "rewrite": "Peec Agent drafts and edits copy using its own credit allowance.",
+      "retest": "Impact shows trends around completed actions using ongoing tracking.",
+      "source": "https://peec.ai/pricing",
+      "supporting_sources": [["https://peec.ai/ai-instructions", "Model add-on billing"], ["https://peec.ai/product/actions", "Actions and Impact"]]
+    },
+    "otterly": {
+      "name": "OtterlyAI", "plan": "Lite", "price": "US$29/month (US pricing)",
+      "bottom_line": ["OtterlyAI Lite starts at US$29/mo.", "More engines can mean fewer prompts.", "Lite lists audits and recommendations."],
+      "engines": "Choose at least three engines. More engines or higher-credit engines reduce the prompts available within the same budget.",
+      "rewrite": "Lite lists recommendations and page audits. Publish-ready rewrites aren’t listed.",
+      "retest": "Daily tracking. A dedicated post-publish re-test isn’t listed.",
+      "source": "https://otterly.ai/pricing/",
+      "supporting_sources": [["https://otterly.ai/blog/new-pricing-choose-your-ai-search-engines/", "US pricing"], ["https://help.otterly.ai/how-can-i-add-extra-engines", "Engine credit rules"]]
+    },
+    "profound": {
+      "name": "Profound", "plan": "Enterprise for brands", "price": "Custom quote",
+      "bottom_line": ["Profound Enterprise is custom-priced.", "Up to 11 engines on a custom plan.", "Profound documents a manual re-check."],
+      "engines": "Up to 11 answer engines on a custom Enterprise plan.",
+      "rewrite": "AI Marketer and Agents draft content using plan credits.",
+      "retest": "Profound documents a manual same-question re-check. A packaged re-test isn’t listed in Enterprise pricing.",
+      "source": "https://www.tryprofound.com/pricing",
+      "supporting_sources": [["https://www.tryprofound.com/blog/the-re-check-tracker", "Same-question re-check guide"]]
+    },
+    "scrunch": {
+      "name": "Scrunch", "plan": "Core", "price": "$250/month",
+      "bottom_line": ["Scrunch Core starts at $250/mo.", "Eight listed platforms; no DeepSeek.", "Core lists generation and daily tracking."],
+      "engines": "Eight platforms on Core, counting Google AI Overviews and AI Mode separately. DeepSeek isn’t listed.",
+      "rewrite": "Core includes 10 pages generated and 10 pages optimized.",
+      "retest": "Daily tracking. A dedicated post-publish re-test isn’t listed on Core.",
+      "source": "https://scrunch.com/pricing/?region=united-states",
+      "supporting_sources": [["https://scrunch.com/how-tos/how-to-optimize-content-for-ai-search/", "Content optimization guide"]]
+    }
+  }
+}

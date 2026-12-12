@@ -351,6 +351,7 @@ button.btn{border:0;font-family:inherit;cursor:pointer}
   .guide-stats .n{font-size:56px}
   .guide-stats .st.main .n{font-size:84px}
   .guide-stats .mob-row{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .guide-stats .mob-row .st:first-child{padding-right:20px}
   .guide-stats .mob-row .st + .st{border-left:1.5px solid var(--ink)!important;padding-left:20px!important}
   .guide-pull{font-size:26px;padding:20px 0}
   .guide-facts{display:block}

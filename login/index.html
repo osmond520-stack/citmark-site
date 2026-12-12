@@ -1,41 +1,473 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-cm-theme="light" data-cm-page="login">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in — CitMark</title>
-<meta name="robots" content="noindex">
+<title>Sign in &middot; CitMark</title>
 <meta name="description" content="Sign in to your CitMark account.">
-<meta http-equiv="refresh" content="2;url=https://citmark.com/?auth=login">
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<style>
-  :root { --bg: #F4F4F1; --bg-raise: #ffffff; --line: #dcdad2; --ink: #20212a; --muted: #6d6d66; --accent: #e8490f; }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  .card { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 14px; padding: 24px; max-width: 340px; width: 100%; }
-  .wordmark { font-size: 20px; font-weight: 800; margin: 0 0 12px; }
-  .wordmark .dot { color: var(--accent); }
-  h1 { font-size: 20px; margin: 0 0 8px; }
-  p { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
-  a.btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 999px; }
-</style>
-<script>
-  window.location.replace("https://citmark.com/?auth=login");
-</script>
 <link rel="canonical" href="https://citmark.com/login/" />
 <meta property="og:url" content="https://citmark.com/login/" />
 <meta property="og:image" content="https://citmark.com/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="/assets/forms-fix.css?v=674bb54070"><link rel="stylesheet" href="/assets/buttons-fix.css?v=22b842e36b"><style id="canvas-bg">html{background:var(--bg);color-scheme:light}</style>
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/citmark-design.css">
+<link rel="stylesheet" href="/assets/citmark-components.css">
+<link rel="stylesheet" href="/assets/citmark-public.css">
+<link rel="stylesheet" href="/assets/citmark-conversion.css">
+<script src="/assets/citmark-theme.js"></script>
+<script type="module" src="/assets/citmark-public.js"></script>
+<script src="/assets/attribution.js?v=bfb92106bf"></script>
 </head>
-<body>
-  <main class="card">
-    <p class="wordmark">CitMark<span class="dot">.</span></p>
-    <h1>Sign in</h1>
-    <p>Taking you to the sign-in form…</p>
-    <a class="btn" href="https://citmark.com/?auth=login">Continue to sign in</a>
-  </main>
+<body class="session-ready">
+<main class="cm-shell conversion-main" id="main">
+  <div id="authCard" class="auth-stage">
+    <div class="auth-copy">
+    <header class="cm-hero auth-head head-register">
+    <p class="cm-eyebrow">CitMark account</p>
+    <h1>Create your <em>account.</em></h1>
+    <p class="cm-hero-deck">Start tracking how AI search recommends your brand.</p>
+  </header>
+    <header class="cm-hero auth-head head-login">
+    <p class="cm-eyebrow">CitMark account</p>
+    <h1>Welcome <em>back.</em></h1>
+    <p class="cm-hero-deck">Sign in to see your reports and workspace.</p>
+  </header>
+    <header class="cm-hero auth-head auth-card-reset-head">
+    <p class="cm-eyebrow">Password reset</p>
+    <h1>Reset your <em>password.</em></h1>
+    <p class="cm-hero-deck">Enter the email address you used to sign up.</p>
+  </header>
+    <header class="cm-hero auth-head head-pending">
+    <p class="cm-eyebrow">CitMark account</p>
+    <h1>Check your <em>inbox.</em></h1>
+    <p class="cm-hero-deck">The verification link is valid for 24 hours.</p>
+  </header>
+    <header class="cm-hero auth-head head-neutral">
+    <p class="cm-eyebrow">CitMark account</p>
+    <h1>Check your <em>inbox.</em></h1>
+    <p class="cm-hero-deck">If this email has anything waiting, a link is on the way.</p>
+  </header>
+    <ol class="auth-points points-register">
+      <li><span>01</span>No password yet. Set it from the email after checkout.</li>
+      <li><span>02</span>The full $29 applies once toward Growth within 30 days.</li>
+      <li><span>03</span>It does not apply to Monitoring. The 90-day plan is one charge.</li>
+    </ol>
+    <ol class="auth-points points-login">
+      <li><span>01</span>Use the email and password on this account.</li>
+      <li><span>02</span>Reports and drafts stay in your workspace.</li>
+      <li><span>03</span>Forgot the password? We email a reset link.</li>
+    </ol>
+    <ol class="auth-points points-reset">
+      <li><span>01</span>Enter the email on the account.</li>
+      <li><span>02</span>We send a reset link if that account exists.</li>
+      <li><span>03</span>The link sets a new password.</li>
+    </ol>
+    <ol class="auth-points points-pending">
+      <li><span>01</span>Open the message from CitMark.</li>
+      <li><span>02</span>The link is valid for 24 hours.</li>
+      <li><span>03</span>You can resend it from this page.</li>
+    </ol>
+    <ol class="auth-points points-neutral">
+      <li><span>01</span>Look for a message from CitMark.</li>
+      <li><span>02</span>The note is the same whether or not an account is waiting.</li>
+      <li><span>03</span>Use the link in that email to continue.</li>
+    </ol>
+    </div>
+    <div class="auth-side">
+    <div class="cm-card conversion-card auth-card">
+        <div class="auth-card-oauth-row">
+        <button class="button button-outline gbtn" type="button" id="authCardGoogleBtn" aria-disabled="false"><svg width="20" height="20" viewBox="0 0 48 48" style="flex:none;display:block"><path fill="#4285F4" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,13.955,4,4,13.955,4,24s9.955,20,20,20,20-9.955,20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#34A853" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#FBBC05" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#EA4335" d="M43.611,20.083H42V20H24v8h11.303c-.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="btn-capsule-label">Continue with Google</span></button>
+        </div>
+        <div class="auth-card-divider" aria-hidden="true"><span>or</span></div>
+        <form id="authCardLoginForm" novalidate>
+          <p class="email-intro">Or sign up with email &mdash; no password to create now.</p>
+          <div class="f-field capsule-field">
+            <label for="authCardLoginEmail">Email</label>
+            <input type="email" id="authCardLoginEmail" aria-describedby="authCardEmailErr" name="email" autocomplete="email" placeholder="E-mail address">
+          </div>
+          <p class="field-err" id="authCardEmailErr">Enter a valid email address.</p>
+          <div class="f-field capsule-field pw-field">
+            <label for="authCardLoginPassword">Password</label>
+            <input type="password" id="authCardLoginPassword" aria-describedby="authCardPasswordErr" name="password" autocomplete="current-password" placeholder="Password">
+            <button class="capsule-eye" type="button" id="authCardEyeBtn" aria-label="Show password" aria-pressed="false"><svg class="eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
+          <p class="field-err" id="authCardPasswordErr">Enter your password.</p>
+          <div class="f-field capsule-field pw-field cf-field">
+            <label for="authCardConfirmPassword">Confirm password</label>
+            <input type="password" id="authCardConfirmPassword" aria-describedby="authCardConfirmErr" name="confirm_password" autocomplete="new-password" placeholder="Confirm password">
+            <button class="capsule-eye" type="button" aria-label="Show password" aria-pressed="false"><svg class="eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
+          <p class="field-err" id="authCardConfirmErr">Passwords don&rsquo;t match.</p>
+          <div class="auth-card-forgot-row"><button type="button" id="authCardForgotBtn" class="auth-card-forgot-link">Forgot password?</button></div>
+          <button class="button button-ink capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
+          <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
+        </form>
+        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms of Service</a> and acknowledge our <span class="keep-together"><a href="/privacy/">Privacy Policy</a>.</span></p>
+        <div class="auth-card-pending" id="authCardPending">
+          <div class="mailmark"><svg width="28" height="22" viewBox="0 0 28 22"><rect x="1.5" y="1.5" width="25" height="19" rx="3" fill="none" stroke="#E8541E" stroke-width="2"/><path d="M3 4l11 8 11-8" fill="none" stroke="#E8541E" stroke-width="2"/></svg></div>
+          <h2 class="cm-section-title">Check your inbox to finish signing up.</h2>
+          <p class="sub pending-mail">We sent a verification link to <strong id="authCardPendingEmail"></strong>. The link is valid for 24 hours.</p>
+          <p class="pending-actions"><button type="button" class="button button-outline linkbtn" id="authCardResendBtn">Resend verification email</button></p>
+          <p class="auth-card-pending-msg" id="authCardPendingMsg" role="status" hidden></p>
+          <p class="pending-actions"><button type="button" id="authCardPendingBack">Use a different email</button></p>
+        </div>
+        <div class="auth-card-neutraldone" id="authCardNeutralDone" role="status">
+          <p>You&rsquo;re all set &mdash; if this email has anything waiting, we&rsquo;ve sent a link to continue. Check your inbox.</p>
+        </div>
+      </div>
+    <p class="auth-card-foot"><span id="authCardFootText">New to CitMark?</span> <a href="#" id="authCardModeToggle">Sign up</a></p>
+    </div>
+  </div>
+</main>
+<div class="auth-card-demo-toast" id="authCardDemoToast" role="status" aria-live="polite"></div>
+<script>
+
+(function () {
+  "use strict";
+  var card = document.getElementById("authCard");
+  var form = document.getElementById("authCardLoginForm");
+  var emailInput = document.getElementById("authCardLoginEmail");
+  var pwInput = document.getElementById("authCardLoginPassword");
+  
+  var submitBtn = document.getElementById("authCardLoginSubmit");
+  var submitTxt = submitBtn ? submitBtn.querySelector(".sb-txt") : null;
+        var emErr = document.getElementById("authCardEmailErr");
+        var emField = emailInput ? emailInput.closest(".capsule-field") : null;
+        function emailOK(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim()); }
+        function showFieldError(input, error, field, on) {
+          error.classList.toggle("show", on);
+          field.classList.toggle("has-err", on);
+          if (on) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+        function showEmail(on) { showFieldError(emailInput, emErr, emField, on); }
+        var pwErr = document.getElementById("authCardPasswordErr");
+        var pwField = pwInput.closest(".capsule-field");
+        function showPassword(on) { showFieldError(pwInput, pwErr, pwField, on); }
+        pwInput.addEventListener("input", function () { if (pwInput.value) showPassword(false); });
+        if (emailInput) {
+          emailInput.addEventListener("blur", function () { if (emailInput.value && !emailOK(emailInput.value)) showEmail(true); });
+          emailInput.addEventListener("input", function () { if (emErr && emErr.classList.contains("show")) showEmail(!!emailInput.value && !emailOK(emailInput.value)); });
+        }
+        var cfInp = document.getElementById("authCardConfirmPassword");
+        var cfErr = document.getElementById("authCardConfirmErr");
+        var cfField = cfInp ? cfInp.closest(".capsule-field") : null;
+        function cfBad() { return !cfInp || cfInp.value !== (pwInput ? pwInput.value : ""); }
+        function showCf(on) { showFieldError(cfInp, cfErr, cfField, on); }
+        if (cfInp) {
+          cfInp.addEventListener("blur", function () { if (cfInp.value && cfBad()) showCf(true); });
+          cfInp.addEventListener("input", function () { if (cfErr && cfErr.classList.contains("show")) showCf(cfBad() && !!cfInp.value); });
+          if (pwInput) pwInput.addEventListener("input", function () { if (cfErr && cfErr.classList.contains("show")) showCf(cfBad() && !!cfInp.value); });
+          var cfEye = cfField ? cfField.querySelector(".capsule-eye") : null;
+          if (cfEye) cfEye.addEventListener("click", function () {
+            var show = cfInp.type === "password";
+            cfInp.type = show ? "text" : "password";
+            cfEye.setAttribute("aria-pressed", show ? "true" : "false");
+            cfEye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+          });
+        }
+  var msg = document.getElementById("authCardMsg");
+  var googleBtn = document.getElementById("authCardGoogleBtn");
+  var shopifyBtn = document.getElementById("authCardShopifyBtn");
+  var eyeBtn = document.getElementById("authCardEyeBtn");
+  var forgotBtn = document.getElementById("authCardForgotBtn");
+  var toggle = document.getElementById("authCardModeToggle");
+  var footText = document.getElementById("authCardFootText");
+  var toast = document.getElementById("authCardDemoToast");
+  var mode = "login";
+  function loginNext() {
+    try {
+      var next = new URLSearchParams(window.location.search).get("next") || "";
+      if (next.charAt(0) === "/" && next.charAt(1) !== "/" && next.indexOf("\\") < 0 && next.indexOf(":") < 0) return next;
+    } catch (e) {}
+    return "https://citmark.com/dashboard/";
+  }
+  var resetMode = false;
+  var busy = false;
+  var submitLabel = "";
+  function setBusy(on, label) {
+    busy = on;
+    if (!submitBtn || !submitTxt) return;
+    if (on) submitLabel = submitTxt.textContent;
+    submitBtn.disabled = on;
+    submitTxt.textContent = on ? label : submitLabel;
+    submitBtn.setAttribute("aria-label", submitTxt.textContent);
+  }
+
+  function showMsg(text, isError) {
+    if (!msg) return;
+    msg.textContent = text || "";
+    msg.hidden = !text;
+    msg.classList.toggle("is-error", !!isError);
+  }
+  var toastTimer = null;
+  function showToast(text) {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+  }
+  function setMode(next) {
+    mode = next; resetMode = false;
+    showEmail(false); showPassword(false);
+    if (next === "register") cmTrack("signup_view");
+    card.classList.toggle("mode-register", next === "register");
+    card.classList.toggle("mode-pending", next === "pending");
+    card.classList.remove("mode-reset");
+    if (submitBtn) submitBtn.setAttribute("aria-label", mode === "register" ? "Continue to checkout" : "Log in");
+    if (submitTxt) submitTxt.textContent = mode === "register" ? "Continue to checkout" : "Log in";
+    if (footText) footText.textContent = mode === "register" ? "Already have an account?" : "New to CitMark?";
+    if (toggle) toggle.textContent = mode === "register" ? "Log in" : "Sign up";
+    if (pwInput) pwInput.setAttribute("autocomplete", mode === "register" ? "new-password" : "current-password");
+    if (mode === "register") showMsg("After payment, we'll email you a link to set your password and claim your account.", false);
+    else showMsg("", false);
+  }
+  function setResetMode(on) {
+    resetMode = on;
+    showEmail(false); showPassword(false);
+    card.classList.toggle("mode-reset", on);
+    if (on) {
+      if (submitBtn) submitBtn.setAttribute("aria-label", "Send reset link");
+      if (submitTxt) submitTxt.textContent = "Reset password";
+      showMsg("Enter the email you signed up with. If an account exists for it, we'll email you a reset link.", false);
+    } else { setMode("login"); }
+  }
+  var pendingEmail = "";
+  var pendingFrom = "register";
+  var resendBusy = false;
+  var pendEmailEl = document.getElementById("authCardPendingEmail");
+  var pendMsgEl = document.getElementById("authCardPendingMsg");
+  var resendBtn = document.getElementById("authCardResendBtn");
+  var pendBackBtn = document.getElementById("authCardPendingBack");
+  function showPendingMsg(text, isErr) {
+    if (!pendMsgEl) return;
+    pendMsgEl.textContent = text || "";
+    pendMsgEl.hidden = !text;
+    pendMsgEl.classList.toggle("is-error", !!isErr);
+  }
+  var RESEND_ACTIVATION_URL = "https://citmark.com/auth/activation/resend";
+  function requestResend(email, done) {
+    fetch(RESEND_ACTIVATION_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) })
+      .then(function (resp) {
+        if (resp.ok) { done(null); return; }
+        if (resp.status === 429) {
+          var ra = parseInt(resp.headers.get("Retry-After") || "", 10);
+          done({ waitMin: isNaN(ra) ? null : Math.max(1, Math.ceil(ra / 60)) });
+          return;
+        }
+        done({ error: true });
+      })
+      .catch(function () { done({ error: true }); });
+  }
+  function enterPending(email, opts) {
+    pendingEmail = email || pendingEmail;
+    pendingFrom = (opts && opts.from) || "register";
+    if (pendEmailEl) pendEmailEl.textContent = pendingEmail;
+    if (pendBackBtn) pendBackBtn.textContent = pendingFrom === "login" ? "Back to log in" : "Use a different email";
+    setMode("pending");
+    if (opts && opts.resent) showPendingMsg("Verification email sent. The previous link no longer works.", false);
+    else showPendingMsg("", false);
+  }
+  if (resendBtn) resendBtn.addEventListener("click", function () {
+    if (resendBusy || !pendingEmail) return;
+    resendBusy = true;
+    resendBtn.disabled = true;
+    resendBtn.textContent = "Sending…";
+    requestResend(pendingEmail, function (res) {
+      resendBusy = false;
+      resendBtn.disabled = false;
+      resendBtn.textContent = "Resend verification email";
+      if (!res) showPendingMsg("Verification email sent. The previous link no longer works.", false);
+      else if (res.waitMin) showPendingMsg("We just sent a link. You can request another in about " + res.waitMin + " minutes.", true);
+            else if ("waitMin" in res) showPendingMsg("Please wait a few minutes before trying again.", true);
+      else showPendingMsg("Something went wrong. Please try again.", true);
+    });
+  });
+  if (pendBackBtn) pendBackBtn.addEventListener("click", function () {
+    setMode(pendingFrom === "login" ? "login" : "register");
+  });
+  if (toggle) toggle.addEventListener("click", function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    if (resetMode) { setResetMode(false); return; }
+    setMode(mode === "register" ? "login" : "register");
+  });
+  if (forgotBtn) forgotBtn.addEventListener("click", function (ev) { ev.preventDefault(); if (!busy) setResetMode(true); });
+  if (eyeBtn) eyeBtn.addEventListener("click", function () {
+    var show = pwInput.getAttribute("type") === "password";
+    pwInput.setAttribute("type", show ? "text" : "password");
+    eyeBtn.setAttribute("aria-pressed", show ? "true" : "false");
+  });
+  /* Funnel analytics hook points (2026-11-22): the four signup-funnel events
+     fire here; the analytics transport binds via window.__cmTrackHandler or
+     dataLayer when it ships. No transport is bundled in this face. */
+  function cmTrack(name) {
+    try {
+      if (typeof window.__cmTrackHandler === "function") window.__cmTrackHandler(name);
+      if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: name });
+    } catch (e) {}
+  }
+  /* Login page does not count as a signup view. */
+  /* REL #109 (real contract, TD 2026-11-22): POST /auth/email-start {email}
+     answers { ok: true, email } to everyone; new / pending signups also carry
+     a checkout grant in the response (field name checkout_grant, confirmed). With a grant, POST /billing/checkout with the
+     grant and follow checkout_url. Without one (paid_unclaimed / credentialed
+     / google_linked), the face must NOT enter checkout: it shows the neutral
+     completion state below, whose copy is pending PD sign-off (cell empty). */
+  var EMAIL_START_URL = "https://citmark.com/auth/email-start";
+  var BILLING_CHECKOUT_URL = "https://citmark.com/billing/checkout";
+  function checkoutFail(data) {
+    setBusy(false);
+    showMsg((data && data.detail) || "Couldn't start checkout. Please try again.", true);
+  }
+  function showNeutralDone() {
+    setBusy(false);
+    /* Neutral completion state (no-grant branch): copy pending PD sign-off;
+       this cell stays empty until the signed copy lands. */
+    card.classList.add("mode-neutraldone");
+    showMsg("", false);
+  }
+  function startCheckout(email) {
+    setBusy(true, "Starting checkout…");
+    showMsg("", false);
+    var body = { email: email };
+    if (window.__citmarkTier) body.tier = window.__citmarkTier;
+    fetch(EMAIL_START_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (!resp.ok) { checkoutFail(data); return; }
+          var grant = data && data.checkout_grant;
+          if (!grant) { showNeutralDone(); return; }
+          cmTrack("checkout_start");
+          /* Step 2 (confirmed contract): tier/period echo the email-start
+             response's effective values; success_url matches the live
+             checkout flow. Grant errors (400 invalid / 400 mismatch /
+             409 used / 401 switch off) surface their detail verbatim. */
+          var step2 = { tier: data.tier, period: data.period, success_url: "https://citmark.com/success", checkout_grant: grant };
+          var attr = (window.CitMarkAttribution && CitMarkAttribution.read()) || {};
+          if (attr.src) step2.src = attr.src;
+          if (attr.slot) step2.slot = attr.slot;
+          fetch(BILLING_CHECKOUT_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(step2) })
+            .then(function (resp2) {
+              return resp2.json().catch(function () { return {}; }).then(function (data2) {
+                if (resp2.ok && data2 && data2.checkout_url) { window.location.href = data2.checkout_url; return; }
+                checkoutFail(data2);
+              });
+            })
+            .catch(function () { checkoutFail(null); });
+        });
+      })
+      .catch(function () { checkoutFail(null); });
+  }
+  function gatedNav(url) {
+    window.location.href = url;
+  }
+  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login"); });
+  if (shopifyBtn) shopifyBtn.addEventListener("click", function () { gatedNav("https://citmark.com/auth/shopify/login?intent=login"); });
+
+  if (form) form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var email = emailInput ? emailInput.value.trim() : "";
+    var badEmail = !emailOK(email);
+    var badPassword = mode === "login" && !resetMode && !pwInput.value;
+    showEmail(badEmail);
+    showPassword(badPassword);
+    if (badEmail || badPassword) { (badEmail ? emailInput : pwInput).focus(); return; }
+    if (resetMode) {
+      if (!email || email.indexOf("@") < 0) { showMsg("Enter a valid email address.", true); return; }
+      setBusy(true, "Sending reset link…");
+      showMsg("", false);
+      fetch("https://citmark.com/auth/forgot-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+      }).then(function (resp) {
+        if (resp.ok) showMsg("Check your email \u2014 if an account exists for that address, a reset link is on its way. Links expire in 1 hour.", false);
+        else if (resp.status === 400) showMsg("That email address doesn't look right.", true);
+        else showMsg("Something went wrong. Please try again.", true);
+      }).catch(function () { showMsg("Something went wrong. Please try again.", true); })
+        .then(function () { setBusy(false); });
+      return;
+    }
+    if (mode === "register") {
+      /* Email-first: no password at signup; checkout starts here and the
+         password is set from the post-payment email (REL #109). */
+      cmTrack("email_submit");
+      startCheckout(email);
+      return;
+    }
+    var password = pwInput ? pwInput.value : "";
+    if (!email || email.indexOf("@") < 0) { showMsg("Enter a valid email address.", true); return; }
+    setBusy(true, "Signing in…");
+    showMsg("", false);
+    var url = mode === "register" ? "https://citmark.com/auth/register" : "https://citmark.com/auth/login";
+    var tier = window.__citmarkTier || null;
+    var payload = { email: email, password: password };
+    if (mode === "register" && tier) payload.tier = tier;
+    fetch(url, { method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (resp) {
+        if (resp.ok) {
+        if (mode === "register") {
+          return resp.json().catch(function () { return null; }).then(function (body) {
+            enterPending(email, { from: "register", resent: !!(body && body.resent) });
+            return null;
+          });
+        }
+        window.location.href = loginNext(); return null;
+      }
+        return resp.json().catch(function () { return null; }).then(function (body) {
+          var detail = body && body.detail ? String(body.detail) : "";
+          if (resp.status === 403 && detail === "email_verification_required") enterPending(email, { from: "login" });
+          else if (resp.status === 401) showMsg("Email or password doesn't match our records.", true);
+          else if (resp.status === 409) showMsg("That email already has an account. Switch to Log in below.", true);
+          else if (resp.status === 429) showMsg("Too many attempts. Please wait a few minutes and try again.", true);
+          else if (resp.status === 400 && detail === "invalid_email") showMsg("That email address doesn't look right — check it and try again.", true);
+          else if (resp.status === 400 && detail === "email_domain_unreachable") showMsg("We couldn't find a mail server for that domain — check the part after the @ and try again.", true);
+          else if (resp.status === 400 && detail === "email_disposable_blocked") showMsg("Disposable email addresses can't be used for sign-up — please use a permanent email address.", true);
+          else if (resp.status === 400 && detail) showMsg(detail, true);
+          else showMsg("Something went wrong. Please try again.", true);
+        });
+      })
+      .catch(function () { showMsg("Something went wrong. Please try again.", true); })
+      .then(function () { setBusy(false); });
+  });
+
+  // Intent priority (finalized): ?tier= whitelist wins and overwrites the stored intent;
+  // out-of-whitelist values are ignored and the stored intent stands.
+  window.__citmarkTier = null;
+  try {
+    var q = new URLSearchParams(window.location.search).get("tier");
+    if (q && ["monitoring", "growth", "growth-90", "team"].indexOf(q.toLowerCase()) >= 0) {
+      window.__citmarkTier = q.toLowerCase();
+      sessionStorage.setItem("citmark_pending_tier", window.__citmarkTier);
+    } else {
+      window.__citmarkTier = sessionStorage.getItem("citmark_pending_tier");
+    }
+  } catch (e) {}
+  // Signed-in visitors go straight to the dashboard (finalized landing rule),
+// with one exception carved out 2026-11-14: a registration for a DIFFERENT
+// email must never be rerouted - its 201 lands on the pending-verification
+// face and stays there. Same-email (or untouched form) keeps the old rule.
+fetch("https://citmark.com/auth/me", { credentials: "include" })
+  .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
+  .then(function (me) {
+    if (!me) return;
+    var card = document.getElementById("authCard");
+    if (card && card.classList.contains("mode-pending")) return;
+    var em = document.getElementById("authCardLoginEmail");
+    var typed = em ? (em.value || "").trim().toLowerCase() : "";
+    var mine = String(me.email || "").trim().toLowerCase();
+    if (typed && typed !== mine) return;
+    window.location.href = "https://citmark.com/dashboard/";
+  })
+  .catch(function () {});
+setMode("login");
+})();
+
+</script>
 </body>
 </html>

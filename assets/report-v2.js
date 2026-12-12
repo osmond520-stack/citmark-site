@@ -414,24 +414,25 @@
     return '<div class="card stat"><span class="eyebrow">' + esc(label) + '</span><div class="n">' + esc(num) + (small ? '<small> / ' + esc(small) + '</small>' : '') + '</div><p>' + esc(text) + '</p></div>';
   }
 
+  function evidenceQuote(report) {
+    var quote = report.heroQuote || {};
+    if (!quote.text) return '';
+    var tail = quote.brandMentioned ? '' : esc(report.brand) + ' ' + esc(tr("is not mentioned.")) + ' ';
+    return '<figure class="quote"><div class="qh"><span class="chip warn">' + esc(tr("Example answer")) + '</span><span class="mono">' +
+      esc(quote.engine) + ' \u00b7 ' + esc(tr("Question")) + ' ' + esc(qNum(quote.questionId)) + ' \u00b7 ' + esc(zhLine("round", { n: quote.round }, "Round " + quote.round)) +
+      '</span></div><blockquote>\u201c' + esc(quote.text) + '\u201d</blockquote><p class="qf">' + tail +
+      '<a href="#raw-answer" data-open-raw>' + esc(tr("View this exact answer in the raw log")) + ' ' + ICON_ARROW + '</a></p></figure>';
+  }
+
   function hero(report, kind) {
     var named = report.namedCount;
     var valid = report.validCount;
     var rate = pct(named, valid);
-    var quote = report.heroQuote || {};
     var chips = '<div class="row1"><span class="eyebrow">' + esc(tr("Deep diagnosis report")) + '</span><span class="chip good"><span class="dot"></span>' + esc(tr("Delivered")) + '</span>';
     if (kind === "buyer" && report.orderLabel) chips += '<span class="chip line">Order ' + esc(report.orderLabel) + '</span>';
     if (kind === "visitor") chips += '<span class="chip line hero-ro">Shared report \u00b7 Read-only</span>';
     if (kind === "sample") chips += '<span class="chip line hero-ro">' + esc(tr("Sample data")) + '</span>';
     chips += '</div>';
-    var quoteHtml = '';
-    if (quote.text) {
-      var tail = quote.brandMentioned ? '' : esc(report.brand) + ' ' + esc(tr("is not mentioned.")) + ' ';
-      quoteHtml = '<figure class="quote"><div class="qh"><span class="chip warn">' + esc(tr("Example answer")) + '</span><span class="mono">' +
-        esc(quote.engine) + ' \u00b7 ' + esc(tr("Question")) + ' ' + esc(qNum(quote.questionId)) + ' \u00b7 ' + esc(zhLine("round", { n: quote.round }, "Round " + quote.round)) +
-        '</span></div><blockquote>\u201c' + esc(quote.text) + '\u201d</blockquote><p class="qf">' + tail +
-        '<a href="#raw-answer" data-open-raw>' + esc(tr("View this exact answer in the raw log")) + ' ' + ICON_ARROW + '</a></p></figure>';
-    }
     var engineChips = enginesOf(report).map(function (name) {
       return '<span class="chip line">' + esc(name) + '</span>';
     }).join('');
@@ -457,7 +458,7 @@
     var title = esc(zhLine("h1", { brand: report.brand }, "How AI answers see " + report.brand));
     var sub = esc(zhLine("subline", {}, "15 buyer questions \u00d7 5 engines \u00d7 3 rounds = 225 measured runs, scored from the answers themselves."));
     return '<section class="card hero">' + chips + '<h1>' + title + '</h1><p class="verdict">' +
-      verdict + '</p>' + quoteHtml +
+      verdict + '</p>' + evidenceQuote(report) +
       '<p class="sub">' + sub + '</p>' +
       '<div class="engines">' + engineChips + '</div><dl class="meta">' + meta + '</dl></section>';
   }
@@ -940,7 +941,7 @@
       '<p>In this 15 \u00d7 5 \u00d7 3 test (225 runs), ' + esc(report.brand) + ' was absent on ' + esc(report.absentCount) + ' questions, ' + esc(report.rival) + ' led on ' + esc(report.rivalLeadCount) + ', and we found ' + esc(report.sourceLinkCount) + ' external source links that shape what the engines recommend.</p>' +
       '<p>Growth re-tests your questions after you rewrite, so you can see what moved.</p></div>' +
       '<div class="cmp"><div class="r"><span>What you get</span><span>This diagnosis</span><span>Growth</span></div>' + rows + '</div>' +
-      '<div class="plans"><div class="plan best"><div class="ph"><b>Growth \u00b7 90 days</b><span class="chip good">Save $48</span></div><div class="pay">$249<small> / 90 days</small></div><p>One 90-day term. Three months at $99 would cost $297.</p><button class="btn primary multi" type="button" data-upgrade="growth-90">Choose Growth \u00b7 90 days</button><p class="fine">Card, Alipay, or Apple/Google Pay.</p></div>' +
+      '<div class="plans"><div class="plan best"><div class="ph"><b>Growth Quarterly ($249 / 90 days)</b><span class="chip good">Save $48</span></div><div class="pay">$249<small> / 90 days</small></div><p>One 90-day term. Three months at $99 would cost $297.</p><button class="btn primary multi" type="button" data-upgrade="growth-90">Choose Growth Quarterly</button><p class="fine">Card, Alipay, or Apple/Google Pay.</p></div>' +
       '<div class="plan"><div class="ph"><b>Growth, monthly</b></div><div class="pay">$99<small> / month</small></div><p>Billed monthly.</p><button class="btn ghost multi" type="button" data-upgrade="growth">Choose Growth monthly</button><p class="fine">Card or Apple/Google Pay.</p></div></div>' +
       note + '<p class="checkout-msg" id="checkout-msg" hidden></p></section>';
   }
@@ -1022,7 +1023,7 @@
     var cards = (data.groups || []).map(function (row) {
       return '<div class="ac"><div class="n">' + esc(row.count) + '</div><h3>' + esc(row.title) + '</h3><p>' + esc(row.blurb) + '</p></div>';
     }).join('');
-    var lock = kind === "buyer" ? '<div class="lock">' + ICON_LOCK + '<span>This diagnosis shows your top 3 source domains. Full original source URLs are included with Growth and Team.</span></div>' : '';
+    var lock = kind === "buyer" ? '<div class="lock">' + ICON_LOCK + '<span>Deep Diagnosis shows the Top 3 source domains. Full source URLs are included in Growth and Team.</span></div>' : '';
     var intro = esc(zhLine("sourcesIntro", { n: report.sourceLinkCount }, "Links as returned with the answers. The four groups below add up to all " + report.sourceLinkCount + " links found."));
     return '<section class="card"><div class="sec-head"><span class="eyebrow">' + esc(tr("Sources")) + '</span><h2>' + esc(tr("What the engines read before they answer")) + '</h2><p>' + intro + '</p></div>' +
       '<h3 class="sub-h" style="margin-top:0;padding-top:0;border-top:0">' + esc(tr("Top 3 source domains")) + '</h3><div class="doms">' + domains + '</div>' + lock + '<div class="cards4">' + cards + '</div></section>';
@@ -1083,15 +1084,19 @@
       '<div class="m">' + esc(answerMeta(row)) + view + '</div>' + quote + '</div>';
   }
 
-  function rawSection(report) {
+  function rawSection(report, isPublicSample) {
     var all = answers();
     var engines = enginesOf(report);
     var filters = '<button type="button" class="on" data-filter="all">' + esc(zhLine("allN", { n: all.length }, "All " + all.length)) + '</button>' + engines.map(function (engine) {
       return '<button type="button" data-filter="' + esc(engine) + '">' + esc(shortName(engine)) + '</button>';
     }).join('');
     var summary = esc(zhLine("rawSummary", { valid: report.validCount, gaps: report.gapCount }, report.validCount + " valid answers \u00b7 " + report.gapCount + " marked as gaps"));
-    var inline = page.view === "sample" ? '<p class="cinline" data-conv="after-raw"><span>' + esc(tr("Want to read these answers for your own brand?")) + '</span><a data-slot="after-raw" data-target="diagnosis" href="' + esc(diagHref("after-raw")) + '">' + esc(tr("See it on my brand")) + ' ' + ICON_ARROW + '</a></p>' : '';
-    return '<section class="card"><div class="sec-head"><span class="eyebrow">' + esc(tr("Raw evidence")) + '</span><h2>' + esc(tr("All 225 answers")) + '</h2><p>' + esc(tr("Every claim links to the exact AI answer. Full answer text, citations and a per-round stability label are kept exactly as the engines returned them.")) + '</p></div>' +
+    var inline = page.view === "sample" && !isPublicSample ? '<p class="cinline" data-conv="after-raw"><span>' + esc(tr("Want to read these answers for your own brand?")) + '</span><a data-slot="after-raw" data-target="diagnosis" href="' + esc(diagHref("after-raw")) + '">' + esc(tr("See it on my brand")) + ' ' + ICON_ARROW + '</a></p>' : '';
+    var heading = isPublicSample ? zhLine("sampleRawHeading", { n: all.length }, all.length + " logged runs") : tr("All 225 answers");
+    var intro = isPublicSample
+      ? tr("Every claim links to the exact AI answer. Filter by engine, read example answers, and see which runs returned no answer.")
+      : tr("Every claim links to the exact AI answer. Read the answer and its run status in the log.");
+    return '<section class="card"><div class="sec-head"><span class="eyebrow">' + esc(tr("Raw evidence")) + '</span><h2>' + esc(heading) + '</h2><p>' + esc(intro) + '</p></div>' +
       '<details class="raw" id="raw-log"><summary><span class="s">' + esc(tr("Show the raw log")) + '<span>' + summary + '</span></span>' + ICON_RAW + '</summary>' +
       '<div class="raw-in"><div class="seg" id="raw-filters">' + filters + '</div><div id="raw-rows"></div><div class="rawfoot" id="raw-foot"><span data-raw-count></span><button class="btn ghost sm" type="button" data-load-more>' + esc(tr("Load more")) + '</button></div></div></details>' + inline + '</section>';
   }
@@ -1356,7 +1361,7 @@
     paintRaw();
     if (scroll) {
       var row = document.getElementById("raw-answer");
-      if (row && row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (row && row.scrollIntoView) row.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
     }
   }
 
@@ -1442,8 +1447,9 @@
         btn.classList.remove("primary");
       }
     });
-    document.querySelectorAll("a.btn.primary[data-target='diagnosis']").forEach(function (el) {
+    document.querySelectorAll("a:is(.btn.primary, .button-ink)[data-target='diagnosis']").forEach(function (el) {
       el.classList.remove("primary");
+      el.classList.remove("button-ink");
       el.setAttribute("aria-disabled", "true");
       el.textContent = label;
       el.removeAttribute("href");
@@ -1538,6 +1544,87 @@
       '<div class="sections">' + fixesOrSec06(report, "owner") + upgrade(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
       sources(report, "buyer") + questions(report) + rawSection(report) + method() + refund() + '</div></main>' +
       footer({ wechat: true, own: false });
+    renderShell(html);
+    afterReport();
+  }
+
+  function publicSampleActions(slot, label, includeFree) {
+    var free = includeFree ? '<a class="cm-sample-free" href="/free-snapshot/" data-slot="' + slot + '" data-target="teaser">' +
+      esc(tr("Or run a free snapshot")) + ' <span aria-hidden="true">→</span></a>' : '';
+    return '<div class="cm-sample-actions"><a class="button button-ink" data-slot="' + slot + '" data-target="diagnosis" href="' + esc(diagHref(slot)) + '">' +
+      esc(tr(label)) + ' <span aria-hidden="true">↗</span></a>' + free + '</div>';
+  }
+
+  function publicSampleStats(report) {
+    var top = report.sources.topDomains[0];
+    var count = report.questions.length;
+    var metrics = [
+      ["Measured runs", answers().length, zhLine("sampleRunCount", { valid: report.validCount, gaps: report.gapCount },
+        report.validCount + " valid answers · " + report.gapCount + " gaps")],
+      ["Questions missed", pct(report.absentCount, count), zhLine("sampleMissed", { absent: report.absentCount, count: count, brand: report.brand },
+        report.absentCount + " of " + count + " buyer questions never named " + report.brand)],
+      ["Rival leads", report.rivalLeadCount + " / " + count, zhLine("sampleRivalLeads", { rival: report.rival },
+        "Questions where " + report.rival + " was named more often")],
+      ["Top cited domain", top.count, zhLine("sampleTopCitations", { domain: top.domain }, "Citations to " + top.domain)]
+    ];
+    return '<dl class="cm-sample-kpis">' + metrics.map(function (metric, i) {
+      return '<div class="cm-card' + (i === 1 ? ' cm-sample-missed' : '') + '"><dt class="cm-eyebrow">' + esc(tr(metric[0])) +
+        '</dt><dd><strong>' + esc(metric[1]) + '</strong><p>' + esc(metric[2]) + '</p></dd></div>';
+    }).join('') + '</dl>';
+  }
+
+  function publicSampleRank(report) {
+    var totals = report.questions.reduce(function (sum, q) {
+      return { named: sum.named + q.rivalNamed, valid: sum.valid + q.rivalValid };
+    }, { named: 0, valid: 0 });
+    var rows = [
+      { brand: report.rival, named: totals.named, valid: totals.valid, type: "rival" },
+      { brand: report.brand, named: report.namedCount, valid: report.validCount, type: "subject" }
+    ].sort(function (a, b) { return b.named / b.valid - a.named / a.valid; });
+    return '<section class="cm-card cm-sample-rank"><div class="sec-head"><h3>' + esc(tr("Brand mention rate")) +
+      '</h3><p>' + esc(tr("Share of valid answers that named each brand.")) + '</p></div><ol>' +
+      rows.map(function (row) {
+        var rate = pct(row.named, row.valid);
+        return '<li class="cm-sample-' + row.type + '"><span>' + esc(row.brand) + '</span><strong>' + esc(rate) + '</strong>' +
+          '<div class="cm-sample-track" aria-hidden="true"><i style="width:' + esc(rate) + '"></i></div><small>' +
+          esc(zhLine("sampleNamedAnswers", row, row.named + " / " + row.valid + " answers")) + '</small></li>';
+      }).join('') + '</ol></section>';
+  }
+
+  function renderPublicSample() {
+    page.mode = page.view = "sample";
+    var report = prepareReport(page.report);
+    var runs = answers().length;
+    var measured = zhLine("sampleBenchMethod", { questions: report.questions.length, engines: enginesOf(report).length },
+      report.questions.length + " buyer questions × " + enginesOf(report).length + " engines × 3 rounds");
+    var checkoutLanguage = isZh() ? '<p class="cm-note cm-sample-checkout-language">' +
+      esc(tr("The order page is in English. Alipay is accepted.")) + '</p>' : '';
+    var html = '<main id="sample-main" class="cm-sample">' +
+      '<section class="cm-shell cm-hero" aria-labelledby="sample-title" data-conv="hero-band"><p class="cm-eyebrow">' +
+      esc(zhLine("sampleEyebrow", { n: runs }, "Sample Report · " + runs + " Measured Runs")) + '</p>' +
+      '<h1 id="sample-title">' + esc(tr("See the report")) + ' <em>' + esc(tr("you’ll get for $29.")) + '</em></h1>' +
+      '<p class="cm-hero-deck">' + esc(tr("Report, voice briefing, and fixes. Usually 3 business days after you finish your profile.")) + '</p>' +
+      publicSampleActions("hero-band", "Get this report for your brand ($29)", true) + checkoutLanguage + '</section>' +
+      '<div class="cm-shell cm-sample-content">' +
+      '<section class="cm-sample-workbench" aria-labelledby="sample-workbench" data-reveal><div class="cm-sample-bench-head"><div>' +
+      '<p class="cm-eyebrow">' + esc(tr("Illustrative report · Fictional brands")) + '</p><h2 class="cm-section-title" id="sample-workbench">' + esc(report.brand) + '</h2>' +
+      '<p class="cm-note">' + esc(report.category + " · " + measured) + '</p></div>' + langSwitch() + '</div>' +
+      publicSampleStats(report) + '<div class="cm-grid-two cm-card-grid cm-sample-comparison">' + publicSampleRank(report) +
+      '<section class="cm-card cm-sample-quote"><h3>' + esc(tr("The answer behind the numbers")) + '</h3>' + evidenceQuote(report) + '</section></div></section>' +
+      '<div class="cm-sample-stack">' + sources(report, "sample") +
+      '<aside class="cm-card cm-sample-cta" data-conv="after-engines"><div><h2>' + esc(tr("Want to see which rivals AI recommends over your brand?")) + '</h2>' +
+      '<p>' + esc(tr("Use your $29 diagnosis credit toward Growth within 30 days.")) + '</p></div>' +
+      publicSampleActions("after-engines", "Get your $29 Deep Diagnosis", false) + '</aside>' +
+      voice(report) + fixes(report) +
+      '<details class="cm-card cm-disclosure cm-sample-rewrite"><summary>' + esc(tr("Explore a Growth rewrite example")) + '<span class="disclosure-icon" aria-hidden="true"></span></summary>' +
+      '<div><p>' + esc(tr("Growth adds English rewrites and re-tests after you publish. The controls below show sample drafts for fictional brands.")) + '</p>' +
+      fixesOrSec06(report, "owner") + '</div></details>' +
+      '<div class="cm-grid-two cm-card-grid cm-sample-breakdown">' + intent(report) + interception(report) + '</div>' +
+      questions(report) + rawSection(report, true) + method() + '</div>' +
+      '<section class="cm-card cm-sample-cta cm-sample-endcap" data-conv="final-band"><div><h2>' +
+      esc(tr("See what AI tells")) + ' <em>' + esc(tr("your buyers.")) + '</em></h2>' +
+      '<p>' + esc(tr("One payment gets you 225 runs, the evidence, a voice briefing, and a prioritized fix list.")) + '</p></div>' +
+      publicSampleActions("final-band", "Get your $29 Deep Diagnosis", true) + '</section></div></main>';
     renderShell(html);
     afterReport();
   }
@@ -1737,7 +1824,8 @@
     page.fixture = true;
     page.report = readerReport(fixture().report);
     page.report.isSample = true;
-    renderReader("sample");
+    if (document.documentElement.dataset.cmPage === "sample") renderPublicSample();
+    else renderReader("sample");
   }
 
   document.addEventListener("click", function (ev) {
