@@ -432,3 +432,30 @@
 @media (max-width: 47rem) {
   .cm-ed-split-media { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* One left edge for the wide reading column, and a four-stat strip. */
+.cm-docs-wide { width: min(100% - 3rem, 68rem); }
+@media (max-width: 32rem) {
+  .cm-docs-wide { width: calc(100% - 2rem); }
+}
+.cm-ed-anchors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--cm-line);
+  border-bottom: 1px solid var(--cm-line);
+}
+.cm-ed-anchors .cm-ed-stat {
+  margin: 0;
+  padding: 1.05rem 1rem 1.15rem 0;
+  border-top: 0;
+}
+.cm-ed-anchors .cm-ed-stat + .cm-ed-stat {
+  padding-left: 1rem;
+  border-left: 1px solid var(--cm-line);
+}
+@media (max-width: 47rem) {
+  .cm-ed-anchors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cm-ed-anchors .cm-ed-stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .cm-ed-anchors .cm-ed-stat:nth-child(n + 3) { border-top: 1px solid var(--cm-line); }
+}

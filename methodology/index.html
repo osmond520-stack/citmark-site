@@ -21,7 +21,7 @@
 <script type="module" src="/assets/citmark-p1.js"></script>
 </head>
 <body>
-<main class="cm-shell cm-p1 cm-docs" id="top">
+<main class="cm-shell cm-p1 cm-docs cm-docs-wide" id="top">
 <section class="cm-hero" aria-labelledby="page-title">
 <p class="cm-eyebrow">Methodology</p>
 <h1 id="page-title">How we measure <em>AI visibility.</em></h1>
@@ -30,72 +30,85 @@
 <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
 <!-- END public actions -->
 </section>
-
 <div class="cm-doc-body">
+<section class="cm-ed-anchors" aria-label="What one full check includes">
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">5</span><span class="cm-ed-stat-label">engines</span></div>
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">15</span><span class="cm-ed-stat-label">buyer questions</span></div>
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">3</span><span class="cm-ed-stat-label">runs each</span></div>
+  <div class="cm-ed-stat"><span class="cm-ed-stat-num">225</span><span class="cm-ed-stat-label">total runs</span></div>
+</section>
 <section class="cm-card cm-doc-part" data-reveal>
-<h2>What we measure</h2><p><strong>Organic visibility</strong> — whether AI assistants name your brand on their own in answers to real buying questions. Paid placements, including sponsored units shown on free plans, are outside the scope of measurement and are <strong>never counted</strong> in your score.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>The questions</h2><p>We use <strong>buyer-intent (category) questions</strong> — the kind a customer asks before they know your name: "best X for Y" lists, comparisons, scenario advice. We deliberately don't pad scores with branded questions ("tell me about [your brand]") — that's a vanity metric, not a buying moment.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>The engines</h2><p>Every full check runs your questions across <strong>5 engines: ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek</strong>. If one engine has a bad day, it never blocks the others.</p><p>Claude was included in our measurement until 7 November 2026 and is no longer measured.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>The rhythm</h2><p>A full measurement runs whenever you start a snapshot, so every number comes from a real run. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>What counts</h2><p>A mention = your brand appears in the answer. <strong>Visibility score = answers mentioning your brand ÷ valid answers × 100.</strong> Failed or timed-out runs don't count toward the score — they're reported separately as an error rate, so you can always see data quality.</p><p><strong>How the bands are computed.</strong> Every interval on this page is calculated from the answers actually collected for that run — a Wilson score interval at the run's real sample size, not a fixed constant. A wider band means fewer answers were collected; it is the uncertainty made visible, not a weaker method. Where a sample is too small to support a reading, we say so instead of showing a number.</p><p><strong>Category baselines.</strong> Baselines are published per category only after that category accumulates enough brands and repeated runs to support one. Until then, no baseline is shown for that category.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>The sources behind the answers</h2><p>When an engine returns sources, we record them by question and engine. Every claim links to the exact AI answer. Deep Diagnosis shows the Top 3 source domains. Full source URLs are included in Growth and Team. Monitoring does not include full source URLs.</p><p>When an engine doesn't return sources for an answer, that answer is marked "sources not provided." We never reconstruct, infer, or fill in a source list the engine didn't give — a citation you see in CitMark is one the engine actually returned.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>What you get</h2><p>Monitoring tracks visibility and how it changes over time. Deep Diagnosis adds a one-time report with a prioritized fix list covering your website, third-party sources, and technical signals. Growth adds English rewrites and same-question re-tests after you publish.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>What we don't do</h2><p>We don't guarantee that AI will recommend or rank you. No tool can.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>Step: Claim your business on ChatGPT first.</h2><p>Before you read third-party numbers, claim and verify your business profile in ChatGPT's Business Hub. Verification can use a code by text, call or email, a DNS TXT record, or your Shopify sign-in. The blue check is a separate, second step: identity verification through Persona. Local businesses can claim a listing that already exists in the US.</p><p>Claiming doesn't change how visible you are in ChatGPT. It gives you your profile's own aggregate stats — mentions, site clicks and discovery topics over 7 or 28 days. Share of voice isn't part of the Hub beta, and Business Agents can't take payments or bookings yet.</p><hr>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>FAQ</h2><h3>How do the checks actually work?</h3><p>Every time you run a check, we send your question set to each engine and capture the answers. We extract brand mentions and the sources cited, aggregate citations by site, and compute your visibility score. If an engine fails or times out, that run is excluded from the score and flagged as an error — we never silently fill gaps. The same rule applies to sources: if an engine returns no sources for an answer, we mark them as not provided instead of guessing.</p><h3>How can I see which sources AI models cite in my category?</h3><p>Run a check. Deep Diagnosis shows the Top 3 source domains. Growth and Team include full source URLs. Every claim links to the exact AI answer. Where an engine returns no sources, the answer is marked "sources not provided" rather than left blank or estimated.</p><h3>Which AI engines are covered?</h3><p>ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek on every tier. Every engine runs the same questions, so scores stay comparable across engines and over time.</p><h3>Do I need to install anything or share analytics access?</h3><p>No. There's nothing to install, and we don't need access to your analytics. If you later choose to connect Google Search Console, that's a separate, explicit authorization — always your call.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>Create a CitMark account</h2><form novalidate class="cm-doc-signup waitlist"><input type="email" name="email" placeholder="you@yoursite.com" aria-label="Your site email" autocomplete="email"><button type="submit">Create your free account →</button></form><p class="form-msg" role="status"></p>
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— One full check</span>
+      <h2>15 questions, 5 engines, 3 runs.</h2>
+      <p>The questions are the ones a buyer asks before they know your name: best-of lists, comparisons, and scenario advice. We do not pad the score with “tell me about our brand.”</p>
+      <p>Every full check uses ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek. If one engine fails, the others still run. Claude was measured until 7 November 2026 and is not measured now.</p>
+    </div>
+    <div class="cm-ed-chart" aria-label="How 225 runs are built">
+      <span class="cm-ed-chart-title">How a check adds up</span>
+      <div class="cm-ed-chart-row"><div class="cm-ed-chart-meta"><span>Buyer questions</span><strong>15</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:33%"></div></div></div>
+      <div class="cm-ed-chart-row"><div class="cm-ed-chart-meta"><span>Engines</span><strong>5</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:18%"></div></div></div>
+      <div class="cm-ed-chart-row is-accent"><div class="cm-ed-chart-meta"><span>Runs each</span><strong>3 → 225</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:100%"></div></div></div>
+      <span class="cm-ed-chart-foot">15 × 5 × 3. A run starts when you start it. Weekly figures are capacity, not automatic daily checks.</span>
+    </div>
+  </div>
+</section>
+<section class="cm-card cm-doc-part" data-reveal>
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— What counts</span>
+      <h2>A mention is your name in the answer.</h2>
+      <p>Score = answers that name you ÷ valid answers × 100. A failed or timed-out run stays out of the score and shows up as an error rate.</p>
+      <p>The band is a Wilson interval at that run’s real sample size. A wider band means fewer answers, not a weaker method. If the sample is too small, we say so and show no number. Category baselines appear only after that category has enough brands and repeats.</p>
+      <p>Paid placements, including sponsored units on free plans, are never counted.</p>
+    </div>
+    <div class="cm-ed-viz" aria-label="Three runs, and which mentions are stable">
+      <div class="cm-ed-viz-search"><span class="cm-ed-viz-dot"></span><span>Same question, three runs</span></div>
+      <div class="cm-ed-viz-serp-row is-you"><span>1</span><span>Named</span></div>
+      <div class="cm-ed-viz-serp-row"><span>2</span><span>Not named</span></div>
+      <div class="cm-ed-viz-serp-row is-you"><span>3</span><span>Named · 2 of 3, not stable</span></div>
+    </div>
+  </div>
+</section>
+<section class="cm-card cm-doc-part" data-reveal>
+  <span class="cm-eyebrow">— Sources and plans</span>
+  <h2>What you can claim</h2>
+  <div class="cm-ed-matrix" role="table" aria-label="What each offer shows">
+    <div class="cm-ed-matrix-head" role="row"><div role="columnheader">Offer</div><div role="columnheader">You get</div><div class="cm-ed-col-geo" role="columnheader">You do not get</div></div>
+    <div class="cm-ed-matrix-row" role="row"><div class="cm-ed-dim" role="rowheader">$29 diagnosis</div><div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">You get</span>225 runs, a fix list, and the Top 3 source domains. Every claim links to the exact answer.</div><div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">You do not get</span><strong>Full source URLs.</strong> Those are Growth and Team.</div></div>
+    <div class="cm-ed-matrix-row" role="row"><div class="cm-ed-dim" role="rowheader">$49 Monitoring</div><div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">You get</span>Visibility over time, from the shared run pool.</div><div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">You do not get</span><strong>Full source URLs.</strong></div></div>
+    <div class="cm-ed-matrix-row" role="row"><div class="cm-ed-dim" role="rowheader">Growth and Team</div><div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">You get</span>English rewrites and a re-test of the same questions after you publish. Full source URLs.</div><div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">You do not get</span><strong>A guarantee.</strong> No tool can make an engine recommend you.</div></div>
+  </div>
+  <p>If an engine returns no sources, that answer is marked “sources not provided.” We do not fill in a list the engine did not give.</p>
+</section>
+<section class="cm-card cm-doc-part" id="faq" data-reveal>
+  <div class="cm-doc-faq-grid">
+    <div><span class="cm-eyebrow">— FAQ</span><h2>Straight <span class="cm-doc-editorial">answers.</span></h2></div>
+    <div class="cm-doc-disclosures">
+      <details class="cm-disclosure"><summary>How do the checks work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>We send your questions to each engine and record mentions and cited sources. A failed run is left out of the score and flagged. We do not guess a missing source.</p></div></details>
+      <details class="cm-disclosure"><summary>Which engines?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>ChatGPT, Gemini, Google AIO / AI Mode (one seat), Perplexity, and DeepSeek. Same questions on every engine.</p></div></details>
+      <details class="cm-disclosure"><summary>Do I install anything?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>No. Search Console, if you connect it later, is a separate choice.</p></div></details>
+      <details class="cm-disclosure"><summary>Should I claim my ChatGPT business profile first?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Yes, if you want the Hub’s own stats. Verification can be a text, call, or email code, a DNS TXT record, or Shopify. The blue check is a second step, through Persona. Claiming does not change how often ChatGPT names you. Share of voice is not in the Hub beta, and Business Agents cannot take payments or bookings yet. Local businesses in the US can claim a listing that already exists.</p></div></details>
+    </div>
+  </div>
+</section>
+<section class="cm-ed-ink-band" data-reveal>
+  <div class="cm-ed-split">
+    <div class="cm-ed-split-head">
+      <span class="cm-eyebrow">— Your own questions</span>
+      <h2>See who gets named.</h2>
+    </div>
+    <div class="cm-ed-split-body">
+      <p>A $29 diagnosis runs 225 checks across five engines and shows the Top 3 source domains. Full source URLs are Growth and Team, not Monitoring.</p>
+      <div class="cm-p1-actions">
+        <a class="button-light" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+        <a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
 </section>
 </div>
-<!-- BEGIN public reasons -->
-<section class="cm-p1-section " data-reveal>
-<h2 class="cm-section-title">Why teams choose CitMark</h2><div class="cm-grid-three cm-card-grid">
-<article class="cm-card cm-p1-text-card"><h3>Start with $29</h3><p class="cm-note">225 runs for $29. Put that $29 toward Growth once, within 30 days.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Five engines included</h3><p class="cm-note">ChatGPT, Gemini, Google AI Overviews (AIO) &amp; AI Mode, Perplexity, and DeepSeek. Included. No extra fee per engine.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Publish, then verify</h3><p class="cm-note">Growth writes English you can publish, then asks the same questions again.</p></article>
-</div>
-</section>
-<!-- END public reasons -->
-<!-- BEGIN public endcap -->
-<section class="cm-p1-section cm-card cm-p1-endcap" data-reveal>
-<div><h2 class="cm-section-title">Get a baseline for <em>your own brand.</em></h2><p class="cm-note">See who gets named, what gets cited, and what to fix first.</p></div><div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-</section>
-<!-- END public endcap -->
 </main>
-<script>
-(function () {
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  document.querySelectorAll("form.waitlist").forEach(function (form) {
-    var input = form.querySelector('input[type="email"]');
-    var msg = form.parentElement.querySelector(".form-msg");
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var email = (input.value || "").trim();
-      msg.className = "form-msg"; msg.textContent = "";
-      if (!EMAIL_RE.test(email)) {
-        if (!msg.id) msg.id = (form.id || input.id || "email") + "-err";
-        msg.setAttribute("role", "alert");
-        input.setAttribute("aria-invalid", "true");
-        input.setAttribute("aria-describedby", msg.id);
-        msg.textContent = "That email doesn't look complete — check it and try again.";
-        msg.classList.add("err"); input.focus(); return;
-      }
-      input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
-      if (msg.getAttribute("role") === "alert") msg.setAttribute("role", "status");
-      window.location.href = "/signup/";
-    });
-  });
-})();
-</script>
 </body>
 </html>

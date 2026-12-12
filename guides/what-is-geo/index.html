@@ -30,111 +30,76 @@
 <script type="module" src="/assets/citmark-p1.js"></script>
 </head>
 <body>
-<main class="cm-shell cm-p1 cm-docs" id="top">
+<main class="cm-shell cm-p1 cm-docs cm-docs-wide" id="top">
 <section class="cm-hero" aria-labelledby="page-title">
 <p class="cm-eyebrow">GEO guides</p>
 <h1 id="page-title">What is <em>GEO?</em></h1>
-<p class="cm-hero-deck">Generative engine optimization helps your content earn mentions and citations in AI-generated answers.</p>
-<!-- BEGIN public actions -->
+<p class="cm-hero-deck">GEO is the work of getting your brand named and cited inside the AI answer, not just ranked in a list of links.</p>
 <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-<!-- END public actions -->
 </section>
-
 <div class="cm-doc-body">
 <section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— The definition, expanded</span>
-   <h2>An answer is assembled,<br><span class="cm-doc-editorial">not retrieved.</span></h2>
-   <p>A search engine returns a list of pages and ranks yours among them. A generative engine does something else: it reads across many sources and writes one answer, embedding citations inline — at different lengths, in different positions, in different styles. Your brand is either inside that answer or it isn't. There is no page two.</p>
-   <p>GEO is the work aimed at that moment. In the paper that named it — Aggarwal et al., GEO: Generative Engine Optimization (arXiv:2311.09735, KDD 2024) — the goal is to increase a source's visibility, or impression, in generative engine responses. The framework is deliberately a black-box one: the engines are opaque and fast-moving, creators have little to no control over when and how their content is displayed, and the optimization has to work without knowing the engine's internal algorithms.</p>
-   <p>In the paper's experiments (GEO-bench, a benchmark of 10,000 queries, best method against the unoptimized baseline), the strongest methods raised Position-Adjusted Word Count by up to 41% and Subjective Impression by up to 28%; re-tested on a live engine (Perplexity.ai), adding quotations raised the position-adjusted measure by 22%. Those are laboratory numbers on one benchmark, not a promise about any single site — they show the effect exists and can be measured, which is the part that matters.</p>
-
-  <div>
-   <div><div class="cm-data-label">41<span>%</span></div><p>Position-Adjusted Word Count — strongest methods vs. the unoptimized baseline.</p></div>
-   <div>
-    <div><div class="cm-data-label">28<span>%</span></div><p>Subjective Impression, on the same benchmark.</p></div>
-    <div><div class="cm-data-label">22<span>%</span></div><p>On a live engine (Perplexity.ai), adding quotations.</p></div>
-   </div>
-   <p>GEO-bench, Aggarwal et al., KDD 2024. Laboratory numbers, not a promise.</p>
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— The definition</span>
+      <h2>The engine writes one answer. You are in it, or you are not.</h2>
+      <p>A search engine returns a list. A generative engine reads several sources and writes one reply, with citations in different places. There is no page two.</p>
+      <p>The paper that named this is Aggarwal et al., GEO: Generative Engine Optimization (arXiv:2311.09735, KDD 2024). On GEO-bench (10,000 queries), the strongest methods raised position-adjusted word count by up to 41% and subjective impression by up to 28%. On Perplexity, adding quotations raised the position-adjusted measure by 22%. Those are lab numbers, not a promise about your site.</p>
+    </div>
+    <div class="cm-ed-chart" aria-label="GEO-bench results">
+      <span class="cm-ed-chart-title">GEO-bench · Aggarwal et al., KDD 2024</span>
+      <div class="cm-ed-chart-row is-accent"><div class="cm-ed-chart-meta"><span>Position-adjusted word count</span><strong>+41%</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:92%"></div></div></div>
+      <div class="cm-ed-chart-row"><div class="cm-ed-chart-meta"><span>Subjective impression</span><strong>+28%</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:62%"></div></div></div>
+      <div class="cm-ed-chart-row"><div class="cm-ed-chart-meta"><span>Quotations on Perplexity</span><strong>+22%</strong></div><div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:48%"></div></div></div>
+      <span class="cm-ed-chart-foot">Best method versus the unoptimized baseline. Not a forecast for one site.</span>
+    </div>
   </div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— What gets measured</span>
-   <h2>Mentions, citations,<br>and <span class="cm-doc-editorial">place</span> in the answer</h2>
-   <p>Because an answer is not a list, GEO can't be measured with average ranking. The paper measures impression instead: how much of the answer a citation accounts for (word count), weighted by how early it appears (position-adjusted word count), plus a subjective impression score — relevance, influence on the answer, uniqueness, and the likelihood a reader clicks the citation, among its seven facets.</p>
-   <p>In practice, tools measure some mix of three things: whether your brand is mentioned in the answer, whether your pages are cited as sources, and where in the answer you appear. The mixes differ by tool, and there is no shared yardstick yet — the disagreement section below is honest about that. CitMark's own measure is the mention share: the share of answers that mentioned your brand, computed from the answers actually collected.</p>
-
+</section>
+<section class="cm-card cm-doc-part" data-reveal>
+  <span class="cm-eyebrow">— What gets counted</span>
+  <h2>Mention, citation, and place</h2>
+  <div class="cm-ed-matrix" role="table" aria-label="What GEO measures">
+    <div class="cm-ed-matrix-head" role="row"><div role="columnheader">Signal</div><div role="columnheader">Meaning</div><div class="cm-ed-col-geo" role="columnheader">Not this</div></div>
+    <div class="cm-ed-matrix-row" role="row"><div class="cm-ed-dim" role="rowheader">Mentioned</div><div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">Meaning</span>Your brand is named in the answer.</div><div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">Not this</span>Average rank.</div></div>
+    <div class="cm-ed-matrix-row" role="row"><div class="cm-ed-dim" role="rowheader">Cited</div><div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">Meaning</span>Your page is used as a source.</div><div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">Not this</span>One shared score across tools.</div></div>
+    <div class="cm-ed-matrix-row" role="row"><div class="cm-ed-dim" role="rowheader">Place</div><div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">Meaning</span>How early you appear in the answer.</div><div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">Not this</span>Page rank.</div></div>
+  </div>
+  <p>A page can be cited without the brand being named, and a brand can be named without its pages being cited. CitMark’s number is mention share: the share of collected answers that named you. The side-by-side with SEO is on <a href="/guides/geo-vs-seo/">GEO vs SEO</a>.</p>
+</section>
+<section class="cm-card cm-doc-part" data-reveal>
+  <span class="cm-eyebrow">— The name is not settled</span>
+  <h2>Four things people still argue about</h2>
   <div class="cm-doc-rows">
-   <div class="cm-doc-row"><span class="cm-data-label">01</span><div><div class="cm-doc-row-title">Mentioned</div><div>Whether your brand is named in the answer.</div></div><div><s>Not average position</s></div></div>
-   <div class="cm-doc-row"><span class="cm-data-label">02</span><div><div class="cm-doc-row-title">Cited</div><div>Whether your pages are cited as sources.</div></div><div><s>Not a shared yardstick</s></div></div>
-   <div class="cm-doc-row"><span class="cm-data-label">03</span><div><div class="cm-doc-row-title">Place</div><div>Where in the answer you appear — early, mid, or late.</div></div><div><s>Not page rank</s></div></div>
+    <div class="cm-doc-row"><span class="cm-data-label">01</span><div><div class="cm-doc-row-title">The name</div><div>GEO, AEO, AIO, LLMO, and AI SEO overlap. There is no agreed definition.</div></div></div>
+    <div class="cm-doc-row"><span class="cm-data-label">02</span><div><div class="cm-doc-row-title">Separate or not</div><div>Google says optimizing for AI search is still SEO. The paper and most vendors treat the metrics as their own.</div></div></div>
+    <div class="cm-doc-row"><span class="cm-data-label">03</span><div><div class="cm-doc-row-title">AEO vs GEO</div><div>Microsoft splits them: AEO for assistants, GEO for generative search. Some vendors use one name.</div></div></div>
+    <div class="cm-doc-row"><span class="cm-data-label">04</span><div><div class="cm-doc-row-title">The metric</div><div>The paper scores how a citation is presented. Most vendors count brand mentions. The numbers do not convert.</div></div></div>
   </div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— GEO and SEO</span>
-   <h2>Related — and <span><span class="cm-doc-editorial">not the same</span> job</span></h2>
-   <p>GEO grows out of SEO's goal — being found — but works on a different surface: a position in a list of links versus a presence inside the answer itself. The evidence, the metrics, and some of the work differ; the technical foundations (being indexed, being eligible to appear) do not. The full side-by-side is its own page: <a href="/guides/geo-vs-seo/">GEO vs SEO</a>.</p>
-
-  <div>
-   <div></div><div>SEO</div><div>GEO</div>
-   <div>Surface</div><div>A position in a list of links</div><div>A presence inside the answer itself</div>
-   <div>Evidence</div><div>Rankings, clicks, pages</div><div>Mentions, citations, place in the answer</div>
-   <div>Foundations</div><div>Being indexed, being eligible to appear</div><div>The same foundations still apply</div>
-  </div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— How it is done</span>
-   <h2>Measure, diagnose, <span class="cm-doc-editorial">draft</span></h2>
-   <p>Because the engine is a black box, GEO can't start with the fix — it has to start with a measurement. The working loop we use is the <span>Measure–Diagnose–Draft</span> loop: measure how the engines answer about your brand today, with every answer recorded; diagnose what is keeping you out — the sources cited instead of you, the facts stated about you that are wrong, the pages AI can't parse; then draft the corrections from your confirmed facts, ready for your review. Run it again and the change is measured, not guessed. After this first mention we just call it the loop.</p>
-
-  <div></div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— The measured half</span>
-   <h2>What is <span class="cm-doc-editorial">AI visibility?</span></h2>
-   <blockquote>AI visibility is what gets measured. GEO is the work that changes it.</blockquote>
-   <p>AI visibility is the measurable side of the same coin: how present your brand is in AI-generated answers — mentioned, cited, recommended. It has no single agreed definition or founding paper; each tool operationalizes it differently. Some track citations, sentiment, and competitive presence; some keep a share-of-voice figure or a proprietary index; CitMark tracks the mention share described above. A page can be cited without its brand being mentioned, and a brand can be mentioned without its pages being cited — which is why the numbers from different tools are not comparable, and why any visibility figure should say what it actually counts.</p>
-
-  <div>
-   <p>A page can be cited without its brand being mentioned.</p>
-   <p>A brand can be mentioned without its pages being cited.</p>
-  </div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— The fine print</span>
-   <h2>A term that isn't <span class="cm-doc-editorial">settled yet</span></h2>
-   <p>Written plainly, because the disagreement is real:</p>
-
-  <div>
-   <div><span class="cm-data-label">01</span><p><b>The name itself has no consensus.</b> GEO, AEO, AIO, LLMO and AI SEO are all in use for overlapping practices; Wikipedia's entry on generative engine optimization states outright that usage varies across practitioners, vendors and publications, with no consensus definition.</p></div>
-   <div><span class="cm-data-label">02</span><p><b>Whether GEO is a separate discipline is disputed.</b> Google's official guidance holds that optimizing for generative AI search is still SEO. The research paper and most vendors treat it as a distinct paradigm with its own metrics.</p></div>
-   <div><span class="cm-data-label">03</span><p><b>AEO and GEO may or may not be the same thing.</b> Microsoft draws a line between them — AEO for AI agents and assistants, GEO for generative search. Some vendors treat them as one practice and prefer the AEO name.</p></div>
-   <div><span class="cm-data-label">04</span><p><b>What AI visibility measures differs by tool.</b> The paper measures the presentation strength of cited sources; vendors mostly measure brand mentions. Mention rate, citation rate, share of voice, sentiment and proprietary indexes coexist, with no cross-tool comparable caliber.</p></div>
-  </div>
-</section><section class="cm-card cm-doc-part" id="faq" data-reveal>
-<div class="cm-doc-faq-grid">
-  <div>
-   <span class="cm-eyebrow">— FAQ</span>
-   <h2>Straight <span class="cm-doc-editorial">answers.</span></h2>
-  </div>
-  <div class="cm-doc-disclosures">
-   <details class="cm-disclosure"><summary>Is GEO just SEO with a new name?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>That depends who you ask — and both answers are on this page. Google's official position is that optimizing for generative AI search is still SEO: the same foundations apply and there are no extra technical requirements. The research paper that introduced GEO, and most vendors, treat it as a distinct paradigm, because the surface (an assembled answer, not a ranked list) and the metrics (impression, not average position) genuinely differ. See the disagreement section above.</p></div></details>
-   <details class="cm-disclosure"><summary>What does GEO actually measure?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Impression: how visibly a source appears inside a generated answer — how much of the answer it accounts for and how early it appears, in the paper's formulation. Tools each operationalize it their own way; CitMark measures the mention share — the share of collected answers that mentioned your brand.</p></div></details>
-   <details class="cm-disclosure"><summary>Does GEO guarantee my brand gets cited?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>No. The engines are black boxes and their answers vary from run to run, so no one can guarantee a citation. That is exactly why the work starts with measurement: check what the engines say today, change what the evidence points to, and re-measure.</p></div></details>
-  </div>
- </div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<p><a href="/guides/">← All guides</a></p>
 </section>
+<section class="cm-card cm-doc-part" id="faq" data-reveal>
+  <div class="cm-doc-faq-grid">
+    <div><span class="cm-eyebrow">— FAQ</span><h2>Straight <span class="cm-doc-editorial">answers.</span></h2></div>
+    <div class="cm-doc-disclosures">
+      <details class="cm-disclosure"><summary>Is GEO just SEO with a new name?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Google says optimizing for AI search is still SEO. The paper treats the surface and the metrics as different. Both views are above.</p></div></details>
+      <details class="cm-disclosure"><summary>What does CitMark measure?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Mention share: the share of collected answers that named your brand. Every claim links to the exact answer.</p></div></details>
+      <details class="cm-disclosure"><summary>Does this guarantee a citation?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>No. Answers change from run to run. Measure, change what the evidence points to, then measure again.</p></div></details>
+    </div>
+  </div>
+</section>
+<section class="cm-ed-ink-band" data-reveal>
+  <div class="cm-ed-split">
+    <div class="cm-ed-split-head"><span class="cm-eyebrow">— Your own questions</span><h2>Measure the answers you have.</h2></div>
+    <div class="cm-ed-split-body">
+      <p>225 runs, five engines, Top 3 source domains for $29. Full source URLs come with Growth and Team.</p>
+      <div class="cm-p1-actions">
+        <a class="button-light" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+        <a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<p style="margin-top:1.75rem"><a href="/guides/" style="color:var(--cm-muted);font-size:.9rem;font-weight:700;text-underline-offset:.2em">← All guides</a></p>
 </div>
-<!-- BEGIN public reasons -->
-<section class="cm-p1-section " data-reveal>
-<h2 class="cm-section-title">Why teams choose CitMark</h2><div class="cm-grid-three cm-card-grid">
-<article class="cm-card cm-p1-text-card"><h3>Start with $29</h3><p class="cm-note">Measure 225 runs first. Apply the full $29 as a one-time Growth credit within 30 days.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Five engines included</h3><p class="cm-note">ChatGPT, Gemini, Google AI Overviews (AIO) &amp; AI Mode, Perplexity, and DeepSeek. They come standard with no separate engine fee.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Publish, then verify</h3><p class="cm-note">Growth delivers publishable English rewrites. After you publish, re-test the same buyer questions and compare mentions and citations.</p></article>
-</div>
-</section>
-<!-- END public reasons -->
-<!-- BEGIN public endcap -->
-<section class="cm-p1-section cm-card cm-p1-endcap" data-reveal>
-<div><h2 class="cm-section-title">Get a baseline for <em>your own brand.</em></h2><p class="cm-note">See who gets named, what gets cited, and what to fix first.</p></div><div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-</section>
-<!-- END public endcap -->
 </main>
 
 </body>
