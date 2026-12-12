@@ -46,8 +46,10 @@
     </article>
     <article class="cm-card cm-order-card">
       <h2 class="cm-section-title">Start your diagnosis</h2>
-      <p class="cm-note">Enter your domain. You’ll complete your brand profile after checkout.</p>
+      <p class="cm-note">Enter your brand and domain. You’ll complete the rest of the profile after checkout.</p>
       <form class="cm-order-form" id="buy-hero" novalidate>
+        <label class="cm-field-label" for="brand-hero">Brand name</label>
+        <input id="brand-hero" type="text" name="brand" maxlength="80" placeholder="Your brand" autocomplete="organization" autocapitalize="off" spellcheck="false">
         <label class="cm-field-label" for="dom-hero">Website domain</label>
         <input id="dom-hero" type="text" inputmode="url" name="domain" placeholder="yourbrand.com" autocomplete="url" autocapitalize="off" spellcheck="false">
         <button class="button button-ink" type="submit">Get the diagnosis — $29</button>
@@ -262,7 +264,12 @@ function sampleAttribution() {
 function prefillDiagnosisFromQuery() {
   var q = new URLSearchParams(location.search);
   var cleaned = cleanDomain(q.get("domain") || "").replace(/[^a-z0-9.-]/g, "");
+  var brand = String(q.get("brand") || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 80);
   var prefilled = false;
+  if (brand) {
+    document.getElementById("brand-hero").value = brand;
+    prefilled = true;
+  }
   if (cleaned && /^[a-z0-9.-]+$/.test(cleaned)) {
     document.getElementById("dom-hero").value = cleaned;
     prefilled = true;

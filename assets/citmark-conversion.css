@@ -69,7 +69,10 @@ h1, h2, h3, p { margin: 0; }
 .report-card { overflow-wrap: anywhere; }
 .report-card .r-score { font: 700 clamp(2.2rem, 5vw, 3.5rem)/1.15 var(--cm-font-head); color: var(--cm-accent); }
 .report-card .r-score span { color: var(--cm-muted); font-size: .5em; }
-.report-foot, .coframe { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--cm-line); }
+.report-foot, .coframe, .report-upgrade { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--cm-line); }
+.report-upgrade p { margin: 0; color: var(--cm-ink); font-size: .95rem; line-height: 1.55; }
+.report-upgrade-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1.1rem; margin-top: .9rem; }
+.report-claim { color: var(--cm-muted); font-size: .86rem; font-weight: 700; text-underline-offset: .2em; }
 .coframe-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; padding-block: .4rem; }
 .coframe-chip, .coframe-band { font-size: .8rem; }
 .coframe-chip.yes { color: var(--cm-conversion-good); }

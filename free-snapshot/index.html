@@ -52,7 +52,6 @@
   </div>
   <section class="cm-card report-card" id="reportPanel" aria-label="Snapshot report" hidden>
     <div class="r-loading" id="reportBody">Loading your report…</div>
-    <p class="report-foot">Broaden the baseline to 225 runs. <a href="/diagnosis/">Get the $29 Deep Diagnosis <span aria-hidden="true">↗</span></a></p>
   </section>
   <section class="conversion-section" aria-labelledby="snapshot-faq">
     <h2 class="cm-section-title" id="snapshot-faq">Snapshot questions</h2>
@@ -557,7 +556,15 @@ function renderReport(body) {
     html += "<div class=\"r-note\">" + escapeHtml(sc.note) + "</div>";
   }
   var via = readVia();
-  html += "<div class=\"report-foot\">Keep tracking " + escapeHtml(brand) + " — <a href=\"/signup/" + (via ? "?via=" + encodeURIComponent(via) : "") + "\">Claim this brand</a></div>";
+  var brandParam = body.brand_name ? String(body.brand_name) : "";
+  var domainParam = body.brand_domain ? String(body.brand_domain) : "";
+  var diagnosisQuery = [];
+  if (brandParam) diagnosisQuery.push("brand=" + encodeURIComponent(brandParam));
+  if (domainParam) diagnosisQuery.push("domain=" + encodeURIComponent(domainParam));
+  if (via) diagnosisQuery.push("via=" + encodeURIComponent(via));
+  var diagnosisHref = "/diagnosis/" + (diagnosisQuery.length ? "?" + diagnosisQuery.join("&") : "");
+  var signupHref = "/signup/" + (via ? "?via=" + encodeURIComponent(via) : "");
+  html += "<aside class=\"report-upgrade\"><p>Nine answers leave a wide interval, and this snapshot does not list source URLs. A $29 Deep Diagnosis runs all 225 checks, links every claim to the exact answer, and gives a 3-step fix list. The full $29 applies once toward Growth within 30 days.</p><div class=\"report-upgrade-actions\"><a class=\"button button-ink\" href=\"" + diagnosisHref + "\">$29 Deep Diagnosis <span aria-hidden=\"true\">↗</span></a><a class=\"report-claim\" href=\"" + signupHref + "\">Claim this brand</a></div></aside>";
   el.innerHTML = html;
   panel.hidden = false;
   if (panel.scrollIntoView) { try { panel.scrollIntoView({ block: "center" }); } catch (e) {} }
