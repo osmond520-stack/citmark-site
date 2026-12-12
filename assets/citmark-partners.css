@@ -17,11 +17,15 @@ body {
   gap: clamp(2rem, 5vw, 4.5rem);
 }
 .partner-guide h1, .partner-section h2:not(.cm-eyebrow) {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -.025em;
+  font-family: var(--cm-font-head);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.032em;
   text-wrap: balance;
+}
+.partner-guide h1 em {
+  font-style: normal;
+  color: var(--cm-heading-secondary);
 }
 .partner-guide h1 { font-size: clamp(2.4rem, 4vw, 3.25rem); margin-block: .9rem 1.25rem; }
 .partner-section h2:not(.cm-eyebrow) { font-size: clamp(1.9rem, 3.3vw, 2.4rem); }
@@ -43,7 +47,6 @@ body {
 .cm-partners :focus-visible { outline: 2px solid var(--cm-accent-text); outline-offset: 4px; }
 
 .partner-estimator {
-  border-top: 3px solid var(--cm-accent);
   padding: clamp(1.2rem, 3vw, 2rem);
 }
 .partner-estimator h2.cm-eyebrow { color: var(--cm-muted); margin-bottom: 1.2rem; }
@@ -91,7 +94,7 @@ body {
 .partner-payouts > :last-child dd { color: var(--cm-accent-text); }
 #estimate-note { margin-top: 1rem; font-size: .78rem; color: var(--cm-muted); }
 
-.partner-rules { background: var(--cm-surface); border-top: 1px solid var(--cm-line); }
+.partner-rules { background: var(--cm-page); border-top: 1px solid var(--cm-line); }
 .partner-section-head { margin-bottom: clamp(1.65rem, 3.2vw, 3rem); }
 .partner-section-head h2, .partner-faq h2 { margin-top: .8rem; }
 .partner-rules .cm-editorial-row {
@@ -101,13 +104,19 @@ body {
 .partner-rules h3, .partner-steps h3 { font-size: 1.03rem; font-weight: 750; }
 .partner-rules .cm-editorial-row p { color: var(--cm-muted); font-size: .92rem; }
 .cm-partners .cm-editorial-label { font-size: 1rem; color: var(--cm-accent); }
+.partner-how { background: var(--cm-page); border-top: 1px solid var(--cm-line); }
 .partner-ink { background: var(--partner-ink); color: #faf9f6; }
 .partner-ink .cm-eyebrow { color: #ff9069; }
 .partner-steps { padding: 0; list-style: none; gap: clamp(1.2rem, 3vw, 2.5rem); }
-.partner-steps > li { border-top: 1px solid rgb(255 255 255 / 16%); padding-top: 1.35rem; }
+.partner-steps > li { border-top: 1px solid var(--cm-line); padding-top: 1.35rem; }
 .partner-steps h3 { margin-block: .65rem .45rem; }
-.partner-steps p, .partner-endcap p { color: #c0bbb3; font-size: .93rem; }
+.partner-steps p { color: var(--cm-muted); font-size: .93rem; }
+.partner-endcap p { color: #c0bbb3; font-size: .93rem; }
 .partner-faq {
+  background: var(--cm-page);
+  border-top: 1px solid var(--cm-line);
+}
+.partner-faq-inner {
   display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.65fr);
   align-items: start; gap: clamp(1.4rem, 5vw, 4rem);
 }
@@ -127,7 +136,7 @@ body {
 .partner-ink :focus-visible { outline-color: #ff9069; }
 
 @media (max-width: 47rem) {
-  .partner-hero, .partner-faq { grid-template-columns: minmax(0, 1fr); }
+  .partner-hero, .partner-faq-inner { grid-template-columns: minmax(0, 1fr); }
   .partner-rules .cm-editorial-row { grid-template-columns: minmax(0, 1fr); }
   .partner-guide .partner-apply { margin-top: 1.3rem; }
   .partner-endcap-row { flex-direction: column; align-items: flex-start; }
