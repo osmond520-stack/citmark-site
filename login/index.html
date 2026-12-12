@@ -22,11 +22,12 @@
 </head>
 <body class="session-ready">
 <main class="cm-shell conversion-main" id="main">
-  <div id="authCard">
+  <div id="authCard" class="auth-stage">
+    <div class="auth-copy">
     <header class="cm-hero auth-head head-register">
     <p class="cm-eyebrow">CitMark account</p>
     <h1>Create your <em>account.</em></h1>
-    <p class="cm-hero-deck">Choose how to continue. If you selected a plan, we’ll take you to checkout.</p>
+    <p class="cm-hero-deck">Start tracking how AI search recommends your brand.</p>
   </header>
     <header class="cm-hero auth-head head-login">
     <p class="cm-eyebrow">CitMark account</p>
@@ -38,8 +39,44 @@
     <h1>Reset your <em>password.</em></h1>
     <p class="cm-hero-deck">Enter the email address you used to sign up.</p>
   </header>
+    <header class="cm-hero auth-head head-pending">
+    <p class="cm-eyebrow">CitMark account</p>
+    <h1>Check your <em>inbox.</em></h1>
+    <p class="cm-hero-deck">The verification link is valid for 24 hours.</p>
+  </header>
+    <header class="cm-hero auth-head head-neutral">
+    <p class="cm-eyebrow">CitMark account</p>
+    <h1>Check your <em>inbox.</em></h1>
+    <p class="cm-hero-deck">If this email has anything waiting, a link is on the way.</p>
+  </header>
+    <ol class="auth-points points-register">
+      <li><span>01</span>No password yet. Set it from the email after checkout.</li>
+      <li><span>02</span>The full $29 applies once toward Growth within 30 days.</li>
+      <li><span>03</span>It does not apply to Monitoring. The 90-day plan is one charge.</li>
+    </ol>
+    <ol class="auth-points points-login">
+      <li><span>01</span>Use the email and password on this account.</li>
+      <li><span>02</span>Reports and drafts stay in your workspace.</li>
+      <li><span>03</span>Forgot the password? We email a reset link.</li>
+    </ol>
+    <ol class="auth-points points-reset">
+      <li><span>01</span>Enter the email on the account.</li>
+      <li><span>02</span>We send a reset link if that account exists.</li>
+      <li><span>03</span>The link sets a new password.</li>
+    </ol>
+    <ol class="auth-points points-pending">
+      <li><span>01</span>Open the message from CitMark.</li>
+      <li><span>02</span>The link is valid for 24 hours.</li>
+      <li><span>03</span>You can resend it from this page.</li>
+    </ol>
+    <ol class="auth-points points-neutral">
+      <li><span>01</span>Look for a message from CitMark.</li>
+      <li><span>02</span>The note is the same whether or not an account is waiting.</li>
+      <li><span>03</span>Use the link in that email to continue.</li>
+    </ol>
+    </div>
+    <div class="auth-side">
     <div class="cm-card conversion-card auth-card">
-        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms of Service</a> and acknowledge our <span class="keep-together"><a href="/privacy/">Privacy Policy</a>.</span></p>
         <div class="auth-card-oauth-row">
         <button class="button button-outline gbtn" type="button" id="authCardGoogleBtn" aria-disabled="false"><svg width="20" height="20" viewBox="0 0 48 48" style="flex:none;display:block"><path fill="#4285F4" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,13.955,4,4,13.955,4,24s9.955,20,20,20,20-9.955,20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#34A853" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#FBBC05" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#EA4335" d="M43.611,20.083H42V20H24v8h11.303c-.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="btn-capsule-label">Continue with Google</span></button>
         </div>
@@ -67,6 +104,7 @@
           <button class="button button-ink capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
           <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
         </form>
+        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms of Service</a> and acknowledge our <span class="keep-together"><a href="/privacy/">Privacy Policy</a>.</span></p>
         <div class="auth-card-pending" id="authCardPending">
           <div class="mailmark"><svg width="28" height="22" viewBox="0 0 28 22"><rect x="1.5" y="1.5" width="25" height="19" rx="3" fill="none" stroke="#E8541E" stroke-width="2"/><path d="M3 4l11 8 11-8" fill="none" stroke="#E8541E" stroke-width="2"/></svg></div>
           <h2 class="cm-section-title">Check your inbox to finish signing up.</h2>
@@ -80,12 +118,8 @@
         </div>
       </div>
     <p class="auth-card-foot"><span id="authCardFootText">New to CitMark?</span> <a href="#" id="authCardModeToggle">Sign up</a></p>
+    </div>
   </div>
-  <section class="conversion-endcap" aria-labelledby="upgrade-title">
-    <div><h2 class="cm-section-title" id="upgrade-title">Want a baseline for all 15 questions?</h2>
-    <p>Get 225 measured runs and use the full $29 once toward Growth within 30 days.</p></div>
-    <a class="button button-ink buy-link" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
-  </section>
 </main>
 <div class="auth-card-demo-toast" id="authCardDemoToast" role="status" aria-live="polite"></div>
 <script>

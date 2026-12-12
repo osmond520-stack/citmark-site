@@ -19,15 +19,34 @@
 </head>
 <body class="session-ready">
 <main class="cm-shell conversion-main" id="main">
-  <header class="cm-hero">
-    <p class="cm-eyebrow">CitMark account</p>
-    <h1 id="claimTitle">Claim your account</h1>
-  </header>
-  <div class="claim-layout">
-    <div class="claim-card mode-loading" id="claimCard">
+  <div class="claim-card auth-stage mode-loading" id="claimCard">
+    <div class="auth-copy">
+      <header class="cm-hero">
+        <p class="cm-eyebrow">CitMark account</p>
+        <h1 id="claimTitle">Claim your <em>account.</em></h1>
+        <p class="cm-hero-deck deck-form">Set a password. After that, you sign in with email.</p>
+        <p class="cm-hero-deck deck-expired">This link has expired or has already been used.</p>
+        <p class="cm-hero-deck deck-success">Your password is set. This account is yours.</p>
+      </header>
+      <ol class="auth-points points-form">
+        <li><span>01</span>At least 10 characters, with a letter and a number.</li>
+        <li><span>02</span>You sign in later with this email and password.</li>
+        <li><span>03</span>The claim link works once.</li>
+      </ol>
+      <ol class="auth-points points-expired">
+        <li><span>01</span>The link expired or was already used.</li>
+        <li><span>02</span>Enter your email and we send a new one.</li>
+        <li><span>03</span>The reply looks the same either way.</li>
+      </ol>
+      <ol class="auth-points points-success">
+        <li><span>01</span>The password is saved on this account.</li>
+        <li><span>02</span>Sign in with your email and that password.</li>
+        <li><span>03</span>Your reports stay in the workspace.</li>
+      </ol>
+    </div>
+    <div class="auth-side">
       <p id="claimLoading" role="status">Checking your claim link…</p>
       <div class="claim-state state-form">
-        <p class="claim-intro">Set a password for your CitMark account. From now on you sign in with your email and this password.</p>
         <form id="claimForm" class="cm-card conversion-card" novalidate>
           <div class="f-field claim-field">
             <label for="claimPw">New password</label>
@@ -41,11 +60,10 @@
           </div>
           <p class="claim-msg" id="claimMsg" role="alert"></p>
           <button type="submit" class="button button-ink btn-main" id="claimSubmit">Set your password</button>
+          <p class="claim-intro">At least 10 characters, with a letter and a number.</p>
         </form>
       </div>
-
       <div class="claim-state state-expired">
-        <p class="claim-intro">This link has expired or has already been used.</p>
         <form id="claimResendForm" class="cm-card conversion-card" novalidate>
           <div class="f-field claim-field">
             <label for="claimEmail">Email</label>
@@ -56,12 +74,9 @@
           <p class="resend-note" id="claimResendNote" role="status"></p>
         </form>
       </div>
-
       <div class="claim-state state-success">
-        <p class="claim-intro">Your password is set. This account is yours.</p>
         <a class="button button-ink" href="/login/">Sign in</a>
       </div>
-
       <p class="claim-foot">Already set your password? <a href="/login/">Log in</a></p>
     </div>
   </div>
