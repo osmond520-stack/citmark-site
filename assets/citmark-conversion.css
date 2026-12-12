@@ -107,8 +107,12 @@ body.paused .pause-note { display: block; }
 .auth-card .button { width: 100%; }
 .auth-card-divider { display: flex; align-items: center; gap: .65rem; margin-block: .85rem; color: var(--cm-muted); font-size: .85rem; }
 .auth-card-divider::before, .auth-card-divider::after { content: ""; flex: 1; border-top: 1px solid var(--cm-line); }
-.auth-card :is(.email-intro, .auth-card-msg, .auth-card-consent, .pending-actions) { margin-bottom: .7rem; font-size: .85rem; color: var(--cm-muted); }
-.auth-card .auth-card-msg { margin: .65rem 0 0; }
+.auth-card :is(.email-intro, .pending-actions) { margin-bottom: .7rem; font-size: .85rem; color: var(--cm-muted); }
+.auth-card .auth-card-msg { margin: .85rem 0 0; font-size: .78rem; line-height: 1.5; text-align: center; color: var(--cm-muted); }
+.auth-card .auth-card-consent {
+  margin: 1rem 0 0; padding-top: .85rem; border-top: 1px solid var(--cm-line);
+  font-size: .74rem; line-height: 1.5; text-align: center; color: var(--cm-muted);
+}
 .capsule-field { position: relative; }
 .auth-card .pw-field input { padding-inline-end: 3rem; }
 .capsule-eye {
