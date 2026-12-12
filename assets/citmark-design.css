@@ -66,9 +66,9 @@
   --cm-accent-text: #ff9069;
   --cm-accent-tint: #302321;
   --cm-accent-line: #5a392f;
-  --cm-glow-warm: rgb(232 84 30 / 16%);
-  --cm-glow-cool: rgb(157 170 210 / 14%);
-  --cm-edge-light: rgb(208 215 244 / 25%);
+  --cm-glow-warm: rgb(232 84 30 / 34%);
+  --cm-glow-cool: rgb(138 158 228 / 24%);
+  --cm-edge-light: rgb(255 244 236 / 42%);
   --cm-shadow-surface: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 42px -29px rgb(0 0 0 / 75%);
   --cm-shadow-float: 0 5px 12px rgb(0 0 0 / 22%), 0 35px 80px -48px rgb(0 0 0 / 85%);
 }
