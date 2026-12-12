@@ -6,4 +6,4 @@ From the frontend repository root, run `python3 -m http.server 8765 --bind 127.0
 
 ## Study and routes
 
-The December 2026 US wire-free robotic mower baseline includes 225 measured answers. Mention rates represent answer-body mentions. The citation table counts attributable domains across Google AI Mode, ChatGPT, and Gemini. The English rewrite is an editorial example using the study's measured facts. The re-test tab shows the baseline and the absence of a follow-up measurement. Growth uses the existing monthly and 90-day signup intents. Team routes to the existing support mailbox for access requests.
+The December 2026 US wire-free robotic mower baseline includes 225 measured answers. Mention rates represent answer-body mentions. The citation table counts attributable domains across Google AI Mode, ChatGPT, and Gemini. The Growth workflow section pairs an editorial rewrite based on measured facts with a same-question re-test example. The example shows the measured baseline and marks the post-publish result as unmeasured. Growth uses the existing monthly and 90-day signup intents. Team routes to the existing support mailbox for access requests.

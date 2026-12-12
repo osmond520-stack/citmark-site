@@ -35,6 +35,10 @@ def main():
 
     home_plans = re.sub(r"^[ ]*<!-- (?:BEGIN|END) comparison (?:disclosure|table) -->\n", "", TEMPLATE, flags=re.M)
     full_page_plans = (TEMPLATE[:disclosure.start()].rstrip() + "\n" + TEMPLATE[disclosure.end():].lstrip())
+    home_plans = home_plans.replace("{{snapshot_step}}", '<p class="home-pricing-step">Step 1 · Start with a $29 baseline</p>')
+    home_plans = home_plans.replace("{{growth_description}}", '<span class="home-pricing-step">Step 2 · Ongoing growth subscription</span>')
+    full_page_plans = full_page_plans.replace("{{snapshot_step}}", "")
+    full_page_plans = full_page_plans.replace("{{growth_description}}", "Improve the pages buyers find.")
     pages = {
         "preview/homepage/index.html": [
             ("shared pricing", home_plans.replace("{{team_access_href}}", "/contact/")),
