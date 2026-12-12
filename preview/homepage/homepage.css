@@ -219,3 +219,29 @@ details > div > p { padding: 0 .2rem .95rem; font-size: .9rem; color: var(--cm-m
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.benchmark-strip .shell {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  border-top: 1px solid var(--cm-line);
+  border-bottom: 1px solid var(--cm-line);
+}
+.benchmark-headline {
+  margin: .45rem 0 .5rem;
+  font: 700 clamp(1.45rem, 2.5vw, 2rem)/1.18 var(--cm-font-head);
+  letter-spacing: -.03em;
+  color: var(--cm-ink);
+  max-width: 34ch;
+}
+.benchmark-colhead {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--cm-line);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cm-muted);
+}
