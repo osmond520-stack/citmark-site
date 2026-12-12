@@ -30,52 +30,126 @@
 <script type="module" src="/assets/citmark-p1.js"></script>
 </head>
 <body>
-<main class="cm-shell cm-p1 cm-docs" id="top">
+<main class="cm-shell cm-p1 cm-docs cm-docs-wide" id="top">
 <section class="cm-hero" aria-labelledby="page-title">
 <p class="cm-eyebrow">GEO guides</p>
 <h1 id="page-title">Does ChatGPT <em>recommend your brand?</em></h1>
-<p class="cm-hero-deck">Ask the questions your buyers use to choose between you and your competitors, then compare what comes back.</p>
-<!-- BEGIN public actions -->
+<p class="cm-hero-deck">Ask the questions your buyers use to choose between you and your competitors, then write down what comes back.</p>
 <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-<!-- END public actions -->
 </section>
-
 <div class="cm-doc-body">
+
+<section class="cm-ed-tldr" aria-label="Named versus recommended" data-reveal>
+  <article class="cm-ed-tldr-card cm-ed-tldr-muted">
+    <p class="cm-eyebrow">A mention</p>
+    <h2>Your name appears.</h2>
+    <p>The answer includes you. It may still send the reader somewhere else.</p>
+    <div class="cm-ed-viz" aria-hidden="true">
+      <div class="cm-ed-viz-ai-body">Options include Competitor A, <span class="cm-ed-viz-cite">Your brand</span>, and Competitor C.</div>
+      <div class="cm-ed-viz-sources">
+        <span class="cm-ed-viz-chip">competitor.com</span>
+        <span class="cm-ed-viz-chip">review-site.com</span>
+      </div>
+    </div>
+  </article>
+  <article class="cm-ed-tldr-card cm-ed-tldr-accent">
+    <p class="cm-eyebrow">A recommendation</p>
+    <h2>You are the pick.</h2>
+    <p>The answer names you as the choice, with reasons, and may cite your page.</p>
+    <div class="cm-ed-viz" aria-hidden="true">
+      <div class="cm-ed-viz-ai-body">For this job, start with <span class="cm-ed-viz-cite">Your brand · 1</span>. It matches the constraint you named.</div>
+      <div class="cm-ed-viz-sources">
+        <span class="cm-ed-viz-chip is-accent">yourbrand.com</span>
+        <span class="cm-ed-viz-chip">review-site.com</span>
+      </div>
+    </div>
+  </article>
+</section>
+
 <section class="cm-card cm-doc-part" data-reveal>
-<div><span class="cm-data-label">01</span><h3>Write the questions your buyers actually ask</h3><div><p>Don't start with your brand name. A question like "tell me about [your brand]" tells you nothing about visibility, because the answer will obviously discuss you. Start with buyer-intent questions — the kind a customer asks before they know your name:</p>
-<ul><li>"What's the best [category] for [a specific use case]?"</li><li>"[Option A] vs [Option B] for [a specific job] — which should I pick?"</li><li>"I'm a [type of team] with [a specific constraint]. What [category] should I use?"</li></ul>
-<p>Write down five to ten of these. Use the wording your customers use, not your marketing copy. These questions are your test set, and keeping them consistent is what makes any later comparison meaningful.</p></div></div><div><span class="cm-data-label">02</span><h3>Ask them properly</h3><div><p>Open a fresh conversation for each question. AI assistants remember context within a chat, and earlier messages can steer later answers — a fresh chat keeps each answer independent. Ask the question exactly as written; don't add hints like "please include…" or name your brand in a follow-up before the first answer is complete. If you want to test more than one engine, ask the same question, word for word, in each one. Answers differ between engines, and that difference is itself useful information.</p></div></div><div><span class="cm-data-label">03</span><h3>Record answers in a simple table</h3><div><p>For every answer, note four things:</p>
-<ol><li><strong>Mentioned?</strong> Does your brand appear in the answer — yes or no?</li><li><strong>Who else is named?</strong> List every competitor that appears. This is your real shortlist competition.</li><li><strong>In what context?</strong> A passing mention is weaker than being the recommended pick, and both are weaker than being recommended with reasons that match your strengths.</li><li><strong>Cited?</strong> Did the answer link to or reference sources — and is your site among them? A mention and a citation are different things (more on this below).</li></ol>
-<p>A spreadsheet with one row per question per engine is enough. What matters is that you record the answer as given, not as you wish it were.</p></div></div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>The faster way: run a snapshot</h2>
-   <p>Doing this by hand for a handful of questions is fine once. It gets tedious fast, and manual notes are easy to bias. CitMark's free snapshot does the same check in one run: it asks 3 buyer questions about your category across ChatGPT, Perplexity, and Gemini, and shows you — question by question — whether your brand was mentioned, which competitors were named instead, and how your brand scored. It's one free public snapshot, and it's measured from real answers, not modeled or estimated. Run it at citmark.com/free-snapshot.</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<h2>How to read the results honestly</h2>
+  <span class="cm-eyebrow">— The method</span>
+  <h2>Three steps, then a table</h2>
+  <div class="cm-doc-rows">
+    <div class="cm-doc-row"><span>01</span><div><div class="cm-doc-row-title">Write the buyer’s questions</div><p>Do not start with your brand name. “Tell me about [your brand]” will discuss you, and that tells you nothing about visibility. Write five to ten questions a customer asks before they know your name: “What’s the best [category] for [a specific use case]?” “[Option A] vs [Option B] for [a specific job] — which should I pick?” “I’m a [type of team] with [a specific constraint]. What [category] should I use?” Use their wording, not your marketing copy. Keep the list fixed so a later check can be compared.</p></div></div>
+    <div class="cm-doc-row"><span>02</span><div><div class="cm-doc-row-title">Ask each one in a fresh chat</div><p>Earlier messages in the same chat can steer the next answer. Ask the question exactly as written. Do not add “please include…” and do not name your brand before the first answer is done. If you test more than one engine, use the same words in each. The difference between engines is part of the result.</p></div></div>
+    <div class="cm-doc-row"><span>03</span><div><div class="cm-doc-row-title">Record four fields</div><p>Mentioned: yes or no. Who else is named: every competitor, which is your real shortlist. Context: a passing name is weaker than being the recommended pick, and both are weaker than a recommendation whose reasons match what you actually do. Cited: did the answer point at sources, and is your site among them? A spreadsheet with one row per question per engine is enough. Record the answer as given.</p></div></div>
+  </div>
+</section>
 
-  <div><div><span class="cm-data-label">01</span><p><b>A mention is not a citation.</b> A mention means the engine named your brand in its answer text. A citation means the engine pointed to a source — a page it drew on. You can be mentioned without being cited (the engine knows your name but sends readers elsewhere), and that gap tells you where your content is losing to someone else's.</p></div><div><span class="cm-data-label">02</span><p><b>Small samples carry wide uncertainty.</b> Three questions across three engines is nine answers. If your brand appears in three of them, that's a signal, not a precise 33%. Treat a single snapshot as a directional reading with a wide confidence interval, not as an exact score. The honest response to a small sample is a bigger or repeated sample — not a celebration or a panic.</p></div><div><span class="cm-data-label">03</span><p><b>One run is a photograph, not a verdict.</b> AI answers vary from run to run. A brand missing today may appear tomorrow with no action from anyone. That's why the value of a check like this is the pattern across questions and engines — consistently absent everywhere is a finding; absent once is noise.</p></div><div><span class="cm-data-label">04</span><p><b>Being absent is information, not a death sentence.</b> If competitors are named and you are not, the answers themselves show you why: the reasons and sources the engine gives for its picks are a map of what it currently trusts in your category. That map is where improvement starts.</p></div></div>
+<section class="cm-card cm-doc-part" data-reveal>
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— The faster way</span>
+      <h2>A handful of questions is fine once.</h2>
+      <p>Doing this by hand gets tedious, and notes are easy to tilt toward the answer you hoped for. The free snapshot runs one public check: 3 buyer questions on ChatGPT, Perplexity, and Gemini. For each question it shows whether you were mentioned, which competitors were named instead, and how you scored.</p>
+      <p>The answers are measured, not modeled or estimated. Run it at citmark.com/free-snapshot. To see only whether your name appears, start with <a href="/guides/check-if-chatgpt-mentions-your-brand/">the mention check</a>.</p>
+    </div>
+    <div class="cm-ed-chart" aria-label="Three of nine is not a precise score">
+      <span class="cm-ed-chart-title">If 3 of 9 answers name you</span>
+      <div class="cm-ed-chart-row is-accent">
+        <div class="cm-ed-chart-meta"><span>Named</span><strong>3 answers</strong></div>
+        <div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:33%"></div></div>
+      </div>
+      <div class="cm-ed-chart-row">
+        <div class="cm-ed-chart-meta"><span>Not named</span><strong>6 answers</strong></div>
+        <div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:67%"></div></div>
+      </div>
+      <span class="cm-ed-chart-foot">A signal, not a precise 33%. One snapshot is a wide interval, not an exact score.</span>
+    </div>
+  </div>
+</section>
 
-   <p>No tool — including CitMark — can guarantee that AI assistants will recommend your brand. What a careful check gives you is the truth about where you stand today, measured rather than guessed. Start with the free snapshot, read it honestly, and you'll know more than most of your competitors do about how AI sees your category.</p>
-   <p><a href="/ai-visibility-monitoring/">Compare AI visibility monitoring tools</a></p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<p><a href="/guides/">← All guides</a></p>
+<section class="cm-card cm-doc-part" data-reveal>
+  <span class="cm-eyebrow">— How to read it</span>
+  <h2>Four ways people over-read one check</h2>
+  <div class="cm-ed-matrix" role="table" aria-label="How to read a recommendation check">
+    <div class="cm-ed-matrix-head" role="row">
+      <div role="columnheader">What you saw</div>
+      <div role="columnheader">What it means</div>
+      <div class="cm-ed-col-geo" role="columnheader">What it is not</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">Mention vs citation</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What it means</span>A mention is your name in the answer. A citation is a source the answer pointed at. You can be named while readers are sent to someone else’s page.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">What it is not</span>The same event. The gap shows where your page is losing to another source.</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">A small sample</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What it means</span>Three questions on three engines is nine answers. Three mentions are a direction.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">What it is not</span>A precise 33%. The honest next step is a bigger or repeated sample, not a celebration or a panic.</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">One run</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What it means</span>A photograph of that moment. Answers vary. Missing today can appear tomorrow with no change from you.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">What it is not</span>A verdict. Absent once is noise. Absent on every question and every engine is a finding.</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">Being absent</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What it means</span>If others are named and you are not, the reasons and sources in those answers are a map of what the engine currently trusts.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">What it is not</span>A death sentence. That map is where the next page starts.</div>
+    </div>
+  </div>
+  <p>No tool, including CitMark, can guarantee that an assistant will recommend your brand. A careful check tells you where you stand today, measured rather than guessed. <a href="/ai-visibility-monitoring/">Compare AI visibility monitoring tools</a>.</p>
 </section>
+
+<section class="cm-ed-ink-band" data-reveal>
+  <div class="cm-ed-split">
+    <div class="cm-ed-split-head">
+      <span class="cm-eyebrow">— Read it straight</span>
+      <h2>Start with the shortlist you can see.</h2>
+    </div>
+    <div class="cm-ed-split-body">
+      <p>The free snapshot asks 3 buyer questions on ChatGPT, Perplexity, and Gemini and shows who was named. It does not promise the next answer will name you.</p>
+      <div class="cm-p1-actions">
+        <a class="button-light" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+        <a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p style="margin-top:1.75rem"><a href="/guides/" style="color:var(--cm-muted);font-size:.9rem;font-weight:700;text-underline-offset:.2em">← All guides</a></p>
 </div>
-<!-- BEGIN public reasons -->
-<section class="cm-p1-section " data-reveal>
-<h2 class="cm-section-title">Why teams choose CitMark</h2><div class="cm-grid-three cm-card-grid">
-<article class="cm-card cm-p1-text-card"><h3>Start with $29</h3><p class="cm-note">Measure 225 runs first. Apply the full $29 as a one-time Growth credit within 30 days.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Five engines included</h3><p class="cm-note">ChatGPT, Gemini, Google AI Overviews (AIO) &amp; AI Mode, Perplexity, and DeepSeek. They come standard with no separate engine fee.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Publish, then verify</h3><p class="cm-note">Growth delivers publishable English rewrites. After you publish, re-test the same buyer questions and compare mentions and citations.</p></article>
-</div>
-</section>
-<!-- END public reasons -->
-<!-- BEGIN public endcap -->
-<section class="cm-p1-section cm-card cm-p1-endcap" data-reveal>
-<div><h2 class="cm-section-title">Get a baseline for <em>your own brand.</em></h2><p class="cm-note">See who gets named, what gets cited, and what to fix first.</p></div><div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-</section>
-<!-- END public endcap -->
 </main>
-
 </body>
 </html>

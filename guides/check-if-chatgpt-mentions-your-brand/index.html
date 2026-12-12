@@ -30,64 +30,154 @@
 <script type="module" src="/assets/citmark-p1.js"></script>
 </head>
 <body>
-<main class="cm-shell cm-p1 cm-docs" id="top">
+<main class="cm-shell cm-p1 cm-docs cm-docs-wide" id="top">
 <section class="cm-hero" aria-labelledby="page-title">
 <p class="cm-eyebrow">GEO guides</p>
 <h1 id="page-title">Does ChatGPT <em>mention your brand?</em></h1>
 <p class="cm-hero-deck">Try a manual check first, or see how three engines answer three buyer questions in a free snapshot.</p>
-<!-- BEGIN public actions -->
 <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-<!-- END public actions -->
 </section>
-
 <div class="cm-doc-body">
-<section class="cm-card cm-doc-part" id="manual" data-reveal>
-<span class="cm-eyebrow">— The manual way</span>
-   <h2>Ask ChatGPT yourself</h2>
-   <p>This genuinely works, and for a first look it is all you need. It takes about five minutes:</p>
 
-  <div><div><span class="cm-data-label">01</span><p><b>Open ChatGPT</b> (chatgpt.com) and start a new chat. A fresh chat matters: you want the answer a stranger would get, not one shaped by your earlier conversations.</p></div><div><span class="cm-data-label">02</span><p><b>Ask category questions, not your brand name.</b> Asking “what do you know about [your brand]?” only proves ChatGPT can describe you when prompted. Buyers ask the category first. Use forms like: “What are the best [your category] tools for [your kind of customer]?”, “Which [your category] should a [your kind of customer] choose, and why?”, “Compare the top [your category] options for [a use case you serve].”</p></div><div><span class="cm-data-label">03</span><p><b>Read the answer three ways.</b> <b>Mentioned:</b> your brand is named. <b>Cited:</b> your pages appear as sources. <b>Absent:</b> neither — and note which competitors are named instead; that list is the useful part.</p></div><div><span class="cm-data-label">04</span><p><b>Ask again.</b> Regenerate, or open another new chat and repeat the same question. Answers vary between runs, so a single answer is an anecdote; two or three starts to be a reading.</p></div><div><span class="cm-data-label">05</span><p><b>Write it down.</b> Date, question, mentioned or not, cited or not, who appeared instead. Without the note, next month's check has nothing to compare against.</p></div></div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— The limits of by hand</span>
-   <h2>What the manual way can't tell you</h2>
-   <p>Done honestly, the manual check has hard edges. It is one answer at a time, from one engine, in one session — and ChatGPT's answers change, so the answer you saw today may not be the one a buyer sees tomorrow. There is no history unless you keep the notes yourself, no second or third engine unless you repeat the whole exercise in each, and no confidence interval on a sample of one: a single absence might be chance, and a single mention might be luck. The manual way answers “what did it say just now?” It cannot answer “what does it usually say, and is it changing?”</p>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<span class="cm-eyebrow">— The automated way</span>
-   <h2>Run a free snapshot instead</h2>
-   <div>
-      <p>CitMark's free snapshot runs the same kind of check as a measurement. The form asks for four things: your brand name, your website, your work email — and, optionally, up to 3 competitors: it runs the same 3 questions for each of them and shows them next to your score.</p>
-      <p>It asks 3 AI engines — ChatGPT, Perplexity and Gemini — 3 questions about your category: the kind buyers ask before they know your name. The questions are category buyer questions; you can't pick them, because a check you design yourself would measure your questions, not your buyers. 3 questions × 3 engines is 9 answers, and your score is the share of those answers that mentioned your brand, shown with its uncertainty stated plainly — a sample that size carries a wide confidence interval, and the report says so.</p>
-      <p>The form carries a Cloudflare verification check; if the verification fails to load, you can still submit the form without it. Results are never shown on the page: your score and a link to the full report — every question, every engine, who was mentioned — are emailed to you. It is rate-limited to one snapshot per email per day.</p>
-      <p>And the honest label, in the words the snapshot page itself uses: this is a free snapshot, not a free plan and not a free trial — nothing converts or starts charging when it ends. If you keep tracking afterwards, paid monitoring starts at $49/mo (Monitoring), and a one-off $29 deep diagnosis is also available.</p>
-
+<section class="cm-ed-tldr" aria-label="Two ways to check" data-reveal>
+  <article class="cm-ed-tldr-card cm-ed-tldr-muted">
+    <p class="cm-eyebrow">By hand · about five minutes</p>
+    <h2>Ask ChatGPT yourself.</h2>
+    <p>One fresh chat, category questions, and a note you can compare next month.</p>
+    <div class="cm-ed-viz" aria-hidden="true">
+      <div class="cm-ed-viz-search"><span class="cm-ed-viz-dot"></span><span>best [category] for [your buyer]</span></div>
+      <div class="cm-ed-viz-serp-row is-you"><span>01</span><span>Mentioned</span></div>
+      <div class="cm-ed-viz-serp-row"><span>02</span><span>Cited</span></div>
+      <div class="cm-ed-viz-serp-row"><span>03</span><span>Absent — who was named instead</span></div>
     </div>
-</section><section class="cm-card cm-doc-part" id="faq" data-reveal>
-<div class="cm-doc-faq-grid">
-  <div>
-   <span class="cm-eyebrow">— FAQ</span>
-   <h2>Straight <span class="cm-doc-editorial">answers.</span></h2>
-  </div>
-  <div class="cm-doc-disclosures"><details class="cm-disclosure"><summary>Why does ChatGPT give a different answer when I ask again?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Because its answers are generated, not retrieved: the same question can produce a different answer on the next run. That is why a single answer is not a measurement. A check worth acting on asks the same questions repeatedly and reports the share of answers that mention you — variation included, not hidden.</p></div></details><details class="cm-disclosure"><summary>Can I choose the questions?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Manually, yes — ask anything, in your own words. In the free snapshot, no: it asks category buyer questions, the kind your customers ask before they know your name, and visitors can't select them. A measurement has to ask the buyer's questions, not the brand's.</p></div></details><details class="cm-disclosure"><summary>Is the snapshot really free?<span class="disclosure-icon" aria-hidden="true"></span></summary><div class="cm-doc-answer"><p>Yes — and in its own words, it is a free snapshot, not a free plan and not a free trial. One check, emailed to you; nothing converts, renews, or starts charging when it ends. It is rate-limited to one snapshot per email per day.</p></div></details></div>
- </div>
-</section><section class="cm-card cm-doc-part" data-reveal>
-<p><a href="/guides/">← All guides</a></p>
+  </article>
+  <article class="cm-ed-tldr-card cm-ed-tldr-accent">
+    <p class="cm-eyebrow">Free snapshot · 9 answers</p>
+    <h2>Email the same check.</h2>
+    <p>Three buyer questions on ChatGPT, Perplexity, and Gemini. The score comes by email, not on the page.</p>
+    <div class="cm-ed-viz" aria-hidden="true">
+      <div class="cm-ed-viz-ai-body">3 questions × 3 engines. Your score is the share of those 9 answers that named you.</div>
+      <div class="cm-ed-viz-sources">
+        <span class="cm-ed-viz-chip is-accent">ChatGPT</span>
+        <span class="cm-ed-viz-chip">Perplexity</span>
+        <span class="cm-ed-viz-chip">Gemini</span>
+      </div>
+    </div>
+  </article>
 </section>
-</div>
-<!-- BEGIN public reasons -->
-<section class="cm-p1-section " data-reveal>
-<h2 class="cm-section-title">Why teams choose CitMark</h2><div class="cm-grid-three cm-card-grid">
-<article class="cm-card cm-p1-text-card"><h3>Start with $29</h3><p class="cm-note">Measure 225 runs first. Apply the full $29 as a one-time Growth credit within 30 days.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Five engines included</h3><p class="cm-note">ChatGPT, Gemini, Google AI Overviews (AIO) &amp; AI Mode, Perplexity, and DeepSeek. They come standard with no separate engine fee.</p></article>
-<article class="cm-card cm-p1-text-card"><h3>Publish, then verify</h3><p class="cm-note">Growth delivers publishable English rewrites. After you publish, re-test the same buyer questions and compare mentions and citations.</p></article>
-</div>
-</section>
-<!-- END public reasons -->
-<!-- BEGIN public endcap -->
-<section class="cm-p1-section cm-card cm-p1-endcap" data-reveal>
-<div><h2 class="cm-section-title">Get a baseline for <em>your own brand.</em></h2><p class="cm-note">See who gets named, what gets cited, and what to fix first.</p></div><div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-</section>
-<!-- END public endcap -->
-</main>
 
+<section class="cm-card cm-doc-part" id="manual" data-reveal>
+  <span class="cm-eyebrow">— The manual way</span>
+  <h2>Ask the category, not your name</h2>
+  <p>This works, and for a first look it is enough. A fresh chat matters: you want the answer a stranger would get, not one shaped by your earlier conversations.</p>
+  <div class="cm-doc-rows">
+    <div class="cm-doc-row"><span>01</span><div><div class="cm-doc-row-title">Open a new chat</div><p>Go to chatgpt.com and start a new chat. Do not continue an old thread.</p></div></div>
+    <div class="cm-doc-row"><span>02</span><div><div class="cm-doc-row-title">Ask what a buyer would ask</div><p>“What do you know about [your brand]?” only shows that ChatGPT can describe you when you name yourself. Try: “What are the best [your category] tools for [your kind of customer]?” “Which [your category] should a [your kind of customer] choose, and why?” “Compare the top [your category] options for [a use case you serve].”</p></div></div>
+    <div class="cm-doc-row"><span>03</span><div><div class="cm-doc-row-title">Read the answer three ways</div><p>Mentioned: your brand is named. Cited: your pages appear as sources. Absent: neither. Write down which competitors are named instead. That list is the useful part.</p></div></div>
+    <div class="cm-doc-row"><span>04</span><div><div class="cm-doc-row-title">Ask again</div><p>Regenerate, or open another new chat and repeat the same question. Answers vary. One answer is an anecdote. Two or three starts to be a reading.</p></div></div>
+    <div class="cm-doc-row"><span>05</span><div><div class="cm-doc-row-title">Write it down</div><p>Date, question, mentioned or not, cited or not, and who appeared instead. Without the note, next month’s check has nothing to compare against.</p></div></div>
+  </div>
+</section>
+
+<section class="cm-card cm-doc-part" data-reveal>
+  <div class="cm-ed-split cm-ed-split-media">
+    <div class="cm-ed-split-body">
+      <span class="cm-eyebrow">— The limits of by hand</span>
+      <h2>What one session cannot tell you</h2>
+      <p>Done honestly, the manual check has hard edges. It is one answer at a time, from one engine, in one session. ChatGPT’s answers change, so the reply you saw today may not be the one a buyer sees tomorrow.</p>
+      <p>There is no history unless you keep the notes. There is no second or third engine unless you repeat the whole exercise. There is no confidence interval on a sample of one. A single absence might be chance. A single mention might be luck.</p>
+      <p>The manual way answers “what did it say just now?” It cannot answer “what does it usually say, and is it changing?” For the difference between being named and being the pick, see <a href="/guides/check-if-chatgpt-recommends-your-brand/">whether ChatGPT recommends you</a>.</p>
+    </div>
+    <div class="cm-ed-chart" aria-label="One answer versus a nine-answer snapshot">
+      <span class="cm-ed-chart-title">How much you actually saw</span>
+      <div class="cm-ed-chart-row">
+        <div class="cm-ed-chart-meta"><span>One chat</span><strong>1 answer</strong></div>
+        <div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:12%"></div></div>
+      </div>
+      <div class="cm-ed-chart-row is-accent">
+        <div class="cm-ed-chart-meta"><span>Free snapshot</span><strong>9 answers</strong></div>
+        <div class="cm-ed-chart-track"><div class="cm-ed-chart-fill" style="width:48%"></div></div>
+      </div>
+      <span class="cm-ed-chart-foot">Nine answers still carry a wide interval. The report says so. This is not the 225-run diagnosis.</span>
+    </div>
+  </div>
+</section>
+
+<section class="cm-card cm-doc-part" data-reveal>
+  <span class="cm-eyebrow">— The automated way</span>
+  <h2>What the free snapshot actually runs</h2>
+  <p>The form asks for your brand name, your website, and your work email. You can add up to 3 competitors. It runs the same 3 questions for each of them and shows them next to your score.</p>
+  <div class="cm-ed-matrix" role="table" aria-label="What the free snapshot includes">
+    <div class="cm-ed-matrix-head" role="row">
+      <div role="columnheader">Piece</div>
+      <div role="columnheader">What you get</div>
+      <div class="cm-ed-col-geo" role="columnheader">The limit</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">Questions</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What you get</span>3 category questions, the kind buyers ask before they know your name.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">The limit</span>You cannot pick them. A check you design measures your questions, not your buyers’.</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">Engines</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What you get</span>ChatGPT, Perplexity, and Gemini. 3 × 3 is 9 answers.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">The limit</span>Your score is the share of those answers that mentioned you. A sample that size has a wide interval, and the report says so.</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">Delivery</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What you get</span>An email with your score and a link to the full report: every question, every engine, who was mentioned.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">The limit</span>Results are never shown on the page. One snapshot per email per day.</div>
+    </div>
+    <div class="cm-ed-matrix-row" role="row">
+      <div class="cm-ed-dim" role="rowheader">Price</div>
+      <div class="cm-ed-col-seo" role="cell"><span class="cm-ed-mobile-tag">What you get</span>A free snapshot. Nothing converts or starts charging when it ends.</div>
+      <div class="cm-ed-col-geo" role="cell"><span class="cm-ed-mobile-tag">The limit</span>Not a free plan and not a free trial. If you keep tracking, Monitoring starts at $49/mo. A one-off $29 diagnosis is also available.</div>
+    </div>
+  </div>
+  <p>The form carries a Cloudflare verification check. If that check fails to load, you can still submit without it.</p>
+</section>
+
+<section class="cm-card cm-doc-part" id="faq" data-reveal>
+  <div class="cm-doc-faq-grid">
+    <div>
+      <span class="cm-eyebrow">— FAQ</span>
+      <h2>Straight <span class="cm-doc-editorial">answers.</span></h2>
+    </div>
+    <div class="cm-doc-disclosures">
+      <details class="cm-disclosure">
+        <summary>Why does ChatGPT give a different answer when I ask again?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+        <div class="cm-doc-answer"><p>Because its answers are generated, not retrieved. The same question can produce a different answer on the next run. That is why a single answer is not a measurement. A check worth acting on asks the same questions more than once and reports the share of answers that mention you, variation included.</p></div>
+      </details>
+      <details class="cm-disclosure">
+        <summary>Can I choose the questions?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+        <div class="cm-doc-answer"><p>By hand, yes. Ask anything, in your own words. In the free snapshot, no. It asks category buyer questions, and visitors cannot select them. A measurement has to ask the buyer’s questions, not the brand’s.</p></div>
+      </details>
+      <details class="cm-disclosure">
+        <summary>Is the snapshot really free?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+        <div class="cm-doc-answer"><p>Yes. It is a free snapshot, not a free plan and not a free trial. One check, emailed to you. Nothing converts, renews, or starts charging when it ends. One snapshot per email per day.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cm-ed-ink-band" data-reveal>
+  <div class="cm-ed-split">
+    <div class="cm-ed-split-head">
+      <span class="cm-eyebrow">— One check</span>
+      <h2>See the nine answers, then decide.</h2>
+    </div>
+    <div class="cm-ed-split-body">
+      <p>The free snapshot emails 3 buyer questions on ChatGPT, Perplexity, and Gemini. It does not start a charge. Monitoring, if you want it later, starts at $49/mo. A one-off $29 diagnosis is separate.</p>
+      <div class="cm-p1-actions">
+        <a class="button-light" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+        <a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p style="margin-top:1.75rem"><a href="/guides/" style="color:var(--cm-muted);font-size:.9rem;font-weight:700;text-underline-offset:.2em">← All guides</a></p>
+</div>
+</main>
 </body>
 </html>
