@@ -100,17 +100,23 @@ details[open] .disclosure-icon::after { rotate: 0deg; }
 
 /* One pricing rail used by the home and the dedicated pricing page. */
 .billing-toggle {
-  flex: 0 0 auto; padding: .2rem;
-  margin: 0; border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-pill);
+  flex: 0 0 auto; padding: 0;
+  margin: 0; border: 0; background: transparent;
+}
+.billing-toggle legend {
+  padding: 0 0 .35rem .2rem; margin: 0;
+  color: var(--cm-muted); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.billing-toggle input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.billing-options {
+  display: inline-flex; gap: .15rem; position: relative; isolation: isolate;
+  padding: .2rem; border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-pill);
   background: var(--cm-surface);
 }
-.billing-toggle legend { padding: 0 .4rem; margin-inline: .5rem; color: var(--cm-muted); font-size: .7rem; }
-.billing-toggle input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-.billing-options { display: flex; gap: .1rem; position: relative; isolation: isolate; }
 .billing-options label { position: relative; z-index: 1; }
 .billing-options label span {
-  display: grid; min-height: 2.75rem; place-items: center; padding: .35rem .65rem; cursor: pointer;
-  border-radius: var(--cm-radius-pill); color: var(--cm-muted); font-size: .8rem; font-weight: 750;
+  display: grid; min-height: 2.35rem; place-items: center; padding: .35rem .9rem; cursor: pointer;
+  border-radius: var(--cm-radius-pill); color: var(--cm-muted); font-size: .8rem; font-weight: 700; white-space: nowrap;
 }
 .billing-toggle input:focus-visible + span { outline: 2px solid var(--cm-ink); outline-offset: 2px; }
 .billing-toggle input:checked + span { background: var(--cm-action); color: var(--cm-action-text); }
