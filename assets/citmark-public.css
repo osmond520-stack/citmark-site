@@ -125,6 +125,7 @@
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .cm-mobile-menu[open] { transform: translateX(0); }
+html:has(.cm-mobile-menu[open]), body:has(.cm-mobile-menu[open]) { overflow: hidden; }
 .cm-mobile-menu.is-opening, .cm-mobile-menu.is-closing { transform: translateX(100%); }
 .cm-mobile-menu::backdrop {
   background: rgb(0 0 0 / 0%);

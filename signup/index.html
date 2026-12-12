@@ -14,8 +14,16 @@
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
 <link rel="stylesheet" href="/assets/citmark-design.css">
 <link rel="stylesheet" href="/assets/citmark-components.css">
-<link rel="stylesheet" href="/assets/citmark-public.css">
+<link rel="stylesheet" href="/assets/citmark-public.css?v=089a2ef07b">
 <link rel="stylesheet" href="/assets/citmark-conversion.css">
+<style>
+.auth-card-consent a { white-space: nowrap; }
+@media (min-width: 72rem) {
+  html[data-cm-page="signup"] #authCard.auth-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(32rem, 36rem);
+  }
+}
+</style>
 <script src="/assets/citmark-theme.js"></script>
 <script type="module" src="/assets/citmark-public.js?v=20261212"></script>
 <script src="/assets/attribution.js?v=bfb92106bf"></script>
@@ -103,7 +111,7 @@
           <button class="button button-ink capsule-submit" type="submit" id="authCardLoginSubmit" aria-label="Log in"><span class="sb-txt">Log in</span></button>
           <p class="auth-card-msg" id="authCardMsg" role="alert" hidden></p>
         </form>
-        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</p>
+        <p class="auth-card-consent">By continuing, you agree to our <a href="/terms/">Terms of Service</a> and acknowledge our <a href="/privacy/">Privacy Policy</a>.</p>
         <div class="auth-card-pending" id="authCardPending">
           <div class="mailmark"><svg width="28" height="22" viewBox="0 0 28 22"><rect x="1.5" y="1.5" width="25" height="19" rx="3" fill="none" stroke="#E8541E" stroke-width="2"/><path d="M3 4l11 8 11-8" fill="none" stroke="#E8541E" stroke-width="2"/></svg></div>
           <h2 class="cm-section-title">Check your inbox to finish signing up.</h2>
@@ -315,6 +323,10 @@
     setBusy(false);
     showMsg((data && data.detail) || "Couldn't start checkout. Please try again.", true);
   }
+  function emailStartFail() {
+    setBusy(false);
+    showMsg("Something went wrong. Please try again.", true);
+  }
   function showNeutralDone() {
     setBusy(false);
     /* Neutral completion state (no-grant branch): copy pending PD sign-off;
@@ -329,6 +341,7 @@
     if (window.__citmarkTier) body.tier = window.__citmarkTier;
     fetch(EMAIL_START_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (resp) {
+        if (resp.status >= 500) { emailStartFail(); return; }
         return resp.json().catch(function () { return {}; }).then(function (data) {
           if (!resp.ok) { checkoutFail(data); return; }
           var grant = data && data.checkout_grant;
@@ -352,7 +365,7 @@
             .catch(function () { checkoutFail(null); });
         });
       })
-      .catch(function () { checkoutFail(null); });
+      .catch(emailStartFail);
   }
   function gatedNav(url) {
     window.location.href = url;

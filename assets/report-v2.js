@@ -164,9 +164,7 @@
   }
 
   function durationSeconds() {
-    var tracks = page.report && page.report.voice && page.report.voice.tracks;
-    var track = tracks && (isZh() ? (tracks.zh || tracks.en) : (tracks.en || tracks.zh));
-    return track && track.durationSeconds ? Number(track.durationSeconds) : 0;
+    return audio && Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
   }
 
   function trackUrl() {
@@ -503,10 +501,9 @@
 
   function voicePlayer(report) {
     var caption = (report.voice && report.voice.caption) || 'Bilingual voice briefing \u00b7 3\u20135 min \u00b7 plays in the page language';
-    var total = durationSeconds();
     return '<section class="card voice" aria-label="' + esc(tr("Voice briefing")) + '"><button class="play" id="play-btn" type="button" aria-label="' + esc(tr("Play voice briefing")) + '" aria-pressed="false">' + ICON_PLAY + '</button>' +
       '<div class="t"><span class="eyebrow">' + esc(tr("Voice briefing")) + '</span><h2>' + esc(tr("Hear your briefing")) + '</h2></div>' +
-      '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>' + esc(clock(total)) + '</span><button class="speed" id="speed-btn" type="button" aria-label="' + esc(tr("Playback speed")) + '">1\u00d7</button></div>' +
+      '<div class="bar"><span data-time-now>00:00</span><div class="track" id="voice-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span data-time-end>--:--</span><button class="speed" id="speed-btn" type="button" aria-label="' + esc(tr("Playback speed")) + '">1\u00d7</button></div>' +
       '<p class="note cap">' + esc(caption) + '</p>' +
       '<p class="note">' + zhLine("voiceNote", { rival: report.rival }, 'It covers your biggest gap, how ' + esc(report.rival) + ' takes the lead, and the first thing to change this week.') + '</p>' +
       '<audio id="voice-audio" controls preload="auto" src="' + esc(trackUrl()) + '" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></audio></section>';
@@ -1203,6 +1200,16 @@
     if (!el || el._wired) return;
     el._wired = true;
     audio = el;
+    function syncDuration() {
+      if (audio !== el) return;
+      var end = document.querySelector("[data-time-end]");
+      var total = durationSeconds();
+      if (end) end.textContent = total ? clock(total) : "--:--";
+      setProgress(el.currentTime || 0);
+    }
+    el.addEventListener("loadedmetadata", syncDuration);
+    el.addEventListener("durationchange", syncDuration);
+    if (el.readyState >= 1) syncDuration();
     el.addEventListener("timeupdate", function () {
       if (page.audioBroken) return;
       page.sec = audio.currentTime || 0;
@@ -1216,7 +1223,6 @@
     var el = document.getElementById("voice-audio");
     if (!el) return;
     wireAudio(el);
-    try { el.load(); } catch (err) {}
     if (el.error) markVoiceUnavailable();
   }
 
