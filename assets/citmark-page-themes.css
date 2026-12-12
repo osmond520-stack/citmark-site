@@ -86,7 +86,7 @@ html[data-cm-page].mjs [data-rv] { opacity: 1; transform: none; transition: none
   box-shadow: none; transform: none;
 }
 [data-cm-page] .field-cta.field-cta:focus-within {
-  border-color: var(--cm-accent-text); box-shadow: 0 0 0 2px var(--cm-accent-line);
+  border-color: var(--cm-accent); box-shadow: 0 0 0 2px var(--cm-accent-line);
 }
 [data-cm-page] .field-cta.field-cta input { color: var(--cm-ink); }
 [data-cm-page] .field-cta.field-cta input::placeholder { color: var(--cm-muted); }

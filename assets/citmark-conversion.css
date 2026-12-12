@@ -34,7 +34,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--cm-ink); background: var(--cm-surface); border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-sm);
 }
 .conversion-card input::placeholder { color: var(--cm-muted); opacity: 1; }
-.conversion-card :focus-visible { outline: 2px solid var(--cm-accent-text); outline-offset: 2px; }
+.conversion-card :focus-visible { outline: 2px solid var(--cm-accent); outline-offset: 2px; }
 .conversion-card :is(input.invalid, input[aria-invalid="true"]) { border-color: var(--cm-conversion-error); }
 .conversion-card :is(.err, .field-err, .form-err, .ts-hint, .ts-failed, .state) { display: none; }
 .conversion-card :is(.err, .field-err, .form-err, .ts-hint, .auth-card-msg.is-error, .auth-card-pending-msg.is-error) {
@@ -67,7 +67,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .conversion-endcap h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); margin-bottom: .35rem; }
 .report-card { overflow-wrap: anywhere; }
-.report-card .r-score { font: 700 clamp(2.2rem, 5vw, 3.5rem)/1.15 var(--cm-font-head); color: var(--cm-accent-text); }
+.report-card .r-score { font: 700 clamp(2.2rem, 5vw, 3.5rem)/1.15 var(--cm-font-head); color: var(--cm-accent); }
 .report-card .r-score span { color: var(--cm-muted); font-size: .5em; }
 .report-foot, .coframe { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--cm-line); }
 .coframe-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; padding-block: .4rem; }

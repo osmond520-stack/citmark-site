@@ -28,7 +28,8 @@ a { color: inherit; }
 }
 .cm-p1-text-card, .cm-category-card, .cm-benchmark-stat { display: grid; align-content: start; gap: .55rem; }
 .cm-p1-text-card:first-child, .cm-p1-metrics > :first-child { border-color: var(--cm-accent-line); }
-.cm-p1-text-card:first-child h3, .cm-p1-metrics > :first-child .cm-data-number { color: var(--cm-accent-text); }
+.cm-p1-text-card:first-child h3 { color: var(--cm-accent-text); }
+.cm-p1-metrics > :first-child .cm-data-number { color: var(--cm-accent); }
 .cm-p1-metrics .cm-note { display: block; margin-top: .2rem; }
 .cm-data-number {
   display: block; padding-block: .08em; color: var(--cm-ink);

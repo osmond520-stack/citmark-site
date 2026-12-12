@@ -24,7 +24,7 @@ body {
 .cm-offer-plans .snapshot-card { margin-bottom: 1rem; }
 .cm-offer-plans .plan-featured { border-color: var(--cm-accent-line); }
 .cm-offer-plans .plan-featured:hover, .cm-offer-plans .plan-featured:focus-within {
-  border-color: var(--cm-accent-text);
+  border-color: var(--cm-accent);
 }
 .cm-rule { display: grid; align-content: start; gap: .65rem; }
 .cm-card.cm-rule .cm-note + .cm-note { margin-top: 0; }
@@ -35,7 +35,7 @@ body {
 .cm-offer .cm-order-card .cm-section-title { margin: 0; }
 .cm-checkout-error { display: none; color: var(--cm-accent-text); font-weight: 700; }
 .cm-checkout-error.show { display: block; }
-.cm-order-form input[aria-invalid="true"] { border-color: var(--cm-accent-text); }
+.cm-order-form input[aria-invalid="true"] { border-color: var(--cm-accent); }
 #checkout-pause strong { display: block; }
 .cm-checkout-overlay {
   position: fixed; z-index: 90; inset: 0; display: grid; place-items: center;
@@ -82,5 +82,5 @@ body {
   box-shadow: none;
 }
 .cm-flow .cm-card.cm-rule:first-child {
-  border-top: 2px solid var(--cm-accent-text);
+  border-top: 2px solid var(--cm-accent);
 }

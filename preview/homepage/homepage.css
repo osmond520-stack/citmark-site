@@ -112,7 +112,7 @@ button { color: inherit; }
 .capability .text-link { margin-top: .6rem; }
 .editorial-example { padding-block: .25rem .5rem; }
 .editorial-example figcaption, .evidence-excerpt figcaption { margin-bottom: .55rem; }
-.display-number { display: block; color: var(--cm-accent-text); font: 700 clamp(2.45rem, 6vw, 4.45rem)/1.15 var(--cm-font-head); letter-spacing: -.055em; }
+.display-number { display: block; color: var(--cm-accent); font: 700 clamp(2.45rem, 6vw, 4.45rem)/1.15 var(--cm-font-head); letter-spacing: -.055em; }
 .example-note { margin-top: .5rem; font-size: .85rem; color: var(--cm-muted); }
 .data-lines > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .8rem; padding-block: .45rem; border-bottom: 1px solid var(--cm-line); }
 .data-lines dt { font-weight: 750; overflow-wrap: anywhere; }

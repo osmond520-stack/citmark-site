@@ -73,7 +73,7 @@
 }
 .cm-doc-signup button { background: var(--cm-action); color: var(--cm-action-text); }
 .cm-doc-signup .form-msg, .cm-doc-tool .f-fine, .cm-doc-tool .f-hint { font-size: .83rem; color: var(--cm-muted); }
-.cm-docs :is(input[aria-invalid=true], input.invalid) { border-color: var(--cm-accent-text); }
+.cm-docs :is(input[aria-invalid=true], input.invalid) { border-color: var(--cm-accent); }
 .cm-doc-tool .snap-form, .cm-doc-tool .f-field { display: grid; gap: .5rem; }
 .cm-doc-tool .snap-form { gap: .9rem; }
 .cm-doc-tool .snap-form h3, .cm-doc-tool .snap-form p { margin: 0; }
@@ -88,7 +88,7 @@
   border: 1px solid var(--cm-accent-line); border-radius: var(--cm-radius-md);
 }
 .cm-doc-tool #reportPanel { margin-top: 1rem; }
-.cm-doc-tool .r-score { font: 700 2.25rem/1.15 var(--cm-font-head); color: var(--cm-accent-text); }
+.cm-doc-tool .r-score { font: 700 2.25rem/1.15 var(--cm-font-head); color: var(--cm-accent); }
 .cm-doc-tool .r-score span { font: 650 .85rem/1.5 var(--cm-font-body); color: var(--cm-muted); }
 .cm-doc-tool .coframe-row { display: flex; flex-wrap: wrap; gap: .45rem 1rem; align-items: baseline; margin-bottom: .3rem; }
 .cm-doc-tool #turnstile-widget { max-width: 100%; overflow-wrap: anywhere; }
@@ -258,7 +258,7 @@
   display: block;
   font: 700 clamp(2.1rem, 4vw, 3.2rem)/1.05 var(--cm-font-head);
   letter-spacing: -.04em;
-  color: var(--cm-accent-text);
+  color: var(--cm-accent);
   font-variant-numeric: tabular-nums;
 }
 .cm-ed-stat-label {
