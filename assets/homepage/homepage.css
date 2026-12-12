@@ -43,16 +43,20 @@ button { color: inherit; }
 }
 .bench-stage { position: relative; isolation: isolate; margin-top: 0; }
 [data-cm-theme="dark"] .bench-stage::before {
-  content: ""; position: absolute; z-index: -1; inset: -6rem 0 -2rem; pointer-events: none;
-  background: radial-gradient(ellipse at 11% 37%, var(--cm-glow-warm), transparent 55%),
-              radial-gradient(ellipse at 89% 38%, var(--cm-glow-cool), transparent 58%);
-  mask-image: linear-gradient(transparent, #000 25%, #000 72%, transparent),
-              linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-composite: intersect;
+  content: ""; position: absolute; z-index: -1; inset: -10rem -4rem -3.5rem; pointer-events: none;
+  background: radial-gradient(ellipse 46% 52% at 24% 34%, var(--cm-glow-warm), transparent 72%),
+              radial-gradient(ellipse 48% 54% at 78% 38%, var(--cm-glow-cool), transparent 72%),
+              radial-gradient(ellipse 62% 40% at 50% 18%, rgb(232 84 30 / 18%), transparent 70%);
+  filter: blur(28px);
+}
+[data-cm-theme="dark"] .workbench {
+  background: linear-gradient(180deg, #1d1e27 0%, #15161d 100%);
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 24px 72px -18px rgb(0 0 0 / 85%), 0 0 0 1px rgb(255 255 255 / 4%) inset;
 }
 [data-cm-theme="dark"] .workbench::after {
   content: ""; position: absolute; inset: -1px 1.15rem auto; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--cm-edge-light) 43%, transparent);
+  background: linear-gradient(90deg, transparent, var(--cm-edge-light) 48%, transparent);
 }
 .bench-top {
   display: flex; justify-content: space-between; gap: .5rem 1rem; align-items: center;
