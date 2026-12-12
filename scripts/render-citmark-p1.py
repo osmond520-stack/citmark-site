@@ -53,10 +53,6 @@ def table(columns, rows, label, *, stacked=False, marker=""):
     )
 
 
-def text_table(columns, rows, label, *, stacked=False):
-    return table(columns, [[escape(cell) for cell in row] for row in rows], label, stacked=stacked)
-
-
 def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_note="", benchmark=False):
     canonical = "https://citmark.com" + route
     seo_title = escape(metadata["title"])
@@ -67,9 +63,15 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
         f'<p class="cm-hero-deck">{escape(deck)}</p>{actions()}{hero_note}\n</section>'
     )
     end_title = ("See what AI says about", "your brand.") if benchmark else ("Find the next fix", "for your brand.")
+    end_note = "See who gets named, what gets cited, and what to change first."
+    reasons = cards("Why teams choose CitMark", REASONS)
+    if kind == "compare":
+        end_title = ("Start with", "your own baseline.")
+        end_note = "Get 225 runs for $29. Apply the full $29 once toward Growth within 30 days."
+        reasons = ""
     endcap = section(
         f'<div><h2 class="cm-section-title">{title_html(end_title)}</h2>'
-        '<p class="cm-note">See who gets named, what gets cited, and what to change first.</p></div>' + actions(),
+        f'<p class="cm-note">{end_note}</p></div>' + actions(),
         "cm-card cm-p1-endcap",
     )
     return f"""<!doctype html>
@@ -99,7 +101,7 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
   <main class="cm-shell cm-p1" id="main">
 {hero}
 {intro}
-{cards("Why teams choose CitMark", REASONS)}
+{reasons}
 {detail}
 {endcap}
   </main>
@@ -135,42 +137,71 @@ def products(records):
         yield route, layout(route, "product", data["label"], title, description, metadata, faq(data["faqs"]) + related(links), intro=intro)
 
 
+def comparison_summary(entry="", coverage=""):
+    rows = [
+        ("Start with $29", "Get a 225-run baseline. Apply the full $29 once toward Growth within 30 days.", entry),
+        ("Five engines. No engine fees.", "All five standard engines come with every CitMark plan.", coverage),
+        ("Publish a rewrite. Re-test it.", "Growth delivers English copy ready to publish and re-runs the same buyer questions to measure what changed.", ""),
+    ]
+    items = []
+    for title, benefit, context in rows:
+        note = f'<p class="cm-compare-context">{escape(context)}</p>' if context else ""
+        items.append(f'<li><h3>{escape(title)}</h3><p>{escape(benefit)}</p>{note}</li>')
+    return (
+        '<section class="cm-card cm-compare-bottom-line" aria-labelledby="bottom-line">'
+        '<h2 class="cm-eyebrow" id="bottom-line">Bottom line</h2>'
+        f'<ul class="cm-grid-three">{"".join(items)}</ul></section>'
+    )
+
+
+def comparison_matrix(records, *, overview=False):
+    rows = [
+        ("Entry price", "$29 one-time Deep Diagnosis. Growth $99/mo or Quarterly ($249 / 90 days).",
+         [f'{record["plan"]}: {record["price"]}.' for record in records]),
+        ("Engine coverage", ENGINES + ". Included at no extra charge.", [record["engines"] for record in records]),
+        ("Copy to publish", "Publish-ready English rewrites with Growth.", [record["rewrite"] for record in records]),
+        ("Post-publish re-test", "Growth re-runs the same questions and compares mentions and citations with the baseline.",
+         [record["retest"] for record in records]),
+    ]
+    values = [
+        [f'<strong>{escape(label)}</strong>',
+         f'<span class="cm-compare-check" aria-hidden="true">✓</span> {escape(citmark)}',
+         *[escape(value) for value in vendors]]
+        for label, citmark, vendors in rows
+    ]
+    modifier = ' cm-compare-matrix-overview' if overview else ''
+    return section(heading("Price, coverage, and delivery") + table(
+        ["What to compare", "CitMark", *[record["name"] for record in records]],
+        values, "AI visibility tool comparison", stacked=True,
+    ), "cm-compare-matrix" + modifier)
+
+
 def comparisons(records):
     route = "/compare/"
-    title = ["Find the right", "AI visibility tool."]
-    description = "Compare what each tool costs, which engines it tracks, and what you can do after you find a gap."
+    title = ["Find the gap.", "Fix it and measure again."]
+    description = "Start with a $29 AI visibility baseline across five engines. Compare how CitMark and four other tools help you turn findings into changes."
     metadata = {"title": "Compare AI visibility tools — CitMark", "description": description}
-    rows = [
-        [link(f"/compare/{slug}/", record["name"]), escape(record["plan"]), escape(record["price"]), escape(record["best"])]
-        for slug, record in records.items()
-    ]
-    introduction = section(heading("Four tools, side by side") + table(
-        ["Tool", "Plan", "Listed price", "Where it fits"], rows, "Vendor plan overview", stacked=True,
-    ))
+    links = [(f"/compare/{slug}/", f'CitMark vs {record["name"]}') for slug, record in records.items()]
+    links.extend([("/sample-report/", "See a sample diagnosis"), ("/pricing/", "See CitMark plans")])
     yield route, layout(route, "compare", "Tool comparison", title, description, metadata,
-                        related([("/sample-report/", "See a sample diagnosis"), ("/pricing/", "See CitMark plans")]), intro=introduction)
+                        comparison_matrix(list(records.values()), overview=True) + related(links, "Explore the comparisons"),
+                        intro=comparison_summary())
 
     for slug, record in records.items():
         route = f"/compare/{slug}/"
         name = record["name"]
-        description = f"Compare {name} with CitMark on price, included engines, and what each tool does after you discover a visibility gap."
+        description = f"See how CitMark’s $29 baseline, five included engines, and Growth rewrite and re-test compare with {name}."
         metadata = {"title": f"CitMark vs {name} — Pricing, engines and workflow", "description": description}
-        criteria = [
-            ("Price", "$29 one-time Deep Diagnosis. Monitoring $49/month. Growth $99/month or Quarterly ($249 / 90 days).",
-             f'{record["plan"]}: {record["price"]}.'),
-            ("Engine coverage", ENGINES + ". Included on every CitMark plan.", record["engines"]),
-            ("Content workflow", "Growth provides publishable English rewrites and re-tests the same buyer questions after you publish.", record["workflow"]),
-            ("Good fit", "A brand that wants an evidence-backed starting report and a concrete next fix.", record["best"]),
-        ]
         links = link(record["source"], f"{name} official pricing")
-        if "extra_source" in record:
-            links += " · " + link(record["extra_source"], f"{name} workflow documentation")
-        comparison = section(heading("Price, coverage, and workflow") + text_table(
-            ["What to compare", "CitMark", name], criteria, f"CitMark and {name} feature comparison", stacked=True,
-        ) + f'<p class="cm-note cm-source-date">Verified {REVIEWED}. Advertised plan units differ. {links}</p>')
+        for url, label in record["supporting_sources"]:
+            links += " · " + link(url, label)
+        comparison = comparison_matrix([record]) + (
+            f'<p class="cm-note cm-source-date cm-compare-sources">Checked {REVIEWED}. Plan units differ. {links}</p>'
+        )
         next_links = [("/compare/", "See all comparisons"), ("/sample-report/", "Open the sample report"), ("/pricing/", "See CitMark plans")]
         yield route, layout(route, "compare", "Tool comparison", ["CitMark vs", name], description, metadata,
-                            related(next_links), intro=comparison)
+                            comparison + related(next_links),
+                            intro=comparison_summary(f'{name} {record["plan"]}: {record["price"]}.', record["coverage_summary"]))
 
 
 def render_study_sections(data, search=False):

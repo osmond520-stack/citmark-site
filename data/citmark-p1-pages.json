@@ -75,32 +75,39 @@
   "competitors": {
     "peec": {
       "name": "Peec AI", "plan": "Starter", "price": "$95/month",
-      "engines": "Choose three models on Starter. More models cost extra; Starter lists $30/month per additional model.",
-      "workflow": "Ranked actions and agent workflows use your tracked data. Starter includes 500 Agent credits.",
-      "best": "Daily tracking of 50 prompts with three selected models, source detail, and unlimited users.",
-      "source": "https://peec.ai/pricing"
+      "coverage_summary": "Peec Starter includes three active models. Extra models are billed separately.",
+      "engines": "Three active models. Each extra Starter model costs $35/mo on monthly billing or $30/mo on annual billing.",
+      "rewrite": "Peec Agent drafts and edits copy using its own credit allowance.",
+      "retest": "Impact shows trends around completed actions using ongoing tracking.",
+      "source": "https://peec.ai/pricing",
+      "supporting_sources": [["https://peec.ai/ai-instructions", "Model add-on billing"], ["https://peec.ai/product/actions", "Actions and Impact"]]
     },
     "otterly": {
-      "name": "OtterlyAI", "plan": "Lite", "price": "€29/month",
-      "engines": "Lite lists four of 11 engines in its plan summary. Its pricing table says all plans can use every engine, with each use drawing credits.",
-      "workflow": "Prioritized recommendations and page-level GEO audits. Lite lists three recommendations per week.",
-      "best": "Daily monitoring with 16 prompts, citation tracking, and access to an 11-engine pool.",
+      "name": "OtterlyAI", "plan": "Lite", "price": "US$29/month (US pricing)",
+      "coverage_summary": "OtterlyAI lets you choose engines. More engines can mean fewer tracked prompts within the same credit budget.",
+      "engines": "Choose at least three engines. More engines or higher-credit engines reduce the prompts available within the same budget.",
+      "rewrite": "Lite lists recommendations and page audits. Publish-ready rewrites aren’t listed.",
+      "retest": "Daily tracking. A dedicated post-publish re-test isn’t listed.",
       "source": "https://otterly.ai/pricing/",
-      "extra_source": "https://help.otterly.ai/ai-recommendations"
+      "supporting_sources": [["https://otterly.ai/blog/new-pricing-choose-your-ai-search-engines/", "US pricing"], ["https://help.otterly.ai/how-can-i-add-extra-engines", "Engine credit rules"]]
     },
     "profound": {
       "name": "Profound", "plan": "Enterprise for brands", "price": "Custom quote",
-      "engines": "Up to 11 answer engines on its public enterprise plan.",
-      "workflow": "AI Marketer and Agents can draft content or run recurring marketing workflows. Agent usage draws credits.",
-      "best": "Enterprise teams that need agent workflows, tailored tracking, and dedicated support.",
-      "source": "https://www.tryprofound.com/pricing"
+      "coverage_summary": "Profound lists up to 11 answer engines on a custom Enterprise plan for brands.",
+      "engines": "Up to 11 answer engines on a custom Enterprise plan.",
+      "rewrite": "AI Marketer and Agents draft content using plan credits.",
+      "retest": "Profound documents a manual same-question re-check. A packaged re-test isn’t listed in Enterprise pricing.",
+      "source": "https://www.tryprofound.com/pricing",
+      "supporting_sources": [["https://www.tryprofound.com/blog/the-re-check-tracker", "Same-question re-check guide"]]
     },
     "scrunch": {
       "name": "Scrunch", "plan": "Core", "price": "$250/month",
-      "engines": "Eight supported platforms on Core, including separate Google AI Overviews and AI Mode coverage.",
-      "workflow": "Core lists 10 pages generated per month and 10 pages optimized. Agent Pages are an Enterprise offering.",
-      "best": "Teams that need 15,000 monthly responses, citation targets, and a page generation allowance.",
-      "source": "https://scrunch.com/pricing"
+      "coverage_summary": "Scrunch Core lists eight platforms; its published list excludes DeepSeek.",
+      "engines": "Eight platforms on Core, counting Google AI Overviews and AI Mode separately. DeepSeek isn’t listed.",
+      "rewrite": "Core includes 10 pages generated and 10 pages optimized.",
+      "retest": "Daily tracking. A dedicated post-publish re-test isn’t listed on Core.",
+      "source": "https://scrunch.com/pricing/?region=united-states",
+      "supporting_sources": [["https://scrunch.com/how-tos/how-to-optimize-content-for-ai-search/", "Content optimization guide"]]
     }
   }
 }
