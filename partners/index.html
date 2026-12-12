@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="/assets/citmark-components.css">
   <link rel="stylesheet" href="/assets/citmark-public.css">
   <link rel="stylesheet" href="/assets/citmark-editorial.css">
-  <link rel="stylesheet" href="/assets/citmark-partners.css?v=20261212">
+  <link rel="stylesheet" href="/assets/citmark-partners.css?v=20261212b">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js?v=20261212"></script>
-  <script type="module" src="/assets/citmark-partners.js?v=20261212"></script>
+  <script type="module" src="/assets/citmark-partners.js?v=20261212b"></script>
 </head>
 <body>
 <main id="main" class="cm-partners">
@@ -30,8 +30,12 @@
 
     <section class="cm-card partner-estimator" aria-labelledby="estimator-title">
       <h2 id="estimator-title" class="cm-eyebrow">Commission Estimator</h2>
+      <div class="partner-plan-switch" role="group" aria-label="Subscription plan">
+        <button type="button" class="partner-plan-btn" data-plan="growth" aria-pressed="true">Growth ($99/mo)</button>
+        <button type="button" class="partner-plan-btn" data-plan="team" aria-pressed="false">Team ($299/mo)</button>
+      </div>
       <div class="partner-range-heading">
-        <label for="referral-count">Brands referred / month (Growth $99)</label>
+        <label for="referral-count" id="referral-plan-label">Brands referred / month (Growth $99)</label>
         <span id="referral-count-label" aria-hidden="true">10 brands</span>
       </div>
       <input type="range" id="referral-count" min="1" max="50" value="10" step="1" disabled aria-describedby="estimate-note">
