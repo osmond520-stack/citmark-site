@@ -6,19 +6,20 @@ const local = (english, translated) => chinese ? translated : english;
 const home = "/";
 const leaderboard = "/ai-visibility-leaderboard/cross-border-consumer-brands/";
 const product = [
-  ["/product/", local("Overview", "产品总览")],
-  ["/product/monitoring/", local("Monitoring", "可见度监测")],
-  ["/product/win-citations/", local("Win Citations", "赢得引用")],
-  ["/product/fix-a-bad-mention/", local("Fix a Bad Mention", "纠正错误提及")],
-  [local("/sample-report/", "/zh/sample-report/"), local("Sample Report", "样板报告")],
+  ["/product/", local("Overview", "产品总览"), local("What each plan includes", "各方案包含什么")],
+  ["/product/monitoring/", local("Monitoring", "可见度监测"), local("Track the same questions", "跟踪同一批问题")],
+  ["/product/win-citations/", local("Win Citations", "赢得引用"), local("Earn a place in answers", "让回答提到你")],
+  ["/product/fix-a-bad-mention/", local("Fix a Bad Mention", "纠正错误提及"), local("Correct a wrong answer", "改正一条错误")],
+  [local("/sample-report/", "/zh/sample-report/"), local("Sample Report", "样板报告"), local("See a finished report", "看一份完成的报告")],
 ];
 const resources = [
-  ["/compare/", local("Compare vs. Rivals", "竞品对比")],
-  ["/guides/", local("GEO Guides", "GEO 指南")],
-  ["/free-snapshot/", local("Free Snapshot", "免费快照测试")],
-  ["/methodology/", local("Methodology", "测量方法")],
-  ["/faq/", local("FAQ", "常见问题")],
+  ["/compare/", local("Compare vs. Rivals", "竞品对比"), local("How the tools differ", "工具差别在哪")],
+  ["/guides/", local("GEO Guides", "GEO 指南"), local("Plain notes on GEO", "GEO 的白话说明")],
+  ["/free-snapshot/", local("Free Snapshot", "免费快照测试"), local("A short free check", "一次很短的免费检查")],
+  ["/methodology/", local("Methodology", "测量方法"), local("How the score is built", "分数怎么算出来")],
+  ["/faq/", local("FAQ", "常见问题"), local("Short answers, no pitch", "常见问题，不推销")],
 ];
+const chevron = `<svg class="cm-chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.25 4.25 6 8l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const wordmark = `<a class="cm-wordmark" href="${home}" aria-label="${local("CitMark home", "CitMark 首页")}">CitMark<span>.</span></a>`;
 const themeToggle = `<button class="cm-theme-button" type="button" data-cm-theme-toggle aria-label="${local("Dark mode", "深色模式")}" aria-pressed="false" hidden>
   <svg class="cm-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15.1A8.6 8.6 0 0 1 8.9 4 8.7 8.7 0 1 0 20 15.1Z"/></svg>
@@ -32,14 +33,19 @@ function link(url, label) {
   return `<a href="${url}"${current}>${label}</a>`;
 }
 
-function dropdown(title, links) {
-  return `<details class="cm-dropdown"><summary>${title}<span aria-hidden="true">▾</span></summary>
-    <div class="cm-dropdown-panel">${links.map(([url, label]) => link(url, label)).join("")}</div></details>`;
+function menuItem(url, label, note) {
+  const current = url === window.location.pathname ? ' aria-current="page"' : "";
+  return `<a class="cm-menu-item" href="${url}"${current}><span class="cm-menu-copy"><span class="cm-menu-title">${label}</span><span class="cm-menu-note">${note}</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a>`;
+}
+
+function dropdown(title, links, kind) {
+  return `<details class="cm-dropdown cm-dropdown-${kind}"><summary>${title}${chevron}</summary>
+    <div class="cm-dropdown-panel">${links.map(([url, label, note]) => menuItem(url, label, note)).join("")}</div></details>`;
 }
 
 function navigation() {
-  return dropdown(local("Product", "产品"), product) + link("/pricing/", local("Pricing", "定价")) +
-    link(leaderboard, local("Leaderboard", "品牌榜单")) + dropdown(local("Resources", "资源"), resources);
+  return dropdown(local("Product", "产品"), product, "product") + link("/pricing/", local("Pricing", "定价")) +
+    link(leaderboard, local("Leaderboard", "品牌榜单")) + dropdown(local("Resources", "资源"), resources, "resources");
 }
 
 function mountHeader(main) {
@@ -64,28 +70,58 @@ function mountHeader(main) {
 
   const drawer = header.querySelector(".cm-mobile-menu");
   const menuButton = header.querySelector(".cm-menu-button");
-  menuButton.addEventListener("click", () => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function openDrawer() {
+    if (drawer.open) return;
     drawer.showModal();
     menuButton.setAttribute("aria-expanded", "true");
-    springIn(drawer, {distance: 8});
+    if (reduceMotion.matches) return;
+    drawer.classList.add("is-opening");
+    requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.remove("is-opening")));
+  }
+  function closeDrawer() {
+    if (!drawer.open) return;
+    if (reduceMotion.matches || drawer.classList.contains("is-closing")) {
+      if (!drawer.classList.contains("is-closing")) drawer.close();
+      return;
+    }
+    drawer.classList.add("is-closing");
+    const finish = () => {
+      if (!drawer.classList.contains("is-closing")) return;
+      drawer.classList.remove("is-closing");
+      if (drawer.open) drawer.close();
+    };
+    drawer.addEventListener("transitionend", (event) => {
+      if (event.target === drawer && event.propertyName === "transform") finish();
+    });
+    setTimeout(finish, 320);
+  }
+  menuButton.addEventListener("click", openDrawer);
+  header.querySelector(".cm-menu-close").addEventListener("click", closeDrawer);
+  drawer.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDrawer();
   });
-  header.querySelector(".cm-menu-close").addEventListener("click", () => drawer.close());
+  drawer.addEventListener("click", (event) => {
+    if (event.target === drawer) closeDrawer();
+  });
   drawer.addEventListener("close", () => {
     menuButton.setAttribute("aria-expanded", "false");
     if (menuButton.offsetWidth) menuButton.focus();
   });
   const desktop = window.matchMedia("(width > 54rem)");
   desktop.addEventListener?.("change", () => {
-    if (desktop.matches && drawer.open) drawer.close();
+    if (desktop.matches && drawer.open) closeDrawer();
   });
 
   const dropdowns = [...header.querySelectorAll(".cm-dropdown")];
+  const hoverOpen = window.matchMedia("(hover: hover)");
   for (const dropdown of dropdowns) {
     const summary = dropdown.querySelector("summary");
+    let closeTimer = 0;
     dropdown.addEventListener("toggle", () => {
       if (!dropdown.open) return;
       for (const other of dropdowns) if (other !== dropdown) other.open = false;
-      springIn(dropdown.querySelector(".cm-dropdown-panel"), {distance: 5});
     });
     dropdown.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || !dropdown.open) return;
@@ -93,6 +129,37 @@ function mountHeader(main) {
       dropdown.open = false;
       summary.focus();
     });
+    dropdown.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (next && !dropdown.contains(next)) dropdown.open = false;
+    });
+    if (dropdown.closest(".cm-primary-nav")) {
+      let openedAt = 0;
+      const summary = dropdown.querySelector("summary");
+      dropdown.addEventListener("mouseenter", () => {
+        if (!hoverOpen.matches) return;
+        clearTimeout(closeTimer);
+        if (!dropdown.open) {
+          dropdown.open = true;
+          openedAt = Date.now();
+        }
+      });
+      dropdown.addEventListener("mouseleave", () => {
+        if (!hoverOpen.matches) return;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => { dropdown.open = false; }, 140);
+      });
+      summary.addEventListener("click", (event) => {
+        if (!hoverOpen.matches) return;
+        event.preventDefault();
+        clearTimeout(closeTimer);
+        if (openedAt && Date.now() - openedAt < 700) {
+          openedAt = 0;
+          return;
+        }
+        dropdown.open = !dropdown.open;
+      });
+    }
   }
   document.addEventListener("click", (event) => {
     for (const dropdown of dropdowns) {
