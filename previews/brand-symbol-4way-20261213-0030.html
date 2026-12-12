@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN" data-cm-page>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品牌符号四案 · 2026-12-13</title>
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css">
+<link rel="stylesheet" href="/assets/citmark-design.css">
+<link rel="stylesheet" href="/assets/citmark-public.css">
+<style>
+  body{margin:0;background:var(--cm-page);color:var(--cm-ink);font:400 1rem/1.65 var(--cm-font-body)}
+  .wrap{width:min(100% - 3rem,72rem);margin:0 auto;padding:3rem 0 4rem}
+  .doc-eyebrow{font:500 .73rem/1.5 var(--cm-font-data);letter-spacing:.095em;text-transform:uppercase;color:var(--cm-muted)}
+  .doc-title{font-family:var(--cm-font-head);font-size:2.3rem;line-height:1.05;letter-spacing:-.04em;margin:.5rem 0 .4rem}
+  .doc-title em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0}
+  .doc-sub{color:var(--cm-muted);max-width:44rem;margin:0 0 2.2rem}
+  .case{background:var(--cm-surface);border:1px solid var(--cm-line);border-radius:var(--cm-radius-lg);box-shadow:var(--cm-shadow-surface);padding:1.7rem;margin-bottom:2rem}
+  .case-head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--cm-line);padding-bottom:.9rem;margin-bottom:1.2rem}
+  .case-name{font-family:var(--cm-font-head);font-size:1.45rem;letter-spacing:-.03em;margin:0}
+  .case-src{font:500 .72rem/1.5 var(--cm-font-data);letter-spacing:.06em;text-transform:uppercase;color:var(--cm-accent-text)}
+  .row-label{font:500 .7rem/1.5 var(--cm-font-data);letter-spacing:.09em;text-transform:uppercase;color:var(--cm-muted);margin:1.3rem 0 .55rem}
+  .row-label:first-of-type{margin-top:0}
+  .mark-stage{display:flex;gap:1rem;align-items:stretch}
+  .mark-cell{flex:1;display:grid;place-items:center;border-radius:var(--cm-radius-md);padding:1.1rem;min-height:8.5rem}
+  .mark-cell.paper{background:var(--cm-page);border:1px solid var(--cm-line)}
+  .mark-cell.inkbg{background:#151516}
+  .mark-cell .cap{font:500 .68rem/1 var(--cm-font-data);color:var(--cm-muted);margin-top:.6rem;letter-spacing:.05em}
+  .mark-cell.inkbg .cap{color:#b3b3c0}
+  .mark-stack{display:flex;flex-direction:column;align-items:center}
+  /* topbar demo: full-bleed strip inside card */
+  .bar-demo{border:1px solid var(--cm-line);border-radius:var(--cm-radius-md);overflow:hidden}
+  .bar-demo .cm-public-header{position:static}
+  .lock-note{font-size:.8rem;color:var(--cm-muted);margin-top:.45rem}
+  /* favicon row */
+  .fav-row{display:flex;gap:1.6rem;align-items:flex-end;flex-wrap:wrap}
+  .fav-cell{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+  .fav-cell .cap{font:500 .68rem/1 var(--cm-font-data);color:var(--cm-muted)}
+  .tile{border-radius:22%;display:grid;place-items:center;overflow:hidden;flex:none}
+  .tile.paper{background:var(--cm-page);border:1px solid var(--cm-line)}
+  .tile.ink{background:#151516}
+  .avatar{border-radius:50%;background:#151516;display:grid;place-items:center;overflow:hidden;flex:none}
+  /* application mocks */
+  .app-box{border:1px solid var(--cm-line);border-radius:var(--cm-radius-md);background:var(--cm-surface-soft);padding:1.1rem 1.2rem}
+  .app-box.white{background:var(--cm-surface)}
+  .why{border-left:3px solid var(--cm-accent);padding:.15rem 0 .15rem .9rem;margin-top:1.4rem;color:var(--cm-ink)}
+  .why b{font-weight:750}
+  /* rank list (from live homepage.css values) */
+  .rank-list{display:grid;gap:.3rem;padding:0;list-style:none;font-size:.8rem;margin:.4rem 0 0}
+  .rank-list li{display:grid;grid-template-columns:minmax(7.5rem,22%) 1fr 3.25rem;align-items:center;gap:.65rem}
+  .rank-list strong{text-align:right;font:500 .75rem/1 var(--cm-font-data)}
+  .rank-track{height:.36rem;background:var(--cm-surface-pressed);border-radius:var(--cm-radius-pill)}
+  .rank-track i{display:block;height:100%;border-radius:inherit;background:var(--cm-data-bar)}
+  .rank-track i.or{background:var(--cm-accent)}
+  .band-title{display:flex;align-items:center;gap:.6rem;font-family:var(--cm-font-head);font-size:1.05rem;letter-spacing:-.02em}
+  .band-title small{font:500 .7rem/1 var(--cm-font-data);color:var(--cm-muted);letter-spacing:.05em;text-transform:uppercase}
+  .hero-demo h1{font-family:var(--cm-font-head);font-size:2.5rem;line-height:1.04;letter-spacing:-.043em;margin:.2rem 0}
+  .hero-demo h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0}
+  .big-stop{color:var(--cm-accent)}
+  .wb-head{display:flex;align-items:center;gap:.7rem}
+  .wb-head h3{font-family:var(--cm-font-head);font-size:1.1rem;letter-spacing:-.02em;margin:0}
+  .wb-head p{margin:0;color:var(--cm-muted);font-size:.82rem}
+  .rail-demo{display:flex;gap:1rem}
+  .rail{display:flex;flex-direction:column;gap:.3rem;min-width:9.5rem}
+  .rail span{padding:.5rem .8rem;border-radius:var(--cm-radius-sm);font-size:.85rem;font-weight:600;color:var(--cm-muted)}
+  .rail span.on{background:var(--cm-rail-active);color:var(--cm-ink);display:flex;align-items:center;gap:.55rem}
+  .rail-body{flex:1;border-left:1px solid var(--cm-line);padding-left:1rem;color:var(--cm-muted);font-size:.88rem}
+  .serif-mark{font-family:"Instrument Serif",Georgia,serif;font-style:italic;line-height:1}
+  .foot-note{color:var(--cm-muted);font-size:.85rem;margin-top:2.4rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="doc-eyebrow">CitMark · Brand symbol · 2026-12-13</p>
+  <h1 class="doc-title">品牌符号四案，<em>都从现行设计里长出来。</em></h1>
+  <p class="doc-sub">基底＝现网现行面（#314 后）：暖纸面 #FAF9F6、墨字、橙 accent、衬线斜体尾巴、工作台卡。四案矿脉互不相同；不出现雷达／同心圆语言，不改现行版式与配色。每案落三场景实物：顶栏字标组合（实际尺寸）、favicon／头像（小尺寸）、工作台或榜单带应用一处。</p>
+
+  <!-- ============ 甲 · 橙条 ============ -->
+  <section class="case" id="case-a">
+    <div class="case-head"><h2 class="case-name">甲 · 橙条</h2><span class="case-src">Source — 提及率条形图 · 墨条中的橙条</span></div>
+
+    <p class="row-label">符号本体</p>
+    <div class="mark-stage">
+      <div class="mark-cell paper"><div class="mark-stack">
+        <svg width="96" height="96" viewBox="0 0 48 48" aria-label="橙条符号"><rect x="4" y="8" width="40" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg>
+        <span class="cap">纸面版</span></div></div>
+      <div class="mark-cell inkbg"><div class="mark-stack">
+        <svg width="96" height="96" viewBox="0 0 48 48" aria-label="橙条符号"><rect x="4" y="8" width="40" height="8" rx="4" fill="#faf9f6"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#faf9f6"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg>
+        <span class="cap">墨底版</span></div></div>
+    </div>
+
+    <p class="row-label">场景 ① · 顶栏字标组合（实际尺寸）</p>
+    <div class="bar-demo">
+      <header class="cm-public-header"><div class="cm-shell cm-header-inner">
+        <a class="cm-wordmark" href="#" style="display:inline-flex;align-items:center;gap:.6rem"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg>CitMark<span>.</span></a>
+        <nav class="cm-primary-nav"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Sample</a></nav>
+        <div class="cm-header-controls"><a class="cm-sign-in" href="#">Sign in</a><a class="cm-header-cta" href="#">Get started</a></div>
+      </div></header>
+    </div>
+    <p class="lock-note">符号置于字标左侧，条形与字标同高；字标本体一字未动。</p>
+
+    <p class="row-label">场景 ② · Favicon ／ 社交头像（实际像素）</p>
+    <div class="fav-row">
+      <div class="fav-cell"><div class="tile paper" style="width:64px;height:64px"><svg width="46" height="46" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg></div><span class="cap">64px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:32px;height:32px"><svg width="23" height="23" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg></div><span class="cap">32px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:16px;height:16px"><svg width="12" height="12" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg></div><span class="cap">16px</span></div>
+      <div class="fav-cell"><div class="avatar" style="width:64px;height:64px"><svg width="40" height="40" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="8" rx="4" fill="#faf9f6"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#faf9f6"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg></div><span class="cap">头像（圆形裁切）</span></div>
+    </div>
+
+    <p class="row-label">场景 ③ · 应用 — 榜单带标题位</p>
+    <div class="app-box white">
+      <div class="band-title"><svg width="24" height="24" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="20" width="29" height="8" rx="4" fill="#3d3e49"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#e8541e"/></svg>Brand mention rate <small>Share of 225 answers</small></div>
+      <ul class="rank-list">
+        <li><span>Mammotion</span><span class="rank-track"><i style="width:80%"></i></span><strong>80.0%</strong></li>
+        <li><span>Segway Navimow</span><span class="rank-track"><i style="width:76.9%"></i></span><strong>76.9%</strong></li>
+        <li><span>Sunseeker</span><span class="rank-track"><i class="or" style="width:15.6%"></i></span><strong>15.6%</strong></li>
+      </ul>
+    </div>
+
+    <p class="why"><b>一句话：</b>符号就是现行提及率图本身的缩影——两条墨条压阵、一条短橙条垫底，正是图里「挑战者」那一行的形状；它不破坏整体，因为它根本就是整体里每天在渲染的数据签名，只是被提出来单独站岗。</p>
+  </section>
+
+  <!-- ============ 乙 · 句点 ============ -->
+  <section class="case" id="case-b">
+    <div class="case-head"><h2 class="case-name">乙 · 句点</h2><span class="case-src">Source — 字标「CitMark.」的橙点 · 升格为收束符</span></div>
+
+    <p class="row-label">符号本体</p>
+    <div class="mark-stage">
+      <div class="mark-cell paper"><div class="mark-stack">
+        <svg width="96" height="96" viewBox="0 0 48 48" aria-label="句点符号"><circle cx="31" cy="33" r="10" fill="#e8541e"/></svg>
+        <span class="cap">纸面版（落点在基线位，不居中）</span></div></div>
+      <div class="mark-cell inkbg"><div class="mark-stack">
+        <svg width="96" height="96" viewBox="0 0 48 48" aria-label="句点符号"><circle cx="31" cy="33" r="10" fill="#e8541e"/></svg>
+        <span class="cap">墨底版</span></div></div>
+    </div>
+
+    <p class="row-label">场景 ① · 顶栏字标组合（实际尺寸）</p>
+    <div class="bar-demo">
+      <header class="cm-public-header"><div class="cm-shell cm-header-inner">
+        <a class="cm-wordmark" href="#">CitMark<span style="font-size:1.35em;line-height:0">.</span></a>
+        <nav class="cm-primary-nav"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Sample</a></nav>
+        <div class="cm-header-controls"><a class="cm-sign-in" href="#">Sign in</a><a class="cm-header-cta" href="#">Get started</a></div>
+      </div></header>
+    </div>
+    <p class="lock-note">不动字标结构，只把句点的尺寸升格（现行 ≈0.18em → 0.30em 级）：远看先认出橙点，再读出字。</p>
+
+    <p class="row-label">场景 ② · Favicon ／ 社交头像（实际像素）</p>
+    <div class="fav-row">
+      <div class="fav-cell"><div class="tile paper" style="width:64px;height:64px"><svg width="46" height="46" viewBox="0 0 48 48"><circle cx="31" cy="33" r="10" fill="#e8541e"/></svg></div><span class="cap">64px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:32px;height:32px"><svg width="23" height="23" viewBox="0 0 48 48"><circle cx="31" cy="33" r="10" fill="#e8541e"/></svg></div><span class="cap">32px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:16px;height:16px"><svg width="12" height="12" viewBox="0 0 48 48"><circle cx="31" cy="33" r="10" fill="#e8541e"/></svg></div><span class="cap">16px</span></div>
+      <div class="fav-cell"><div class="avatar" style="width:64px;height:64px"><svg width="40" height="40" viewBox="0 0 48 48"><circle cx="31" cy="33" r="10" fill="#e8541e"/></svg></div><span class="cap">头像（圆形裁切）</span></div>
+    </div>
+
+    <p class="row-label">场景 ③ · 应用 — 标题收束位</p>
+    <div class="app-box white hero-demo">
+      <p class="doc-eyebrow" style="margin:0">AI search visibility</p>
+      <h1>Find where AI sends buyers <em>to your rivals</em><span class="big-stop">.</span></h1>
+      <p style="color:var(--cm-muted);margin:.3rem 0 0">衬线尾巴说完，橙点落槌——每条大标题的最后一个像素都是符号。</p>
+    </div>
+
+    <p class="why"><b>一句话：</b>符号是字标里现成就有的橙点，把它升格成全站的「收束符」——标题、段落、榜单都以它落槌；不破坏整体，因为它不增加任何新元素，只是让已有的那个点无处不在。</p>
+  </section>
+
+  <!-- ============ 丙 · 衬线 C ============ -->
+  <section class="case" id="case-c">
+    <div class="case-head"><h2 class="case-name">丙 · 衬线 C</h2><span class="case-src">Source — 标题衬线斜体尾巴 · Instrument Serif 的笔法</span></div>
+
+    <p class="row-label">符号本体</p>
+    <div class="mark-stage">
+      <div class="mark-cell paper"><div class="mark-stack">
+        <span class="serif-mark" style="font-size:5.2rem">C<span style="color:var(--cm-accent)">.</span></span>
+        <span class="cap">纸面版</span></div></div>
+      <div class="mark-cell inkbg"><div class="mark-stack">
+        <span class="serif-mark" style="font-size:5.2rem;color:#faf9f6">C<span style="color:var(--cm-accent)">.</span></span>
+        <span class="cap">墨底版</span></div></div>
+    </div>
+
+    <p class="row-label">场景 ① · 顶栏字标组合（实际尺寸）</p>
+    <div class="bar-demo">
+      <header class="cm-public-header"><div class="cm-shell cm-header-inner">
+        <a class="cm-wordmark" href="#" style="display:inline-flex;align-items:baseline;gap:.55rem"><span class="serif-mark" style="font-size:2rem;color:var(--cm-ink)">C<span style="color:var(--cm-accent)">.</span></span>CitMark<span>.</span></a>
+        <nav class="cm-primary-nav"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Sample</a></nav>
+        <div class="cm-header-controls"><a class="cm-sign-in" href="#">Sign in</a><a class="cm-header-cta" href="#">Get started</a></div>
+      </div></header>
+    </div>
+    <p class="lock-note">衬线 C. 站在粗体字标之前——正是每条大标题的语法：无衬线陈述在后，衬线笔法先行。</p>
+
+    <p class="row-label">场景 ② · Favicon ／ 社交头像（实际像素）</p>
+    <div class="fav-row">
+      <div class="fav-cell"><div class="tile paper" style="width:64px;height:64px"><span class="serif-mark" style="font-size:2.6rem">C<span style="color:var(--cm-accent)">.</span></span></div><span class="cap">64px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:32px;height:32px"><span class="serif-mark" style="font-size:1.3rem">C<span style="color:var(--cm-accent)">.</span></span></div><span class="cap">32px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:16px;height:16px"><span class="serif-mark" style="font-size:.65rem">C<span style="color:var(--cm-accent)">.</span></span></div><span class="cap">16px</span></div>
+      <div class="fav-cell"><div class="avatar" style="width:64px;height:64px"><span class="serif-mark" style="font-size:2.2rem;color:#faf9f6">C<span style="color:var(--cm-accent)">.</span></span></div><span class="cap">头像（圆形裁切）</span></div>
+    </div>
+
+    <p class="row-label">场景 ③ · 应用 — 工作台卡头位</p>
+    <div class="app-box white">
+      <div class="wb-head">
+        <span class="serif-mark" style="font-size:2.4rem">C<span style="color:var(--cm-accent)">.</span></span>
+        <div><h3>Sample 225-run study · Interactive preview</h3><p>5-engine baseline · English rewrites · same-question re-test</p></div>
+      </div>
+    </div>
+
+    <p class="why"><b>一句话：</b>符号是标题尾巴的衬线笔法回敬给品牌名的首字母——一个斜体衬线 C.，和粗体字标形成全站独一份的「粗＋衬线」对位；不破坏整体，因为每条 H1 本来就在用这套对位说话。</p>
+  </section>
+
+  <!-- ============ 丁 · 轨卡 ============ -->
+  <section class="case" id="case-d">
+    <div class="case-head"><h2 class="case-name">丁 · 轨卡</h2><span class="case-src">Source — 工作台卡 ＋ 左侧页签轨 · 激活轨的橙段</span></div>
+
+    <p class="row-label">符号本体</p>
+    <div class="mark-stage">
+      <div class="mark-cell paper"><div class="mark-stack">
+        <svg width="96" height="96" viewBox="0 0 48 48" aria-label="轨卡符号"><rect x="5" y="7" width="38" height="34" rx="8" fill="#ffffff" stroke="#dddde2" stroke-width="1.5"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#3d3e49"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#b9b9c3"/></svg>
+        <span class="cap">纸面版</span></div></div>
+      <div class="mark-cell inkbg"><div class="mark-stack">
+        <svg width="96" height="96" viewBox="0 0 48 48" aria-label="轨卡符号"><rect x="5" y="7" width="38" height="34" rx="8" fill="#18191f" stroke="#333540" stroke-width="1.5"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#bec2d7"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#555969"/></svg>
+        <span class="cap">墨底版（深色面令牌）</span></div></div>
+    </div>
+
+    <p class="row-label">场景 ① · 顶栏字标组合（实际尺寸）</p>
+    <div class="bar-demo">
+      <header class="cm-public-header"><div class="cm-shell cm-header-inner">
+        <a class="cm-wordmark" href="#" style="display:inline-flex;align-items:center;gap:.6rem"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="34" rx="8" fill="#ffffff" stroke="#dddde2" stroke-width="1.5"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#3d3e49"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#b9b9c3"/></svg>CitMark<span>.</span></a>
+        <nav class="cm-primary-nav"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Sample</a></nav>
+        <div class="cm-header-controls"><a class="cm-sign-in" href="#">Sign in</a><a class="cm-header-cta" href="#">Get started</a></div>
+      </div></header>
+    </div>
+    <p class="lock-note">符号＝一张微缩的工作台卡：白卡、圆角、左侧橙色激活轨——顶栏先亮出产品本体，再给品牌名。</p>
+
+    <p class="row-label">场景 ② · Favicon ／ 社交头像（实际像素）</p>
+    <div class="fav-row">
+      <div class="fav-cell"><div class="tile paper" style="width:64px;height:64px"><svg width="46" height="46" viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="8" fill="#ffffff" stroke="#dddde2" stroke-width="1.5"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#3d3e49"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#b9b9c3"/></svg></div><span class="cap">64px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:32px;height:32px"><svg width="23" height="23" viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="8" fill="#ffffff" stroke="#dddde2" stroke-width="1.5"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#3d3e49"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#b9b9c3"/></svg></div><span class="cap">32px</span></div>
+      <div class="fav-cell"><div class="tile paper" style="width:16px;height:16px"><svg width="12" height="12" viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="8" fill="#ffffff" stroke="#dddde2" stroke-width="1.5"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#3d3e49"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#b9b9c3"/></svg></div><span class="cap">16px</span></div>
+      <div class="fav-cell"><div class="avatar" style="width:64px;height:64px"><svg width="42" height="42" viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="8" fill="#18191f"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#bec2d7"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#555969"/></svg></div><span class="cap">头像（圆形裁切）</span></div>
+    </div>
+
+    <p class="row-label">场景 ③ · 应用 — 工作台页签轨本体</p>
+    <div class="app-box white">
+      <div class="rail-demo">
+        <div class="rail">
+          <span class="on"><svg width="17" height="17" viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="8" fill="#ffffff" stroke="#dddde2" stroke-width="2"/><rect x="11" y="14" width="5" height="20" rx="2.5" fill="#e8541e"/><rect x="21" y="16" width="14" height="3.6" rx="1.8" fill="#3d3e49"/><rect x="21" y="24" width="10" height="3.6" rx="1.8" fill="#b9b9c3"/></svg>Mentions</span>
+          <span>Cited domains</span><span>English rewrite</span><span>Re-test</span>
+        </div>
+        <div class="rail-body">符号不在卡外另挂——它就是激活页签上那张小卡本身；用户每天在工作台里摸到的第一块，就是品牌符号。</div>
+      </div>
+    </div>
+
+    <p class="why"><b>一句话：</b>符号是工作台的微缩形——白卡＋橙色激活轨，产品长什么样、符号就长什么样；不破坏整体，因为它是从全站最重的那张卡上直接切下来的。</p>
+  </section>
+
+  <p class="foot-note">四案皆为成品实物渲染（基底资源取自现网 2026-12-13 现行文件：citmark-design.css?v=20261213／citmark-public.css?v=089a2ef07b 指纹对位）。结论空着，等点选；被选中的一案再走小尺寸精修与落版定格。</p>
+</div>
+</body>
+</html>
