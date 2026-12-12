@@ -92,11 +92,19 @@
   transition: transform 180ms cubic-bezier(.16, 1, .3, 1);
 }
 .button-ink { color: var(--cm-action-text); background: var(--cm-action); border-color: var(--cm-action); }
+a.button-ink[href^="/diagnosis/"],
+.plan.featured .button-ink,
+.cm-ink-band .button-ink {
+  background: var(--cm-accent); border-color: var(--cm-accent); color: #fff;
+}
 .button-outline { background: var(--cm-surface); color: var(--cm-ink); }
 @media (hover: hover) {
   .button:hover { transform: translateY(-1.5px); }
   .button:hover > span[aria-hidden="true"] { transform: translate(2.5px, -1px); }
   .button-ink:hover { box-shadow: 0 8px 20px -6px rgb(20 19 17 / 28%); }
+  a.button-ink[href^="/diagnosis/"]:hover,
+  .plan.featured .button-ink:hover,
+  .cm-ink-band .button-ink:hover { box-shadow: 0 10px 22px -6px rgb(232 84 30 / 42%); }
   .button-outline:hover { background: var(--cm-surface-soft); border-color: var(--cm-ink); box-shadow: 0 6px 16px -8px rgb(20 19 17 / 16%); }
 }
 .button:active { transform: translateY(0) scale(.98); box-shadow: none; }
