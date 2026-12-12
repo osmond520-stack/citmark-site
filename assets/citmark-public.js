@@ -205,3 +205,27 @@ if (main) {
     revealOnScroll(document.querySelectorAll(scrolledSections[view]));
   }
 }
+
+/* Crisp support chat — restored 2026-12-12 after the #314 redesign dropped it.
+   Wiring copied from the pre-#314 homepage inline block (main e7a0f94f):
+   interaction-armed deferred load of client.crisp.chat/l.js, 10s fallback. */
+  window.$crisp = [];
+  window.CRISP_WEBSITE_ID = "7fc49d53-a991-4a0f-9884-730d9fce1cdb";
+  (function () {
+    var loaded = false;
+    function load() {
+      if (loaded) return; loaded = true;
+      var d = document;
+      var s = d.createElement("script");
+      s.src = "https://client.crisp.chat/l.js";
+      s.async = 1;
+      d.getElementsByTagName("head")[0].appendChild(s);
+    }
+    var evs = ["pointerdown", "keydown", "scroll", "touchstart"];
+    function arm() {
+      evs.forEach(function (e) { window.addEventListener(e, go, { passive: true, once: true }); });
+      setTimeout(go, 10000);
+    }
+    function go() { evs.forEach(function (e) { window.removeEventListener(e, go); }); load(); }
+    if (document.readyState === "complete") arm(); else window.addEventListener("load", arm);
+  })();
