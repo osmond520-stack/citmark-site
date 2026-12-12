@@ -85,6 +85,21 @@ body {
   width: .8rem; height: .8rem; border: 3px solid var(--cm-accent); border-radius: 50%;
   background: var(--cm-surface); box-shadow: 0 2px 6px rgb(0 0 0 / 16%);
 }
+.partner-plan-switch {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem;
+  margin-top: 1rem; padding: .25rem;
+  border: 1px solid var(--cm-line); border-radius: var(--cm-radius-pill);
+  background: var(--cm-page);
+}
+.partner-plan-btn {
+  appearance: none; border: 0; border-radius: var(--cm-radius-pill);
+  padding: .48rem .75rem; background: transparent; color: var(--cm-muted);
+  font: 650 .82rem/1.2 var(--cm-font-body); cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.partner-plan-btn[aria-pressed="true"] {
+  background: var(--cm-ink); color: var(--cm-page);
+}
 .partner-payouts {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem;
   border-block: 1px solid var(--cm-line); padding-block: 1.25rem;
