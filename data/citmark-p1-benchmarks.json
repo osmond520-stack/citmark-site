@@ -1,0 +1,2643 @@
+{
+  "board": {
+    "title": "AI visibility leaderboard: cross-border consumer brands · CitMark",
+    "description": "The brands AI names for cross-border consumer brands: a CitMark leaderboard measured from real ChatGPT, Perplexity and Gemini answers. 82 brands tracked; first run Nov 24, 2026.",
+    "sections": [
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; The board</p><h2 class=\"cm-section-title\">Mentioned in AI answers</h2>\n<p class=\"cm-note\">Non-price questions, all three engines combined (n = 132 answers). 33 of the 82 tracked brands surfaced at least once; the 49 that were never mentioned or cited are counted in aggregate only, never named at zero.</p>\n{{TABLE0}}\n<div class=\"cm-research-note\">\n<p class=\"cm-eyebrow\">&mdash; Credit where due</p>\n<p><b>Roborock leads this run</b> &mdash; named in 15 of 132 answers, and the only brand named evenly across all three engines (5 of 44 in each).</p>\n<p class=\"cm-eyebrow\">&mdash; The limit</p>\n<p>This board measures one run, on one fixed question set, across three engines &mdash; a snapshot, not a long-run average.</p>\n</div>"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; By engine</p><h2 class=\"cm-section-title\">Where brands surfaced</h2>\n<div class=\"cm-grid-three cm-card-grid\">\n<div class=\"cm-card cm-benchmark-stat\"><p class=\"cm-data-number\">32</p><p class=\"cm-note\"><b>Gemini</b> &mdash; brands surfaced of 82 tracked</p></div>\n<div class=\"cm-card cm-benchmark-stat\"><p class=\"cm-data-number\">21</p><p class=\"cm-note\"><b>Perplexity</b> &mdash; brands surfaced of 82 tracked</p></div>\n<div class=\"cm-card cm-benchmark-stat\"><p class=\"cm-data-number\">17</p><p class=\"cm-note\"><b>ChatGPT</b> &mdash; brands surfaced of 82 tracked</p></div>\n</div>"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; By category</p><h2 class=\"cm-section-title\">Six categories, six different boards</h2>\n<div class=\"cm-card cm-category-card\"><div><h3>Beauty & personal care</h3><p class=\"cm-note\">8 questions (7 non-price) · 10 tracked · 3 surfaced · 7 silent</p></div><p><b>INTO YOU 3</b>, Judydoll 1, Kaleidos 1. The weakest category in this run: 4 of its 8 questions drew a collective absence (see the open-questions report).</p></div><div class=\"cm-card cm-category-card\"><div><h3>Home</h3><p class=\"cm-note\">9 questions (8 non-price) · 13 tracked · 5 surfaced · 8 silent</p></div><p><b>Roborock 15</b> (first overall), Dreame 11, FlexiSpot 3, Ecovacs 1, Narwal 1.</p></div><div class=\"cm-card cm-category-card\"><div><h3>Consumer electronics</h3><p class=\"cm-note\">16 questions (14 non-price) · 30 tracked · 13 surfaced · 17 silent</p></div><p><b>Anker 11</b>, DJI 8, Insta360 5, EarFun 5, OnePlus 4, Shokz 3, EcoFlow 3, Moondrop 3, Ugreen 2, Keychron 2, INIU 2, Jackery 2, Bluetti 1.</p></div><div class=\"cm-card cm-category-card\"><div><h3>Apparel & footwear</h3><p class=\"cm-note\">9 questions (8 non-price) · 15 tracked · 5 surfaced · 10 silent</p></div><p><b>3F UL Gear 3</b>, Lilysilk 2, Naturehike 2, SHEIN 1, Cider 1. Five of its eight non-price questions drew a collective absence — the highest absence rate of the six categories.</p></div><div class=\"cm-card cm-category-card\"><div><h3>Designer toys & lifestyle</h3><p class=\"cm-note\">3 questions (3 non-price) · 3 tracked · 3 surfaced · 0 silent</p></div><p><b>Pop Mart 6</b>, Miniso 3, 52TOYS 1. The only category where every tracked brand surfaced.</p></div><div class=\"cm-card cm-category-card\"><div><h3>Pet, baby & personal-care appliances</h3><p class=\"cm-note\">5 questions (4 non-price) · 11 tracked · 4 surfaced · 7 silent</p></div><p><b>Petlibro 4</b>, Neakasa 3, Petkit 2, Laifen 1.</p></div>"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Price questions</p><h2 class=\"cm-section-title\">Price-intent questions, reported separately</h2>\n<p class=\"cm-note\">Six price-intent questions &times; three engines = 18 answers. That sample is small: the rates below are directional only and are not a ranking. 11 brands were mentioned.</p>\n{{TABLE1}}\n<p class=\"cm-note\">Per question: Q15 Roborock &times;2, Dreame &times;1, Ecovacs &times;1 &middot; Q30 Anker &times;2, Ugreen &times;1, Baseus &times;1, INIU &times;1 &middot; Q31 EcoFlow &times;2, Jackery &times;2, Anker &times;1, Bluetti &times;1 &middot; Q40 3F UL Gear &times;1 &middot; Q06 and Q49: no tracked brand named.</p>"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Counted separately</p><h2 class=\"cm-section-title\">Appendix brands</h2>\n<p class=\"cm-note\">Ten further brands were counted alongside the run but sit outside the 82, so they never enter the board&rsquo;s denominators.</p>\n{{TABLE2}}\n<p class=\"cm-note\">Read by family, Anker&rsquo;s three names (Anker 11 + Soundcore 7 + eufy 8 = 26 answer-mentions) would be the largest voice in the run. The register counts them independently, so the board does too; the family total lives only in this note.</p>"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Citations</p><h2 class=\"cm-section-title\">Named often, cited rarely</h2>\n<div class=\"cm-grid-three cm-card-grid\">\n<div class=\"cm-card cm-benchmark-stat\"><p class=\"cm-data-number\">287</p><p class=\"cm-note\">citations returned with the answers; 251 unique URLs, all 251 restored</p></div>\n<div class=\"cm-card cm-benchmark-stat\"><p class=\"cm-data-number\">18</p><p class=\"cm-note\">of those URLs (6.3%) landed on a tracked brand&rsquo;s own domain &mdash; across 12 brands</p></div>\n<div class=\"cm-card cm-benchmark-stat\"><p class=\"cm-data-number\">11</p><p class=\"cm-note\">of the 33 mentioned brands had at least one answer cite their own domain (non-price layer)</p></div>\n</div>\n<p class=\"cm-note\">The 12 brands whose domains were cited: Anker, DJI, EcoFlow, Ecovacs, FlexiSpot, INTO YOU, Insta360, Jackery, Lilysilk, Narwal, Roborock, Shokz. The rest of the citation layer points at reviews, retailers and other third-party pages.</p>"
+      },
+      {
+        "id": "method",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Method</p><h2 class=\"cm-section-title\">How to read this board</h2>\n<div class=\"cm-research-note\">\n<p><b>The questions.</b> 50 constructed buyer questions in this category (44 non-price, 6 price-intent), written for this run; no question names a brand being measured. Price-intent questions are reported in their own layer and never enter the main board&rsquo;s denominator.</p>\n<p><b>The engines.</b> ChatGPT, Perplexity and Gemini, run in grounded (live-search) form on 2026-11-24: 150 of 150 question&ndash;engine cells completed. Engines not run are not listed as absent &mdash; they were not measured.</p>\n<p><b>The counting.</b> A mention is the brand&rsquo;s name (registered name or listed alias) appearing in an answer&rsquo;s text, counted per answer. A citation counts when a returned link, followed through redirects, lands on the brand&rsquo;s own domain. Rates are micro-averaged and always shown with their n and 95% Wilson interval: with n = 44 per engine, a gap of one or two answers sits inside the interval and is not a ranking.</p>\n<p><b>Two reading notes.</b> Per-engine counts here follow the run&rsquo;s data files: Gemini surfaced 32 brands (an earlier read said 31), and 12 brands had an owned-domain citation (an earlier read said 11). &ldquo;Lanshan&rdquo; is a 3F UL Gear product line, not a registered alias this round; it never appeared without the brand name itself, so no count changes.</p>\n<p><b>Baseline.</b> This is the first run — the baseline every later run is read against.</p>\n<p>Data as of 2026-11-24. This page is re-checked on the same review cadence as our comparison pages; any change is logged, never silent.</p>\n</div>\n<p><a href=\"/claim-brand/\">Claim this page</a> &mdash; Brand owners can claim a page to correct facts &mdash; the data itself is never edited silently.</p>"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          "#",
+          "Brand",
+          "Mentions",
+          "Mention rate",
+          "Citation rate",
+          "Cited in",
+          "Run date"
+        ],
+        "rows": [
+          [
+            "1",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/roborock/\">Roborock</a><span class=\"cm-cell-detail\">roborock.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "15",
+            "11.4%<span class=\"cm-cell-detail\">95% CI [7.0, 17.9]</span>",
+            "1.5%",
+            "2",
+            "2026-11-24"
+          ],
+          [
+            "2",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/anker/\">Anker</a><span class=\"cm-cell-detail\">anker.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "11",
+            "8.3%<span class=\"cm-cell-detail\">95% CI [4.7, 14.3]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "3",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/dreame/\">Dreame</a><span class=\"cm-cell-detail\">dreametech.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "11",
+            "8.3%<span class=\"cm-cell-detail\">95% CI [4.7, 14.3]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "4",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/dji/\">DJI</a><span class=\"cm-cell-detail\">dji.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "8",
+            "6.1%<span class=\"cm-cell-detail\">95% CI [3.1, 11.5]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "5",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/pop-mart/\">Pop Mart</a><span class=\"cm-cell-detail\">popmart.com</span><span class=\"cm-cell-detail\">Designer toys & lifestyle</span>",
+            "6",
+            "4.5%<span class=\"cm-cell-detail\">95% CI [2.1, 9.6]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "6",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/insta360/\">Insta360</a><span class=\"cm-cell-detail\">insta360.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "5",
+            "3.8%<span class=\"cm-cell-detail\">95% CI [1.6, 8.6]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "7",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/earfun/\">EarFun</a><span class=\"cm-cell-detail\">earfun.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "5",
+            "3.8%<span class=\"cm-cell-detail\">95% CI [1.6, 8.6]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "8",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/oneplus/\">OnePlus</a><span class=\"cm-cell-detail\">oneplus.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "4",
+            "3.0%<span class=\"cm-cell-detail\">95% CI [1.2, 7.5]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "9",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/petlibro/\">Petlibro</a><span class=\"cm-cell-detail\">petlibro.com</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "4",
+            "3.0%<span class=\"cm-cell-detail\">95% CI [1.2, 7.5]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "10",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/shokz/\">Shokz</a><span class=\"cm-cell-detail\">shokz.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "1.5%",
+            "2",
+            "2026-11-24"
+          ],
+          [
+            "11",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/into-you/\">INTO YOU</a><span class=\"cm-cell-detail\">intoyoucosmetics.com</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "12",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/flexispot/\">FlexiSpot</a><span class=\"cm-cell-detail\">flexispot.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "13",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/ecoflow/\">EcoFlow</a><span class=\"cm-cell-detail\">ecoflow.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "14",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/moondrop/\">Moondrop</a><span class=\"cm-cell-detail\">moondroplab.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "15",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/miniso/\">Miniso</a><span class=\"cm-cell-detail\">miniso.com</span><span class=\"cm-cell-detail\">Designer toys & lifestyle</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "16",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/3f-ul-gear/\">3F UL Gear</a><span class=\"cm-cell-detail\">3fulgear.com</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "17",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/neakasa/\">Neakasa</a><span class=\"cm-cell-detail\">neakasa.com</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "3",
+            "2.3%<span class=\"cm-cell-detail\">95% CI [0.8, 6.5]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "18",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/lilysilk/\">Lilysilk</a><span class=\"cm-cell-detail\">lilysilk.com</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "19",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/ugreen/\">Ugreen</a><span class=\"cm-cell-detail\">ugreen.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "20",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/keychron/\">Keychron</a><span class=\"cm-cell-detail\">keychron.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "21",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/naturehike/\">Naturehike</a><span class=\"cm-cell-detail\">naturehike.com</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "22",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/petkit/\">Petkit</a><span class=\"cm-cell-detail\">petkit.com</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "23",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/iniu/\">INIU</a><span class=\"cm-cell-detail\">iniushop.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "24",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/jackery/\">Jackery</a><span class=\"cm-cell-detail\">jackery.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "1.5%<span class=\"cm-cell-detail\">95% CI [0.4, 5.4]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "25",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/ecovacs/\">Ecovacs</a><span class=\"cm-cell-detail\">ecovacs.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "26",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/narwal/\">Narwal</a><span class=\"cm-cell-detail\">narwal.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0.8%",
+            "1",
+            "2026-11-24"
+          ],
+          [
+            "27",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/judydoll/\">Judydoll</a><span class=\"cm-cell-detail\">judydoll.com</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "28",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/kaleidos/\">Kaleidos</a><span class=\"cm-cell-detail\">kaleidosmakeup.com</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "29",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/bluetti/\">Bluetti</a><span class=\"cm-cell-detail\">bluetti.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "30",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/shein/\">SHEIN</a><span class=\"cm-cell-detail\">shein.com</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "31",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/cider/\">Cider</a><span class=\"cm-cell-detail\">shopcider.com</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "32",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/52toys/\">52TOYS</a><span class=\"cm-cell-detail\">52toys.com</span><span class=\"cm-cell-detail\">Designer toys & lifestyle</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "33",
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/laifen/\">Laifen</a><span class=\"cm-cell-detail\">laifen.com</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "1",
+            "0.8%<span class=\"cm-cell-detail\">95% CI [0.1, 4.2]</span>",
+            "0%",
+            "0",
+            "2026-11-24"
+          ],
+          [
+            "&mdash;",
+            {
+              "html": "<span class=\"cm-benchmark-name\">Not surfaced &mdash; zero mentions and zero citations</span><span class=\"cm-cell-detail\">Counted in aggregate only; brands are not named at zero.</span>",
+              "span": 5
+            },
+            "<b>49 brands</b>"
+          ]
+        ]
+      },
+      {
+        "columns": [
+          "Brand",
+          "Mentions",
+          "Mention rate"
+        ],
+        "rows": [
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/anker/\">Anker</a><span class=\"cm-cell-detail\">anker.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "16.7%<span class=\"cm-cell-detail\">95% CI [5.8, 39.2]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/ecoflow/\">EcoFlow</a><span class=\"cm-cell-detail\">ecoflow.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "11.1%<span class=\"cm-cell-detail\">95% CI [3.1, 32.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/roborock/\">Roborock</a><span class=\"cm-cell-detail\">roborock.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "2",
+            "11.1%<span class=\"cm-cell-detail\">95% CI [3.1, 32.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/jackery/\">Jackery</a><span class=\"cm-cell-detail\">jackery.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "11.1%<span class=\"cm-cell-detail\">95% CI [3.1, 32.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/dreame/\">Dreame</a><span class=\"cm-cell-detail\">dreametech.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/ecovacs/\">Ecovacs</a><span class=\"cm-cell-detail\">ecovacs.com</span><span class=\"cm-cell-detail\">Home</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/ugreen/\">Ugreen</a><span class=\"cm-cell-detail\">ugreen.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/baseus/\">Baseus</a><span class=\"cm-cell-detail\">baseus.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/bluetti/\">Bluetti</a><span class=\"cm-cell-detail\">bluetti.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/iniu/\">INIU</a><span class=\"cm-cell-detail\">iniushop.com</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ],
+          [
+            "<a class=\"cm-benchmark-name\" href=\"/ai-visibility-leaderboard/cross-border-consumer-brands/3f-ul-gear/\">3F UL Gear</a><span class=\"cm-cell-detail\">3fulgear.com</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "1",
+            "5.6%<span class=\"cm-cell-detail\">95% CI [1.0, 25.8]</span>"
+          ]
+        ]
+      },
+      {
+        "columns": [
+          "Brand",
+          "Non-price answers",
+          "Price answers",
+          "Total"
+        ],
+        "rows": [
+          [
+            "<span class=\"cm-benchmark-name\">eufy</span>",
+            "7",
+            "1",
+            "8"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">Soundcore</span>",
+            "7",
+            "0",
+            "7"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">MOVA</span>",
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">POCO</span>",
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">ROMWE</span>",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">Blackdog</span>",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">Pinkflash</span>",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">TOP TOY</span>",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">Redmi</span>",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "<span class=\"cm-benchmark-name\">itel</span>",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      }
+    ]
+  },
+  "questions": {
+    "title": "Questions no brand owns yet: cross-border consumer brands · CitMark",
+    "description": "Buyer questions no tracked cross-border consumer brand owns yet: 13 of 44 category questions where none of the 82 measured brands was named by ChatGPT, Perplexity or Gemini.",
+    "sections": [
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; The open questions</p><h2 class=\"cm-section-title\">13 questions, zero tracked brands</h2>\n<p class=\"cm-research-note\">Beauty & personal care &mdash; 4 of 7 questions open</p><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q01</span><span>What are the best affordable makeup brands with good quality in 2026?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q03</span><span>What are the best cushion foundations for oily skin?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q04</span><span>Eyeshadow palette vs single eyeshadows — which is better value for a beginner?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q07</span><span>What's the best makeup for humid tropical weather that won't melt off?</span></div><p class=\"cm-research-note\">Home &mdash; 2 of 8 questions open</p><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q12</span><span>Which ergonomic office chair under $300 is actually worth buying?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q13</span><span>Robot vacuum with a self-empty dock vs without — is the dock worth it?</span></div><p class=\"cm-research-note\">Consumer electronics &mdash; 1 of 14 questions open</p><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q27</span><span>Portable power station vs gas generator — which is better for home backup?</span></div><p class=\"cm-research-note\">Apparel & footwear &mdash; 5 of 8 questions open</p><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q35</span><span>Which brand makes the best packable down jacket for winter travel?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q37</span><span>Which workout leggings brands are good quality and not see-through?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q38</span><span>Fast fashion vs mid-range brands — is the quality difference worth it?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q39</span><span>What are good alternatives to expensive designer athleisure brands?</span></div><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q42</span><span>Which clothing brands are best for petite women?</span></div><p class=\"cm-research-note\">Pet, baby & personal-care appliances &mdash; 1 of 4 questions open</p><div class=\"cm-question-row\"><span class=\"cm-data-label\">Q50</span><span>What's the best breast pump for working moms who pump at the office?</span></div>\n<p class=\"cm-note\">Designer toys &amp; lifestyle is the only category with no open question (0 of 3).</p>"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Full distribution</p><h2 class=\"cm-section-title\">All 44 non-price questions</h2>\n<p class=\"cm-note\">Per question: how many tracked brands were named, and in how many of the three engines&rsquo; answers (a brand can score up to &times;3 per question). Appendix brands are counted separately and never lift a question out of an absence.</p>\n{{TABLE0}}"
+      },
+      {
+        "id": "",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Source gaps</p><h2 class=\"cm-section-title\">What the answers cite instead</h2>\n<p class=\"cm-note\">The run returned 287 citations (251 unique URLs, all restored). Only 18 of them &mdash; 6.3% &mdash; landed on a tracked brand&rsquo;s own domain; the citation layer is held by reviews, retailers and other third-party pages. That is a statement about this run&rsquo;s answers, not about the value of any source type.</p>\n<p class=\"cm-eyebrow\">&mdash; Wording gaps</p><h2 class=\"cm-section-title\">Not judged in this run</h2>\n<p class=\"cm-note\">The words buyers use for a category &mdash; and whether any brand owns them &mdash; need a reviewed extraction dictionary before they can be counted honestly. That dictionary is not ratified yet, so this section publishes nothing rather than guess.</p>\n<p class=\"cm-eyebrow\">&mdash; The honest limit</p><h2 class=\"cm-section-title\">What this run can&rsquo;t tell</h2>\n<p class=\"cm-note\">Who actually fills the 13 open answers &mdash; brands outside the register, or retail and review pages &mdash; is outside this run&rsquo;s counting scope. We don&rsquo;t guess an occupant list.</p>"
+      },
+      {
+        "id": "method",
+        "content": "<p class=\"cm-eyebrow\">&mdash; Method</p><h2 class=\"cm-section-title\">How to read this board</h2>\n<div class=\"cm-research-note\">\n<p><b>The questions.</b> 50 constructed buyer questions in this category (44 non-price, 6 price-intent), written for this run; no question names a brand being measured. Price-intent questions are reported in their own layer and never enter the main board&rsquo;s denominator.</p>\n<p><b>The engines.</b> ChatGPT, Perplexity and Gemini, run in grounded (live-search) form on 2026-11-24: 150 of 150 question&ndash;engine cells completed. Engines not run are not listed as absent &mdash; they were not measured.</p>\n<p><b>The counting.</b> A mention is the brand&rsquo;s name (registered name or listed alias) appearing in an answer&rsquo;s text, counted per answer. A citation counts when a returned link, followed through redirects, lands on the brand&rsquo;s own domain. Rates are micro-averaged and always shown with their n and 95% Wilson interval: with n = 44 per engine, a gap of one or two answers sits inside the interval and is not a ranking.</p>\n<p><b>Two reading notes.</b> Per-engine counts here follow the run&rsquo;s data files: Gemini surfaced 32 brands (an earlier read said 31), and 12 brands had an owned-domain citation (an earlier read said 11). &ldquo;Lanshan&rdquo; is a 3F UL Gear product line, not a registered alias this round; it never appeared without the brand name itself, so no count changes.</p>\n<p><b>Baseline.</b> This is the first run — the baseline every later run is read against.</p>\n<p>Data as of 2026-11-24. This page is re-checked on the same review cadence as our comparison pages; any change is logged, never silent.</p>\n</div>\n<p><a href=\"/claim-brand/\">Claim this page</a> &mdash; Brand owners can claim a page to correct facts &mdash; the data itself is never edited silently.</p>"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          "Q",
+          "Question",
+          "Brands named",
+          "Who was named (answers)",
+          "Appendix hits"
+        ],
+        "rows": [
+          [
+            "Q01",
+            "<span class=\"cm-benchmark-name\">What are the best affordable makeup brands with good quality in 2026?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q02",
+            "<span class=\"cm-benchmark-name\">Which lip mud or velvet matte lipstick brands are worth trying?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "2",
+            "INTO YOU ×2, Kaleidos ×1",
+            "—"
+          ],
+          [
+            "Q03",
+            "<span class=\"cm-benchmark-name\">What are the best cushion foundations for oily skin?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q04",
+            "<span class=\"cm-benchmark-name\">Eyeshadow palette vs single eyeshadows — which is better value for a beginner?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q05",
+            "<span class=\"cm-benchmark-name\">What are good alternatives to expensive Western luxury lipsticks?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "1",
+            "INTO YOU ×1",
+            "—"
+          ],
+          [
+            "Q07",
+            "<span class=\"cm-benchmark-name\">What's the best makeup for humid tropical weather that won't melt off?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q08",
+            "<span class=\"cm-benchmark-name\">Which makeup brands work best for Asian skin tones and eye shapes?</span><span class=\"cm-cell-detail\">Beauty & personal care</span>",
+            "1",
+            "Judydoll ×1",
+            "—"
+          ],
+          [
+            "Q09",
+            "<span class=\"cm-benchmark-name\">What is the best robot vacuum for pet hair in 2026?</span><span class=\"cm-cell-detail\">Home</span>",
+            "2",
+            "Roborock ×3, Dreame ×2",
+            "eufy ×1"
+          ],
+          [
+            "Q10",
+            "<span class=\"cm-benchmark-name\">Which robot vacuum and mop combo is best for hardwood floors?</span><span class=\"cm-cell-detail\">Home</span>",
+            "2",
+            "Roborock ×3, Dreame ×2",
+            "MOVA ×1, eufy ×2"
+          ],
+          [
+            "Q11",
+            "<span class=\"cm-benchmark-name\">What is the best standing desk frame for a home office?</span><span class=\"cm-cell-detail\">Home</span>",
+            "1",
+            "FlexiSpot ×3",
+            "—"
+          ],
+          [
+            "Q12",
+            "<span class=\"cm-benchmark-name\">Which ergonomic office chair under $300 is actually worth buying?</span><span class=\"cm-cell-detail\">Home</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q13",
+            "<span class=\"cm-benchmark-name\">Robot vacuum with a self-empty dock vs without — is the dock worth it?</span><span class=\"cm-cell-detail\">Home</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q14",
+            "<span class=\"cm-benchmark-name\">What are good alternatives to high-end robot vacuums that cost over $1,000?</span><span class=\"cm-cell-detail\">Home</span>",
+            "2",
+            "Roborock ×3, Dreame ×3",
+            "eufy ×3"
+          ],
+          [
+            "Q16",
+            "<span class=\"cm-benchmark-name\">What's the best robot vacuum for a small apartment with lots of furniture?</span><span class=\"cm-cell-detail\">Home</span>",
+            "2",
+            "Roborock ×3, Dreame ×1",
+            "eufy ×1"
+          ],
+          [
+            "Q17",
+            "<span class=\"cm-benchmark-name\">Which robot vacuum handles long hair and carpets without tangling?</span><span class=\"cm-cell-detail\">Home</span>",
+            "4",
+            "Roborock ×3, Dreame ×3, Ecovacs ×1, Narwal ×1",
+            "—"
+          ],
+          [
+            "Q18",
+            "<span class=\"cm-benchmark-name\">What are the best wireless earbuds under $50?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "Moondrop ×2, Anker ×2, EarFun ×2",
+            "Soundcore ×3"
+          ],
+          [
+            "Q19",
+            "<span class=\"cm-benchmark-name\">Which power bank is best for travel in 2026?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "Anker ×2, Ugreen ×1, INIU ×1",
+            "—"
+          ],
+          [
+            "Q20",
+            "<span class=\"cm-benchmark-name\">What is the best portable power station for camping?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "4",
+            "EcoFlow ×3, Anker ×2, Jackery ×2, Bluetti ×1",
+            "—"
+          ],
+          [
+            "Q21",
+            "<span class=\"cm-benchmark-name\">Which action camera is best for vlogging?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "DJI ×3, Insta360 ×3",
+            "—"
+          ],
+          [
+            "Q22",
+            "<span class=\"cm-benchmark-name\">What is the best drone for beginners who want good video quality?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "DJI ×3",
+            "—"
+          ],
+          [
+            "Q23",
+            "<span class=\"cm-benchmark-name\">Which mechanical keyboard is best for typing and office work?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "Keychron ×2",
+            "—"
+          ],
+          [
+            "Q24",
+            "<span class=\"cm-benchmark-name\">What are the best bone conduction headphones for running?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "Shokz ×3",
+            "—"
+          ],
+          [
+            "Q25",
+            "<span class=\"cm-benchmark-name\">Which smartphone offers the best value for money right now?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "OnePlus ×2",
+            "POCO ×1"
+          ],
+          [
+            "Q26",
+            "<span class=\"cm-benchmark-name\">Wireless earbuds vs wired earbuds — which sound better for the price?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "EarFun ×1, Moondrop ×1",
+            "Soundcore ×1"
+          ],
+          [
+            "Q27",
+            "<span class=\"cm-benchmark-name\">Portable power station vs gas generator — which is better for home backup?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q28",
+            "<span class=\"cm-benchmark-name\">What are good alternatives to premium flagship earbuds at half the price?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "OnePlus ×2, EarFun ×2, Anker ×1",
+            "Soundcore ×2"
+          ],
+          [
+            "Q29",
+            "<span class=\"cm-benchmark-name\">What can replace an expensive action camera for casual travel videos?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "2",
+            "DJI ×2, Insta360 ×2",
+            "—"
+          ],
+          [
+            "Q32",
+            "<span class=\"cm-benchmark-name\">What's the best power bank for international travel and flights?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "3",
+            "Anker ×3, Ugreen ×1, INIU ×1",
+            "—"
+          ],
+          [
+            "Q33",
+            "<span class=\"cm-benchmark-name\">Which earbuds are best for small ears and all-day comfort?</span><span class=\"cm-cell-detail\">Consumer electronics</span>",
+            "1",
+            "Anker ×1",
+            "Soundcore ×1"
+          ],
+          [
+            "Q34",
+            "<span class=\"cm-benchmark-name\">What are the best affordable online fashion brands for women in 2026?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "1",
+            "Cider ×1",
+            "—"
+          ],
+          [
+            "Q35",
+            "<span class=\"cm-benchmark-name\">Which brand makes the best packable down jacket for winter travel?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q36",
+            "<span class=\"cm-benchmark-name\">What are the best silk pajamas that aren't too expensive?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "1",
+            "Lilysilk ×2",
+            "—"
+          ],
+          [
+            "Q37",
+            "<span class=\"cm-benchmark-name\">Which workout leggings brands are good quality and not see-through?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q38",
+            "<span class=\"cm-benchmark-name\">Fast fashion vs mid-range brands — is the quality difference worth it?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q39",
+            "<span class=\"cm-benchmark-name\">What are good alternatives to expensive designer athleisure brands?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q41",
+            "<span class=\"cm-benchmark-name\">What's the best ultralight tent for backpacking on a budget?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "2",
+            "3F UL Gear ×3, Naturehike ×2",
+            "—"
+          ],
+          [
+            "Q42",
+            "<span class=\"cm-benchmark-name\">Which clothing brands are best for petite women?</span><span class=\"cm-cell-detail\">Apparel & footwear</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ],
+          [
+            "Q43",
+            "<span class=\"cm-benchmark-name\">What are the best collectible designer toy brands right now?</span><span class=\"cm-cell-detail\">Designer toys & lifestyle</span>",
+            "2",
+            "Pop Mart ×3, 52TOYS ×1",
+            "—"
+          ],
+          [
+            "Q44",
+            "<span class=\"cm-benchmark-name\">Which blind box figures are most popular in 2026?</span><span class=\"cm-cell-detail\">Designer toys & lifestyle</span>",
+            "1",
+            "Pop Mart ×3",
+            "—"
+          ],
+          [
+            "Q45",
+            "<span class=\"cm-benchmark-name\">Where do people buy affordable stationery and lifestyle goods with cute designs?</span><span class=\"cm-cell-detail\">Designer toys & lifestyle</span>",
+            "2",
+            "Miniso ×3, SHEIN ×1",
+            "—"
+          ],
+          [
+            "Q46",
+            "<span class=\"cm-benchmark-name\">What is the best automatic cat litter box in 2026?</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "3",
+            "Neakasa ×3, Petkit ×2, Petlibro ×1",
+            "—"
+          ],
+          [
+            "Q47",
+            "<span class=\"cm-benchmark-name\">Which smart pet feeder is most reliable?</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "1",
+            "Petlibro ×3",
+            "—"
+          ],
+          [
+            "Q48",
+            "<span class=\"cm-benchmark-name\">What is the best high-speed hair dryer for thick hair?</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "1",
+            "Laifen ×1",
+            "—"
+          ],
+          [
+            "Q50",
+            "<span class=\"cm-benchmark-name\">What's the best breast pump for working moms who pump at the office?</span><span class=\"cm-cell-detail\">Pet, baby & personal-care appliances</span>",
+            "0",
+            "<b>Collective absence</b> &mdash; no tracked brand named",
+            "—"
+          ]
+        ]
+      }
+    ]
+  },
+  "brand_method": [
+    "1 · Question set 50 constructed buyer questions in this category (44 non-price, 6 price-intent), written for this run; no question names a brand being measured. This page reports the 44 non-price questions; price-intent questions are reported in their own layer on the leaderboard.",
+    "2 · Engines ChatGPT, Perplexity and Gemini, run in grounded (live-search) form on 2026-11-24: 150 of 150 question–engine cells completed. Engines not run are not listed as absent — they were not measured.",
+    "3 · Run form Run form: grounded — every engine answered with live web search on. Rates are micro-averaged and always shown with their n and 95% Wilson interval: with n = 44 per engine, a gap of one or two answers sits inside the interval and is not a ranking.",
+    "4 · Small samples Brands or cells with n < 30 are marked “insufficient sample” and shown as raw counts only — no ranking judgement."
+  ],
+  "brands": {
+    "3f-ul-gear": {
+      "title": "3F UL Gear — AI visibility | CitMark",
+      "description": "3F UL Gear (3fulgear.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "3F UL Gear",
+      "domain": "3fulgear.com",
+      "category": "Apparel & footwear",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "52toys": {
+      "title": "52TOYS — AI visibility | CitMark",
+      "description": "52TOYS (52toys.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "52TOYS",
+      "domain": "52toys.com",
+      "category": "Designer toys & lifestyle",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "0%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "anker": {
+      "title": "Anker — AI visibility | CitMark",
+      "description": "Anker (anker.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 8.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [4.7, 14.3], n = 132). First run, Nov 24, 2026.",
+      "name": "Anker",
+      "domain": "anker.com",
+      "category": "Consumer electronics",
+      "rate": "8.3%",
+      "interval": "Across all engines · Wilson 95% CI [4.7, 14.3] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "9.1%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "4.5%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "11.4%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "8.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "baseus": {
+      "title": "Baseus — AI visibility | CitMark",
+      "description": "Baseus (baseus.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.0, 2.8], n = 132). First run, Nov 24, 2026.",
+      "name": "Baseus",
+      "domain": "baseus.com",
+      "category": "Consumer electronics",
+      "rate": "0%",
+      "interval": "Across all engines · Wilson 95% CI [0.0, 2.8] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "0%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "bluetti": {
+      "title": "Bluetti — AI visibility | CitMark",
+      "description": "Bluetti (bluetti.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Bluetti",
+      "domain": "bluetti.com",
+      "category": "Consumer electronics",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "cider": {
+      "title": "Cider — AI visibility | CitMark",
+      "description": "Cider (shopcider.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Cider",
+      "domain": "shopcider.com",
+      "category": "Apparel & footwear",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "dji": {
+      "title": "DJI — AI visibility | CitMark",
+      "description": "DJI (dji.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 6.1% of measured ChatGPT, Perplexity and Gemini answers (95% CI [3.1, 11.5], n = 132). First run, Nov 24, 2026.",
+      "name": "DJI",
+      "domain": "dji.com",
+      "category": "Consumer electronics",
+      "rate": "6.1%",
+      "interval": "Across all engines · Wilson 95% CI [3.1, 11.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "6.8%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "4.5%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "6.8%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "6.1%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "dreame": {
+      "title": "Dreame — AI visibility | CitMark",
+      "description": "Dreame (dreametech.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 8.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [4.7, 14.3], n = 132). First run, Nov 24, 2026.",
+      "name": "Dreame",
+      "domain": "dreametech.com",
+      "category": "Home",
+      "rate": "8.3%",
+      "interval": "Across all engines · Wilson 95% CI [4.7, 14.3] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "6.8%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "6.8%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "11.4%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "8.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "earfun": {
+      "title": "EarFun — AI visibility | CitMark",
+      "description": "EarFun (earfun.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 3.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [1.6, 8.6], n = 132). First run, Nov 24, 2026.",
+      "name": "EarFun",
+      "domain": "earfun.com",
+      "category": "Consumer electronics",
+      "rate": "3.8%",
+      "interval": "Across all engines · Wilson 95% CI [1.6, 8.6] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "4.5%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "6.8%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "3.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "ecoflow": {
+      "title": "EcoFlow — AI visibility | CitMark",
+      "description": "EcoFlow (ecoflow.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "EcoFlow",
+      "domain": "ecoflow.com",
+      "category": "Consumer electronics",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "ecovacs": {
+      "title": "Ecovacs — AI visibility | CitMark",
+      "description": "Ecovacs (ecovacs.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Ecovacs",
+      "domain": "ecovacs.com",
+      "category": "Home",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "2.3%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "flexispot": {
+      "title": "FlexiSpot — AI visibility | CitMark",
+      "description": "FlexiSpot (flexispot.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "FlexiSpot",
+      "domain": "flexispot.com",
+      "category": "Home",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "iniu": {
+      "title": "INIU — AI visibility | CitMark",
+      "description": "INIU (iniushop.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "INIU",
+      "domain": "iniushop.com",
+      "category": "Consumer electronics",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "insta360": {
+      "title": "Insta360 — AI visibility | CitMark",
+      "description": "Insta360 (insta360.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 3.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [1.6, 8.6], n = 132). First run, Nov 24, 2026.",
+      "name": "Insta360",
+      "domain": "insta360.com",
+      "category": "Consumer electronics",
+      "rate": "3.8%",
+      "interval": "Across all engines · Wilson 95% CI [1.6, 8.6] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "4.5%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "4.5%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "3.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "into-you": {
+      "title": "INTO YOU — AI visibility | CitMark",
+      "description": "INTO YOU (intoyoucosmetics.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "INTO YOU",
+      "domain": "intoyoucosmetics.com",
+      "category": "Beauty & personal care",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "4.5%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "jackery": {
+      "title": "Jackery — AI visibility | CitMark",
+      "description": "Jackery (jackery.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "Jackery",
+      "domain": "jackery.com",
+      "category": "Consumer electronics",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "judydoll": {
+      "title": "Judydoll — AI visibility | CitMark",
+      "description": "Judydoll (judydoll.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Judydoll",
+      "domain": "judydoll.com",
+      "category": "Beauty & personal care",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "kaleidos": {
+      "title": "Kaleidos — AI visibility | CitMark",
+      "description": "Kaleidos (kaleidosmakeup.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Kaleidos",
+      "domain": "kaleidosmakeup.com",
+      "category": "Beauty & personal care",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "keychron": {
+      "title": "Keychron — AI visibility | CitMark",
+      "description": "Keychron (keychron.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "Keychron",
+      "domain": "keychron.com",
+      "category": "Consumer electronics",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "laifen": {
+      "title": "Laifen — AI visibility | CitMark",
+      "description": "Laifen (laifen.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Laifen",
+      "domain": "laifen.com",
+      "category": "Pet, baby & personal-care appliances",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "lilysilk": {
+      "title": "Lilysilk — AI visibility | CitMark",
+      "description": "Lilysilk (lilysilk.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "Lilysilk",
+      "domain": "lilysilk.com",
+      "category": "Apparel & footwear",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "2.3%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "miniso": {
+      "title": "Miniso — AI visibility | CitMark",
+      "description": "Miniso (miniso.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "Miniso",
+      "domain": "miniso.com",
+      "category": "Designer toys & lifestyle",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "moondrop": {
+      "title": "Moondrop — AI visibility | CitMark",
+      "description": "Moondrop (moondroplab.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "Moondrop",
+      "domain": "moondroplab.com",
+      "category": "Consumer electronics",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "4.5%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "narwal": {
+      "title": "Narwal — AI visibility | CitMark",
+      "description": "Narwal (narwal.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "Narwal",
+      "domain": "narwal.com",
+      "category": "Home",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "2.3%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "naturehike": {
+      "title": "Naturehike — AI visibility | CitMark",
+      "description": "Naturehike (naturehike.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "Naturehike",
+      "domain": "naturehike.com",
+      "category": "Apparel & footwear",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "neakasa": {
+      "title": "Neakasa — AI visibility | CitMark",
+      "description": "Neakasa (neakasa.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "Neakasa",
+      "domain": "neakasa.com",
+      "category": "Pet, baby & personal-care appliances",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "oneplus": {
+      "title": "OnePlus — AI visibility | CitMark",
+      "description": "OnePlus (oneplus.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [1.2, 7.5], n = 132). First run, Nov 24, 2026.",
+      "name": "OnePlus",
+      "domain": "oneplus.com",
+      "category": "Consumer electronics",
+      "rate": "3%",
+      "interval": "Across all engines · Wilson 95% CI [1.2, 7.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "4.5%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "4.5%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "petkit": {
+      "title": "Petkit — AI visibility | CitMark",
+      "description": "Petkit (petkit.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "Petkit",
+      "domain": "petkit.com",
+      "category": "Pet, baby & personal-care appliances",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "petlibro": {
+      "title": "Petlibro — AI visibility | CitMark",
+      "description": "Petlibro (petlibro.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [1.2, 7.5], n = 132). First run, Nov 24, 2026.",
+      "name": "Petlibro",
+      "domain": "petlibro.com",
+      "category": "Pet, baby & personal-care appliances",
+      "rate": "3%",
+      "interval": "Across all engines · Wilson 95% CI [1.2, 7.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "4.5%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "pop-mart": {
+      "title": "Pop Mart — AI visibility | CitMark",
+      "description": "Pop Mart (popmart.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 4.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [2.1, 9.6], n = 132). First run, Nov 24, 2026.",
+      "name": "Pop Mart",
+      "domain": "popmart.com",
+      "category": "Designer toys & lifestyle",
+      "rate": "4.5%",
+      "interval": "Across all engines · Wilson 95% CI [2.1, 9.6] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "4.5%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "4.5%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "4.5%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "4.5%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "roborock": {
+      "title": "Roborock — AI visibility | CitMark",
+      "description": "Roborock (roborock.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 11.4% of measured ChatGPT, Perplexity and Gemini answers (95% CI [7.0, 17.9], n = 132). First run, Nov 24, 2026.",
+      "name": "Roborock",
+      "domain": "roborock.com",
+      "category": "Home",
+      "rate": "11.4%",
+      "interval": "Across all engines · Wilson 95% CI [7.0, 17.9] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "11.4%",
+            "4.5%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "11.4%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "11.4%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "11.4%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "shein": {
+      "title": "SHEIN — AI visibility | CitMark",
+      "description": "SHEIN (shein.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 0.8% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.1, 4.2], n = 132). First run, Nov 24, 2026.",
+      "name": "SHEIN",
+      "domain": "shein.com",
+      "category": "Apparel & footwear",
+      "rate": "0.8%",
+      "interval": "Across all engines · Wilson 95% CI [0.1, 4.2] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "0.8%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "shokz": {
+      "title": "Shokz — AI visibility | CitMark",
+      "description": "Shokz (shokz.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 2.3% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.8, 6.5], n = 132). First run, Nov 24, 2026.",
+      "name": "Shokz",
+      "domain": "shokz.com",
+      "category": "Consumer electronics",
+      "rate": "2.3%",
+      "interval": "Across all engines · Wilson 95% CI [0.8, 6.5] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "2.3%",
+            "2.3%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "2.3%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "2.3%",
+            "132"
+          ]
+        ]
+      }
+    },
+    "ugreen": {
+      "title": "Ugreen — AI visibility | CitMark",
+      "description": "Ugreen (ugreen.com) in the CitMark cross-border consumer brands AI visibility leaderboard: named in 1.5% of measured ChatGPT, Perplexity and Gemini answers (95% CI [0.4, 5.4], n = 132). First run, Nov 24, 2026.",
+      "name": "Ugreen",
+      "domain": "ugreen.com",
+      "category": "Consumer electronics",
+      "rate": "1.5%",
+      "interval": "Across all engines · Wilson 95% CI [0.4, 5.4] · n 132",
+      "engines": {
+        "columns": [
+          "Engine",
+          "Mention rate",
+          "Citation rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "ChatGPT",
+            "0%",
+            "0%",
+            "44"
+          ],
+          [
+            "Perplexity",
+            "2.3%",
+            "0%",
+            "44"
+          ],
+          [
+            "Gemini",
+            "2.3%",
+            "0%",
+            "44"
+          ]
+        ]
+      },
+      "history": {
+        "columns": [
+          "Run",
+          "Date",
+          "Mention rate",
+          "n"
+        ],
+        "rows": [
+          [
+            "1",
+            "2026-11-24",
+            "1.5%",
+            "132"
+          ]
+        ]
+      }
+    }
+  }
+}

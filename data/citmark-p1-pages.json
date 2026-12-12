@@ -1,0 +1,106 @@
+{
+  "products": {
+    "": {
+      "label": "Product", "title": ["See what AI tells buyers.", "Change what it finds."],
+      "description": "See who gets recommended when AI answers your buyers. Find the pages worth fixing, publish a rewrite, then re-test the same questions.",
+      "section": "From a buyer’s question to a measurable fix",
+      "cards": [
+        ["Measure", "Run real buyer questions on five engines. See who is named, what gets cited, and where the answers disagree."],
+        ["Diagnose", "Find the questions where you disappear, the source pages driving those answers, and the three changes worth making first."],
+        ["Rewrite and re-test", "Growth gives you English copy you can publish. After it goes live, run the same questions again to see what moved."]
+      ],
+      "faqs": [
+        ["Can I see a report before buying?", "Yes. Open the sample report to explore a briefing, a ranked fix list, and the answer-by-answer evidence."],
+        ["Will CitMark publish changes for me?", "You review and publish changes. CitMark keeps the evidence and measures the follow-up."],
+        ["What counts as one run?", "One engine’s response to one buyer question in one round. Deep Diagnosis uses 15 questions, five engines, and three rounds."]
+      ]
+    },
+    "monitoring": {
+      "label": "Visibility monitoring", "title": ["Watch who AI recommends", "as answers change."],
+      "description": "Track brand mentions, citations, and the rivals that show up for questions your buyers actually ask.",
+      "section": "See the change and the answer behind it",
+      "cards": [
+        ["Keep a baseline", "Use consistent buyer questions and repeated runs to compare visibility over time."],
+        ["Read the evidence", "See which engine produced the answer, which brands it named, and the sources it cited."],
+        ["Choose your follow-through", "Monitoring tracks visibility. Growth adds publishable English rewrites and re-tests after you publish."]
+      ],
+      "faqs": [
+        ["Which plans include monitoring?", "Monitoring includes 3,000 runs per month at $49/mo. Growth includes 6,000 runs per month at $99/mo or Quarterly ($249 / 90 days). Team includes 15,000 runs per month at $299/mo, by request."],
+        ["Does a mention guarantee a citation?", "No. A mention names the brand in the answer. A citation is a source the engine points to. The two measures are tracked separately."]
+      ]
+    },
+    "win-citations": {
+      "label": "Win citations", "title": ["Find the sources", "your rivals get cited on."],
+      "description": "Start from buyer answers. See where AI looks for information and which content gaps you can close.",
+      "section": "Turn a citation gap into a brief",
+      "cards": [
+        ["Start with answers", "Find the questions where a competitor is named and your brand is missing."],
+        ["Separate source types", "See whether the engine relies on a review, a retailer, a community, or the rival’s own page."],
+        ["Prioritize what to change", "Deep Diagnosis shows your top three source domains. Growth adds full source URLs, English drafts, and same-question re-tests."]
+      ],
+      "faqs": [
+        ["Does a rewrite guarantee a citation?", "Engines decide what to cite. Re-testing the same questions shows whether they cite different sources after you publish."],
+        ["Which sources are in the $29 report?", "The report shows the top three cited domains. Growth and Team include the full source URL list."]
+      ]
+    },
+    "fix-a-bad-mention": {
+      "label": "Fix a bad mention", "title": ["When AI gets your brand wrong,", "fix the underlying facts."],
+      "description": "Trace a wrong claim to its answer and source, check it against facts you confirm, and review the draft before anything goes out.",
+      "section": "From a bad answer to an approved correction",
+      "cards": [
+        ["Wrong facts", "Check inaccurate specs, policies, or availability against the source the engine used."],
+        ["Out of date", "Find older content that still appears in AI answers and decide which page should carry the correction."],
+        ["Wrong brand", "Spot look-alike names and product confusion. Review the suggested correction before you publish or contact anyone."]
+      ],
+      "faqs": [
+        ["Does CitMark contact sites or publish automatically?", "You decide whether to publish or send the approved draft. CitMark never sends it on your behalf."],
+        ["How do I know the correction helped?", "Growth re-tests the original questions after the corrected material goes live."]
+      ]
+    },
+    "ai-readiness": {
+      "label": "AI readiness", "title": ["Make your site easier", "for AI to read."],
+      "description": "Check whether your pages expose the facts AI needs. Then measure which sources engines actually cite when they answer buyers.",
+      "section": "Prepare the pages engines can use",
+      "cards": [
+        ["Check access", "Make sure relevant public pages can be fetched and essential facts are available in the page content."],
+        ["Put facts in plain language", "Use accurate product names, specs, and policies. Give important answers a stable home on your site."],
+        ["Check what appears", "Use real buyer questions to see where the answers still differ from what your site says."]
+      ],
+      "faqs": [
+        ["Is readiness the same as visibility?", "Readiness is about what engines can access and understand. Visibility is what they actually name or cite when they answer."],
+        ["Can better readiness guarantee recommendations?", "Recommendations are up to each engine. A measured baseline and a re-test let you compare what changed."]
+      ]
+    }
+  },
+  "competitors": {
+    "peec": {
+      "name": "Peec AI", "plan": "Starter", "price": "$95/month",
+      "engines": "Choose three models on Starter. More models cost extra; Starter lists $30/month per additional model.",
+      "workflow": "Ranked actions and agent workflows use your tracked data. Starter includes 500 Agent credits.",
+      "best": "Daily tracking of 50 prompts with three selected models, source detail, and unlimited users.",
+      "source": "https://peec.ai/pricing"
+    },
+    "otterly": {
+      "name": "OtterlyAI", "plan": "Lite", "price": "€29/month",
+      "engines": "Lite lists four of 11 engines in its plan summary. Its pricing table says all plans can use every engine, with each use drawing credits.",
+      "workflow": "Prioritized recommendations and page-level GEO audits. Lite lists three recommendations per week.",
+      "best": "Daily monitoring with 16 prompts, citation tracking, and access to an 11-engine pool.",
+      "source": "https://otterly.ai/pricing/",
+      "extra_source": "https://help.otterly.ai/ai-recommendations"
+    },
+    "profound": {
+      "name": "Profound", "plan": "Enterprise for brands", "price": "Custom quote",
+      "engines": "Up to 11 answer engines on its public enterprise plan.",
+      "workflow": "AI Marketer and Agents can draft content or run recurring marketing workflows. Agent usage draws credits.",
+      "best": "Enterprise teams that need agent workflows, tailored tracking, and dedicated support.",
+      "source": "https://www.tryprofound.com/pricing"
+    },
+    "scrunch": {
+      "name": "Scrunch", "plan": "Core", "price": "$250/month",
+      "engines": "Eight supported platforms on Core, including separate Google AI Overviews and AI Mode coverage.",
+      "workflow": "Core lists 10 pages generated per month and 10 pages optimized. Agent Pages are an Enterprise offering.",
+      "best": "Teams that need 15,000 monthly responses, citation targets, and a page generation allowance.",
+      "source": "https://scrunch.com/pricing"
+    }
+  }
+}
