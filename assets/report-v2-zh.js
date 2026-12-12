@@ -3,6 +3,27 @@
   "use strict";
 
   var ui = {
+    "See the report": "看看 $29 能拿到",
+    "you’ll get for $29.": "怎样一份报告。",
+    "Report, voice briefing, and fixes. Usually 3 business days after you finish your profile.": "包含报告、语音简报和三步修改清单。资料补齐后，通常 3 个工作日内交付。",
+    "Get this report for your brand ($29)": "$29 深度诊断",
+    "Get your $29 Deep Diagnosis": "$29 深度诊断",
+    "Or run a free snapshot": "免费快照测试",
+    "Illustrative report · Fictional brands": "报告样板 · 虚构品牌",
+    "Measured runs": "实测次数",
+    "Questions missed": "缺席问题占比",
+    "Top cited domain": "最高域名引用数",
+    "Brand mention rate": "品牌提及率",
+    "Share of valid answers that named each brand.": "每个品牌被点名的次数，占全部有效回答的比例。",
+    "The answer behind the numbers": "数字背后的原始回答",
+    "Want to see which rivals AI recommends over your brand?": "想知道 AI 推荐了哪些竞品？",
+    "Use your $29 diagnosis credit toward Growth within 30 days.": "诊断附送 $29 抵扣券，30 天内可全额抵扣 Growth。",
+    "Explore a Growth rewrite example": "查看 Growth 英文改稿示例",
+    "Growth adds English rewrites and re-tests after you publish. The controls below show sample drafts for fictional brands.": "Growth 提供英文改稿，并在上线后复测原题。下方可以查看虚构品牌的示例稿。",
+    "Filter by engine, read example answers, and see which runs returned no answer. Your paid report keeps the same audit trail.": "可以按引擎筛选、查看原句，并找到没有返回答案的记录。付费报告也保留同样的证据链。",
+    "See what AI tells": "看看 AI 怎样",
+    "your buyers.": "向买家谈论你的品牌。",
+    "One payment gets you 225 runs, the evidence, a voice briefing, and a prioritized fix list.": "一次付费，拿到 225 次实测、原始证据、语音简报和按优先级排列的修改清单。",
     "Report language": "报告语言",
     "English": "英文",
     "Chinese": "中文",
@@ -282,6 +303,30 @@
       return y + "年" + m + "月" + d + "日";
     },
     lines: {
+      sampleEyebrow: function (v) {
+        return "样板报告 · " + v.n + " 次实测";
+      },
+      sampleBenchMethod: function (v) {
+        return v.questions + " 个买家问题 × " + v.engines + " 个引擎 × 3 轮";
+      },
+      sampleRunCount: function (v) {
+        return v.valid + " 条有效回答 · " + v.gaps + " 条缺口";
+      },
+      sampleMissed: function (v) {
+        return v.count + " 个买家问题中，有 " + v.absent + " 个从未提到 " + v.brand;
+      },
+      sampleRivalLeads: function (v) {
+        return v.rival + " 被提及次数领先的问题数";
+      },
+      sampleTopCitations: function (v) {
+        return v.domain + " 被引用的次数";
+      },
+      sampleNamedAnswers: function (v) {
+        return v.valid + " 条有效回答中被提及 " + v.named + " 次";
+      },
+      sampleRawHeading: function (v) {
+        return v.n + " 条实测记录";
+      },
       documentTitle: function (v) {
         return "示例报告 — 大模型现在怎么看 " + v.brand + " — CitMark";
       },

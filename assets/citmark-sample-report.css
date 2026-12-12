@@ -98,6 +98,23 @@
   font: italic 400 1.13em/1 "Instrument Serif", Georgia, serif; color: var(--cm-heading-secondary);
 }
 
+:root[data-cm-page="sample"]:lang(zh) {
+  --cm-font-body: "Plus Jakarta Sans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --cm-font-head: "Bricolage Grotesque", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --cm-font-data: "IBM Plex Mono", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --cm-sample-editorial: "Instrument Serif", "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+}
+:lang(zh) .cm-sample { line-height: 1.75; }
+:lang(zh) .cm-sample .cm-hero h1 {
+  max-width: 15em; font-size: clamp(2.2rem, 5.4vw, 5.3rem); line-height: 1.15; letter-spacing: -.026em;
+}
+:lang(zh) .cm-sample :is(.cm-hero h1, .cm-sample-endcap h2) em {
+  font-family: var(--cm-sample-editorial); line-height: 1.25; letter-spacing: -.015em;
+}
+:lang(zh) .cm-sample .cm-hero h1 em { display: block; }
+:lang(zh) .cm-sample :is(.cm-eyebrow, .sec-head > .eyebrow) { letter-spacing: .05em; }
+.cm-sample-checkout-language { font-size: .8rem; }
+
 @media (max-width: 58rem) {
   .cm-sample-kpis, .cm-sample-stack .cards4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
