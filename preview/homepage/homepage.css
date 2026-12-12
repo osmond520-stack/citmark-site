@@ -220,7 +220,7 @@ details > div > p { padding: 0 .2rem .95rem; font-size: .9rem; color: var(--cm-m
   html { scroll-behavior: auto; }
 }
 
-.benchmark-strip {
+main > section.section.benchmark-strip {
   background: #141311;
   color: #f4f1ea;
   border-top: 0;
@@ -293,5 +293,24 @@ details > div > p { padding: 0 .2rem .95rem; font-size: .9rem; color: var(--cm-m
   .benchmark-strip .benchmark-grid {
     grid-template-columns: 1fr;
     gap: 1.75rem;
+  }
+}
+
+#faq .faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .36fr) minmax(0, .64fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+#faq .faq-layout header {
+  margin: 0;
+}
+#faq .faq-layout h2 {
+  margin-top: .45rem;
+}
+@media (max-width: 860px) {
+  #faq .faq-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 }
