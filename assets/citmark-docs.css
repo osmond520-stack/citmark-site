@@ -183,7 +183,7 @@
 .cm-ed-tldr-accent {
   background: var(--cm-surface);
   border-color: var(--cm-accent-line);
-  border-top: 3px solid var(--cm-accent-text);
+  border-top: 3px solid var(--cm-accent);
 }
 .cm-ed-tldr-card .cm-eyebrow { margin: 0; font-size: .74rem; letter-spacing: .09em; }
 .cm-ed-tldr-accent .cm-eyebrow { color: var(--cm-accent-text); }
@@ -234,7 +234,7 @@
   font-size: .95rem;
   line-height: 1.6;
   padding-inline-start: 1rem;
-  border-inline-start: 2px solid var(--cm-accent-line);
+  border-inline-start: 2px solid var(--cm-accent);
 }
 .cm-ed-col-geo strong { color: var(--cm-ink); font-weight: 750; }
 .cm-ed-mobile-tag { display: none; }
@@ -389,7 +389,7 @@
   height: 100%; border-radius: 99px; background: var(--cm-line-strong);
 }
 .cm-ed-chart-row.is-accent .cm-ed-chart-meta { color: var(--cm-accent-text); font-weight: 750; }
-.cm-ed-chart-row.is-accent .cm-ed-chart-fill { background: var(--cm-accent-text); }
+.cm-ed-chart-row.is-accent .cm-ed-chart-fill { background: var(--cm-accent); }
 .cm-ed-chart-foot {
   font-size: .74rem; color: var(--cm-muted); line-height: 1.4;
 }
