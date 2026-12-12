@@ -107,10 +107,15 @@
   background: var(--cm-surface-pressed);
 }
 .cm-menu-item:hover .cm-menu-arrow, .cm-menu-item:focus-visible .cm-menu-arrow { opacity: 1; transform: none; }
-.cm-menu-item[aria-current="page"] { text-decoration: none; }
-.cm-menu-item[aria-current="page"] .cm-menu-title {
-  text-decoration: underline; text-decoration-color: var(--cm-accent); text-underline-offset: .18em;
+.cm-menu-item[aria-current="page"],
+.cm-primary-nav .cm-menu-item[aria-current="page"] {
+  background: #F4F1EA; text-decoration: none;
 }
+[data-cm-theme="dark"] .cm-menu-item[aria-current="page"],
+[data-cm-theme="dark"] .cm-primary-nav .cm-menu-item[aria-current="page"] {
+  background: var(--cm-surface-pressed);
+}
+.cm-menu-item[aria-current="page"] .cm-menu-title { color: var(--cm-accent-text); text-decoration: none; }
 .cm-menu-button { display: none; width: auto; padding-inline: .85rem; font: 750 .83rem var(--cm-font-body); }
 .cm-mobile-menu {
   position: fixed; inset: 0 0 0 auto; width: min(24rem, 100%); max-width: 100%; height: 100%;
