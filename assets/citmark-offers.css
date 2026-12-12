@@ -65,3 +65,22 @@ body {
   .cm-offer-plans .billing-toggle { margin-inline: auto 0; }
   .cm-offer-endcap { flex-direction: column; align-items: flex-start; }
 }
+
+
+/* Editorial de-boxing: explanatory rules and process steps breathe on canvas. */
+.cm-card.cm-rule {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--cm-line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.25rem 0 0;
+}
+.cm-card.cm-rule:hover {
+  border-color: var(--cm-line-strong);
+  transform: none;
+  box-shadow: none;
+}
+.cm-flow .cm-card.cm-rule:first-child {
+  border-top: 2px solid var(--cm-accent-text);
+}

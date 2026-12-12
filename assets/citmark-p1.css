@@ -135,3 +135,32 @@ a { color: inherit; }
     grid-column: 1/-1; padding: .55rem .7rem; border-radius: var(--cm-radius-sm);
   }
 }
+
+
+/* Editorial de-boxing: keep cards for interactive/data/conversion surfaces only. */
+.cm-card.cm-p1-text-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--cm-line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.25rem 0 0;
+}
+.cm-card.cm-p1-text-card:first-child {
+  border-top: 2px solid var(--cm-accent-text);
+}
+.cm-card.cm-p1-text-card:hover {
+  border-color: var(--cm-line-strong);
+  transform: none;
+  box-shadow: none;
+}
+.cm-card.cm-p1-text-card:first-child:hover {
+  border-top-color: var(--cm-accent-text);
+}
+.cm-research-note {
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--cm-accent-line);
+  border-radius: 0;
+  padding: .25rem 0 .25rem 1.25rem;
+}

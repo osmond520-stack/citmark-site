@@ -99,3 +99,62 @@
   .cm-doc-row > :nth-child(3) { grid-column: 2; }
   .cm-doc-tool .row2, .cm-doc-tool .comp-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Editorial de-boxing: long-form reading flow for guides, methodology, and FAQ. */
+.cm-doc-body {
+  gap: 0;
+  max-width: 52rem;
+}
+.cm-doc-body .cm-card.cm-doc-part:not(.cm-doc-tool) {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--cm-line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(1.75rem, 4vw, 2.75rem) 0;
+}
+.cm-doc-body .cm-card.cm-doc-part:not(.cm-doc-tool):first-child {
+  padding-top: clamp(1.25rem, 3vw, 2rem);
+}
+.cm-doc-body .cm-card.cm-doc-part:not(.cm-doc-tool):hover {
+  border-color: var(--cm-line);
+  transform: none;
+  box-shadow: none;
+}
+.cm-doc-rows {
+  gap: 0;
+  border-top: 1px solid var(--cm-line);
+}
+.cm-doc-row {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--cm-line);
+  border-radius: 0;
+  padding: .9rem 0;
+}
+.cm-doc-index {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.cm-card.cm-doc-index-item {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--cm-line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(1.35rem, 3vw, 2rem) 0;
+}
+.cm-card.cm-doc-index-item:last-child {
+  border-bottom: 1px solid var(--cm-line);
+}
+.cm-card.cm-doc-index-item:hover {
+  border-color: var(--cm-line);
+  transform: none;
+  box-shadow: none;
+}
+.cm-card.cm-doc-index-item:hover h2 a {
+  color: var(--cm-accent-text);
+}
