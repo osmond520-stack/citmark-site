@@ -18,7 +18,7 @@ const resources = [
   ["/free-snapshot/", local("Free Snapshot", "免费快照测试"), local("A short free check", "一次很短的免费检查")],
   ["/methodology/", local("Methodology", "测量方法"), local("How the score is built", "分数怎么算出来")],
   ["/faq/", local("FAQ", "常见问题"), local("Short answers, no pitch", "常见问题，不推销")],
-  ["/partners/", local("Affiliate Program", "联盟计划"), local("Earn 20% recurring referring brands.", "推荐品牌可获得 20% 佣金。")],
+  ["/partners/", local("Affiliate Program", "联盟计划"), local("Earn 50% on $29 diagnosis + 20% recurring.", "$29 诊断佣金 50%，订阅持续分成 20%。")],
 ];
 const chevron = `<svg class="cm-chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.25 4.25 6 8l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const wordmark = `<a class="cm-wordmark" href="${home}" aria-label="${local("CitMark home", "CitMark 首页")}">CitMark<span>.</span></a>`;
