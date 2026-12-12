@@ -20,6 +20,7 @@
 <script src="/assets/citmark-theme.js"></script>
 <link rel="stylesheet" href="/assets/citmark-components.css">
 <link rel="stylesheet" href="/assets/citmark-offers.css">
+<link rel="stylesheet" href="/assets/citmark-editorial.css">
 <script type="module" src="/assets/citmark-public.js"></script>
 </head>
 <body>
@@ -31,8 +32,8 @@
     <p class="cm-accent-panel" id="paidGuide" hidden>One last step: complete your brand profile (about a minute) so measurement can start.</p>
   </section>
 
-  <section class="cm-shell cm-grid-two cm-card-grid cm-diagnosis-start" id="buy" aria-label="What you get and how to order">
-    <article class="cm-card cm-delivery-checklist">
+  <section class="cm-shell cm-editorial-split cm-diagnosis-start" id="buy" aria-label="What you get and how to order">
+    <article class="cm-delivery-checklist cm-editorial-delivery">
       <h2 class="cm-section-title">Your 225-run report</h2>
       <ul>
         <li><strong>Raw evidence</strong> from 15 buyer questions × 5 engines × 3 rounds.</li>
@@ -62,35 +63,40 @@
 
   <section class="cm-shell cm-section" aria-labelledby="diagnosis-flow-title">
     <h2 class="cm-section-title" id="diagnosis-flow-title">From domain to report</h2>
-    <ol class="cm-grid-three cm-card-grid cm-flow">
-      <li class="cm-card cm-rule"><span class="cm-eyebrow">01</span><h3>Enter your domain and pay $29</h3><p class="cm-note">Use the site your buyers visit.</p></li>
-      <li class="cm-card cm-rule"><span class="cm-eyebrow">02</span><h3>Complete your brand profile</h3><p class="cm-note">Add your category, strengths, and competitors. It takes about a minute.</p></li>
-      <li class="cm-card cm-rule"><span class="cm-eyebrow">03</span><h3>Get your report and voice briefing</h3><p class="cm-note">Delivery is usually within three business days of completing your profile.</p></li>
+    <ol class="cm-editorial-rows cm-flow">
+      <li class="cm-editorial-row"><span class="cm-editorial-label">01</span><h3>Enter your domain and pay $29</h3><p class="cm-note">Use the site your buyers visit.</p></li>
+      <li class="cm-editorial-row"><span class="cm-editorial-label">02</span><h3>Complete your brand profile</h3><p class="cm-note">Add your category, strengths, and competitors. It takes about a minute.</p></li>
+      <li class="cm-editorial-row"><span class="cm-editorial-label">03</span><h3>Get your report and voice briefing</h3><p class="cm-note">Delivery is usually within three business days of completing your profile.</p></li>
     </ol>
   </section>
 
   <section class="cm-offer-band" aria-labelledby="diagnosis-boundaries">
     <div class="cm-shell cm-section">
       <h2 class="cm-section-title" id="diagnosis-boundaries">Before you pay</h2>
-      <div class="cm-grid-two cm-card-grid">
-        <article class="cm-card cm-rule">
+      <div class="cm-editorial-rows">
+        <article class="cm-editorial-row">
+          <p class="cm-eyebrow cm-editorial-label">Scope</p>
           <h3>What $29 includes</h3>
-          <p class="cm-note">One brand. The answers, a briefing in English and Chinese, and three fixes.</p>
-          <h4>What it doesn’t include</h4>
-          <p class="cm-note">Ongoing monitoring, a live consultation, publishing, or a ranking guarantee. Full source URLs are included in Growth and Team.</p>
+          <div>
+            <p class="cm-note">One measured snapshot for one brand, with evidence, a bilingual briefing, and a prioritized fix list.</p>
+            <h4>What it doesn’t include</h4>
+            <p class="cm-note">Ongoing monitoring, a live consultation, publishing, or a ranking guarantee. Full source URLs are included in Growth and Team.</p>
+          </div>
         </article>
-        <article class="cm-card cm-rule">
+        <article class="cm-editorial-row">
+          <p class="cm-eyebrow cm-editorial-label">Policy</p>
           <h3>Refunds and the $29 Growth voucher</h3>
-          <p class="cm-note">Full refund any time before delivery. For seven days after delivery, a full refund is available for an objective error on our side.</p>
-          <p class="cm-note">Once delivered, use the $29 voucher on Growth within 30 days. A refund voids the voucher.</p>
+          <div>
+            <p class="cm-note">Full refund any time before delivery. For seven days after delivery, a full refund is available for an objective error on our side.</p>
+            <p class="cm-note">Once delivered, use the $29 voucher on Growth within 30 days. A refund voids the voucher.</p>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
   <section class="cm-shell cm-section cm-offer-faq" id="faq" aria-labelledby="diagnosis-faq-title">
-    <div class="cm-offer-faq-grid">
-      <h2 class="cm-section-title" id="diagnosis-faq-title">Common questions</h2>
+    <h2 class="cm-section-title" id="diagnosis-faq-title">Common questions</h2>
       <div>
       <details class="cm-disclosure" data-disclosure>
         <summary>How long until I get the report?<span class="disclosure-icon" aria-hidden="true"></span></summary>
@@ -109,8 +115,7 @@
         <div><p>The voucher equals the amount you actually paid ($29), lasts 30 days, and can be used once toward Growth monthly ($99/mo) or Quarterly ($249 / 90 days). It cannot be used on the $49 Monitoring plan, and the balance is not refunded or carried over.</p></div>
       </details>
       </div>
-    </div>
-    <aside class="cm-card cm-offer-endcap" id="teaser" aria-labelledby="diagnosis-free-title">
+    <aside class="cm-offer-endcap cm-editorial-endcap" id="teaser" aria-labelledby="diagnosis-free-title">
       <div><h3 id="diagnosis-free-title">Start with a free snapshot.</h3><p class="cm-note">See how your brand appears on three buyer questions across three AI engines.</p></div>
       <a class="button button-ink" href="/free-snapshot/">Run a free snapshot <span aria-hidden="true">↗</span></a>
     </aside>

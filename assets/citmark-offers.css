@@ -26,9 +26,6 @@ body {
 .cm-offer-plans .plan-featured:hover, .cm-offer-plans .plan-featured:focus-within {
   border-color: var(--cm-accent);
 }
-.cm-rule { display: grid; align-content: start; gap: .65rem; }
-.cm-card.cm-rule .cm-note + .cm-note { margin-top: 0; }
-.cm-rule .cm-eyebrow { color: var(--cm-accent-text); }
 .cm-flow { list-style: none; padding: 0; }
 .cm-offer .cm-diagnosis-start { padding-bottom: 0; }
 .cm-offer .cm-delivery-checklist ul { margin-bottom: 1.2rem; }
@@ -49,7 +46,6 @@ body {
   background: var(--cm-action); color: var(--cm-action-text); text-align: center;
 }
 
-.cm-offer-faq-grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(1rem, 5vw, 4rem); }
 .cm-offer-faq .cm-disclosure:first-child { border-top: 1px solid var(--cm-line); }
 .cm-offer-faq .cm-disclosure summary { gap: .65rem; padding-block: .8rem; }
 .cm-offer-endcap {
@@ -60,8 +56,6 @@ body {
 .cm-offer-endcap .button { flex-shrink: 0; }
 
 @media (max-width: 47rem) {
-  .cm-offer-faq-grid { grid-template-columns: minmax(0, 1fr); }
-  .cm-offer-faq-grid .cm-section-title { margin-bottom: 0; }
   .cm-offer-plans .billing-toggle { margin-inline: auto 0; }
   .cm-offer-endcap { flex-direction: column; align-items: flex-start; }
 }

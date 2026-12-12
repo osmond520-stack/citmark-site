@@ -64,7 +64,8 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
     )
     end_title = ("See what AI says about", "your brand.") if benchmark else ("Find the next fix", "for your brand.")
     end_note = "See who gets named, what gets cited, and what to change first."
-    reasons = cards("Why teams choose CitMark", REASONS)
+    editorial = kind in {"product", "compare"}
+    reasons = editorial_rows("Why teams choose CitMark", REASONS) if kind == "product" else cards("Why teams choose CitMark", REASONS)
     if kind == "compare":
         end_title = ("Start with", "your own baseline.")
         end_note = "Get 225 runs for $29. Apply the full $29 once toward Growth within 30 days."
@@ -72,8 +73,9 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
     endcap = section(
         f'<div><h2 class="cm-section-title">{title_html(end_title)}</h2>'
         f'<p class="cm-note">{end_note}</p></div>' + actions(),
-        "cm-card cm-p1-endcap",
+        "cm-p1-endcap cm-editorial-endcap" if editorial else "cm-card cm-p1-endcap",
     )
+    editorial_css = '  <link rel="stylesheet" href="/assets/citmark-editorial.css">\n' if editorial else ""
     return f"""<!doctype html>
 <html lang="en" data-cm-page="{kind}" data-cm-theme="light">
 <head>
@@ -92,7 +94,7 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
   <link rel="stylesheet" href="/assets/citmark-components.css">
   <link rel="stylesheet" href="/assets/citmark-public.css">
   <link rel="stylesheet" href="/assets/citmark-p1.css">
-  <script src="/assets/citmark-theme.js"></script>
+{editorial_css}  <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js"></script>
   <script type="module" src="/assets/citmark-p1.js"></script>
 </head>
@@ -122,7 +124,33 @@ def faq(questions):
         f'<div><p>{escape(answer)}</p></div></details>\n'
         for question, answer in questions
     )
-    return section(heading("Common questions") + disclosures, "cm-card")
+    return section(heading("Common questions") + disclosures, "cm-editorial-faq")
+
+
+def editorial_rows(title, entries):
+    items = "".join(
+        f'<li class="cm-editorial-row"><span class="cm-editorial-label" aria-hidden="true">{index:02}</span>'
+        f'<h3>{escape(name)}</h3><p class="cm-note">{escape(body)}</p></li>'
+        for index, (name, body) in enumerate(entries, 1)
+    )
+    return section(heading(title) + f'<ol class="cm-editorial-rows">{items}</ol>')
+
+
+def product_intro(data):
+    example = data["example"]
+    observation = "".join(
+        f'<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd></div>'
+        for label, value in example["rows"]
+    )
+    return section(
+        '<div><p class="cm-eyebrow">In practice</p>'
+        + heading(data["section"])
+        + f'<p class="cm-note">{escape(example["lead"])}</p></div>'
+        + '<figure class="cm-editorial-figure">'
+        + f'<figcaption class="cm-eyebrow">{escape(example["caption"])}</figcaption>'
+        + f'<dl>{observation}</dl><p class="cm-note">{escape(example["note"])}</p></figure>',
+        "cm-editorial-split cm-product-example",
+    ) + editorial_rows("How it works", data["cards"])
 
 
 def products(records):
@@ -131,26 +159,34 @@ def products(records):
         title = data["title"]
         description = data["description"]
         metadata = {"title": f'{data["label"]} — CitMark', "description": description}
-        intro = cards(data["section"], data["cards"])
+        intro = product_intro(data)
         links = [(href, label) for href, label in PRODUCT_LINKS if href != route]
         links += [("/sample-report/", "Open the sample report"), ("/pricing/", "See plans and exact prices")]
         yield route, layout(route, "product", data["label"], title, description, metadata, faq(data["faqs"]) + related(links), intro=intro)
 
 
-def comparison_summary(context):
+def comparison_summary(vendor, context):
     rows = [
         ("Start with $29", "Get a 225-run baseline. Apply the full $29 once toward Growth within 30 days."),
         ("Five engines. No engine fees.", "All five standard engines come with every CitMark plan."),
         ("Publish a rewrite. Re-test it.", "Growth delivers English copy ready to publish and re-runs the same buyer questions to measure what changed."),
     ]
-    items = "".join(
-        f'<li><h3>{escape(title)}</h3><p>{escape(benefit)}</p><p class="cm-compare-context">{escape(note)}</p></li>'
-        for (title, benefit), note in zip(rows, context)
+    topics = ("Entry", "Coverage", "Follow-through")
+    other = "".join(
+        f'<li><span class="cm-eyebrow">{topic}</span><p>{escape(note)}</p></li>'
+        for topic, note in zip(topics, context)
+    )
+    citmark = "".join(
+        f'<li><span class="cm-eyebrow">{topic}</span><h4>{escape(title)}</h4><p>{escape(benefit)}</p></li>'
+        for topic, (title, benefit) in zip(topics, rows)
     )
     return (
-        '<section class="cm-card cm-compare-bottom-line" aria-labelledby="bottom-line">'
-        '<h2 class="cm-eyebrow" id="bottom-line">Bottom line</h2>'
-        f'<ul class="cm-compare-advantages">{items}</ul></section>'
+        '<section class="cm-p1-section cm-compare-bottom-line" aria-labelledby="bottom-line" data-reveal>'
+        '<p class="cm-eyebrow">Bottom line</p><h2 class="cm-section-title" id="bottom-line">What happens after the first measurement?</h2>'
+        '<div class="cm-editorial-split cm-compare-workflow">'
+        f'<article class="cm-compare-other"><h3>{escape(vendor)}</h3><ul>{other}</ul></article>'
+        f'<article class="cm-compare-citmark"><h3>CitMark</h3><ul>{citmark}</ul></article>'
+        '</div></section>'
     )
 
 
@@ -185,7 +221,7 @@ def comparisons(records):
     links.extend([("/sample-report/", "See a sample diagnosis"), ("/pricing/", "See CitMark plans")])
     yield route, layout(route, "compare", "Tool comparison", title, description, metadata,
                         comparison_matrix(list(records.values()), overview=True) + related(links, "Explore the comparisons"),
-                        intro=comparison_summary([
+                        intro=comparison_summary("Other tools", [
                             "Compared plans are subscription-based.",
                             "Other plans vary by engine or credit limits.",
                             "Dedicated re-tests vary by provider.",
@@ -205,7 +241,7 @@ def comparisons(records):
         next_links = [("/compare/", "See all comparisons"), ("/sample-report/", "Open the sample report"), ("/pricing/", "See CitMark plans")]
         yield route, layout(route, "compare", "Tool comparison", ["CitMark vs", name], description, metadata,
                             comparison + related(next_links),
-                            intro=comparison_summary(record["bottom_line"]))
+                            intro=comparison_summary(name, record["bottom_line"]))
 
 
 def render_study_sections(data, search=False):

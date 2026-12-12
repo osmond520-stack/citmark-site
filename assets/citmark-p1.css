@@ -86,23 +86,6 @@ a { color: inherit; }
 .cm-p1-endcap em { font: italic 400 1.13em/1 "Instrument Serif", Georgia, serif; color: var(--cm-heading-secondary); }
 
 [data-cm-page="compare"] .cm-hero { padding-block: clamp(1.8rem, 4.5vw, 3.75rem) clamp(1.35rem, 3vw, 2.65rem); }
-.cm-compare-bottom-line { border-color: var(--cm-accent-line); }
-.cm-compare-bottom-line h2 { color: var(--cm-accent-text); }
-.cm-compare-bottom-line h2 { display: block; width: 100%; }
-.cm-compare-advantages { display: grid; row-gap: .85rem; list-style: none; margin: .9rem 0 0; padding: 0; }
-.cm-compare-advantages li { display: grid; align-content: start; min-width: 0; }
-.cm-compare-bottom-line li p { font-size: .91rem; }
-.cm-compare-bottom-line .cm-compare-context { margin-top: .4rem; color: var(--cm-muted); font-size: .83rem; }
-@media (width > 47rem) {
-  .cm-compare-advantages {
-    --compare-divider-inset: 28px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .4rem 0;
-  }
-  .cm-compare-advantages li { grid-row: span 3; grid-template-rows: subgrid; }
-  .cm-compare-advantages li:not(:last-child) { padding-inline-end: var(--compare-divider-inset); }
-  .cm-compare-advantages li + li { border-inline-start: 1px solid var(--cm-line); padding-inline-start: var(--compare-divider-inset); }
-}
 .cm-compare-matrix table tr > :nth-child(2) { background: var(--cm-accent-tint); color: var(--cm-ink); font-weight: 750; }
 .cm-compare-matrix thead tr > :nth-child(2), .cm-compare-check { color: var(--cm-accent-text); }
 .cm-compare-matrix-overview th:nth-child(2) { width: 22%; }
@@ -128,8 +111,6 @@ a { color: inherit; }
     font-size: .68rem; font-weight: 650;
   }
   .cm-p1-table-stacks tr:last-child { border-bottom: 0; }
-  .cm-compare-advantages li { gap: .2rem; }
-  .cm-compare-advantages li + li { padding-top: .85rem; border-top: 1px solid var(--cm-line); }
   [data-cm-page="compare"] .cm-compare-matrix-overview tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cm-compare-matrix tbody tr > td:first-child::before { content: none; }
   .cm-compare-matrix tbody tr > td:nth-child(2) {
