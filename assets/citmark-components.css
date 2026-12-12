@@ -93,6 +93,8 @@
 }
 .button-ink { color: var(--cm-action-text); background: var(--cm-action); border-color: var(--cm-action); }
 a.button-ink[href^="/diagnosis/"],
+#growth-cta,
+a.button-ink[href*="tier=growth"],
 .plan.featured .button-ink,
 .cm-ink-band .button-ink {
   background: var(--cm-accent); border-color: var(--cm-accent); color: #fff;
@@ -103,6 +105,8 @@ a.button-ink[href^="/diagnosis/"],
   .button:hover > span[aria-hidden="true"] { transform: translate(2.5px, -1px); }
   .button-ink:hover { box-shadow: 0 8px 20px -6px rgb(20 19 17 / 28%); }
   a.button-ink[href^="/diagnosis/"]:hover,
+  #growth-cta:hover,
+  a.button-ink[href*="tier=growth"]:hover,
   .plan.featured .button-ink:hover,
   .cm-ink-band .button-ink:hover { box-shadow: 0 10px 22px -6px rgb(232 84 30 / 42%); }
   .button-outline:hover { background: var(--cm-surface-soft); border-color: var(--cm-ink); box-shadow: 0 6px 16px -8px rgb(20 19 17 / 16%); }
