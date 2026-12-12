@@ -187,9 +187,9 @@ details > div > p { padding: 0 .2rem .95rem; font-size: .9rem; color: var(--cm-m
 .faq-layout > div { max-width: 52rem; }
 .faq-layout details:first-child { border-top: 1px solid var(--cm-line); }
 .endcap { border-block: 1px solid var(--cm-line); background: var(--cm-endcap); }
-.endcap-inner { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-.endcap-inner h2 { font-size: clamp(2.2rem, 5vw, 3.7rem); text-wrap: pretty; }
-.endcap-inner p { margin-top: .5rem; color: var(--cm-muted); }
+.endcap-inner { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: clamp(2.8rem, 5vw, 4rem); }
+.endcap-inner h2 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.7rem); line-height: 1.05; text-wrap: pretty; }
+.endcap-inner p { margin: .55rem 0 0; color: var(--cm-muted); }
 .endcap .button { flex: 0 0 auto; }
 
 @media (max-width: 47rem) {
