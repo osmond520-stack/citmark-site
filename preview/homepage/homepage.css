@@ -45,7 +45,7 @@ button { color: inherit; }
 }
 .bench-top h2 { font: 700 .86rem/1.3 var(--cm-font-body); letter-spacing: 0; }
 .bench-top p { color: var(--cm-muted); font: 400 .73rem/1.45 var(--cm-font-data); }
-.bench-body { display: flex; align-items: stretch; }
+.bench-body { --bench-divider-inset: 1.15rem; display: flex; align-items: stretch; }
 .bench-rail {
   position: relative; isolation: isolate; display: flex; flex: 0 0 10.7rem; flex-direction: column; gap: .25rem; padding: .85rem .7rem;
   background: var(--cm-surface-soft); border-right: 1px solid var(--cm-line);
@@ -110,7 +110,7 @@ button { color: inherit; }
 .capability h3 { margin-block: .45rem .65rem; }
 .capability > div > p:not(.eyebrow), .use-cases article > p:nth-child(2) { color: var(--cm-muted); }
 .capability .text-link { margin-top: .6rem; }
-.editorial-example { padding: .25rem 0 .5rem clamp(1rem, 3.5vw, 2.7rem); border-inline-start: 1px solid var(--cm-line); }
+.editorial-example { padding-block: .25rem .5rem; }
 .editorial-example figcaption, .evidence-excerpt figcaption { margin-bottom: .55rem; }
 .display-number { display: block; color: var(--cm-accent-text); font: 700 clamp(2.45rem, 6vw, 4.45rem)/1.15 var(--cm-font-head); letter-spacing: -.055em; }
 .example-note { margin-top: .5rem; font-size: .85rem; color: var(--cm-muted); }
@@ -145,6 +145,11 @@ button { color: inherit; }
 .use-cases article { padding-top: 1rem; border-top: 1px solid var(--cm-line); }
 .use-cases article > :nth-child(2) { margin-block: .55rem 1rem; }
 @media (width > 47rem) {
+  .bench-rail { padding-inline-end: var(--bench-divider-inset); }
+  .bench-panel { padding-inline-start: var(--bench-divider-inset); }
+  .capability { --capability-divider-inset: clamp(1.25rem, 3vw, 2.5rem); column-gap: 0; }
+  .capability > div { padding-inline-end: var(--capability-divider-inset); }
+  .editorial-example { border-inline-start: 1px solid var(--cm-line); padding-inline-start: var(--capability-divider-inset); }
   .why-layout { row-gap: 0; }
   .why-layout article { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
   .use-cases { row-gap: 0; }
@@ -181,6 +186,7 @@ details > div > p { padding: 0 .2rem .95rem; font-size: .9rem; color: var(--cm-m
   .bench-rail button { padding: .35rem .14rem; text-align: center; font-size: .72rem; line-height: 1.2; }
   .bench-panel { min-height: 20rem; }
   .editorial-split { grid-template-columns: minmax(0, 1fr); }
+  .editorial-example { border-top: 1px solid var(--cm-line); padding-top: .8rem; }
   .benchmark-links .text-link { margin-inline-start: 0; }
   .endcap-inner { flex-direction: column; align-items: start; }
 }

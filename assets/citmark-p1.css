@@ -88,14 +88,19 @@ a { color: inherit; }
 .cm-compare-bottom-line { border-color: var(--cm-accent-line); }
 .cm-compare-bottom-line h2 { color: var(--cm-accent-text); }
 .cm-compare-bottom-line h2 { display: block; width: 100%; }
-.cm-compare-advantages { display: grid; gap: .85rem 1.2rem; list-style: none; margin: .9rem 0 0; padding: 0; }
+.cm-compare-advantages { display: grid; row-gap: .85rem; list-style: none; margin: .9rem 0 0; padding: 0; }
 .cm-compare-advantages li { display: grid; align-content: start; min-width: 0; }
 .cm-compare-bottom-line li p { font-size: .91rem; }
 .cm-compare-bottom-line .cm-compare-context { margin-top: .4rem; color: var(--cm-muted); font-size: .83rem; }
 @media (width > 47rem) {
-  .cm-compare-advantages { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .4rem; }
+  .cm-compare-advantages {
+    --compare-divider-inset: 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .4rem 0;
+  }
   .cm-compare-advantages li { grid-row: span 3; grid-template-rows: subgrid; }
-  .cm-compare-advantages li + li { border-inline-start: 1px solid var(--cm-line); padding-inline-start: 1.2rem; }
+  .cm-compare-advantages li:not(:last-child) { padding-inline-end: var(--compare-divider-inset); }
+  .cm-compare-advantages li + li { border-inline-start: 1px solid var(--cm-line); padding-inline-start: var(--compare-divider-inset); }
 }
 .cm-compare-matrix table tr > :nth-child(2) { background: var(--cm-accent-tint); color: var(--cm-ink); font-weight: 750; }
 .cm-compare-matrix thead tr > :nth-child(2), .cm-compare-check { color: var(--cm-accent-text); }
