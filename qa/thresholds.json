@@ -43,7 +43,7 @@
   "L-16": { "level": "block" },
   "L-17": { "level": "block" },
   "L-18": { "level": "block" },
-  "L-19": { "level": "block", "note": "Exact hex. #F4F1EA is not #F4F4F1. Unversioned /assets/*.css fails." },
+  "L-19": { "level": "block", "note": "Exact hex against the approved palette (#FAF9F6 canvas, #101014 dark canvas, #141311 ink; see qa/README.md). Retired #F4F4F1 and #F4F1EA fail. Unversioned /assets/*.css fails." },
   "X-01": { "level": "block" },
   "X-02": { "level": "block" },
   "X-03": { "level": "block" },

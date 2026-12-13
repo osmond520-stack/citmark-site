@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadSite } from "../lib/site.mjs";
 
 const qaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BODY_LIMIT = 60000;
@@ -18,7 +19,7 @@ function totalsLine(label, totals) {
 }
 
 /** Pure: the issue body. `evaluation` is the gate evaluation, `totals` are per-suite row counts. */
-export function buildDigest({ evaluation, totals, date, sha, elapsed, runUrl, artifactUrl }) {
+export function buildDigest({ evaluation, totals, date, sha, elapsed, runUrl, artifactUrl, known }) {
   const unmatched = evaluation?.unmatched || [];
   const stale = evaluation?.stale || [];
   const lines = [];
@@ -62,6 +63,8 @@ export function buildDigest({ evaluation, totals, date, sha, elapsed, runUrl, ar
   for (const entry of stale.slice(0, 20)) lines.push(`- \`${entry.check}\` \`${entry.page}\` ${oneLine(entry.reason || entry.key, 120)}`);
   if (stale.length > 20) lines.push(`- …and ${stale.length - 20} more.`);
   lines.push("");
+  lines.push(...knownSection(known));
+  lines.push("");
   lines.push("## Run");
   lines.push(`- Run: ${runUrl || "unknown"}`);
   lines.push(`- Artifact: ${artifactUrl || "unknown"}`);
@@ -69,6 +72,58 @@ export function buildDigest({ evaluation, totals, date, sha, elapsed, runUrl, ar
   lines.push("## How to refresh the baseline");
   lines.push("Run the `qa-nightly` workflow with `refresh_baseline=true`, download the `qa-baseline-refreshed` artifact, and commit `known-failures.json` in a pull request labeled `qa-baseline-approved`.");
   return `${lines.join("\n")}\n`;
+}
+
+
+// Known real defects that stay in the baseline (so they never turn the gate red) but must stay visible.
+// "match" runs on a baseline entry; the old wordmark has no automated check yet.
+export const WATCHLIST = [
+  { label: "T-01 findings (CJK on English pages; lang=zh pages without hreflang)", match: (e) => e.check === "T-01" },
+  { label: "Low-contrast controls such as white text on the orange button, 3.67:1 (L-16 axe color-contrast)", match: (e) => e.check === "L-16" && /contrast/i.test(`${e.reason} ${e.key}`) }
+];
+
+/** Pure: the "known defects still open" lines from the baseline entries that still fail. */
+export function knownSection(known) {
+  const lines = ["## Known defects still open (baselined, not new)"];
+  if (!known) {
+    lines.push("Baseline not available.");
+    return lines;
+  }
+  lines.push(`${known.total} baselined findings still fail. They do not fail the gate, but they are real.`);
+  lines.push("");
+  lines.push("Watchlist:");
+  for (const item of WATCHLIST) {
+    const hits = known.entries.filter(item.match);
+    const pages = [...new Set(hits.map((e) => e.page || "(no page)"))].slice(0, 6);
+    const pageList = pages.map((x) => "`" + x + "`").join(", ");
+    lines.push(`- ${item.label}: ${hits.length}${pages.length ? " — " + pageList : ""}`);
+  }
+  const cjk = known.cjk || [];
+  const cjkList = cjk.map((x) => "`" + x + "`").join(", ");
+  lines.push(`- Chinese text outside /zh/ (information; /guide/* are lang=zh pages that T-01 exempts, _templates are scanned as raw text): ${cjk.length}${cjk.length ? " — " + cjkList : ""}`);
+  lines.push("- Old wordmark on /r/, /report/, /tools/*: no automated check exists yet, so it is not counted here.");
+  lines.push("");
+  lines.push("By check: " + Object.entries(known.byCheck).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([id, n]) => `${id} ${n}`).join(", "));
+  return lines;
+}
+
+export function cjkOutsideZh(root) {
+  const cjk = /[\u3400-\u9fff]/;
+  const site = loadSite(root);
+  const found = new Set();
+  for (const page of site.pages) {
+    if (page.rel.startsWith("zh/")) continue;
+    if (page.isTemplate ? cjk.test(page.html) : page.blocks.some((block) => cjk.test(block.text))) found.add(page.url);
+  }
+  return [...found].sort();
+}
+
+export function knownFrom(baseline, stale) {
+  const staleKeys = new Set((stale || []).map((e) => `${e.check}|${e.page}|${e.key}`));
+  const entries = (baseline || []).filter((e) => !staleKeys.has(`${e.check}|${e.page}|${e.key}`));
+  const byCheck = {};
+  for (const e of entries) byCheck[e.check] = (byCheck[e.check] || 0) + 1;
+  return { total: entries.length, entries, byCheck };
 }
 
 export function truncateBody(text, limit = BODY_LIMIT) {
@@ -118,6 +173,14 @@ function main() {
   } catch {
     evaluation = null;
   }
+  let known = null;
+  try {
+    const baseline = JSON.parse(fs.readFileSync(path.join(qaDir, "baseline/known-failures.json"), "utf8"));
+    known = knownFrom(baseline, evaluation?.stale);
+    known.cjk = cjkOutsideZh(path.resolve(qaDir, ".."));
+  } catch {
+    known = null;
+  }
   const server = process.env.GITHUB_SERVER_URL || "https://github.com";
   const repo = process.env.GITHUB_REPOSITORY || "";
   const runId = process.env.GITHUB_RUN_ID || "";
@@ -129,7 +192,8 @@ function main() {
     sha: String(process.env.GITHUB_SHA || "unknown").slice(0, 7),
     elapsed: evaluation?.elapsed || "",
     runUrl,
-    artifactUrl: runUrl ? `${runUrl}#artifacts` : ""
+    artifactUrl: runUrl ? `${runUrl}#artifacts` : "",
+    known
   }));
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "nightly-digest.md"), digest);

@@ -110,7 +110,7 @@ The required check is the single job `qa-gate`. It fails when a finding on a cha
 
 ## Background color (L-19)
 
-Computed `background-color` is compared as exact 6-digit hex. `#F4F1EA` does not match `#F4F4F1`. In-scope elements are `html`, `body`, the site header and footer, and full-width bands, at 1440 and 390. A link to `/assets/*.css` with no version or hash query fails the same check. Pages that still fail on this commit are in the baseline until the background fix lands.
+Computed `background-color` is compared as exact 6-digit hex. The approved palette is the design system in `assets/citmark-design.css`: canvas `#FAF9F6` (dark homepage canvas `#101014`), paper `#FFFFFF`, soft surfaces `#F6F6F7` and `#F1F1F4`, ink bands `#141311`, dark surfaces `#18191F`, `#13141A` and `#1B1D26`. The retired canvas `#F4F4F1` and `#F4F1EA` fail. Declared tokens must be one of the approved values (`TOKEN_HEX` in `checks/static/l19-bg.mjs`). `color(srgb …)` values are converted to hex first. In-scope elements are `html`, `body`, the site header and footer, and full-width bands, at 1440 and 390. A link to `/assets/*.css` with no version or hash query fails the same check. Pages that still fail on this commit are in the baseline until the background fix lands.
 
 ## Terminology
 

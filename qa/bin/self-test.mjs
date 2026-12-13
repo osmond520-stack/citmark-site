@@ -9,7 +9,7 @@ import { selfTestA, cssUrlFindings, runA02 } from "../checks/static/a-checks.mjs
 import { evaluateBaseline, hasBaselineLabel } from "../lib/baseline.mjs";
 import { classifyChanges, keepFinding, parseNameOnly, scopeFindings, scopedEntryFilter } from "../lib/changed.mjs";
 import { prCheckIds, siteRowAllowed } from "../lib/pr-suite.mjs";
-import { buildDigest, truncateBody } from "./nightly-report.mjs";
+import { buildDigest, truncateBody, knownFrom, knownSection } from "./nightly-report.mjs";
 import { hit } from "../lib/result.mjs";
 import { assetPathsInStrings } from "../lib/dom.mjs";
 
@@ -199,11 +199,11 @@ fs.rmSync(keyRoot, { recursive: true, force: true });
 if (fullCssRows.length !== 2 || prCssRows.map((row) => row.key).join("|") !== fullCssRows.map((row) => row.key).join("|")) {
   throw new Error(`PR CSS rows must match the full run: ${JSON.stringify({ fullCssRows, prCssRows })}`);
 }
-const tokenRows = cssTokenFindings("assets/site.css", ":root{--bg:#F4F1EA;--paper:#FFFFFF;--line:#DCDAD2;--dark:#12110F;--on-dark:#F4F4F1}");
+const tokenRows = cssTokenFindings("assets/site.css", ":root{--bg:#F4F1EA;--paper:#FFFFFF;--line:#DDDDE2;--dark:#141311;--on-dark:#FAF9F6}");
 if (tokenRows.length !== 1 || tokenRows[0].id !== "L-19" || tokenRows[0].page !== "/assets/site.css" || !tokenRows[0].detail.includes("#F4F1EA")) {
   throw new Error(`CSS token check: ${JSON.stringify(tokenRows)}`);
 }
-if (cssTokenFindings("assets/site.css", ":root{--bg:#F4F4F1;--paper:#FFFFFF;--line:#DCDAD2;--dark:#12110F;--on-dark:#F4F4F1}").length) {
+if (cssTokenFindings("assets/site.css", ":root{--bg:#FAF9F6;--paper:#FFFFFF;--line:#DDDDE2;--dark:#141311;--on-dark:#FAF9F6}").length) {
   throw new Error("exact tokens must not be flagged");
 }
 
@@ -234,4 +234,6 @@ if (truncateBody("short").length !== 5) throw new Error("a short body must not b
 const manifestPaths = assetPathsInStrings('const a = "/site.webmanifest"; const b = "/media/clip.webm"; const c = "/data/x.json?v=1";');
 if (manifestPaths.includes("/site.webm")) throw new Error("site.webmanifest must not be read as a /site.webm asset");
 if (!manifestPaths.includes("/media/clip.webm")) throw new Error("a real .webm asset must still be found");
+const knownLines = knownSection({ ...knownFrom([{ check: "T-01", page: "/a/", key: "k" }, { check: "L-16", page: "/b/", key: "x", reason: "color-contrast" }, { check: "A-01", page: "/c/", key: "gone" }], [{ check: "A-01", page: "/c/", key: "gone" }]), cjk: ["/guide/"] }).join("\n");
+if (!/T-01 findings[^\n]*: 1/.test(knownLines) || !/L-16 axe color-contrast\): 1/.test(knownLines) || !knownLines.includes("/guide/") || /A-01/.test(knownLines)) throw new Error("known-defects section: " + knownLines);
 console.log("qa self-test passed");
