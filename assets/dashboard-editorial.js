@@ -76,8 +76,8 @@
     `<span class="tag tag-${kind}">${esc(label)}</span>`;
   const title = (x, aside = "", id = "") =>
     `<div class="sec-row"><h2 ${id ? 'id="' + id + '"' : ""}>${esc(x)}</h2>${aside}</div>`;
-  const head = (k, a, b, p = "", actions = "") =>
-    `<div class="sub-head"><div><div class="kicker">${esc(k)}</div><h1>${esc(a)} <em>${esc(b)}</em></h1>${p ? `<p>${esc(p)}</p>` : ""}</div><div class="sub-head-right">${actions}</div></div>`;
+  const head = (k, a, b, p = "", actions = "", help = true) =>
+    `<div class="sub-head"><div><div class="kicker">${esc(k)}</div><h1>${esc(a)} <em>${esc(b)}</em></h1>${p ? `<p>${esc(p)}</p>` : ""}</div><div class="sub-head-right">${actions}${help && pageGuide() ? pageHelpButton() : ""}</div></div>`;
   const field = (id, label, value = "", type = "text", attrs = "") =>
     `<label>${esc(label)}<input type="${type}" id="${id}" value="${esc(value)}" ${attrs}></label>`;
   const row = (main, sub = "", actions = "") =>
@@ -239,7 +239,7 @@
     current = identity = brand = plan = draftList = report = undefined;
     brands = [];
     show(
-      head("CitMark · Dashboard", message, "") +
+      head("CitMark · Dashboard", message, "", "", "", false) +
         (login
           ? '<a class="btn-primary" href="/?auth=login">Sign in</a>'
           : button("Try again", "reload")),
@@ -417,6 +417,17 @@
     el.textContent = message;
     if (message) el.scrollIntoView({ block: "nearest" });
   }
+  let toastTimer;
+  function toast(message) {
+    const feedback = $("feedback");
+    clearTimeout(toastTimer);
+    feedback.classList.add("dashboard-toast");
+    feedback.textContent = message;
+    toastTimer = setTimeout(() => {
+      if (feedback.textContent === message) feedback.textContent = "";
+      feedback.classList.remove("dashboard-toast");
+    }, 6000);
+  }
   function close() {
     if (dialog.open) dialog.close();
     $("drawerBody").replaceChildren();
@@ -497,10 +508,10 @@
     const desc = diag()
       ? `$29 Diagnosis · One baseline. ${active ? "Apply your $29 credit to Growth" : "With an eligible $29 credit, Growth costs"} $70 for the first month or $220 for the first quarter ($249/qtr).${active && count(voucher.daysLeft) ? " " + voucher.daysLeft + " days left." : ""}`
       : "Monitoring ($49/mo) includes snapshots, diffs and alerts. Growth ($99/mo) unlocks English drafts, outreach and Site Health.";
-    return `<div class="tier-banner"><p>${esc(desc)}</p>${button(active && diag() ? "Apply credit to Growth →" : "Upgrade to Growth →", "upgrade", "", "btn-primary")}</div>`;
+    return `<div class="tier-banner"><p>${esc(desc)}</p>${diag() && active ? button("Apply credit to Growth →", "upgrade", "", "btn-primary") : offerButton("growth", "btn-primary")}</div>`;
   }
   function lock(feature, team = false) {
-    return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes 3–5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team && !diag() ? goBtn("plan", "Review plans") : button("Upgrade to Growth →", "upgrade", "", "btn-primary")}</section>`;
+    return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes up to 5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team ? teamReservation() : offerButton("growth", "btn-primary")}</section>`;
   }
   let runStartedAt = 0,
     runStatusText = "queued",
@@ -1388,11 +1399,12 @@
     return `<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
- <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
- <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div></div>
+ <p class="cover-sub">${esc(guides.overview[0])}</p>
+ <div class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
+ <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div>${pageHelpButton()}</div>
  ${p ? `<section class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>` : comparePrompt()}
  ${timelineError && p ? retry(timelineError) : ""}
- <div class="ov-2col"><div><div class="kicker">Standard engines · valid answers</div>${title("Performance by engine", goBtn("questions", "Open matrix →", "sec-link"))}
+ <div class="ov-2col"><div><div class="kicker">Standard engines · valid answers</div>${title("Performance by engine", guideTip("overview") + goBtn("questions", "Open matrix →", "sec-link"))}
  ${engines
    .map(([label, key], i) => {
      const r = m.rows[i],
@@ -1486,7 +1498,7 @@
             return `<span class="mx-cell" data-short="${short}" title="${name} · ${v}" aria-label="${name} · ${v}"><i class="mx-dot ${c.wrong ? "neg" : !c.n ? "na" : !c.h ? "miss" : ""}" ${c.h && !c.wrong ? `style="background:var(--e-${key})"` : ""}></i></span>`;
           })
           .join("");
-        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><span class="idx mono">${String(i + 1).padStart(2, "0")}</span><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? goBtn("facts", "Fix fact →", "btn-subtle") : q.gap ? button("Draft fix →", "fix", i, "btn-subtle") : button("Inspect", "inspect", i)}</div></div>`;
+        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><span class="idx mono">${String(i + 1).padStart(2, "0")}</span><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? button("Fix fact →", "fix", i, "btn-subtle") : q.gap ? button("Draft fix →", "fix", i, "btn-subtle") : button("Inspect", "inspect", i)}</div></div>`;
       })
       .join("");
     const cols = [
@@ -1507,11 +1519,12 @@
         `AI answers · ${qs.length} × 5 coverage radar · ${date(current.run.started_at)}`,
         "Scan every gap,",
         "inspect word for word.",
-        "A dot indicates at least one mention. An empty circle means no mention. A dash means no valid result.",
+        guides.questions[0],
         tag("Claude excluded from /5"),
       ) +
+      note("A filled dot means a mention. An empty circle means no mention. A dash means no valid result.") +
       `<div class="filter-bar">${filters.map(([k, l]) => button(`${l} (${qs.filter((q) => matches(q, k)).length})`, "filter", k, "chip " + (filter === k ? "on" : ""), "aria-pressed=" + (filter === k))).join("")}</div>
- <div class="mx-table"><div class="mx-head"><span>#</span><span>Buyer question</span>${engines.map(([, , s], i) => `<span class="c-eng">${swatch(i)} ${s}</span>`).join("")}<span class="c-rate">5-engine rate</span><span class="c-rate">Action</span></div>${body || note("No questions match this filter.")}</div>
+ <div class="mx-table"><div class="mx-head"><span>#</span><span>Buyer question</span>${engines.map(([, , s], i) => `<span class="c-eng">${swatch(i)} ${s}</span>`).join("")}<span class="c-rate">5-engine rate ${guideTip("questions")}</span><span class="c-rate">Action</span></div>${body || note("No questions match this filter.")}</div>
  <div class="editorial-3col">${cols.map(([k, l, t], i) => `<div class="ed-col"><div class="ed-col-num">0${i + 1}</div><h3>${l} · ${qs.filter((q) => matches(q, k)).length}</h3><p>${t}</p>${button("Review →", "filter", k, "btn-subtle")}</div>`).join("")}</div>`
     );
   }
@@ -1684,10 +1697,10 @@
         "Rivals & Sources · Win citations",
         "Outrank rivals on the sites",
         "AI trusts.",
-        "Compare measured mentions and inspect cited pages.",
+        guides.competitors[0],
         goBtn("brand-edit", "Manage rival domains"),
       ) +
-      `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Citation mix</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
+      `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Citation mix ${guideTip("competitors")}</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
  <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
    unavailable ||
    `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
@@ -1783,7 +1796,7 @@
         "Fix & Rewrite · English copy studio",
         "Ship English fixes,",
         "then re-test.",
-        "Edit copy locally and record when you publish it. No changes are sent to your site.",
+        guides.inbox[0],
       ) +
       (draftList
         ? funnel([
@@ -1811,7 +1824,7 @@
   }
   function log() {
     if (!earlier()) return comparePrompt();
-    return `<section class="ledger-sec" id="publishedLog">${title("Published fixes & observed changes", goBtn("tools-p6", "Timeline →", "sec-link"))}${
+    return `<section class="ledger-sec" id="publishedLog">${title("Published fixes & observed changes", guideTip("inbox") + goBtn("tools-p6", "Timeline →", "sec-link"))}${
       used()
         .map((d) => {
           const t = timestamp(publishedDate(d)),
@@ -2357,7 +2370,7 @@
       "History · Evidence archive",
       "Snapshots & shipped fixes,",
       "side by side.",
-      "Publication and observation dates describe timing. Changes may have multiple explanations.",
+      guides["tools-p6"][0],
       (current ? button("Share card", "shareCard", "", "btn-outline") : "") +
       (plan.track && current ? button("Export brief", "brief") : "") +
         runButton(),
@@ -2543,7 +2556,9 @@
       } else localStorage.removeItem(logoKey(b));
       $("logoPreview").innerHTML=avatar(b,48);
       chrome();
-      status.textContent="Saved in this browser. Cloud sync coming soon.";
+      const removeButton = document.querySelector('[data-act="removeLogo"]');
+      if (removeButton) removeButton.hidden = !file;
+      status.textContent = file ? logoSavedMessage : "Logo removed.";
     } catch { status.textContent="Could not save this image. Check the file and browser storage." }
   }
   document.addEventListener("change",({target:t})=>{
@@ -2554,8 +2569,10 @@
     }
     if(t.id==="logoFile" && t.files.length) { saveLogo(t.files[0]); t.value="" }
   });
+  const logoSavedMessage = "Saved in this browser. Cloud sync coming soon.";
   function logoEditor(){
-    return `<div class="settings-logo"><span id="logoPreview">${avatar(brand,48)}</span><div class="settings-logo-details"><div class="settings-logo-actions">${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove","removeLogo"):""}</div>${note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")}</div></div><p id="logoStatus" role="status">Saved in this browser. Cloud sync coming soon.</p>`;
+    const custom = stored(logoKey(brand))?.startsWith("data:image/png;base64,");
+    return `<div class="settings-logo"><span id="logoPreview">${avatar(brand,48)}</span><div class="settings-logo-details"><div class="settings-logo-actions">${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove", "removeLogo", "", "btn-outline", custom ? "" : "hidden"):""}</div>${note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")}</div></div><p id="logoStatus" role="status">${custom ? logoSavedMessage : ""}</p>`;
   }
   const pop=document.createElement("div");
   pop.popover="auto";
@@ -2604,7 +2621,7 @@
     } finally { document.body.inert=false; }
   }
   function account() {
-    const add=plan.team ? button("+ Add brand · "+brands.length+"/5 used","newBrand","","",canCreate()&&editable()?"":"disabled") : goBtn("team","+ Add brand · 🔒 Team $299","");
+    const add=plan.team ? button("+ Add brand · "+brands.length+"/5 used","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
     popup($("brandBtn"),'<small>Brands</small>'+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span>${esc(b.name)}</span>${b.id===brand?.id?" ✓":""}</button>`).join("")+add+
       '<small>Workspace</small>'+goBtn("plan","Plan & Runs"+(num(balance())?" · "+fmt(balance())+" left":""),"")+goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
@@ -2631,7 +2648,7 @@
     const rows=events().filter(e=>!e.read);
     popup($("bell"),'<small>Notifications</small>'+(rows.length?button("Mark all read","markAll","","")+rows.map(e=>`<button class="event" data-act="readEvent" data-val="${esc(e.key)}">${esc(e.label)} <time>${esc(e.time)}</time></button>`).join(""):note("You're all caught up. New snapshots, wrong-fact alerts, and billing updates appear here."))+goBtn("notifications","Alert settings →",""),340);
   }
-  pop.addEventListener("click",e=>{if(e.target.closest("button"))pop.hidePopover()});
+  pop.addEventListener("click",e=>{if(e.target.closest("button,a"))pop.hidePopover()});
   const menu = [
     ["overview", "Overview"],
     ["questions", "AI Answers"],
@@ -2789,24 +2806,42 @@
       <div class="v-stats">${[["Remaining",fmt(balance())],["Used this cycle",monthly.length?fmt(Math.max(0,allowance-base)):"—"],["Next reset",reset?date(reset):"—"]].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}</div>`+
       (expiring.length ? `<p class="settings-expiry">Expiring batches: ${esc(expiring.join(" · "))}</p>` : "");
   }
-  function packs(){
-    const prices={starter:["21.90","86.00"],growth:["22.90","88.00"],pro:["24.90","96.00"]};
-    const tier=String(credits?.tier||"").toLowerCase();
-    return title("One-time run packs")+(!plan.track?note("Available on active subscriptions"):
-      '<div class="v-packs">'+["plus500","plus2000"].map((key,i)=>{
-        const sku=credits?.packs?.[key], price=sku?.price_usd??(Object.hasOwn(prices,tier)?prices[tier][i]:null);
-        if(!num(balance()) || !price || !Number.isFinite(+price) || +price<=0) return "";
-        return `<section><strong>+${fmt(sku?.units||(i?2000:500))} runs</strong>${note("$"+price+" · one-time")}${editable()?button("Buy for $"+price+" →","topup",key):""}</section>`;
-      }).join("")+'</div>'+(!num(balance())||(!Object.hasOwn(prices,tier)&&!credits?.packs)?note("Pack pricing unavailable for this account."):""));
+  function packOffers() {
+    const catalog = credits?.packs;
+    if (!catalog || typeof catalog !== "object") return [];
+    const entries = Array.isArray(catalog)
+      ? catalog.map(pack => [pack?.sku, pack])
+      : Object.entries(catalog);
+    return entries.filter(([sku, pack]) =>
+      typeof sku === "string" && /^[a-z0-9_-]{1,64}$/i.test(sku) &&
+      Number.isSafeInteger(pack?.units) && pack.units > 0 &&
+      ["number", "string"].includes(typeof pack.price_usd) &&
+      Number.isFinite(Number(pack.price_usd)) && Number(pack.price_usd) > 0 &&
+      pack.available !== false && (!pack.currency || pack.currency === "USD"),
+    );
+  }
+  function packs() {
+    const heading = title("One-time run packs");
+    if (!plan.track) return heading + note("Available on active subscriptions.");
+    const offers = packOffers();
+    if (!offers.length) {
+      return heading + note("Run packs aren’t available to buy right now.") +
+        button("Check again", "refreshPacks");
+    }
+    return heading + '<div class="v-packs">' + offers.map(([sku, pack]) => {
+      const price = Number(pack.price_usd).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      return `<section><strong>+${fmt(pack.units)} runs</strong>${note(price + " · one-time")}${editable() ? button("Buy for " + price + " →", "topup", sku) : ""}</section>`;
+    }).join("") + '</div>';
   }
   async function billing(){
-    const v=plan.track?await optional(api("/billing/view")):null;
+    const v=!canStartSubscription()?await optional(api("/billing/view")):null;
     if(stopped) return "";
     const portal=cleanUrl(v?.portal_url||v?.customer_portal_url||"",true);
     const manage=portal && /^https:\/\/([\w-]+\.)*creem\.io\//.test(portal)?link(portal,"Manage billing","btn-outline"):support("Manage billing by email","Manage billing");
     const active=diag()&&voucher?.status==="active"&&voucher.amountOff===29&&(!voucher.currency||voucher.currency==="USD");
     const action=!canStartSubscription()?manage:diag()?button(active?"Apply $29 credit →":"View Growth","upgrade"):link(diagnosisHref(),"Get $29 Diagnosis →","btn-primary");
-    const upgradeKeys=plan.team?[]:plan.studio?["team"]:["growth","growth-90"];
+    const upgradeKeys = plan.team ? [] : plan.studio ? ["team"] : ["growth", "growth-90"];
+    if (plan === permissions.monitoring) upgradeKeys.push("team");
     if(plan===permissions.none) upgradeKeys.unshift("monitoring");
     if(view==="pricing-cards"&&!plan.team&&!diag())upgradeKeys.splice(0,upgradeKeys.length,...Object.keys(offers));
     const details=v?.source==="live" ? [
@@ -2829,7 +2864,7 @@
     ${v?.cancel_at_period_end?note("Cancellation scheduled"):""}
     ${v?.pending_change?.effective_at?note("Plan change · "+v.pending_change.tier+" · "+date(v.pending_change.effective_at,true)):""}
     ${plan.track&&editable()&&!v?.cancel_at_period_end?button("Cancel plan","cancel","","sec-link"):""}</section>
-    ${upgradeKeys.map(k=>row(...offers[k],canStartSubscription() ? offerButton(k) : "")).join("")}
+    ${upgradeKeys.map(k=>row(...offers[k], k === "team" || canStartSubscription() ? offerButton(k) : manage)).join("")}
     ${!plan.team&&!diag()&&view!=="pricing-cards"?goBtn("pricing-cards","Compare plans","sec-link"):""}
     <section class="set-block">${packs()}</section>`;
   }
@@ -2843,10 +2878,12 @@
     return "/diagnosis/" + (website ? "?domain=" + enc(website) : "") + "#buy";
   }
 
+  function teamReservation(label = "Request Team access →") {
+    return support(label, "CitMark Team access");
+  }
+
   function offerButton(key, cls = "btn-outline") {
-    if (key === "team" && !plan.track) {
-      return support("Request Team access →", "CitMark Team access");
-    }
+    if (key === "team") return teamReservation();
     if (!canStartSubscription()) return button("Manage billing →", "offer", key, cls);
     const labels = {
       monitoring: "Start Monitoring →",
@@ -2889,13 +2926,13 @@
     if (member?.role) role = String(member.role).toLowerCase();
   }
   async function team() {
-    if (!plan.team) return title("Team · $299/mo")+note("Up to 5 brands, 15,000 runs per month, shared roles and API access.")+support("Upgrade to Team →","Team reservation");
+    if (!plan.team) return title("Team · $299/mo")+note("Up to 5 brands, 15,000 runs per month, shared roles and API access.")+teamReservation();
     const d = await api(teamPath() + "/members");
     assert(Array.isArray(d.members));
     resolveRole(d);
     invites=list(d.pending_invites);refreshBell();
     return (
-      title("Team · " + d.members.length + " members") +
+      title("Team · " + d.members.length + " members", guideTip("team")) +
       d.members
         .map((m) => row(m.name || m.email, m.name?m.email:"Active", owner()&&safeId(m.user_id)&&m.user_id!==identity.user_id?
           `<select aria-label="Role for ${esc(m.email)}" data-member="${esc(m.user_id)}">${["owner","member","viewer"].map(r=>`<option value="${r}" ${m.role===r?"selected":""}>${r==="member"?"Editor":r}</option>`).join("")}</select>`+button("Remove","removeMember",m.user_id):tag(m.role)))
@@ -2961,7 +2998,7 @@
     if (token !== epoch) return "";
     prefs = p;
     return (
-      title("Email notifications") +
+      title("Email alerts", guideTip("notifications")) +
       (p
         ? [
             ["email_negative", "Negative mentions appear"],
@@ -3069,14 +3106,14 @@
         return team();
       case "developer":
         return plan.team
-          ? title("Workspace API") +
+          ? title("Workspace API", guideTip("connections")) +
               row(
                 "API keys",
                 "Key management is unavailable in this dashboard.",
               ) +
               row("Usage", "No usage feed connected.") +
               support("Contact support", "Workspace API access")
-          : row("API access unlocks on Team ($299/mo)","",goBtn("team","Upgrade"));
+          : row("API access unlocks on Team ($299/mo)","",teamReservation());
       case "security":
         return security();
       case "help":
@@ -3120,9 +3157,8 @@
       <div id="chapter">
         <header class="settings-page-head">
           <div><h1>${esc(label)}</h1><p class="page-sub">${esc(guides[key][0])}</p></div>
-          ${button("?", "pageHelp", "", "settings-help", 'aria-label="How this page works"')}
+          ${pageHelpButton()}
         </header>
-        ${guideBar(settingsBody, key)}
         ${settingsBody}
       </div>
     </div>`;
@@ -3156,18 +3192,11 @@
     const tip = tips[key][1] + " Reading this uses 0 runs.";
     return `<button class="v-tip" aria-label="${esc(tip)}" data-tip="${esc(tip)}">?</button>`;
   }
-  function guideBar(body, settingsKey){
-    const g=guides[guideKey()];
-    if(!g)return "";
-    const [term]=tips[guideKey()];
-    const empty=!chapter()?(!current||(view==="inbox"&&!waiting().length)||(view==="competitors"&&!domainsSet())||(view==="tools-p6"&&runs.length<2)):
-      (view==="brand-edit"&&!brand)||(view==="plan"&&!plan.track)||(view==="team"&&!plan.team)||
-      (view==="connections"&&!body.includes('data-act="disconnect"'))|| (view==="notifications"&&!plan.track);
-    const guidance = settingsKey
-      ? ((settingsKey === "plan" && plan.track) || settingsKey === "brand-edit" ? "" : `<p class="settings-inline-tip">${term} ${guideTip(settingsKey)}</p>`)
-      : `<div class="v-guide"><span>${g[0]}</span><span class="v-aside">${term} ${guideTip(guideKey())}${button("?","pageHelp","","icon-btn",'aria-label="How this page works"')}</span></div>`;
-    return guidance +
-      (empty?`<div class="v-steps">${g[1].split("|").map((s,i)=>`<span>0${i+1} · ${s}</span>`).join("")}${goBtn(g[3],g[4]+" →","btn-primary")}</div>`:"");
+  function pageGuide() {
+    return guides[guideKey()];
+  }
+  function pageHelpButton() {
+    return button("?", "pageHelp", "", "settings-help", 'aria-label="How this page works"');
   }
   const __CFG_CATEGORIES = {
     skincare: {
@@ -3808,6 +3837,8 @@
     if (dialog.open) close();
     if(pop.matches(":popover-open"))pop.hidePopover();
     chrome();
+    clearTimeout(toastTimer);
+    $("feedback").classList.remove("dashboard-toast");
     $("feedback").textContent = "";
     $("view").dataset.ready = "false";
     $("view").innerHTML = '<p role="status">Loading…</p>';
@@ -3831,28 +3862,22 @@
         else if (view === "tools-p6") body = archiveBar + (await historyView(token));
         else
           body =
-            head("404", "Page", "unavailable.") +
+            head("404", "Page", "unavailable.", "", "", false) +
             goBtn("overview", "Back to Overview");
       }
       if (token !== epoch || stopped) return;
       show(
-        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${chapter() ? "" : guideBar(body)}${body}</section>`,
+        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
       );
-      const heading=$("view").querySelector(".sub-head,.cover-head");
-      if(heading) {
-        const guide=$("view").querySelector(".v-guide"), steps=$("view").querySelector(".v-steps");
-        if(guide)heading.after(guide);
-        if(guide&&steps)guide.after(steps);
-      }
       if(chapter()&&group()[0]!==view) $("part-"+view)?.scrollIntoView({block:"start"});
       chart();
       positionDock();
       if (focus && $("desk")) {
         $("desk").focus({ preventScroll: true });
         $("desk").scrollIntoView({ block: "start" });
-      } else if (chapter() && innerWidth < 960 && focus)
-        if (group()[0] === view) $("chapter").scrollIntoView({ block: "start" });
-      else main.focus({ preventScroll: true });
+      } else if (chapter() && innerWidth < 960 && focus && group()[0] === view) {
+        $("chapter").scrollIntoView({ block: "start" });
+      } else main.focus({ preventScroll: true });
     } catch (e) {
       if (token === epoch && !stopped) show(retry(e.message));
     }
@@ -4580,6 +4605,53 @@
     };
     bind();
   }
+  function briefSections() {
+    const inHistory = view === "tools-p6";
+    const baseline = inHistory ? pair?.[0] : earlier();
+    const snapshot = (inHistory ? pair?.[1] || archivePoint : current) || current;
+    assert(snapshot, "No snapshot available to export.");
+    const compared = inHistory ? historyDiff : diff;
+    const movers = list(compared).filter(row => row.flip === "Gained" || row.flip === "Dropped");
+    const gained = movers.filter(row => row.flip === "Gained");
+    const dropped = movers.filter(row => row.flip === "Dropped");
+    const topMovers = [...gained.slice(0, 3), ...dropped.slice(0, 3)];
+    const published = used()
+      .filter(draft => !num(timestamp(publishedDate(draft))) || timestamp(publishedDate(draft)) <= byTime(snapshot))
+      .sort((a, b) => (timestamp(publishedDate(b)) || 0) - (timestamp(publishedDate(a)) || 0));
+    const sections = [
+      ["Snapshot & change", [
+        date(snapshot.run.started_at, true) + " · " + pct(snapshot.value),
+        fmt(snapshot.h) + " mentions across " + fmt(snapshot.n) + " valid standard answers.",
+        baseline && num(snapshot.value) && num(baseline.value)
+          ? delta(snapshot.value, baseline.value) + " vs " + date(baseline.run.started_at, true)
+          : "No comparable earlier snapshot.",
+      ]],
+      ["Question Movers", compared?.length ? [
+        gained.length + " gained · " + dropped.length + " dropped (question × engine comparisons).",
+        ...topMovers.map(row => row.flip + " · " + (engines[seat(row.engine)]?.[0] || row.engine) + " · " + row.text),
+      ] : ["Comparable question results are unavailable."]],
+      ["Published rewrites", published.length ? published.map(draft => {
+        const question = draft.question_text ? " · " + draft.question_text : "";
+        const publishedOn = publishedDate(draft) ? date(publishedDate(draft), true) : "Date unavailable";
+        return publishedOn + " · " + draftName(draft) + question;
+      }) : [draftList ? "No published rewrites recorded by this snapshot." : "Published rewrite records are unavailable for this view."]],
+      ["Next actions", [
+        ...(dropped.length ? ["Inspect a lost mention: " + dropped[0].text] : ["Inspect an unanswered or weak question in AI Answers."]),
+        "Review an official source and publish a verified correction where needed.",
+        "Re-run the same question set after publishing and compare the answers.",
+      ]],
+    ];
+    return sections;
+  }
+  function previewBrief(source) {
+    const sections = briefSections();
+    const article = sections.map(([label, lines]) =>
+      `<section><h3>${esc(label)}</h3><ul>${lines.map(line => `<li>${esc(line)}</li>`).join("")}</ul></section>`,
+    ).join("");
+    open("Snapshot brief", brand.name, `<article class="brief-content">${article}</article><div class="actions">
+      ${button("Print / save PDF", "printBrief", "", "btn-primary")}${button("Download Markdown", "downloadBrief")}
+    </div>`, source);
+  }
   async function action(k, v, el) {
     if (k === "reload") {
       location.reload();
@@ -4607,7 +4679,8 @@
         assert(plan.team&&canCreate()&&editable());
         return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
       case "pageHelp": {
-        const g=guides[guideKey()];
+        const g = pageGuide();
+        if (!g) return;
         return open("How this page works",g[0],'<div class="v-help">'+g[1].split("|").map((t,i)=>row("0"+(i+1),t)).join("")+title("Example")+note(g[2])+"</div>");
       }
       case "bell":return alerts();
@@ -4649,8 +4722,12 @@
           ) +
             `<div class="actions">${support("Contact support to cancel", "Cancel subscription")}${button("Keep subscription", "close")}</div>`,
         );
+      case "refreshPacks":
+        await quota();
+        if (token === epoch && !stopped) return render();
+        return;
       case "topup": {
-        assert(["plus500", "plus2000"].includes(v) && num(balance()));
+        assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
         const url = location.origin + "/dashboard/",
           r = await post("/billing/checkout/pack", {
             pack: v,
@@ -4984,31 +5061,17 @@
         return;
       }
       case "brief":
-        assert(current);
-        return download(
-          new Blob(
-            [
-              [
-                brand.name,
-                date(current.run.started_at, true),
-                pct(current.value) +
-                  " · " +
-                  current.h +
-                  " / " +
-                  current.n +
-                  " valid standard mentions",
-                ...questions().map((q) => q.text + " · " + q.score),
-                ...(view === "tools-p6"
-                  ? list(historyDiff).map((r) =>
-                      [r.text, r.engine, r.flip].join(" · "),
-                    )
-                  : []),
-              ].join("\n"),
-            ],
-            { type: "text/markdown" },
-          ),
-          "citmark-brief.md",
-        );
+        return previewBrief(el);
+      case "printBrief":
+        assert(dialog.open && dialog.querySelector(".brief-content"));
+        window.print();
+        return;
+      case "downloadBrief": {
+        const lines = ["# " + brand.name, ...briefSections().flatMap(([label, entries]) =>
+          ["", "## " + label, ...entries.map(text => "- " + text)],
+        )];
+        return download(new Blob([lines.join("\n")], { type: "text/markdown" }), "citmark-brief.md");
+      }
       case "range":
         assert(idx === 30 || idx === 90);
         range = idx;
@@ -5028,8 +5091,13 @@
         return inspect(idx, el, archivePoint.questions);
       case "fix": {
         const d = matchDraft(questions()[idx]);
-        if (d) selected = d.draft_id;
-        return navigate(d ? "inbox" : "facts", null, true);
+        if (d) {
+          selected = d.draft_id;
+          return navigate("inbox", null, true);
+        }
+        await navigate("facts", null, true);
+        if (view === "facts" && !stopped) toast("No draft for this question yet — confirm the official fact here first.");
+        return;
       }
       case "source":
         return sourceDrawer(idx, el);
