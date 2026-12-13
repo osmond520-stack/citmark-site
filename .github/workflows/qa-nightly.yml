@@ -1,8 +1,6 @@
 name: qa-nightly
 
 on:
-  push:
-    branches: [ci/qa-fast-gate-nightly]  # TEMP-REMOVE
   schedule:
     - cron: "0 19 * * *"
   workflow_dispatch:
@@ -109,7 +107,6 @@ jobs:
           retention-days: 14
 
       - name: Update the QA nightly report issue
-        if: github.event_name != 'push'  # TEMP-REMOVE
         uses: actions/github-script@v7
         with:
           script: |
