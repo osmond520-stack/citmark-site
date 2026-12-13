@@ -1356,7 +1356,11 @@
             )
             .join("") ||
           (draftList && !(inboxCount > 0)
-            ? note("No drafts waiting.")
+            ? !p || !m.h
+              ? `<div class="act-row"><span class="act-num">01</span><div><b>Read who AI named instead</b><p>Inspect verbatim answers across all 5 engines to see which rivals currently own your buyer questions.</p></div>${goBtn("questions", "Open AI Answers →", "btn-subtle")}</div>` +
+                `<div class="act-row"><span class="act-num">02</span><div><b>Run Site Health &amp; llms.txt check</b><p>Verify AI crawlers can read your site and generate a clean llms.txt file right away.</p></div>${goBtn("tools", "Open Site Health →", "btn-subtle")}</div>` +
+                `<div class="act-row"><span class="act-num">03</span><div><b>${!domainsSet() ? "Add 1–3 rival domains &amp; Brand Facts" : "Add verified Brand Facts"}</b><p>${!domainsSet() ? "Add competitors and key product facts so CitMark can map citation gaps and draft English fixes before your next re-test." : "Give CitMark verified product specs, pricing, and proof points before your next re-test."}</p></div>${!domainsSet() ? goBtn("brand-edit", "Add rivals →", "btn-subtle") : goBtn("facts", "Add Brand Facts →", "btn-subtle")}</div>`
+              : note("No drafts waiting.")
             : retry("Drafts unavailable."))
         : lock("English fixes");
     const prevTone = p
@@ -3228,8 +3232,8 @@
    )
    .join("")}</select></label>
  ${field("other", "Other category (optional)", s.other)}${button("Suggest questions & rivals", "suggest")}
- <section class="spaced">${title("Competitors")}${s.rivals.map((r, i) => `<label class="check"><input type="checkbox" id="comp${i}" ${r.checked ? "checked" : ""}>${esc(r.name)}</label>`).join("")}${field("competitor", "Competitor name")}${button("+ Add competitor", "addComp")}</section>
- <section class="spaced">${title("Buyer questions")}${s.questions.map((q, i) => `<div class="check"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea></div>`).join("")}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
+ <section class="spaced">${title("Competitors")}${s.rivals.map((r, i) => `<div class="check check-row"><label class="check-main"><input type="checkbox" id="comp${i}" ${r.checked ? "checked" : ""}><span>${esc(r.name)}</span></label><button type="button" class="check-del" data-act="delComp" data-val="${i}" aria-label="Remove ${esc(r.name)}" title="Remove">×</button></div>`).join("")}${field("competitor", "Competitor name")}${button("+ Add competitor", "addComp")}</section>
+ <section class="spaced">${title("Buyer questions")}${s.questions.map((q, i) => `<div class="check check-row"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea><button type="button" class="check-del" data-act="delQ" data-val="${i}" aria-label="Remove question ${i + 1}" title="Remove">×</button></div>`).join("")}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
  ${claude?.can_enable === true ? `<div class="set-block">${title("Claude (Haiku) · optional")}${note((num(claude.claude_haiku_multiplier) ? claude.claude_haiku_multiplier + "× run allowance. " : "") + "Excluded from standard metrics.")}${claudePermission ? button(claude.claude_haiku_enabled ? "Disable Claude" : "Enable Claude", "toggleClaude") : note("Only the owner can change this setting.")}${claude.claude_haiku_enabled ? `<label class="check"><input type="checkbox" id="includeClaude" ${s.include ? "checked" : ""}>Include Claude this time</label>` : ""}</div>` : claude === null ? note("Claude settings unavailable.") : ""}
  <div class="actions">${button("Start snapshot", "startRun", "", "btn-primary")}${button("Cancel", "close")}</div>`,
     );
@@ -4540,6 +4544,18 @@
             checked: true,
           });
         return renderSetup(comp ? "competitor" : "newQuestion");
+      }
+      case "delComp":
+      case "delQ": {
+        saveSetup();
+        const idx = Number(v);
+        if (k === "delComp") {
+          if (idx >= 0 && idx < setup.rivals.length) setup.rivals.splice(idx, 1);
+          return renderSetup("competitor");
+        }
+        if (idx >= 0 && idx < setup.questions.length)
+          setup.questions.splice(idx, 1);
+        return renderSetup("newQuestion");
       }
       case "toggleClaude": {
         saveSetup();
