@@ -1612,7 +1612,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
 <div class="card" data-live-layer id="competitorsLiveCard" hidden>
 <h3>Competitors</h3>
-<p class="desc">Your visibility vs competitors.</p>
+<p class="desc">Share of valid answers mentioning your brand.</p>
 <div id="compBarsLive"></div>
 </div>
 
@@ -1629,7 +1629,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
 <div class="card" data-bface="side">
 <h3>Competitors AI recommends instead of you</h3>
-<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>No competitor was recommended in this snapshot.</h4><p>This snapshot only measured your own brand. Run a new snapshot to include competitors.</p><div class="state-actions"><button class="btn" type="button" data-state-run>Run snapshot</button></div></div></div></div>
+<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Competitor mentions were not measured.</h4><p>This snapshot only measured your own brand. Run a new snapshot to include competitors.</p><div class="state-actions"><button class="btn" type="button" data-state-run>Run snapshot</button></div></div></div></div>
 </div></section>
 
       <!-- ============ VIEW: SOURCES (shell, Phase 3) ============ -->
@@ -2675,7 +2675,7 @@ function renderCompetitors() {
   var s = state.score, snap = state.snapshot;
   if (!s || !snap || typeof s.value !== "number") { card.hidden = true; box.innerHTML = ""; return; }
   var rate = s.n_valid ? (s.hits / s.n_valid * 100) : null;
-  var html = "<div class=\"bar-row\"><span class=\"nm\">" + escapeHtml(snap.brand.name) + "</span><span class=\"bar\"><i style=\"width:" + num0(rate) + "%\"></i></span><span class=\"val\">" + fmt1(s.value) + " · " + s.hits + "/" + s.n_valid + "</span></div>";
+  var html = "<div class=\"bar-row\"><span class=\"nm\">" + escapeHtml(snap.brand.name) + "</span><span class=\"bar\"><i style=\"width:" + num0(rate) + "%\"></i></span><span class=\"val\">" + (rate == null ? "—" : fmt1(rate) + "%") + " · " + s.hits + "/" + s.n_valid + "</span></div>";
   (snap.competitors || []).forEach(function (c) {
     html += "<div class=\"bar-row\"><span class=\"nm\">" + escapeHtml(c) + "</span><span class=\"bar\"><i style=\"width:0%\"></i></span><span class=\"val\">Not measured in this snapshot</span></div>";
   });
@@ -5527,6 +5527,22 @@ function renderRuns(){
  runsEl.querySelectorAll(".t7-run").forEach(function(b){ b.addEventListener("click", function(){ selectRun(b.getAttribute("data-run")); }); });
 }
 var curDetailId = null;
+function foldHistory(host, selector, label) {
+ const rows = Array.from(host.querySelectorAll(selector));
+ const limit = 6;
+ if (rows.length <= limit) return;
+ const toggle = document.createElement("button");
+ toggle.type = "button";
+ toggle.className = "btn ghost history-toggle";
+ function expand(open) {
+   rows.slice(limit).forEach(row => { row.hidden = !open; });
+   toggle.setAttribute("aria-expanded", String(open));
+   toggle.textContent = open ? "Show fewer " + label : "Show all " + rows.length + " " + label;
+ }
+ expand(false);
+ toggle.onclick = () => expand(toggle.getAttribute("aria-expanded") !== "true");
+ host.append(toggle);
+}
 function paintDetail(id){
  var rows = (DETAIL[id]||[]).map(function(a){
   /* Batch 1b (#178 B3/B4): engine ids render as display names (ChatGPT, not
@@ -5536,6 +5552,7 @@ function paintDetail(id){
   return "<tr><td>"+esc(a[0])+"</td><td>"+esc(__eng)+"</td><td>"+(a[2]===null?"No answer":a[2]?"Mentioned":"Not mentioned")+"</td><td>"+esc(__sent)+"</td></tr>";
  }).join("");
  detBody.innerHTML = rows ? '<div class="t7-answrap"><table class="t7-ans"><tr><th>Question</th><th>Engine</th><th>Brand</th><th>Sentiment</th></tr>'+rows+"</table></div>" : t7Face(false, "No answers stored.", "This run has no answer rows to show.");
+ foldHistory(detBody, ".t7-ans tr:has(td)", "answers");
 }
 function selectRun(id){
  runsEl.querySelectorAll(".t7-run").forEach(function(b){ b.setAttribute("aria-current", String(b.getAttribute("data-run")===id)); });
@@ -5595,9 +5612,10 @@ function paintDiff(b, a, diffObj, host){
   if(it.citations_gained.length) chips += '<span class="t7-chip gain">Citations +'+it.citations_gained.length+"</span>";
   if(it.citations_lost.length) chips += '<span class="t7-chip loss">Citations &minus;'+it.citations_lost.length+"</span>";
   if(it.question_text_changed) chips += '<span class="t7-chip">Question wording changed</span>';
-  return '<div class="t7-item"><p class="t7-q">'+esc(it.question_text)+' <span class="t7-eng">'+esc(it.engine)+'</span></p>'+chips+' <button type="button" class="btn ghost" data-evi="'+it.slot+'|'+esc(it.engine)+'">View answers</button><div class="t7-evi-host"></div></div>';
+  return '<div class="t7-item"><p class="t7-q">'+esc(it.question_text)+' <span class="t7-eng">'+esc(engineMeta(it.engine).name)+'</span></p>'+chips+' <button type="button" class="btn ghost" data-evi="'+it.slot+'|'+esc(it.engine)+'">View answers</button><div class="t7-evi-host"></div></div>';
  }).join("");
  host.innerHTML = html;
+ foldHistory(host, ".t7-item", "comparisons");
  host.querySelectorAll("[data-evi]").forEach(function(btn){ btn.addEventListener("click", function(){ toggleEvidence(btn); }); });
 }
 function renderDiff(){
@@ -8700,6 +8718,6 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
 })();
 </script>
 
-<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213">
+<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213b">
 </body>
 </html>
