@@ -1,6 +1,12 @@
 /** Browser-side sampler. Exact hex, no tolerance. */
 export function measureBackground() {
   const hexOf = (value) => {
+    const srgb = String(value || "").trim().toLowerCase().match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+    if (srgb) {
+      if (srgb[4] !== undefined && Number(srgb[4]) === 0) return "transparent";
+      if (srgb[4] !== undefined && Number(srgb[4]) < 1) return "alpha";
+      return ("#" + [srgb[1], srgb[2], srgb[3]].map((n) => Math.round(Number(n) * 255).toString(16).padStart(2, "0")).join("")).toUpperCase();
+    }
     const raw = String(value || "").trim().toLowerCase().replace(/\s+/g, "");
     if (!raw || raw === "transparent" || raw === "rgba(0,0,0,0)") return "transparent";
     const rgb = raw.match(/^rgba?\((\d+),(\d+),(\d+)(?:,([0-9.]+))?\)$/);

@@ -1,0 +1,166 @@
+name: qa-nightly
+
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+    inputs:
+      refresh_baseline:
+        description: "Also regenerate qa/baseline/known-failures.json and upload it as an artifact"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: qa-nightly
+  cancel-in-progress: false
+
+jobs:
+  qa-nightly:
+    name: qa-nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      languagetool:
+        image: erikvl87/languagetool:6.6-dockerupdate-2
+        ports:
+          - 8010:8010
+        options: >-
+          --health-cmd "curl -sf http://localhost:8010/v2/check -X POST --data 'language=en-US&text=hello' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      LANGUAGETOOL_URL: http://localhost:8010
+      VALE_BIN: /home/runner/.local/bin/vale
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Vale 3.11.2 (pinned, sha256-checked)
+        run: |
+          set -euo pipefail
+          VALE_VERSION=3.11.2
+          VALE_SHA256=bd46b20b63074e82e9c7bc2ef816a80a2ef0bbcca257e2ad635e7374dbc1c39c
+          curl -sSL -o /tmp/vale.tar.gz "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          echo "${VALE_SHA256}  /tmp/vale.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf /tmp/vale.tar.gz -C "$HOME/.local/bin" vale
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          vale --version
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: qa/package-lock.json
+
+      - name: Install QA dependencies
+        working-directory: qa
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: qa
+        run: npx playwright install chromium --with-deps
+
+      - name: Run QA gate (static + visual + functional)
+        working-directory: qa
+        continue-on-error: true
+        run: npm run gate -- --no-exit
+
+      - name: Refresh baseline (optional)
+        if: ${{ inputs.refresh_baseline }}
+        working-directory: qa
+        run: |
+          set -euo pipefail
+          mkdir -p out-refresh
+          cp out/results-*.json out-refresh/
+          node bin/gate.mjs --suite aggregate --accept --no-exit \
+            --out "$PWD/out-refresh" \
+            --baseline-out "$PWD/out-refresh/known-failures.json"
+
+      - name: Build nightly digest
+        working-directory: qa
+        run: node bin/nightly-report.mjs
+
+      - name: Upload nightly results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-nightly-results
+          path: qa/out/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload refreshed baseline
+        if: ${{ always() && inputs.refresh_baseline }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-baseline-refreshed
+          path: qa/out-refresh/known-failures.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Update the QA nightly report issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = 'QA nightly report';
+            const body = fs.readFileSync('qa/out/nightly-digest.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+              per_page: 100
+            });
+            const issue = open.find((item) => !item.pull_request && item.title === title);
+            if (issue && issue.number === 109) {
+              core.setFailed('The matched tracking issue is #109. Refusing to touch it.');
+              return;
+            }
+            if (!issue) {
+              try {
+                await github.rest.issues.createLabel({
+                  owner,
+                  repo,
+                  name: 'qa-nightly',
+                  color: '0e8a16',
+                  description: 'QA nightly full-scan report'
+                });
+              } catch (error) {
+                core.info(`qa-nightly label not created: ${error.message}`);
+              }
+              let created;
+              try {
+                created = await github.rest.issues.create({ owner, repo, title, body, labels: ['qa-nightly'] });
+              } catch (error) {
+                created = await github.rest.issues.create({ owner, repo, title, body });
+              }
+              core.info(`created issue #${created.data.number}`);
+              return;
+            }
+            await github.rest.issues.update({ owner, repo, issue_number: issue.number, body });
+            core.info(`updated issue #${issue.number}`);
+
+      - name: Verdict
+        working-directory: qa
+        run: |
+          set -euo pipefail
+          if [ ! -f out/evaluation.json ]; then
+            echo "qa/out/evaluation.json is missing: the gate run did not reach the aggregate step." >&2
+            exit 1
+          fi
+          node -e '
+            const fs = require("fs");
+            const evaluation = JSON.parse(fs.readFileSync("out/evaluation.json", "utf8"));
+            const count = (evaluation.unmatched || []).length;
+            console.log(`new failures vs baseline: ${count}`);
+            process.exit(count > 0 ? 1 : 0);
+          '

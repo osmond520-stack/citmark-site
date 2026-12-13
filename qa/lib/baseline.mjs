@@ -73,9 +73,12 @@ export function hasBaselineLabel(raw) {
   return String(raw || "").split(",").map((item) => item.trim()).includes("qa-baseline-approved");
 }
 
-export function evaluateBaseline({ results, baseline, thresholds, root, baseRef, labelApproved, upstream, onlyCheck }) {
+export function evaluateBaseline({ results, baseline, thresholds, root, baseRef, labelApproved, upstream, onlyCheck, scoped }) {
   const findings = gatingFindings(results, thresholds);
-  const inScope = (entry) => !onlyCheck || entry.check === onlyCheck;
+  const inScope = (entry) => {
+    if (onlyCheck && entry.check !== onlyCheck) return false;
+    return scoped ? scoped(entry) === true : true;
+  };
   const used = new Set();
   const unmatched = [];
   for (const finding of findings) {

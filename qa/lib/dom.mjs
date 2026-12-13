@@ -94,7 +94,7 @@ export function jsStrings(source) {
 export function assetPathsInStrings(source) {
   const found = [];
   for (const body of jsStrings(source)) {
-    const re = /(\/(?:[^"'`\\\s])+?\.(?:mp3|mp4|webm|png|jpe?g|webp|svg|woff2|json|css|js|pdf|txt))/gi;
+    const re = /(\/(?:[^"'`\\\s])+?\.(?:mp3|mp4|webm|png|jpe?g|webp|svg|woff2|json|css|js|pdf|txt)(?![A-Za-z0-9_]))/gi;
     let match;
     while ((match = re.exec(body))) found.push(match[1]);
   }

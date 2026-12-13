@@ -590,6 +590,7 @@ export async function runT08(ctx) {
   for (const file of walkFiles(ctx.root, (name) => name.endsWith(".js"))) {
     const rel = relPath(ctx.root, file);
     if (rel.startsWith("qa/")) continue;
+    if (ctx.changedFiles && !ctx.changedFiles.has(rel)) continue;
     const text = fs.readFileSync(file, "utf8");
     results.push(...dateFindings(text, today, `/${rel}`, rel));
   }

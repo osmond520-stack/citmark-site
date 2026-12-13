@@ -350,7 +350,7 @@ function normalizeChrome(html) {
 export async function runF08(ctx) {
   const results = [];
   const rows = [];
-  for (const page of ctx.pages) {
+  for (const page of ctx.allPages || ctx.pages) {
     if (page.isTemplate || page.noindex) continue;
     const footer = page.$("footer").first().html();
     const header = page.$("header").first().html() || page.$("#hdr").first().html();

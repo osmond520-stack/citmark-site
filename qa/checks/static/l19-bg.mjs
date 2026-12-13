@@ -2,6 +2,12 @@ import { hit } from "../../lib/result.mjs";
 
 /** Exact 6-digit hex. No channel tolerance: #F4F1EA is not #F4F4F1. */
 export function toHex(value) {
+  const srgb = String(value || "").trim().toLowerCase().match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+  if (srgb) {
+    if (srgb[4] !== undefined && Number(srgb[4]) === 0) return "transparent";
+    if (srgb[4] !== undefined && Number(srgb[4]) < 1) return "alpha";
+    return "#" + [srgb[1], srgb[2], srgb[3]].map((n) => Math.round(Number(n) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+  }
   const raw = String(value || "").trim().toLowerCase().replace(/\s+/g, "");
   if (!raw || raw === "transparent" || raw === "rgba(0,0,0,0)") return "transparent";
   const short = raw.match(/^#([0-9a-f]{3})$/i);
@@ -20,20 +26,26 @@ export function toHex(value) {
   return `#${part.join("").toUpperCase()}`;
 }
 
-const CANVAS = new Set(["#F4F4F1"]);
+// Approved palette (design system, assets/citmark-design.css; updated 2026-12-13 for the
+// #FAF9F6 canvas, #141311 ink and the dark homepage). Still exact hex, no tolerance.
+// The old canvas #F4F4F1 is no longer an approved page background.
+const CANVAS = new Set(["#FAF9F6", "#101014"]); // light canvas, dark-theme canvas (dark homepage)
 const PAPER = new Set(["#FFFFFF"]);
-const DARK = new Set(["#12110F"]);
-const DARK_SURFACE = new Set(["#1C1A17"]);
+const SOFT = new Set(["#F6F6F7", "#F1F1F4"]); // light surface-soft and end-cap bands
+const DARK = new Set(["#141311", "#12110F"]); // ink bands and chrome
+const DARK_SURFACE = new Set(["#18191F", "#13141A", "#1B1D26", "#1C1A17"]); // dark-theme surfaces
 const REPORT_PAGES = new Set(["/sample-report/", "/report/", "/r/"]);
-const FORBIDDEN = new Set(["#F4F1EA", "#FBF9F4", "#E2DBCD", "#F6F1E7", "#FFFDF8", "#201C16"]);
+const FORBIDDEN = new Set(["#F4F4F1", "#F4F1EA", "#FBF9F4", "#E2DBCD", "#F6F1E7", "#FFFDF8", "#201C16"]);
+// Declared custom properties: every token must be one of the approved design-system values.
 const TOKEN_HEX = {
-  "--bg": "#F4F4F1",
-  "--paper": "#FFFFFF",
-  "--line": "#DCDAD2",
-  "--dark": "#12110F",
-  "--on-dark": "#F4F4F1",
-  "--bg-sink": "#ECECEA"
+  "--bg": ["#FAF9F6", "#101014"],
+  "--paper": ["#FFFFFF", "#18191F"],
+  "--line": ["#DDDDE2", "#333540"],
+  "--dark": ["#141311", "#12110F", "#F1F1F4", "#1B1D26"],
+  "--on-dark": ["#FAF9F6", "#F6F6FA", "#151516", "#141311"],
+  "--bg-sink": ["#F6F6F7", "#13141A", "#ECECEA"]
 };
+const RAISE_ALIAS = /var\(--(?:paper|cm-surface)\)/i;
 
 export function unversionedStylesheets(html) {
   const found = [];
@@ -55,6 +67,7 @@ function allowed(role, hex, page, insideDark) {
   if (hex === "transparent" || hex === "alpha") return true;
   if (FORBIDDEN.has(hex)) return false;
   if (hex === "#F9FAFB" || hex === "#0E1011" || hex === "#000000") return false;
+  if (insideDark && DARK_SURFACE.has(hex)) return true;
   if (role === "html" || role === "body") return CANVAS.has(hex);
   if (role === "chrome") {
     if (REPORT_PAGES.has(page) && PAPER.has(hex)) return true;
@@ -68,8 +81,8 @@ function allowed(role, hex, page, insideDark) {
     if (REPORT_PAGES.has(page) && PAPER.has(hex)) return true;
     return CANVAS.has(hex);
   }
-  if (role === "footer") return CANVAS.has(hex) || DARK.has(hex);
-  if (DARK.has(hex) || CANVAS.has(hex) || PAPER.has(hex)) return true;
+  if (role === "footer") return CANVAS.has(hex) || DARK.has(hex) || SOFT.has(hex);
+  if (DARK.has(hex) || CANVAS.has(hex) || PAPER.has(hex) || SOFT.has(hex)) return true;
   if (insideDark && DARK_SURFACE.has(hex)) return true;
   return false;
 }
@@ -95,29 +108,25 @@ export function headerMismatch(scopes, page) {
   return null;
 }
 
+const RAISE_OK = new Set(["#FFFFFF", "#18191F"]);
+
 export function judgeTokens(tokens) {
   const problems = [];
-  for (const [name, expected] of Object.entries(TOKEN_HEX)) {
+  for (const [name, allowed] of Object.entries(TOKEN_HEX)) {
     const raw = String(tokens?.[name] || "").trim();
     if (!raw) {
       if (name === "--bg-sink") continue;
-      problems.push(`${name} is missing`);
-      continue;
-    }
-    if (name === "--bg-sink") {
-      const hex = toHex(raw);
-      if (hex !== expected) problems.push(`${name} is ${raw}, expected ${expected}`);
+      problems.push(name + " is missing");
       continue;
     }
     const hex = toHex(raw);
-    if (hex !== expected) problems.push(`${name} is ${hex === raw ? raw : hex}, expected ${expected}`);
+    if (!allowed.includes(hex)) problems.push(name + " is " + (hex === raw ? raw : hex) + ", expected " + allowed.join(" or "));
   }
   for (const name of ["--bg-raise", "--card", "--raise"]) {
     const raw = String(tokens?.[name] || "").trim();
     if (!raw) continue;
     const hex = toHex(raw);
-    const alias = /var\(--paper\)/i.test(raw);
-    if (!alias && hex !== "#FFFFFF") problems.push(`${name} is ${raw}, expected #FFFFFF or var(--paper)`);
+    if (!RAISE_ALIAS.test(raw) && !RAISE_OK.has(hex)) problems.push(name + " is " + raw + ", expected #FFFFFF or var(--paper)");
   }
   return problems;
 }
@@ -130,17 +139,29 @@ export function declaredTokenProblems(css) {
     const name = match[1].toLowerCase();
     const raw = match[2].trim();
     if (name === "--bg-raise" || name === "--card" || name === "--raise") {
-      if (/var\(--paper\)/i.test(raw) || toHex(raw) === "#FFFFFF") continue;
-      problems.push(`${name} is ${raw}, expected #FFFFFF or var(--paper)`);
+      if (RAISE_ALIAS.test(raw) || RAISE_OK.has(toHex(raw))) continue;
+      problems.push(name + " is " + raw + ", expected #FFFFFF or var(--paper)");
       continue;
     }
-    const expected = TOKEN_HEX[name];
-    if (!expected) continue;
+    const allowed = TOKEN_HEX[name];
+    if (!allowed) continue;
     const hex = toHex(raw);
     if (hex === "transparent" || hex === "alpha") continue;
-    if (hex.startsWith("#") && hex !== expected) problems.push(`${name} is ${hex}, expected ${expected}`);
+    if (hex.startsWith("#") && !allowed.includes(hex)) problems.push(name + " is " + hex + ", expected " + allowed.join(" or "));
   }
   return problems;
+}
+
+/** PR gate only: declared token drift inside a changed stylesheet. */
+export function cssTokenFindings(rel, text) {
+  return declaredTokenProblems(text).map((problem) => hit({
+    id: "L-19",
+    page: `/${rel}`,
+    selector: ":root",
+    fingerprint: problem,
+    detail: problem,
+    evidence: "declared token"
+  }));
 }
 
 export async function runL19(ctx) {
@@ -173,15 +194,18 @@ export async function runL19(ctx) {
 }
 
 export function selfTestL19() {
-  if (toHex("#F4F1EA") === toHex("#F4F4F1")) throw new Error("hex comparison collapsed distinct colors");
+  if (toHex("#F4F1EA") === toHex("#FAF9F6")) throw new Error("hex comparison collapsed distinct colors");
   if (toHex("rgb(244, 241, 234)") !== "#F4F1EA") throw new Error("rgb parse");
   if (toHex("#fff") !== "#FFFFFF") throw new Error("short hex");
   const bad = judgeScope({ role: "body", selector: "body", hex: "#F4F1EA", image: "none" }, "/");
-  const good = judgeScope({ role: "body", selector: "body", hex: "#F4F4F1", image: "none" }, "/");
+  const good = judgeScope({ role: "body", selector: "body", hex: "#FAF9F6", image: "none" }, "/");
+  if (!judgeScope({ role: "body", selector: "body", hex: "#F4F4F1", image: "none" }, "/")) throw new Error("retired canvas #F4F4F1 must fail");
+  if (judgeScope({ role: "body", selector: "body", hex: "#101014", image: "none" }, "/")) throw new Error("dark homepage canvas #101014 must pass");
+  if (toHex("color(srgb 0.0627451 0.0627451 0.0784314)") !== "#101014") throw new Error("color(srgb) parse");
   if (!bad || good) throw new Error("canvas judge");
   const sheet = unversionedStylesheets('<link rel="stylesheet" href="/assets/citmark.css"><link rel="stylesheet" href="/assets/citmark.css?v=9f4187a">');
   if (sheet.length !== 1 || sheet[0] !== "/assets/citmark.css") throw new Error("unversioned stylesheet detector");
-  const tokens = judgeTokens({ "--bg": "#F4F1EA", "--paper": "#FFFFFF", "--line": "#DCDAD2", "--dark": "#12110F", "--on-dark": "#F4F4F1" });
+  const tokens = judgeTokens({ "--bg": "#F4F1EA", "--paper": "#FFFFFF", "--line": "#DDDDE2", "--dark": "#141311", "--on-dark": "#FAF9F6" });
   if (!tokens.some((item) => item.includes("#F4F1EA"))) throw new Error("token judge missed retired canvas");
   const drift = headerMismatch(
     [{ role: "body", hex: "#F4F4F1" }, { role: "header", hex: "#12110F" }],

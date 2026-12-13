@@ -38,7 +38,7 @@ export function listStaticIds() {
   return CHECKS.map(([id]) => id);
 }
 
-export async function runStatic(ctx, only) {
+export async function runStatic(ctx, only, ids) {
   const site = ctx.site || loadSite(ctx.root);
   const qaDir = ctx.qaDir;
   const full = {
@@ -58,7 +58,7 @@ export async function runStatic(ctx, only) {
       controls: readMaybe(ctx.root, "qa/allowlist/controls.json")
     }
   };
-  const wanted = only ? new Set([only]) : null;
+  const wanted = only ? new Set([only]) : (ids ? new Set(ids) : null);
   const results = [];
   for (const [id, fn] of CHECKS) {
     if (wanted && !wanted.has(id)) continue;
