@@ -316,12 +316,16 @@ html[data-theme] .app #view-overview > [data-snapshot-unavailable] { display: no
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(22px + env(safe-area-inset-bottom));
+  bottom: 0;
   z-index: 35;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  padding: 0 12px;
+  padding: 28px 12px calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 56%, rgba(16, 15, 13, 0) 100%);
+}
+html[data-theme="light"] .floating-dock-wrap {
+  background: linear-gradient(to top, var(--bg) 56%, rgba(250, 248, 244, 0) 100%);
 }
 
 .floating-dock {
@@ -2374,4 +2378,9 @@ html[data-theme] .view .btn:is(.ghost, .secondary, .brand-cancel, .outline) {
 html[data-theme] .view .btn:is(.ghost, .secondary, .brand-cancel, .outline):hover {
   border-color: var(--ink-2) !important;
   background: var(--track) !important;
+}
+
+/* Extra bottom clearance above floating dock + gradient scrim */
+.app .main .content {
+  padding-bottom: 156px !important;
 }

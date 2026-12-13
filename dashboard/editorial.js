@@ -1218,5 +1218,10 @@
     organizeRivalsLayout();
     organizeHistoryLayout();
     syncView();
+    if ($("inboxBadge")) {
+      new MutationObserver(() => requestAnimationFrame(positionDock)).observe($("inboxBadge"), {
+        attributes: true, childList: true, characterData: true, subtree: true
+      });
+    }
   });
 })();
