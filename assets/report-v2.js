@@ -371,9 +371,21 @@
 
   function headerBuyer() {
     var brand = page.report && page.report.brand;
+    var avatar = "";
+    if (!page.fixture && brand) {
+      var logo = "";
+      try {
+        var order = new URLSearchParams(location.search).get("order_id");
+        var id = page.brandId || (order && localStorage.getItem("citmark:report-brand:" + order));
+        if (id) logo = localStorage.getItem("citmark:logo:" + id) || "";
+      } catch (_) {}
+      avatar = /^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(logo)
+        ? '<img width="28" height="28" alt="" src="' + logo + '">'
+        : '<span class="av">' + esc(brand.slice(0,1)) + '</span>';
+    }
     var email = page.email || "";
     return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark"><img src="/assets/brand/logotype.svg" alt="CitMark" width="111" height="20" style="display:block;height:20px;width:auto"></a><div class="top-r">' +
-      langSwitch() +
+      avatar + langSwitch() +
       '<a class="back" href="/dashboard/" aria-label="Back to dashboard">' + ICON_BACK + '<span class="bt">Dashboard</span></a>' +
       '<div class="acct"><button class="avatar" id="acct-btn" type="button" aria-label="Account menu" aria-expanded="false" aria-haspopup="true"><span class="av">' + esc(initials(email, brand)) + '</span><span class="em">' + esc(email) + '</span>' + ICON_CHEV + '</button>' +
       '<div class="acct-pop" id="acct-pop" hidden><p class="acct-em">' + esc(email) + '</p><a href="/dashboard/">Dashboard</a></div></div>' +
@@ -1754,6 +1766,7 @@
           return loadEmail().then(function (email) {
             page.email = email;
             page.fixture = false;
+            page.brandId = res.data.brand_id || res.data.report.brand_id;
             page.report = res.data.report;
             page.voucher = res.data.voucher || null;
             page.share = res.data.share || { status: "none" };

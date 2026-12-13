@@ -223,6 +223,7 @@
     (!plan.team || has(d.brand_id) || has(d.brand_name) || brands.length === 1);
   function stop(message, login = false) {
     stopped = true;
+    pop.hidePopover();pop.replaceChildren();
     epoch++;
     clearTimeout(guideTimer);
     if (dialog.open) close();
@@ -279,6 +280,8 @@
     if (!read && !editable()) return false;
     if (p.startsWith("/teams/")) {
       if (!safeId(identity.team_id)) return false;
+      if (p.startsWith(teamPath()+"/members/"))
+        return plan.team && owner() && ["PATCH","DELETE"].includes(method) && safeId(p.split("/").pop());
       if (p === teamPath() + "/settings")
         return plan.studio && (read || owner() || claudePermission === true);
       return (
@@ -311,6 +314,7 @@
     claude_not_enabled: "Claude is disabled for this workspace.",
     insufficient_points: "Insufficient run balance.",
   };
+  let pendingRequests=0;
   async function api(path, method = "GET", data, blob = false) {
     assert(
       !stopped && permitted(path, method),
@@ -322,6 +326,7 @@
       !writing || !activeWrites.has(key),
       "A request is already in progress.",
     );
+    pendingRequests++;
     if (writing) activeWrites.add(key);
     const ac = new AbortController(),
       timer = setTimeout(() => ac.abort(), writing ? 75000 : 12000);
@@ -399,6 +404,7 @@
       throw e;
     } finally {
       clearTimeout(timer);
+      pendingRequests--;
       activeWrites.delete(key);
     }
   }
@@ -559,7 +565,8 @@
       view === "onboarding" || (!brand && !chapter());
     const name = brand?.name || "Workspace";
     $("identity").innerHTML =
-      `<button class="brand-sel" id="brandBtn" data-act="account" aria-label="${esc(name)} · My account"><span class="brand-ava">${esc(Array.from(name)[0].toUpperCase())}</span>${name.length <= 23 ? `<span class="b-name">${esc(name)}</span>` : ""}<span>▾</span></button>`;
+      `<button class="brand-sel" id="brandBtn" data-act="account" aria-label="${esc(name)} · Switch brand">${avatar(brand,20)}${name.length <= 23 ? `<span class="b-name">${esc(name)}</span>` : ""}<span>▾</span></button>`;
+    refreshBell();
     $("headTier").textContent = plan.name.toUpperCase();
     $("quota").innerHTML = num(balance())
       ? `<span>${fmt(balance())} available</span>${plan.runs ? `<span class="quota-bar"><i style="width:${Math.min(100, Math.max(0, (balance() * 100) / plan.runs))}%"></i></span>` : ""}<strong>+ Add</strong>`
@@ -854,6 +861,9 @@
           (timestamp(b.created_at) || 0) - (timestamp(a.created_at) || 0),
       );
     order = mine.find((r) => r.status === "delivered") || mine[0];
+    if (safeId(order?.order_id)) {
+      try { localStorage.setItem("citmark:report-brand:"+order.order_id,brand.id) } catch {}
+    }
     const doc =
       order?.status === "delivered" && safeId(order.order_id)
         ? await optional(
@@ -1374,7 +1384,7 @@
       ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
@@ -2495,27 +2505,132 @@
       note(text) +
         `<div class="actions">${button(label, action, val, "btn-primary")}${button("Cancel", "close")}</div>`,
     );
-  function account() {
-    open(
-      "My account",
-      identity.email || plan.name,
-      note(plan.name + " · " + brand?.name) +
-        (plan.team
-          ? brands
-              .map((b) =>
-                row(
-                  b.name,
-                  b.domain,
-                  b.id === brand?.id
-                    ? tag("Active", "accent")
-                    : button("Switch", "brand", b.id),
-                ),
-              )
-              .join("")
-          : "") +
-        `<div class="actions">${canCreate() && editable() ? goBtn("brands-new", "Add brand") : ""}${goBtn("plan", "Plan & Runs")}${goBtn("brand-edit", "Settings")}${goBtn("help", "Help")}${button("Find a page", "search")}${button("Log out", "logout")}</div>`,
-    );
+  function stored(key) {
+    try { return localStorage.getItem(key) } catch { return null }
   }
+  const logoKey = b => "citmark:logo:" + b.id;
+  function avatar(b,size) {
+    if (!b) return "";
+    const logo = stored(logoKey(b));
+    const domain = String(b.domain || "").replace(/^https?:\/\//,"").split("/")[0];
+    const icon = /^[\w.-]+\.[a-z]+$/i.test(domain) ? "https://"+domain+"/favicon.ico" : "";
+    const src = logo?.startsWith("data:image/png;base64,") ? logo : icon;
+    return `<span class="v-avatar" style="width:${size}px;height:${size}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" crossorigin="anonymous" referrerpolicy="no-referrer" src="${esc(src)}" data-fallback="${esc(icon)}">` : ""}</span>`;
+  }
+  document.addEventListener("error",({target:t})=>{
+    if(!t.closest?.(".v-avatar")) return;
+    if(t.dataset.fallback && t.src!==t.dataset.fallback) t.src=t.dataset.fallback;
+    else t.remove();
+  },true);
+  async function saveLogo(file) {
+    const b=brand, status=$("logoStatus");
+    if(!status || !b || !editable()) return;
+    try {
+      if(file) {
+        if(file.size>256*1024) return status.textContent="Choose an image no larger than 256 KB.";
+        if(!["image/png","image/svg+xml","image/jpeg"].includes(file.type)) return status.textContent="Choose a PNG, SVG or JPG.";
+        const img=new Image(), canvas=document.createElement("canvas");
+        img.src=URL.createObjectURL(file);
+        try {
+          await img.decode();
+          if(!status.isConnected) return;
+          canvas.width=canvas.height=128;
+          const scale=128/Math.max(img.width,img.height), w=scale*img.width,h=scale*img.height;
+          canvas.getContext("2d").drawImage(img,(128-w)/2,(128-h)/2,w,h);
+          localStorage.setItem(logoKey(b),canvas.toDataURL("image/png"));
+        } finally { URL.revokeObjectURL(img.src) }
+      } else localStorage.removeItem(logoKey(b));
+      $("logoPreview").innerHTML=avatar(b,48);
+      chrome();
+      status.textContent="Saved in this browser. Cloud sync coming soon.";
+    } catch { status.textContent="Could not save this image. Check the file and browser storage." }
+  }
+  document.addEventListener("change",({target:t})=>{
+    if(t.dataset.member){
+      const value=t.value;
+      t.value=Array.from(t.options).find(o=>o.defaultSelected)?.value||"";
+      return confirm("Change role?",t.getAttribute("aria-label")+" → "+value,"Change role","changeRole",t.dataset.member+":"+value);
+    }
+    if(t.id==="logoFile" && t.files.length) { saveLogo(t.files[0]); t.value="" }
+  });
+  function logoEditor(){
+    return `<div class="row"><span id="logoPreview">${avatar(brand,48)}</span>${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove","removeLogo"):""}</div>`+note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")+'<p id="logoStatus" role="status">Saved in this browser. Cloud sync coming soon.</p>';
+  }
+  const pop=document.createElement("div");
+  pop.popover="auto";
+  pop.className="v-pop";
+  document.body.append(pop);
+  function popup(anchor,html,width){
+    if(pop.matches(":popover-open")) {
+      pop.hidePopover();
+      if(pop.dataset.anchor===anchor.id) return;
+    }
+    const rect=anchor.getBoundingClientRect();
+    pop.dataset.anchor=anchor.id;
+    pop.style.cssText="width:"+width+"px;top:"+(rect.bottom+8)+"px;left:"+Math.max(8,Math.min(rect.left,innerWidth-width-8))+"px";
+    pop.innerHTML=html;
+    pop.showPopover();
+  }
+  async function switchBrand(id) {
+    const next=brands.find(b=>b.id===id);
+    assert(plan.team && next);
+    assert(!pendingRun && !pendingRequests && $("view").dataset.ready==="true","Wait for the current request to finish.");
+    epoch++;
+    clearTimeout(llmTimer);
+    clearTimeout(guideTimer);
+    details.clear();
+    draftsEdited.clear();
+    standardCounts.clear();
+    withheld.clear();
+    verified=runReady=false;
+    past=[]; runs=[]; breaks=[];
+    timelineError=dataError=comparisonError=preview=archive="";
+    filter="all";
+    selected=inspected=cases=facts=tools=colData=current=report=order=voucher=draftList=
+      inboxCount=diff=changes=limitWeeks=extra=evidence=setup=copyDoc=checkData=caseData=
+      presentation=pair=historyDiff=archivePoint=undefined;
+    brand=next;
+    history.replaceState({}, "", urlFor(view));
+    $("guide").replaceChildren();
+    $("view").dataset.ready="false";
+    $("view").textContent="Loading brand…";
+    document.body.inert=true;
+    try {
+      chrome();
+      emit("dashboard:brand");
+      await Promise.all([readSnapshots().catch(e=>{dataError=e.message}),readDrafts()]);
+      if(!stopped) await render();
+    } finally { document.body.inert=false; }
+  }
+  function account() {
+    const add=plan.team ? button("+ Add brand · "+brands.length+"/5 used","newBrand","","",canCreate()&&editable()?"":"disabled") : goBtn("team","+ Add brand · 🔒 Team $299","");
+    popup($("brandBtn"),'<small>Brands</small>'+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span>${esc(b.name)}</span>${b.id===brand?.id?" ✓":""}</button>`).join("")+add+
+      '<small>Workspace</small>'+goBtn("plan","Plan & Runs"+(num(balance())?" · "+fmt(balance())+" left":""),"")+goBtn("brand-edit","Workspace Settings","")+
+      '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
+  }
+  let invites=[];
+  function events(){
+    const items=[], r=runs[0];
+    function add(id,label,route,when){
+      const key=["cm:read",identity.user_id,brand?.id,id].join(":");
+      const age=timestamp(when),minutes=age?Math.max(0,Math.floor((Date.now()-age)/60000)):0;
+      items.push({key,label,route,read:stored(key),time:age?(minutes<60?minutes+"m ago":minutes<1440?Math.floor(minutes/60)+"h ago":date(when)):""});
+    }
+    if(r) add("run_"+r.run_id,r.status==="partial"?"Partial results available":"Snapshot complete","tools-p6",r.finished_at);
+    for(const d of waiting()) add("draft_"+d.draft_id,(d.wrong_fact?"Wrong fact · ":"Review draft · ")+draftName(d),d.wrong_fact?"questions":"inbox",d.created_at);
+    if(current?.questions?.some(q=>q.wrong)) add("wrong_"+current.run.run_id,"Wrong fact in AI answers","questions",current.run.finished_at);
+    if(plan.runs && num(balance()) && balance()<plan.runs*.15) add("low_"+(credits.reset_at||r?.run_id||brand?.id),fmt(balance())+" runs left · below 15%","plan");
+    if(credits?.last_reset_at) add("reset_"+credits.last_reset_at,"Monthly runs reset","plan",credits.last_reset_at);
+    for(const m of invites) add("invite_"+(m.id||m.email),"Invitation pending · "+m.email,"team",m.created_at);
+    if(report && order) add("order_"+order.order_id,"Your $29 diagnosis is ready","overview",order.delivered_at);
+    return items;
+  }
+  function refreshBell(){ $("bell").classList.toggle("unread",events().some(e=>!e.read)) }
+  function alerts(){
+    const rows=events().filter(e=>!e.read);
+    popup($("bell"),'<small>Notifications</small>'+(rows.length?button("Mark all read","markAll","","")+rows.map(e=>`<button class="event" data-act="readEvent" data-val="${esc(e.key)}">${esc(e.label)} <time>${esc(e.time)}</time></button>`).join(""):note("You're all caught up. New snapshots, wrong-fact alerts, and billing updates appear here."))+goBtn("notifications","Alert settings →",""),340);
+  }
+  pop.addEventListener("click",e=>{if(e.target.closest("button"))pop.hidePopover()});
   const menu = [
     ["overview", "Overview"],
     ["questions", "AI Answers"],
@@ -2542,6 +2657,8 @@
       );
     $("pageQuery").focus();
   }
+  const validRival=v=>/^(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i.test(v);
+  const rivalNames=()=>[...new Set([...list(brand.competitors),...Object.keys(brand.competitor_domains||{})])];
   function editBrand() {
     if (brandError) return retry("Could not load brands.");
     if (view === "brands-new" || !brand) {
@@ -2561,12 +2678,15 @@
       );
     }
     const can = editable() && (plan !== permissions.none || !!order);
-    const names = list(brand.competitors);
-    return `<div class="set-block">${title("Brand profile", canCreate() && can ? goBtn("brands-new", "Add brand") : "")}${note("Used in snapshots, drafts and outreach.")}<div class="form-2col">${field("brandNameInput", "Brand name", brand.name)}${field("brandDomainInput", "Primary domain", brand.domain)}</div>
- <div class="actions">${can ? button("Save brand", "saveBrand", "", "btn-primary") : ""}${goBtn("overview", "Cancel")}</div></div>
- <div class="set-block">${title(`Tracked competitors (${names.length})`)}${note("Select names during snapshot setup. Add domains here to identify citation gaps.")}
- <div class="form-2col">${names.map((name, i) => field("rival" + i, name, brand.competitor_domains?.[name])).join("")}</div><div class="actions">${names.length && can ? button("Save competitor domains", "domains", "", "btn-primary") : ""}${can && plan.track ? button("+ Add competitor", "run", "competitor") : ""}</div></div>
- <div class="set-block">${title("Snapshot setup & question set")}${note(questions().length + " tracked questions · 5 standard engines")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div></div>`;
+    const names = rivalNames();
+    return `<div class="set-block">${title("Brand profile", canCreate() && can ? goBtn("brands-new", "Add brand") : "")}${logoEditor()}${note("Used in snapshots, drafts and outreach.")}<div class="form-2col">${field("brandNameInput", "Brand name", brand.name)}${field("brandDomainInput", "Primary domain", brand.domain)}</div>
+ <div class="actions">${can ? button("Save changes", "saveBrand", "", "btn-primary","disabled") : ""}${goBtn("overview", "Cancel")}</div></div>
+ <div class="set-block">${title(`Tracked competitors (${names.length})`)}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
+ <div id="rivalRows">${names.map((name,i)=>rivalRow(name,i,can)).join("")}</div><div class="actions">${can ? button("Save competitor domains","domains","","btn-primary")+button("+ Add rival","addRival"):""}</div></div>
+  <div class="set-block">${title("Snapshot engine & cadence")}${note(questions().length + " tracked questions · 5 standard engines · Manual snapshots")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div>${plan.studio?note("Optional Claude Haiku uses 8× runs and is excluded from the five-engine score. Configure it in Snapshot setup."):""}</div>`;
+  }
+  function rivalRow(name,i,can){
+    return `<div class="row" data-rival="${esc(name)}">${field("rival"+i,name||"Rival domain",brand.competitor_domains?.[name]||"","text",can?"":"readonly")}${can?button("Remove","dropRival"):""}</div>`;
   }
   const providers = [
     ["search_console", "Google Search Console", "/auth/google/connect"],
@@ -2622,7 +2742,7 @@
               : "",
           ),
         )
-        .join("") || note("No invoices recorded."))
+        .join("") || note("No invoices yet."))
     );
   }
   const offers = {
@@ -2640,135 +2760,55 @@
     ],
     team: [
       "Team",
-      "$299/mo · 15,000 runs/mo · 3–5 brands, read-only reporting, members and Workspace API · By reservation",
+      "$299/mo · 15,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API · By reservation",
     ],
   };
-  function packs() {
-    // The supplied dashboard lists prices by points-ledger tier. Never infer missing prices.
-    const prices = {
-      starter: ["21.90", "86.00"],
-      growth: ["22.90", "88.00"],
-      pro: ["24.90", "96.00"],
-    };
-    const quote = (i) =>
-      Object.hasOwn(prices, credits?.tier)
-        ? " · $" + prices[credits.tier][i]
-        : "";
-    return num(balance()) && editable()
-      ? `<div class="actions">${button("+500 runs" + quote(0), "topup", "plus500")}${button("+2,000 runs" + quote(1), "topup", "plus2000")}</div>`
-      : "";
+  function meter(){
+    if(!num(balance())) return retry("Balance unavailable.");
+    const lots=list(credits.lots), monthly=lots.filter(l=>l.source==="tier_monthly");
+    const sum=ls=>ls.reduce((a,b)=>a+Number(b.units_remaining||0),0);
+    const base=sum(monthly), extras=sum(lots.filter(l=>l.source?.startsWith("pack_")));
+    const allowance=credits.monthly_points||plan.runs;
+    const total=Math.max(allowance+extras,balance(),base+extras,1);
+    const reset=credits.reset_at||monthly[0]?.expires_at;
+    return `<div class="v-track"><i style="width:${100*base/total}%"></i><i style="width:${100*extras/total}%"></i></div>
+      ${note("Monthly pool · "+(monthly.length?fmt(base):"—")+"   /   Add-on packs · "+fmt(extras))}
+      <div class="v-stats">${[["Remaining",fmt(balance())],["Used this cycle",monthly.length?fmt(Math.max(0,allowance-base)):"—"],["Next reset",reset?date(reset):"—"]].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}</div>`+
+      note(lots.filter(l=>l.expires_at).map(l=>fmt(l.units_remaining)+" expire "+date(l.expires_at)).join(" · "));
   }
-  async function billing() {
-    if (view === "pricing-cards")
-      return (
-        title("Pricing") +
-        Object.entries(offers)
-          .filter(([k]) => !diag() || k.startsWith("growth"))
-          .map(([, o]) => row(...o))
-          .join("") +
-        (!diag() && plan !== permissions.monitoring
-          ? row(
-              "Deep diagnosis",
-              "$29 once · 15 questions × 5 engines × 3 rounds · 30-day Growth credit for eligible orders",
-            )
-          : "") +
-        row("Free email test", "1 question × 5 engines × 3 rounds") +
-        goBtn("plan", "Back to Plan & Runs")
-      );
-    const v =
-      plan === permissions.none ? null : await optional(api("/billing/view"));
-    if (stopped) return "";
-    if (plan.track) {
-      await quota();
-      if (!stopped) chrome();
-    }
-    const lines =
-      plan === permissions.none
-        ? note(
-            identity.subscription_status === "past_due"
-              ? "Your latest payment needs attention. Choose a plan below or contact support@citmark.com."
-              : identity.subscription_status === "canceled"
-                ? "Your previous subscription has ended. Choose a plan below to run new snapshots and unlock English rewrites."
-                : "No active subscription yet. Start with a $29 one-time diagnosis or choose a monthly plan below.",
-          )
-        : v?.source === "live"
-        ? [
-            v.last_paid
-              ? row(
-                  "Last payment",
-                  money(v.last_paid) + " · " + date(v.last_paid.paid_at, true),
-                )
-              : "",
-            v.next_charge && !v.cancel_at_period_end
-              ? row(
-                  "Next charge",
-                  date(v.next_charge.date, true) +
-                    (v.next_charge.amount_state === "derived" &&
-                    has(v.next_charge.amount)
-                      ? " · " + money(v.next_charge) + " before tax"
-                      : ""),
-                )
-              : "",
-            v.cancel_at_period_end
-              ? note("Cancellation scheduled at period end.")
-              : "",
-            v.pending_change
-              ? row(
-                  "Pending change",
-                  v.pending_change.tier +
-                    " · " +
-                    date(v.pending_change.effective_at, true),
-                )
-              : "",
-          ].join("")
-        : v
-          ? note("Billing details unavailable.")
-          : retry("Billing summary unavailable.");
-    return (
-      title(
-        identity.subscription_status === "past_due"
-          ? "Payment past due"
-          : identity.tier === "growth-90"
-            ? "Growth · 90 days"
-            : plan.name,
-        goBtn("billing", "View invoices"),
-      ) +
-      note(
-        (identity.tier === "growth-90" ? "$249/qtr" : plan.price) +
-          (plan.runs ? " · " + fmt(plan.runs) + " runs/mo" : ""),
-      ) +
-      lines +
-      (plan.track
-        ? `<div class="set-block spaced">${title("Run balance")}${
-            num(balance())
-              ? note(fmt(balance()) + " runs available") +
-                list(credits.lots)
-                  .map((l) =>
-                    note(
-                      fmt(l.units_remaining) +
-                        " runs · expire " +
-                        date(l.expires_at, true),
-                    ),
-                  )
-                  .join("") +
-                packs()
-              : retry("Balance unavailable.")
-          }${note("Card payment · Review the current price at checkout.")}</div>`
-        : "") +
-      `<details id="plans"${plan === permissions.none ? " open" : ""}><summary>Change plan</summary>${Object.entries(
-        offers,
-      )
-        .filter(([k]) => !diag() || k.startsWith("growth"))
-        .map(([k, o]) =>
-          row(
-            ...o,
-            identity.tier === k ? tag("Current") : button("Review", "offer", k),
-          ),
-        )
-        .join(
-          "",
-        )}</details><div class="actions">${goBtn("pricing-cards", "Compare plans")}${!diag() ? link("/diagnosis/", "Get diagnosed", "btn-outline") : ""}${plan.track && !v?.cancel_at_period_end && editable() ? button("Cancel plan", "cancel") : ""}</div>`
-    );
+  function packs(){
+    const prices={starter:["21.90","86.00"],growth:["22.90","88.00"],pro:["24.90","96.00"]};
+    const tier=String(credits?.tier||"").toLowerCase();
+    return title("One-time run packs")+(!plan.track?note("Available on active subscriptions"):
+      '<div class="v-packs">'+["plus500","plus2000"].map((key,i)=>{
+        const sku=credits?.packs?.[key], price=sku?.price_usd??(Object.hasOwn(prices,tier)?prices[tier][i]:null);
+        if(!num(balance()) || !price || !Number.isFinite(+price) || +price<=0) return "";
+        return `<section><strong>+${fmt(sku?.units||(i?2000:500))} runs</strong>${note("$"+price+" · one-time")}${editable()?button("Buy for $"+price+" →","topup",key):""}</section>`;
+      }).join("")+'</div>'+(!num(balance())||(!Object.hasOwn(prices,tier)&&!credits?.packs)?note("Pack pricing unavailable for this account."):""));
+  }
+  async function billing(){
+    const v=plan.track?await optional(api("/billing/view")):null;
+    if(stopped) return "";
+    const portal=cleanUrl(v?.portal_url||v?.customer_portal_url||"",true);
+    const manage=portal && /^https:\/\/([\w-]+\.)*creem\.io\//.test(portal)?link(portal,"Manage billing","btn-outline"):support("Manage billing by email","Manage billing");
+    const active=diag()&&voucher?.status==="active"&&voucher.amountOff===29&&(!voucher.currency||voucher.currency==="USD");
+    const action=plan.track?manage:diag()?button(active?"Apply $29 credit →":"View Growth","upgrade"):link("/diagnosis/","Get $29 Diagnosis →","btn-primary");
+    const upgradeKeys=plan.team?[]:plan.studio?["team"]:["growth","growth-90"];
+    if(plan===permissions.none) upgradeKeys.unshift("monitoring");
+    if(view==="pricing-cards"&&!plan.team&&!diag())upgradeKeys.splice(0,upgradeKeys.length,...Object.keys(offers));
+    const details=v?.source==="live" ? [
+      v.last_paid?row("Last payment",date(v.last_paid.paid_at,true)+" · "+money(v.last_paid)):"",
+      v.next_charge?.amount_state==="derived"&&has(v.next_charge.amount)?note("Estimated next charge · "+money(v.next_charge)+" before tax"):""
+    ].join("") : "";
+    return `<section class="v-plan">${title(plan.name+" · "+(identity.tier==="growth-90"?"$249 / 90 days":plan.price||"Choose a plan"),action)}
+    ${tag(plan.track?identity.subscription_status:diag()?"One-time":"No subscription")}${plan.track?meter():diag()?note(active?"$29 credit active"+(count(voucher.daysLeft)?" · "+voucher.daysLeft+" days left":"")+". $70 first month or $220 first quarter on Growth only. Not valid on Monitoring.":"One-time diagnosis. Only eligible Growth upgrades receive credit."):note("Start with one diagnosis or subscribe for ongoing snapshots.")}
+    ${details}${v?.next_charge?.date&&!v.cancel_at_period_end?note("Next charge · "+date(v.next_charge.date,true)):""}
+    ${v?.cancel_at_period_end?note("Cancellation scheduled"):""}
+    ${v?.pending_change?.effective_at?note("Plan change · "+v.pending_change.tier+" · "+date(v.pending_change.effective_at,true)):""}
+    ${plan.track&&editable()&&!v?.cancel_at_period_end?button("Cancel plan","cancel","","sec-link"):""}</section>
+    ${upgradeKeys.map(k=>row(...offers[k],button("Review →","offer",k))).join("")}
+    ${!plan.team&&!diag()&&view!=="pricing-cards"?goBtn("pricing-cards","Compare plans","sec-link"):""}
+    <section class="set-block">${packs()}</section>`;
   }
   function offer(key) {
     assert(
@@ -2805,14 +2845,16 @@
     if (member?.role) role = String(member.role).toLowerCase();
   }
   async function team() {
-    if (!plan.team) return lock("Team", true);
+    if (!plan.team) return title("Team · $299/mo")+note("Up to 5 brands, 15,000 runs per month, shared roles and API access.")+support("Upgrade to Team →","Team reservation");
     const d = await api(teamPath() + "/members");
     assert(Array.isArray(d.members));
     resolveRole(d);
+    invites=list(d.pending_invites);refreshBell();
     return (
       title("Team · " + d.members.length + " members") +
       d.members
-        .map((m) => row(m.name || m.email, m.email, tag(m.role)))
+        .map((m) => row(m.name || m.email, m.name?m.email:"Active", owner()&&safeId(m.user_id)&&m.user_id!==identity.user_id?
+          `<select aria-label="Role for ${esc(m.email)}" data-member="${esc(m.user_id)}">${["owner","member","viewer"].map(r=>`<option value="${r}" ${m.role===r?"selected":""}>${r==="member"?"Editor":r}</option>`).join("")}</select>`+button("Remove","removeMember",m.user_id):tag(m.role)))
         .join("") +
       list(d.pending_invites)
         .map((m) => row(m.email, "Invite pending", tag(m.role)))
@@ -2866,7 +2908,7 @@
     );
   }
   async function notifications() {
-    if (!plan.track) return lock("Recurring alerts");
+    if (!plan.track) return note("Email alerts are available on active subscriptions.");
     const token = epoch,
       [p, feed] = await Promise.all([
         optional(api("/notifications/prefs")),
@@ -2938,7 +2980,7 @@
       );
     const connections = await optional(api("/connections"));
     return (
-      title("Security & account") +
+      title("Account & Security") + note(identity.email||"") +
       [
         ["password", "Change password"],
         ["logins", "Login history"],
@@ -2964,10 +3006,13 @@
         : goBtn("connections", "Manage connections"))
     );
   }
-  function bodyForChapter() {
-    switch (chapter()[0]) {
+  async function bodyForChapter(id) {
+    switch (id) {
       case "brand-edit":
-        return editBrand();
+        if(view==="brands-new"||!brand||!plan.studio||!safeId(identity.team_id))return editBrand();
+        const config=await optional(api(teamPath()+"/settings"));
+        return editBrand()+(config?.can_enable?row("Claude Haiku","Optional · excluded from the standard score",
+          owner()||config.can_edit?button(config.claude_haiku_enabled?"Disable":"Enable","setClaude",config.claude_haiku_enabled?"off":"on"):tag(config.claude_haiku_enabled?"Enabled":"Disabled")):"");
       case "plan":
         return billing();
       case "billing":
@@ -2987,12 +3032,12 @@
               ) +
               row("Usage", "No usage feed connected.") +
               support("Contact support", "Workspace API access")
-          : lock("Workspace API", true);
+          : row("API access unlocks on Team ($299/mo)","",goBtn("team","Upgrade"));
       case "security":
         return security();
       case "help":
         return (
-          title("Help") +
+          title("Help & support") + link("/help/","Documentation →","sec-link")+button("Copy support email","copySupport") +
           note(
             "Email support from the address you used to sign up. Include the steps, what you saw and a screenshot if useful.",
           ) +
@@ -3013,23 +3058,55 @@
         );
     }
   }
-  async function settingsPage() {
-    let body;
-    try {
-      body = await bodyForChapter();
-    } catch (e) {
-      body = retry(e.message);
-    }
-    return (
-      head(
-        "Workspace settings",
-        "Brand, engines &",
-        "billing.",
-        "",
-        goBtn("overview", "← Back to Overview"),
-      ) +
-      `<div class="set-layout"><nav class="set-nav" aria-label="Settings">${settings.map(([k, label]) => `<button class="set-link ${chapter()[0] === k ? "on" : ""}" data-go="${k}" ${chapter()[0] === k ? 'aria-current="page"' : ""}>${esc(label)}${!plan.team && ["team", "developer"].includes(k) ? '<span class="mono small">Team</span>' : ""}</button>`).join("")}</nav><div id="chapter">${body}</div></div>`
-    );
+  const chapters=[
+    ["brand-edit","Brand & Rivals"],["plan","Plan & Runs","billing"],["team","Team"],
+    ["connections","Integrations & API","developer"],["notifications","Account & Alerts","security","help"]
+  ];
+  const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
+  async function settingsPage(){
+    const [key,label,...other]=group();
+    const sections=view.startsWith("security-")?["security"]:[key,...other];
+    const bodies=await Promise.all(sections.map(async id=>{
+      try{return '<section id="part-'+id+'">'+await bodyForChapter(id)+'</section>'}
+      catch(e){return retry(e.message)}
+    }));
+    return head("Workspace settings",label,"","",goBtn("overview","← Overview"))+
+      `<div class="set-layout"><nav class="set-nav" aria-label="Settings">${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}</button>`).join("")}</nav><div id="chapter">${bodies.join("")}</div></div>`;
+  }
+  const guides={
+    overview:["See whether AI recommends you more this week, and pick your next fix.","Confirm your domain|Run a baseline|Review your first gap","A move from 2 to 3 mentions in 5 answers is a 20 percentage point gain.","brand-edit","Review brand"],
+    questions:["Read each AI answer and find missing or incorrect claims.","Run a snapshot|Filter priority gaps|Inspect the original answer","A 2/5 row means two standard engines mentioned your brand.","brand-edit","Set up snapshot"],
+    competitors:["Find sites AI cites for rivals and prioritize your outreach.","Add rival domains|Run a snapshot|Open a source","A review citing two rivals may be worth pitching.","brand-edit","Add rivals"],
+    inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
+    "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
+    "brand-edit":["Set your official brand domain, rival sites and optional engines.","Enter a domain|Add rivals|Review questions","Use your official storefront rather than a reseller domain.","brands-new","Add brand"],
+    plan:["See your remaining runs, compare upgrades and download invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
+    team:["Invite teammates and check who can make changes.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
+    connections:["Connect your publishing services and check API access.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
+    notifications:["Choose which updates reach you and manage sign-in security.","Review email|Choose alerts|Check login history","Enable negative mention alerts to catch criticism early.","security-logins","Check logins"]
+  };
+  const guideKey=()=>group()?.[0]|| (workspaces.includes(view)?"inbox":view);
+  const tips={
+    overview:["Mention rate","The share of valid standard answers naming your brand. Optional Claude is excluded."],
+    questions:["5-engine rate","An engine counts once if it names your brand in any measured round."],
+    competitors:["Citations","One domain may appear in multiple answers."],
+    inbox:["Published","This records your publication date. It does not publish to your site."],
+    "tools-p6":["Comparable runs","Use the same brand, question set and engine coverage."],
+    "brand-edit":["Rival domains","Editing domains uses zero runs and helps identify third-party citations."],
+    plan:["Monthly pool","Your plan allowance is separate from purchased packs."],
+    team:["Viewer","A viewer can inspect reports without changing settings."],
+    connections:["API","Workspace API access requires Team."],
+    notifications:["Email alerts","Email preferences are separate from the notification bell."]
+  };
+  function guideBar(body){
+    const g=guides[guideKey()];
+    if(!g)return "";
+    const [term,tip]=tips[guideKey()];
+    const empty=!chapter()?(!current||(view==="inbox"&&!waiting().length)||(view==="competitors"&&!domainsSet())||(view==="tools-p6"&&runs.length<2)):
+      (view==="brand-edit"&&!brand)||(view==="plan"&&!plan.track)||(view==="team"&&!plan.team)||
+      (view==="connections"&&!body.includes('data-act="disconnect"'))|| (view==="notifications"&&!plan.track);
+    return `<div class="v-guide"><span>${g[0]}</span><span class="v-aside">${term} <button class="v-tip" aria-label="${tip}" data-tip="${tip} Reading this uses 0 runs.">?</button>${button("?","pageHelp","","icon-btn",'aria-label="How this page works"')}</span></div>`+
+      (empty?`<div class="v-steps">${g[1].split("|").map((s,i)=>`<span>0${i+1} · ${s}</span>`).join("")}${goBtn(g[3],g[4]+" →","btn-primary")}</div>`:"");
   }
   const __CFG_CATEGORIES = {
     skincare: {
@@ -3668,6 +3745,7 @@
     const token = ++epoch;
     clearTimeout(llmTimer);
     if (dialog.open) close();
+    if(pop.matches(":popover-open"))pop.hidePopover();
     chrome();
     $("feedback").textContent = "";
     $("view").dataset.ready = "false";
@@ -3697,8 +3775,15 @@
       }
       if (token !== epoch || stopped) return;
       show(
-        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
+        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${guideBar(body)}${body}</section>`,
       );
+      const heading=$("view").querySelector(".sub-head,.cover-head");
+      if(heading) {
+        const guide=$("view").querySelector(".v-guide"), steps=$("view").querySelector(".v-steps");
+        if(guide)heading.after(guide);
+        if(guide&&steps)guide.after(steps);
+      }
+      if(chapter()&&group()[0]!==view) $("part-"+view)?.scrollIntoView({block:"start"});
       chart();
       positionDock();
       if (focus && $("desk")) {
@@ -3829,10 +3914,10 @@
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
       const jobs = [];
       if (plan.track) jobs.push(quota());
-      if (plan.team && !role && safeId(identity.team_id))
+      if (plan.team && safeId(identity.team_id))
         jobs.push(
           optional(api(teamPath() + "/members")).then((d) => {
-            if (d && !stopped) resolveRole(d);
+            if (d && !stopped) { invites=list(d.pending_invites);resolveRole(d); }
           }),
         );
       if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
@@ -4068,7 +4153,10 @@
     ctx.fill();
     ctx.font = '600 14px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
     ctx.fillStyle = ink;
-    ctx.fillText(d.brandName, padX + 32, 68);
+    const logo=$("brandBtn")?.querySelector("img");
+    if(logo?.naturalWidth && (logo.src.startsWith("data:")||logo.crossOrigin==="anonymous")) ctx.drawImage(logo,padX+2,47,32,32);
+    else {ctx.fillStyle=surface;ctx.fillRect(padX+10,54,16,18);ctx.fillStyle=ink;ctx.fillText(d.brandName[0],padX+12,68)}
+    ctx.fillText(d.brandName, padX + 40, 68);
 
     ctx.textAlign = "right";
     ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
@@ -4442,6 +4530,39 @@
     switch (k) {
       case "close":
         return close();
+      case "copySupport":return copy("support@citmark.com");
+      case "removeMember":return confirm("Remove member?", "This person will lose workspace access.", "Remove", "deleteMember",v);
+      case "deleteMember":
+      case "changeRole":{
+        const [id,level]=v.split(":");
+        assert(owner()&&safeId(id)&&id!==identity.user_id);
+        const remove=k==="deleteMember";
+        assert(remove||["owner","member","viewer"].includes(level));
+        await api(teamPath()+"/members/"+enc(id),remove?"DELETE":"PATCH",remove?undefined:{role:level});
+        return render();
+      }
+      case "removeLogo": return saveLogo(null);
+      case "newBrand":
+        assert(plan.team&&canCreate()&&editable());
+        return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
+      case "pageHelp": {
+        const g=guides[guideKey()];
+        return open("How this page works",g[0],'<div class="v-help">'+g[1].split("|").map((t,i)=>row("0"+(i+1),t)).join("")+title("Example")+note(g[2])+"</div>");
+      }
+      case "bell":return alerts();
+      case "markAll":
+      case "readEvent":{
+        const matches=events().filter(e=>k==="markAll"||e.key===v);
+        for(const e of matches)localStorage.setItem(e.key,"1");
+        refreshBell();
+        if(k==="markAll")return alerts();
+        if(matches[0]?.route==="questions")filter="wrong";
+        if(matches.length){
+          if(matches[0].route==="inbox")selected=waiting().find(d=>v.endsWith(":draft_"+d.draft_id))?.draft_id;
+          return navigate(matches[0].route);
+        }
+        return;
+      }
       case "account":
         return account();
       case "dismiss":
@@ -4487,8 +4608,7 @@
       }
       case "brand":
         assert(plan.team && brands.some((b) => b.id === v));
-        location.assign("/dashboard/?brand=" + enc(v));
-        return;
+        return switchBrand(v);
       case "obCreate": {
         const name = textValue("obName"),
           dom = textValue("obDomain");
@@ -4553,15 +4673,24 @@
         Object.assign(brand, { name: r.name, domain: r.domain });
         emit("dashboard:brand");
         chrome();
-        say("Brand saved.");
+        el.disabled=true;say("Brand saved.");
         return;
       }
+      case "addRival":
+        assert(all("[data-rival]").length<5,"Track up to five rival domains.");
+        $("rivalRows").insertAdjacentHTML("beforeend",rivalRow("",Date.now(),true));
+        return $("rivalRows").lastElementChild.querySelector("input").focus();
+      case "dropRival":return el.closest("[data-rival]").remove();
       case "domains": {
-        const domains = Object.fromEntries(
-          list(brand.competitors)
-            .map((n, i) => [n, textValue("rival" + i)])
-            .filter(([, d]) => d),
-        );
+        const domains=Object.create(null);
+        for(const item of all("[data-rival]")){
+          const val=item.querySelector("input").value.trim();
+          if(!val)continue;
+          assert(validRival(val),"Enter a domain like example.com.");
+          const name=item.dataset.rival||val;
+          assert(!Object.hasOwn(domains,name),"Duplicate rival.");
+          domains[name]=val;
+        }
         const d = await api(brandPath() + "/competitor-domains", "PUT", {
           domains,
         });
@@ -4623,6 +4752,13 @@
           setup.questions.splice(idx, 1);
         return renderSetup("newQuestion");
       }
+      case "setClaude":{
+        const currentSettings=await api(teamPath()+"/settings");
+        assert(currentSettings.can_enable&&(owner()||currentSettings.can_edit));
+        claudePermission=true;
+        await api(teamPath()+"/settings","PATCH",{claude_haiku_enabled:v==="on"});
+        return render();
+      }
       case "toggleClaude": {
         saveSetup();
         assert(claudePermission && claude.can_enable);
@@ -4661,7 +4797,7 @@
         prefs[v] = r[v];
         el.setAttribute("aria-checked", r[v]);
         el.textContent = r[v] ? "On" : "Off";
-        el.className = r[v] ? "btn-subtle" : "btn-outline";
+        el.className = r[v] ? "btn-subtle" : "btn-outline";say("Alert preferences saved.");
         return;
       }
       case "more": {
@@ -5059,6 +5195,11 @@
   });
   document.addEventListener("input", (e) => {
     const t = e.target;
+    if(t.closest("[data-rival]"))t.setAttribute("aria-invalid",!!t.value&&!validRival(t.value.trim()));
+    if(["brandNameInput","brandDomainInput"].includes(t.id)){
+      const save=document.querySelector('[data-act="saveBrand"]');
+      if(save)save.disabled=textValue("brandNameInput")===brand.name&&textValue("brandDomainInput")===brand.domain;
+    }
     if (t.id === "archiveSearch") {
       archive = t.value;
       $("archiveRows").innerHTML = archiveRows();
@@ -5108,7 +5249,7 @@
   window.addEventListener("popstate", () => {
     if (!stopped) {
       const r = parseRoute();
-      if (r.object && r.route !== "tools-p6") {
+      if ((plan.team && new URLSearchParams(location.search).get("brand")!==brand?.id) || (r.object && r.route !== "tools-p6")) {
         location.reload();
         return;
       }
