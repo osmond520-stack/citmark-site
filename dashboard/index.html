@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="starter" data-state="loading">
+<html lang="en" data-theme="dark" data-cm-theme="dark" data-skin="starter" data-state="loading">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,7 +8,9 @@
 <link rel="preload" href="/assets/fonts/jetbrains-mono-400-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
 <link rel="icon" href="data:," />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="dark light" />
+<script src="/assets/citmark-theme.js?v=20261213"></script>
+<script>document.documentElement.dataset.theme = document.documentElement.dataset.cmTheme;</script>
 <style id="gate-style">
 /* Gate (fix-1 A): sample banners are a demo-mode artifact; the sample layer is
    gated on the account data state resolved at boot. */
@@ -82,35 +84,6 @@ html[data-state="loading"] [data-skel]{display:block!important}
   --skin-badge-bg: linear-gradient(135deg, #ff5a1f, #c23a08);
   --skin-badge-fg: #ffffff;
 }
-[data-skin="teams"] {
-  --skin-accent: #2a2a35;
-  --skin-accent-deep: #17171f;
-  --skin-hero-wash: linear-gradient(180deg, rgba(42,42,53,.14), rgba(42,42,53,0) 70%);
-  --skin-badge-bg: linear-gradient(135deg, #4b4b5e, #17171f);
-  --skin-badge-fg: #ffffff;
-}
-[data-skin="starter"] {
-  --skin-accent: #ff5a1f;
-  --skin-accent-deep: #e04a10;
-  --skin-hero-wash: linear-gradient(180deg, rgba(255,90,31,.10), rgba(255,90,31,0) 70%);
-  --skin-badge-bg: linear-gradient(135deg, #ff5a1f, #c23a08);
-  --skin-badge-fg: #ffffff;
-}
-[data-skin="growth"] {
-  --skin-accent: #B45309;
-  --skin-accent-deep: #92400E;
-  --skin-hero-wash: linear-gradient(180deg, rgba(180,83,9,.12), rgba(180,83,9,0) 70%);
-  --skin-badge-bg: linear-gradient(135deg, #D97706, #B45309);
-  --skin-badge-fg: #ffffff;
-}
-[data-skin="pro"] {
-  --skin-accent: #7c5cff;
-  --skin-accent-deep: #5f3de0;
-  --skin-hero-wash: linear-gradient(180deg, rgba(124,92,255,.12), rgba(124,92,255,0) 70%);
-  --skin-badge-bg: linear-gradient(135deg, #9a86ff, #5f3de0);
-  --skin-badge-fg: #ffffff;
-}
-
 /* ============ base ============ */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); color-scheme: light; }
@@ -1324,8 +1297,8 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-top"><a class="wordmark" href="/">CitMark<span class="dot">.</span></a><span class="tier-badge" id="tierBadge"></span></div>
-      <div class="side-id"><div class="brand-switcher" id="brandSwitcher"><button type="button" class="bs-head" id="bsHead" aria-haspopup="listbox" aria-expanded="false"><span class="bs-ava" id="bsAva">?</span><span class="bs-text"><span class="bs-name" id="bsName"></span><span class="bs-domain" id="bsDomain"></span></span><span class="bs-caret" aria-hidden="true">▾</span></button><div class="bs-menu" id="bsMenu" role="listbox" aria-label="Switch brand" hidden><div class="bs-list" id="bsList"></div><button type="button" class="bs-add" id="bsAdd">+ Add a brand</button><button type="button" class="bs-add bs-upgrade" id="bsUpgrade" hidden></button></div></div></div>
+      <div class="brand-top"><a class="wordmark" href="/">CitMark<span class="dot">.</span></a></div>
+      <div class="side-id"></div>
     </div>
     <nav class="nav" id="sideNav">
       <div class="nav-group" aria-hidden="true">Measure</div>
@@ -1338,12 +1311,36 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       <button data-view="sources"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4Q9 12 12 20"/><path d="M12 4Q15 12 12 20"/></svg></span>Citations</button>
       <div class="nav-group" aria-hidden="true">Act</div>
       <button data-view="tools"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Toolkit</button>
-      <button data-view="inbox"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>Drafts<span class="nav-badge" id="inboxBadge" hidden></span></button>       <button data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9"/><circle cx="16.5" cy="8" r="2.2"/><path d="M4 16h3"/><circle cx="10.5" cy="16" r="2.2"/><path d="M14 16h6"/></svg></span>Settings</button>
+      <button data-view="inbox"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>Drafts</button>       <button data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9"/><circle cx="16.5" cy="8" r="2.2"/><path d="M4 16h3"/><circle cx="10.5" cy="16" r="2.2"/><path d="M14 16h6"/></svg></span>Settings</button>
     </nav> <div class="side-plan" id="sidePlan"><div class="sp-t" id="spTitle">No active plan</div><div class="sp-d" id="spDesc">Your free snapshot is included</div><div class="meter"><i id="spMeter" style="width:0%"></i></div><button class="btn small ghost" type="button" data-go="plan">View plans</button></div>
     </aside>
 
   <div class="main">
-    <div class="topbar">
+    <header class="editor topbar">
+    <div class="shell topbar-in">
+      <div class="t-left"><a class="wordmark" href="/">CitMark<span>.</span></a>
+        <div class="brand-switcher" id="brandSwitcher"><button type="button" class="bs-head" id="bsHead" aria-haspopup="listbox" aria-expanded="false"><span class="bs-ava" id="bsAva">?</span><span class="bs-text"><span class="bs-name" id="bsName"></span><span class="bs-domain" id="bsDomain"></span></span><span class="bs-caret" aria-hidden="true">▾</span></button><div class="bs-menu" id="bsMenu" role="listbox" aria-label="Switch brand" hidden><div class="bs-list" id="bsList"></div><button type="button" class="bs-add" id="bsAdd">+ Add a brand</button><button type="button" class="bs-add bs-upgrade" id="bsUpgrade" hidden></button></div></div>
+        <span class="tier-badge" id="tierBadge"></span>
+      </div>
+      <div class="t-right">
+        <button class="quota-pill mono" type="button" data-route="plan" title="Monthly quota and run packs"><span id="quotaText">Monthly quota</span><span class="qp-bar" hidden><i></i></span><span class="qp-add">+ Add</span></button>
+        <button class="btn-run" data-start type="button">Run<span> snapshot</span> →</button>
+              <button class="icon-btn" type="button" id="themeBtn" data-cm-theme-toggle aria-label="Toggle theme"><svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ic-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.8A8.3 8.3 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z"/></svg></button>
+      <button class="icon-btn" type="button" aria-label="Settings" data-route="settings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="editor floating-dock-wrap">
+    <nav class="floating-dock" aria-label="Dashboard">
+      <span class="dock-slider"></span>
+      <button class="fd-item" type="button" data-route="overview" aria-label="Overview"><span>Overview</span><span>Overview</span></button>
+      <button class="fd-item" type="button" data-route="questions" aria-label="AI Answers"><span>AI Answers</span><span>Answers</span></button>
+      <button class="fd-item" type="button" data-route="competitors" aria-label="Rivals & Sources"><span>Rivals & Sources</span><span>Rivals</span></button>
+      <button class="fd-item" type="button" data-route="tools" aria-label="Fix & Rewrite"><span>Fix & Rewrite</span><span>Fix</span><span class="fd-badge" id="inboxBadge" hidden></span></button>
+      <button class="fd-item" type="button" data-route="tools-p6" aria-label="History"><span>History</span><span>History</span></button>
+    </nav>
+  </div>
+    <div class="topbar legacy-bar">
       <div class="topbar-in">
         <div class="toplogo"><a class="wordmark" href="/">CitMark<span class="dot">.</span></a></div>
         
@@ -1368,9 +1365,12 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
     </div>
 
     <div class="content">
+      <nav id="sectionLinks" class="editor" aria-label="Section"></nav>
         <div data-skel><p class="sr-only" role="status">Loading dashboard…</p><div class="skel-card" aria-hidden="true"><div class="skel-ring"></div><div class="skel-lines"><div class="skel-bar" style="width:46%"></div><div class="skel-bar" style="width:82%"></div><div class="skel-bar" style="width:64%"></div></div></div><div class="skel-card" aria-hidden="true"><div class="skel-lines"><div class="skel-bar" style="width:38%"></div><div class="skel-bar" style="width:91%"></div><div class="skel-bar" style="width:57%"></div></div></div></div>
       <!-- ============ VIEW: OVERVIEW ============ -->
-      <section class="view active" id="view-overview"><p id="ovPoolLine" data-live-layer hidden></p><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p>
+      <section class="view active" id="view-overview">
+        <div class="editor" id="editorial" aria-live="polite"></div>
+        <p id="ovPoolLine" data-live-layer hidden></p><p class="sample-note">Sample data: a historical public scan of Bombas (Oct 24, 2026). Run a snapshot to see your own results.</p>
 <div class="card state-card" data-snapshot-unavailable hidden><p class="state-title">No snapshot details available.</p><p class="state-desc">Run a snapshot to refresh your overview.</p></div>
 <div id="dgCards" hidden></div>
 <div id="dgHistory" hidden></div>
@@ -1658,8 +1658,8 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <p class="desc">Tools that turn your score into fixes.</p>
 </div>
 
-<div class="card"><h3>Impact tracker <button type="button" class="tool-info-btn" data-tool-info="impact" aria-label="About Impact tracker">?</button></h3>
-<p>See how your score moved after each fix.</p> <p class="tk-tier">All plans · deeper on Growth and above</p> <button type="button" class="btn" data-go="tools-p0">Open Impact tracker</button></div>
+<div class="tool-row"><div><h3>Impact tracker <button type="button" class="tool-info-btn" data-tool-info="impact" aria-label="About Impact tracker">?</button></h3>
+<p>See how your score moved after each fix.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn" data-go="tools-p0">Open Impact tracker</button></div>
 
 <div class="tool-row"><div><h3>Page checkup <button type="button" class="tool-info-btn" data-tool-info="checkup" aria-label="About Page checkup">?</button></h3> <p>Why AI skips your pages, and the brief to fix it.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p1">Open Page checkup</button></div>
 
@@ -2012,7 +2012,9 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <p style="color:var(--muted);font-size:13px">Top source, region and time appear here once recorded.</p>
 </aside>
 <div id="planChangeModal" aria-hidden="true"><div class="modal-mask" id="planChangeModalMask"></div><div class="modal-card" role="dialog" aria-label="Confirm plan change"><button class="modal-close" type="button" id="planChangeModalClose" aria-label="Close">✕</button><h3 id="planChangeModalTitle">Change plan</h3><p class="modal-price"><b id="planChangeModalPromo"></b> <s id="planChangeModalStandard"></s></p><p class="modal-note" id="planChangeModalNote"></p><div class="modal-actions"><a class="btn small" href="mailto:support@citmark.com">Contact support to change plan</a><button class="btn small ghost" type="button" id="planChangeModalCancel">Cancel</button></div></div></div>
- <div id="cancelModal" aria-hidden="true"><div class="modal-mask" id="cancelModalMask"></div><div class="modal-card" role="dialog" aria-label="Before you cancel"><button class="modal-close" type="button" id="cancelModalClose" aria-label="Close">✕</button><h3>Before you cancel</h3><p class="modal-note">To cancel your subscription, contact support. We’ll confirm the cancellation and its effective date by email.</p><div class="modal-actions"><a class="btn small danger" href="mailto:support@citmark.com">Contact support to cancel</a><button class="btn small ghost" type="button" id="cancelKeep">Keep subscription</button></div></div></div> <div id="secConfirm" aria-hidden="true"><div class="modal-mask" id="secConfirmMask"></div><div class="modal-card" role="dialog" aria-label="Confirm"><button class="modal-close" type="button" id="secConfirmClose" aria-label="Close">✕</button><h3 id="secConfirmTitle">Confirm</h3><p class="modal-note" id="secConfirmMsg"></p><div class="modal-actions"><button class="btn small" type="button" id="secConfirmGo">Confirm</button><button class="btn small ghost" type="button" id="secConfirmBack">Cancel</button></div></div></div> <script>
+ <div id="cancelModal" aria-hidden="true"><div class="modal-mask" id="cancelModalMask"></div><div class="modal-card" role="dialog" aria-label="Before you cancel"><button class="modal-close" type="button" id="cancelModalClose" aria-label="Close">✕</button><h3>Before you cancel</h3><p class="modal-note">To cancel your subscription, contact support. We’ll confirm the cancellation and its effective date by email.</p><div class="modal-actions"><a class="btn small danger" href="mailto:support@citmark.com">Contact support to cancel</a><button class="btn small ghost" type="button" id="cancelKeep">Keep subscription</button></div></div></div> <div id="secConfirm" aria-hidden="true"><div class="modal-mask" id="secConfirmMask"></div><div class="modal-card" role="dialog" aria-label="Confirm"><button class="modal-close" type="button" id="secConfirmClose" aria-label="Close">✕</button><h3 id="secConfirmTitle">Confirm</h3><p class="modal-note" id="secConfirmMsg"></p><div class="modal-actions"><button class="btn small" type="button" id="secConfirmGo">Confirm</button><button class="btn small ghost" type="button" id="secConfirmBack">Cancel</button></div></div></div>
+<script src="/dashboard/editorial.js?v=20261213"></script>
+<script>
 /* demo self-containment layer (v18, 2026-11-07): when this file is served as the
    standalone demo document (any path outside /dashboard), fence the network,
    the storage surface and the exits before the shell boots: a demo session +
@@ -2152,7 +2154,7 @@ const ENGINE_META = {
   ai_mode:    { name: "AI Mode",    short: "AIM" },
   claude:     { name: "Claude (Haiku)", short: "CLD" },
 };
-const STANDARD_ENGINES = ["chatgpt", "gemini", "perplexity", "aio", "ai_mode"];
+const STANDARD_ENGINES = ["chatgpt", "gemini", "aio", "ai_mode", "perplexity", "deepseek"];
 
 // Presentation fallback: an engine key outside the registry renders as the
 // key itself instead of throwing (registry covers every engine a run can carry).
@@ -2550,10 +2552,10 @@ function cap1(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
 function normAnswer(a) {
   if (!a || typeof a !== "object") return null;
   var sm = a.summary || null;
-  var qid = a.question_id || (a.slot ? String(a.slot).toLowerCase() : null);
+  var qid = a.question_id || (a.slot != null ? String(a.slot).toLowerCase() : null);
   return {
     question_id: qid,
-    slot: a.slot || null,
+    slot: a.slot ?? null,
     question_text: a.question_text || a.text || "",
     engine: a.engine || "",
     status: a.status || (sm ? "ok" : null),
@@ -3896,7 +3898,10 @@ function paintReportEngines(read) {
   const points = document.getElementById("reportPoints");
   points.textContent = snapshotPointsText(read.points?.points_charged, read.points?.points_multiplier, "Charged");
   points.hidden = !points.textContent;
-  const engines = read.engines.has("claude") ? [...STANDARD_ENGINES, "claude"] : STANDARD_ENGINES;
+  const engines = STANDARD_ENGINES.filter(key =>
+    !["aio", "ai_mode"].includes(key) || read.engines.has(key) || read.failed.has(key) ||
+    (key === "aio" && !read.engines.has("ai_mode") && !read.failed.has("ai_mode")));
+  if (read.engines.has("claude") || read.failed.has("claude")) engines.push("claude");
   rows.innerHTML = engines.map(engine => {
     const meta = engineMeta(engine);
     const item = read.engines.get(engine);
@@ -3916,7 +3921,7 @@ function paintReportEngines(read) {
     const heading = `
       <div class="run-row">
         <div class="engine-ico" aria-hidden="true">${meta.short}</div>
-        <div class="nm">${meta.name}</div>
+        <div class="nm">${["aio","ai_mode"].includes(engine) ? "Google AIO / AI Mode" : meta.name}</div>
         <div class="st">${label}${Number.isFinite(multiplier) ? " · " + multiplier + "x" : ""}</div>
       </div>`;
     if (!run) return heading;
@@ -4331,7 +4336,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (menu.classList.contains('open')) closeMenu(); else openMenu();
   });
   document.addEventListener('click', function (e) {
-    if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) closeMenu();
+    if (menu.classList.contains('open') && !e.target.closest('[data-account]') && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) closeMenu();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
   menu.querySelectorAll('[data-acct]').forEach(function (b) {
@@ -4355,7 +4360,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   });
   document.querySelectorAll('.more-item').forEach(function (b) { b.addEventListener('click', closeMenu); });
   var mb = document.getElementById('menuTierBadge');
-  var MAP = { growth: { t: 'GROWTH', bg: '#B45309', fg: '#ffffff', bd: '1px solid transparent' } };
+  var MAP = { growth: { t: "GROWTH", bg: "var(--track)", fg: "var(--ink)", bd: "1px solid transparent" } };
   window.__tierBadgeMap = MAP;
   /* P1 wiring 20261028: the menu tier badge follows /auth/me, not the skin switch. */
 })();
@@ -5426,6 +5431,9 @@ window.__dlParse = function () {
       }
     }
   } catch (e) {}
+  if (out.view === "answers") out.view = "questions";
+  if (out.view === "rewrites") out.view = "tools";
+  if (out.view === "history") out.view = "tools-p6";
   if (out.view === "brands" && out.object === "new") { out.view = "brands-new"; out.object = null; }
   return out;
 };
@@ -5657,7 +5665,7 @@ function renderLocked(){
 function initHttp(){
  runsEl.innerHTML = t7Face(false, "Loading answer history…");
  if (cmpEl) cmpEl.innerHTML = t7Face(false, "Loading comparison…");
- fetchJSON("/snapshots/history?limit=50" + ((window.__dlKeys && window.__dlKeys.brand) ? "&brand=" + encodeURIComponent(window.__dlKeys.brand) : "")).then(function(resp){
+ fetchJSON("/snapshots/history?limit=50" + ((window.__dlKeys?.brand || window.__bsCurrentId) ? "&brand=" + encodeURIComponent(window.__dlKeys.brand || window.__bsCurrentId) : "")).then(function(resp){
   RUNS = resp.runs || [];
   LOCKED_WEEKS = resp.locked_weeks || 0;
   renderRuns(); renderCompare(); renderLocked();
@@ -5907,6 +5915,7 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
     }
   }, true);
   function fillFromDetail(run, detail) {
+    window.dispatchEvent(new CustomEvent("dashboard:snapshot", { detail: detail }));
     if (window.__gateUpgrade) window.__gateUpgrade();
     window.__dlBoot = { run_id: run.run_id, brand: st.brand, score: detail.score || null, object: run.run_id };
     try {
@@ -6082,7 +6091,7 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
       addBtn = document.getElementById("bsAdd"), upgBtn = document.getElementById("bsUpgrade"),
       nameEl = document.getElementById("bsName"), domEl = document.getElementById("bsDomain"),
       avaEl = document.getElementById("bsAva");
-  var CAPS = { starter: 1, growth: 1, pro: 1, teams: 10 };
+  var CAPS = { starter: 1, growth: 1, pro: 1, teams: 10, team: 5 };
   var brands = null, failed = false;
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function tierKey() { return document.documentElement.getAttribute("data-skin") || "starter"; }
@@ -6133,10 +6142,12 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
     var atCap = (brands || []).length >= cap;
     addBtn.hidden = atCap;
     upgBtn.hidden = !atCap;
+    if (atCap) upgBtn.setAttribute("aria-label", "+ Add a brand · Review plan limits");
     if (atCap) upgBtn.innerHTML = tierKey() === 'noplan'
-      ? '<span>No active plan.</span><span class="bs-upg-link">Upgrade</span>'
-      : '<span>' + esc(tierLabel()) + " includes " + cap + (cap === 1 ? " brand" : " brands") + '.</span><span class="bs-upg-link">Upgrade</span>';
+      ? '<span>No active plan.</span><span class="bs-upg-link">+ Add a brand</span>'
+      : '<span>' + esc(tierLabel()) + " includes " + cap + (cap === 1 ? " brand" : " brands") + '.</span><span class="bs-upg-link">+ Add a brand</span>';
     window.__bsLoaded = true;
+    window.dispatchEvent(new Event("dashboard:brand"));
     if (document.getElementById("view-report").classList.contains("active")) loadReportEngines();
   }
   function openMenu() { if (failed || !brands) return; render(); menu.hidden = false; head.setAttribute("aria-expanded", "true"); }
@@ -6152,6 +6163,10 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
     closeMenu();
     if (cur && cur.id === id) return;
     var u = new URL(location.href);
+    const view = window.__dlParse().view;
+    if (window.__dlObjViews[view]) u.pathname = "/dashboard/" + view;
+    u.searchParams.delete("from_run");
+    u.searchParams.delete("to_run");
     u.searchParams.set("brand", id);
     location.href = u.toString();
   });
@@ -6174,6 +6189,7 @@ window.T7History = { _setRunsForTest: function(r){ RUNS = r; renderRuns(); rende
         return;
       }
       failed = true;
+      window.dispatchEvent(new Event("dashboard:brand-error"));
       head.setAttribute("aria-disabled", "true");
     });
   }
@@ -7902,7 +7918,7 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
     if (v === "inbox" && live()) loadList();
     return r;
   };
-  document.addEventListener("DOMContentLoaded", function () { if (live()) { getJ("/agent/inbox/count").then(function (d) { if (d && typeof d.waiting === "number") paintBadge(d.waiting); }).catch(function () {}); loadList(); } });
+  document.addEventListener("DOMContentLoaded", function () { if (live()) { getJ("/agent/inbox/count").then(function (d) { if (d && typeof d.waiting === "number") { serverWaiting = d.waiting; paintBadge(); } }).catch(function () { loadList(); }); } });
   window.__inboxLoad = loadList;
   window.__inboxOpenDraft = function (id) {
     window.go("inbox");
@@ -8109,8 +8125,8 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
     if (inflight) return; inflight = true;
     fetch("/billing/points", { credentials: "same-origin" })
       .then(function (r) { if (!r.ok) throw new Error("The request could not be completed."); return r.json(); })
-      .then(function (d) { cache = d; render(d); })
-      .catch(function () {})
+      .then(function (d) { cache = d; render(d); window.dispatchEvent(new CustomEvent("dashboard:quota", { detail: d })); })
+      .catch(function () { window.dispatchEvent(new Event("dashboard:quota-error")); })
       .finally(function () { inflight = false; });
   }
   function live() {
@@ -8594,6 +8610,7 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
       return;
     }
     function renderBaselines(baselines) {
+      window.dispatchEvent(new CustomEvent("dashboard:reports", { detail: baselines }));
       if (!baselines.length) return;
       histEl.innerHTML = historyHTML(baselines);
       histEl.hidden = false;
@@ -8678,10 +8695,11 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
     }
     if (!match) return;
     if (match.audit_only) finish(cardHTML(match, rep, doc.voucher, null));
-    else renderBaselines([{ brand: match, rep: rep, orderId: null }]);
+    renderBaselines([{ brand: match, rep: rep, voucher: doc.voucher, orderId: null }]);
   });
 })();
 </script>
 
+<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213">
 </body>
 </html>
