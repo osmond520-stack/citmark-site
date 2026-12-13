@@ -48,8 +48,7 @@
   };
 
   const SETTINGS_CHAPTERS = [
-    { route: "settings", label: "Overview", match: ["settings"] },
-    { route: "brand-edit", label: "Brand", match: ["brand-edit"] },
+        { route: "brand-edit", label: "Brand", match: ["brand-edit"] },
     { route: "plan", label: "Plan & Runs", match: ["plan", "pricing-cards"] },
     { route: "connections", label: "Connections", match: ["connections"] },
     { route: "billing", label: "Invoices", match: ["billing"] },
@@ -349,8 +348,11 @@
   function highlightBrand(text, brandName) {
     const safe = esc(text || "");
     if (!brandName || brandName.length < 2) return safe;
-    const escapedBrand = brandName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return safe.replace(new RegExp(`\\b(${escapedBrand})\\b`, "gi"), '<span class="hl-you">$1</span>');
+    const parts = [brandName.trim()];
+    const first = brandName.trim().split(/\s+/)[0];
+    if (first && first.length >= 4 && first.toLowerCase() !== brandName.trim().toLowerCase()) parts.push(first);
+    const pattern = parts.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    return safe.replace(new RegExp(`\\b(${pattern})\\b`, "gi"), '<span class="hl-you">$1</span>');
   }
 
   /* ========================================================================
@@ -371,7 +373,16 @@
       const wrap = document.createElement("div");
       wrap.className = "ed-q-secondary";
       trailing[0].before(wrap);
-      trailing.forEach(card => wrap.append(card));
+      const kickers = ["Reusable patterns", "Next snapshot radar"];
+      trailing.forEach((card, idx) => {
+        if (kickers[idx] && !card.querySelector(".ed-sec-kicker")) {
+          const k = document.createElement("div");
+          k.className = "sec-kicker mono ed-sec-kicker";
+          k.textContent = kickers[idx];
+          card.prepend(k);
+        }
+        wrap.append(card);
+      });
     }
   }
 
@@ -514,7 +525,15 @@
     );
     if (!movable.length) return;
     movable[0].before(left);
-    movable.forEach(el => left.append(el));
+    movable.forEach((el, idx) => {
+      if (idx === 0 && !el.querySelector(".ed-sec-kicker")) {
+        const k = document.createElement("div");
+        k.className = "sec-kicker mono ed-sec-kicker";
+        k.textContent = "Brand mention share · 5 standard engines";
+        el.prepend(k);
+      }
+      left.append(el);
+    });
     left.after(right);
     view.classList.add("ed-rivals-ready");
   }
@@ -668,7 +687,7 @@
     const group = groupForView(view);
     for (const button of document.querySelectorAll(".fd-item, .editor .icon-btn[data-route]")) {
       const target = group === "tools" ? "inbox" : group;
-      const active = button.dataset.route === target;
+      const active = button.dataset.route === target || (group === "settings" && button.dataset.route === "settings");
       button.classList.toggle("on", active);
       if (active) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
@@ -1131,7 +1150,7 @@
 
     const button = event.target.closest(".editor button");
     if (!button || button.disabled) return;
-    if (button.dataset.route) window.go(button.dataset.route);
+    if (button.dataset.route) window.go(button.dataset.route === "settings" ? "brand-edit" : button.dataset.route);
     if (button.hasAttribute("data-start") && !sample) {
       if (currentBrand) window.openRunDrawer();
       else window.go("brands-new");

@@ -1023,7 +1023,7 @@ html[data-theme] :is(
   border-color: var(--line-strong) !important;
 }
 
-html[data-theme] .view .btn:not(.ghost, .danger) {
+html[data-theme] .view .btn:not(.ghost, .danger, .secondary, .brand-cancel, .outline) {
   background: var(--accent) !important;
   border: 1px solid var(--accent) !important;
   color: #FFFFFF !important;
@@ -2295,4 +2295,83 @@ html[data-theme="dark"] .view .danger-note { color: var(--bad) !important; }
   padding: 0 0 14px;
   border-bottom: 1px solid var(--line-strong);
   margin-bottom: 4px;
+}
+
+
+/* ==========================================================================
+   Editorial v2.1 Alignment & Visual Parity Polish
+   ========================================================================== */
+.editor .icon-btn.on,
+.topbar .icon-btn.on {
+  border-color: var(--accent) !important;
+  color: var(--accent-text) !important;
+  background: var(--accent-soft) !important;
+}
+
+#view-competitors.ed-rivals-ready > .ed-rivals-left > .card:first-child {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+#view-competitors .ed-rivals-left .ed-sec-kicker {
+  margin: 0 0 6px;
+}
+
+#view-tools-p6.ed-history-ready > .ed-hist-left > .card:first-child,
+#view-tools-p6.ed-history-ready > .ed-hist-right > .card:first-child {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+html[data-theme] #view-tools-p6 .t7-run {
+  justify-content: space-between;
+}
+html[data-theme] #view-tools-p6 .t7-run .t7-meta {
+  flex: 1 0 100%;
+  order: 3;
+}
+
+#view-inbox .tk-row-top > span:last-child {
+  background: var(--track);
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#view-inbox .tk-row-top > span.tk-badge-note {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+html[data-theme] #view-settings .set-link,
+html[data-theme] #view-settings .sec-title-card,
+html[data-theme] #view-settings .set-row {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme] #view-settings .profile-actions {
+  display: none !important;
+}
+
+#view-questions .ed-q-secondary .ed-sec-kicker {
+  margin: 0 0 6px;
+}
+
+/* Secondary / Cancel / Outline buttons stay subtle outline pills, never solid accent */
+html[data-theme] .view .btn:is(.ghost, .secondary, .brand-cancel, .outline) {
+  background: transparent !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--ink) !important;
+  border-radius: 999px !important;
+  padding: 8px 16px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html[data-theme] .view .btn:is(.ghost, .secondary, .brand-cancel, .outline):hover {
+  border-color: var(--ink-2) !important;
+  background: var(--track) !important;
 }
