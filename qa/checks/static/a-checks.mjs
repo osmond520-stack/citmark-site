@@ -172,6 +172,60 @@ async function fetchStatus(ctx, sitePath) {
   }
 }
 
+/** url(...) targets in a stylesheet that must exist on disk: relative or root-relative, never data: or http. */
+export function cssUrlTargets(text) {
+  const out = [];
+  const re = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]{1,200}))\s*\)/gi;
+  let match;
+  while ((match = re.exec(String(text || "")))) {
+    const raw = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+    if (!raw) continue;
+    if (/^(?:data|http|https|mailto|tel|javascript|blob|about):/i.test(raw)) continue;
+    if (raw.startsWith("//") || raw.startsWith("#")) continue;
+    if (raw.includes("var(")) continue;
+    out.push(raw);
+  }
+  return out;
+}
+
+/** A root-relative target stays exactly as written so the row is the row the full run produces; a relative one resolves against the stylesheet. */
+export function resolveCssTarget(rel, target) {
+  const clean = String(target || "").split("#")[0].split("?")[0].trim();
+  if (!clean) return "";
+  if (clean.startsWith("/")) return clean;
+  return path.posix.join(path.posix.dirname(`/${rel}`), clean);
+}
+
+/** PR gate only: every url(...) target of a changed stylesheet must resolve to a file. */
+export function cssUrlFindings(root, rel, text) {
+  const results = [];
+  const seen = new Set();
+  for (const raw of cssUrlTargets(text)) {
+    const target = resolveCssTarget(rel, raw);
+    if (!target || seen.has(target)) continue;
+    seen.add(target);
+    const file = resolveSiteFile(root, target);
+    let empty = false;
+    if (file) {
+      try {
+        empty = fs.statSync(file).size === 0;
+      } catch {
+        empty = true;
+      }
+    }
+    if (file && !empty) continue;
+    results.push(hit({
+      id: "A-02",
+      page: `/${rel}`,
+      selector: rel,
+      fingerprint: `missing ${target}`,
+      detail: file ? `${target} is empty` : `${target} is referenced but missing`,
+      evidence: rel
+    }));
+  }
+  return results;
+}
+
 export async function runA02(ctx) {
   const results = [];
   const seen = new Set();
@@ -207,7 +261,7 @@ export async function runA02(ctx) {
     }
     for (const ref of assetPathsInStrings(page.html)) miss(page.url, ref, "inline script");
   }
-  const scripts = walkFiles(ctx.root, (name) => name.endsWith(".js") || name.endsWith(".css") || name.endsWith(".mjs"));
+  const scripts = ctx.skipAssetFileScan ? [] : walkFiles(ctx.root, (name) => name.endsWith(".js") || name.endsWith(".css") || name.endsWith(".mjs"));
   for (const file of scripts) {
     const rel = relPath(ctx.root, file);
     if (rel.startsWith("qa/")) continue;
@@ -334,7 +388,7 @@ export async function runA03Preview(ctx) {
 
 export async function runA04(ctx) {
   const results = [];
-  const byUrl = new Map(ctx.pages.map((page) => [page.url, page]));
+  const byUrl = new Map((ctx.allPages || ctx.pages).map((page) => [page.url, page]));
   const anchors = ctx.anchors || [];
   const seen = new Set();
   for (const item of anchors) {
@@ -436,7 +490,7 @@ function metaContent($, attr, value) {
 export async function runA06(ctx) {
   const results = [];
   const sitemapUrls = new Set();
-  const sitemap = ctx.texts.find((item) => item.rel === "sitemap.xml");
+  const sitemap = (ctx.allTexts || ctx.texts).find((item) => item.rel === "sitemap.xml");
   if (sitemap) {
     for (const match of sitemap.text.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)) {
       try {
@@ -573,7 +627,7 @@ export async function runA06(ctx) {
 
 export async function runA07(ctx) {
   const results = [];
-  const llms = ctx.texts.find((item) => item.rel === "llms.txt");
+  const llms = (ctx.allTexts || ctx.texts).find((item) => item.rel === "llms.txt");
   if (!llms) {
     return [hit({ id: "A-07", page: "/llms.txt", fingerprint: "missing llms", detail: "llms.txt is missing" })];
   }

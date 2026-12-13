@@ -143,6 +143,18 @@ export function declaredTokenProblems(css) {
   return problems;
 }
 
+/** PR gate only: declared token drift inside a changed stylesheet. */
+export function cssTokenFindings(rel, text) {
+  return declaredTokenProblems(text).map((problem) => hit({
+    id: "L-19",
+    page: `/${rel}`,
+    selector: ":root",
+    fingerprint: problem,
+    detail: problem,
+    evidence: "declared token"
+  }));
+}
+
 export async function runL19(ctx) {
   const results = [];
   for (const page of ctx.pages || []) {
