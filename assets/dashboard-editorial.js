@@ -1294,7 +1294,7 @@
       ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
@@ -2267,6 +2267,7 @@
       "Snapshots & shipped fixes,",
       "side by side.",
       "Publication and observation dates describe timing. Changes may have multiple explanations.",
+      (current ? button("Share card", "shareCard", "", "btn-outline") : "") +
       (plan.track && current ? button("Export brief", "brief") : "") +
         runButton(),
     );
@@ -3702,6 +3703,569 @@
     emit("inbox:refresh", {}, document);
     return navigate("inbox", null, true);
   }
+  let shareOpts = { mode: "badge", theme: "dark", hideTotal: false, qIdx: 0 };
+  function shareData() {
+    const m = current,
+      p = earlier();
+    if (!m) return null;
+    const brandName = str(m.run.brand_name) || str(brand?.name) || "Brand";
+    const measured = date(m.run.started_at, true);
+    const prevDate = p ? date(p.run.started_at, true) : "";
+    const gained = list(changes).filter((r) => r.flip === "gained");
+    const hasLift =
+      !!(p && num(m.value) && num(p.value) && m.value > p.value) ||
+      gained.length > 0;
+    const engRows = engines.map(([label, key], i) => {
+      const r = m.rows[i] || { h: 0, n: 0 };
+      return {
+        label,
+        key,
+        h: r.h,
+        n: r.n,
+        rate: rate(r.h, r.n) || 0,
+        color:
+          {
+            gpt: "#74a88e",
+            pplx: "#6e97b8",
+            gem: "#9c8cc4",
+            aio: "#c89b63",
+            ds: "#c86d5b",
+          }[key] || "#e8541e",
+      };
+    });
+    const bestEng = [...engRows].sort((a, b) => b.rate - a.rate || b.h - a.h)[0];
+    const winQs = m.questions
+      .filter((q) => q.h > 0)
+      .sort((a, b) => b.h - a.h);
+    const beatenRival =
+      num(m.value) && m.rivals?.length
+        ? m.rivals.find((r) => num(r.value) && m.value > r.value)
+        : null;
+    return {
+      m,
+      p,
+      brandName,
+      measured,
+      prevDate,
+      gained,
+      hasLift,
+      engRows,
+      bestEng,
+      winQs,
+      beatenRival,
+    };
+  }
+  function shareCaption() {
+    const d = shareData();
+    if (!d) return "";
+    const { m, p, brandName, measured, prevDate, bestEng, winQs, beatenRival } = d;
+    if (shareOpts.mode === "lift" && p && num(m.value) && num(p.value)) {
+      const diffTxt = delta(m.value, p.value);
+      return `${brandName} AI search visibility: ${diffTxt} (${prevDate} → ${measured}) across 5 AI engines${!shareOpts.hideTotal ? ` — now recommended in ${pct(m.value)} of buyer answers` : ""}. Measured with CitMark · https://citmark.com`;
+    }
+    if (shareOpts.mode === "rival" && beatenRival) {
+      return `${brandName} (${pct(m.value)}) leads ${beatenRival.name} (${pct(beatenRival.value)}) across 5 AI search engines (${measured}). Measured with CitMark · https://citmark.com`;
+    }
+    if (shareOpts.mode === "badge" && winQs.length) {
+      const q = winQs[Math.min(shareOpts.qIdx, winQs.length - 1)];
+      return `When buyers ask AI "${q.text}", ${brandName} is recommended by ${q.h} of ${q.n} AI engines (${measured}). Measured with CitMark · https://citmark.com`;
+    }
+    if (bestEng && bestEng.h > 0) {
+      return `${brandName} on ${bestEng.label}: recommended in ${pct(bestEng.rate)} of buyer answers (${bestEng.h}/${bestEng.n}) on ${measured}. Measured with CitMark · https://citmark.com`;
+    }
+    return `Measured ${brandName}'s baseline across 5 AI search engines on ${measured}. Tracked with CitMark · https://citmark.com`;
+  }
+  function wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines) {
+    const words = String(text || "").split(/\s+/);
+    let line = "",
+      lines = [];
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = w;
+        if (lines.length === maxLines - 1) break;
+      } else line = test;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) lines = lines.slice(0, maxLines);
+    lines.forEach((l, i) => {
+      let out = l;
+      if (i === maxLines - 1 && words.join(" ").length > lines.join(" ").length)
+        out = out.replace(/\s+\S*$/, "") + "…";
+      ctx.fillText(out, x, y + i * lineH);
+    });
+    return y + lines.length * lineH;
+  }
+  function drawPosterBackdrop(ctx, W, H, dark) {
+    const bg = dark ? "#0D0D11" : "#FAF9F6";
+    const line = dark ? "rgba(255,255,255,0.045)" : "rgba(21,21,22,0.05)";
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle editorial architectural grid
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    for (let x = 60; x < W; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, H);
+      ctx.stroke();
+    }
+    for (let y = 60; y < H; y += 60) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(W, y + 0.5);
+      ctx.stroke();
+    }
+
+    // Layered ambient editorial light beams
+    const g1 = ctx.createRadialGradient(W * 0.84, H * 0.14, 20, W * 0.84, H * 0.14, 520);
+    g1.addColorStop(0, dark ? "rgba(232,84,30,0.26)" : "rgba(232,84,30,0.12)");
+    g1.addColorStop(1, "rgba(232,84,30,0)");
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W * 0.15, H * 0.88, 10, W * 0.15, H * 0.88, 420);
+    g2.addColorStop(0, dark ? "rgba(110,151,184,0.16)" : "rgba(110,151,184,0.08)");
+    g2.addColorStop(1, "rgba(110,151,184,0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer frame + bright orange top signature bar
+    ctx.strokeStyle = dark ? "rgba(255,255,255,0.09)" : "rgba(21,21,22,0.1)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(18.5, 18.5, W - 37, H - 37);
+    ctx.fillStyle = "#E8541E";
+    ctx.fillRect(18, 18, W - 36, 5);
+  }
+  function drawVerifiedSeal(ctx, cx, cy, r, dateStr, dark) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Outer ring
+    ctx.strokeStyle = dark ? "rgba(232,84,30,0.55)" : "rgba(173,55,16,0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    // Dashed inner ring
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = dark ? "rgba(255,255,255,0.22)" : "rgba(21,21,22,0.18)";
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 11, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Center copy
+    ctx.textAlign = "center";
+    ctx.font = '600 11px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = dark ? "#FF9069" : "#AD3710";
+    ctx.fillText("AI VERIFIED", 0, -14);
+    ctx.font = '700 18px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = dark ? "#F6F6FA" : "#151516";
+    ctx.fillText("5 ENGINES", 0, 8);
+    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = dark ? "#A7A8B7" : "#56565F";
+    ctx.fillText(dateStr.toUpperCase(), 0, 28);
+    ctx.restore();
+    ctx.textAlign = "left";
+  }
+  function drawShareCard() {
+    const canvas = $("shareCanvas");
+    const d = shareData();
+    if (!canvas || !d) return;
+    const ctx = canvas.getContext("2d");
+    const W = 1200,
+      H = 630;
+    const dark = shareOpts.theme === "dark";
+    const surface = dark ? "rgba(24,25,31,0.88)" : "rgba(255,255,255,0.92)";
+    const ink = dark ? "#F6F6FA" : "#151516";
+    const muted = dark ? "#A7A8B7" : "#56565F";
+    const line = dark ? "rgba(255,255,255,0.12)" : "rgba(21,21,22,0.12)";
+    const accent = "#E8541E";
+    const accentText = dark ? "#FF9069" : "#AD3710";
+    const green = dark ? "#4EBE86" : "#1D8252";
+
+    drawPosterBackdrop(ctx, W, H, dark);
+    const padX = 68;
+
+    // Top brand badge + date
+    ctx.fillStyle = surface;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(padX, 46, Math.min(340, ctx.measureText(d.brandName).width + 140), 34, 999);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(padX + 18, 63, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '600 14px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = ink;
+    ctx.fillText(d.brandName, padX + 32, 68);
+
+    ctx.textAlign = "right";
+    ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText(`MEASURED ${d.measured.toUpperCase()} · ${fmt(d.m.n)} VALID ANSWERS`, W - padX, 68);
+    ctx.textAlign = "left";
+
+    if (shareOpts.mode === "lift" && d.p) {
+      // POSTER 2: MILESTONE LIFT MAGAZINE POSTER
+      const diffNum = (d.m.value || 0) - (d.p.value || 0);
+      // Glowing upward trajectory arc in background
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(padX, 468);
+      ctx.bezierCurveTo(360, 462, 540, 390, 820, 270);
+      ctx.bezierCurveTo(960, 210, 1060, 175, W - padX, 148);
+      const gradStroke = ctx.createLinearGradient(padX, 468, W - padX, 148);
+      gradStroke.addColorStop(0, dark ? "rgba(78,190,134,0.18)" : "rgba(29,130,82,0.18)");
+      gradStroke.addColorStop(1, accent);
+      ctx.strokeStyle = gradStroke;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      // Area under curve
+      ctx.lineTo(W - padX, 515);
+      ctx.lineTo(padX, 515);
+      ctx.closePath();
+      const gradFill = ctx.createLinearGradient(0, 150, 0, 515);
+      gradFill.addColorStop(0, dark ? "rgba(232,84,30,0.16)" : "rgba(232,84,30,0.08)");
+      gradFill.addColorStop(1, "rgba(232,84,30,0)");
+      ctx.fillStyle = gradFill;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.font = '600 14px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = accentText;
+      ctx.fillText("AI SEARCH VISIBILITY MILESTONE", padX, 144);
+
+      const bigVal =
+        diffNum > 0
+          ? `+${diffNum.toFixed(1)} pp`
+          : d.gained.length
+            ? `+${d.gained.length} new win${d.gained.length === 1 ? "" : "s"}`
+            : pct(d.m.value);
+      ctx.font = '700 124px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = diffNum > 0 || d.gained.length ? green : accent;
+      ctx.fillText(bigVal, padX - 4, 278);
+
+      ctx.font = 'italic 40px "Instrument Serif", Georgia, serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(
+        `in AI buyer recommendations (${d.prevDate} → ${d.measured}).`,
+        padX,
+        340,
+      );
+
+      ctx.font = '400 19px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      const subLine = shareOpts.hideTotal
+        ? `Tracked across ChatGPT, Perplexity, Gemini, Google AI Overviews & DeepSeek.`
+        : `Overall 5-engine mention rate moved from ${pct(d.p.value)} to ${pct(d.m.value)} across ${d.m.questions.length} buyer questions.`;
+      wrapCanvasText(ctx, subLine, padX, 386, 760, 28, 2);
+
+      // Engine pill strip along bottom of content
+      let px = padX;
+      d.engRows.forEach((e) => {
+        const hit = e.h > 0;
+        const txt = `${e.label} ${pct(e.rate)}`;
+        ctx.font = '600 13px "IBM Plex Mono", ui-monospace, monospace';
+        const tw = ctx.measureText(txt).width + 36;
+        ctx.fillStyle = surface;
+        ctx.strokeStyle = hit ? e.color : line;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(px, 444, tw, 36, 999);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = hit ? e.color : muted;
+        ctx.beginPath();
+        ctx.arc(px + 15, 462, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.fillText(txt, px + 26, 467);
+        px += tw + 10;
+      });
+
+      drawVerifiedSeal(ctx, W - 154, 212, 74, d.measured, dark);
+    } else if (shareOpts.mode === "rival" && d.beatenRival) {
+      // POSTER 3: HEAD-TO-HEAD RIVAL LEAD PK CARD
+      const r = d.beatenRival;
+      ctx.font = '600 14px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = accentText;
+      ctx.fillText("HEAD-TO-HEAD AI VISIBILITY · 5 ENGINES", padX, 138);
+
+      ctx.font = '700 54px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(`${d.brandName} leads `, padX, 206);
+      const w1 = ctx.measureText(`${d.brandName} leads `).width;
+      ctx.font = 'italic 58px "Instrument Serif", Georgia, serif';
+      ctx.fillStyle = accent;
+      ctx.fillText(`${r.name}.`, padX + w1, 206);
+
+      // Two asymmetric comparison blocks
+      const by = 258,
+        bh = 228,
+        bw = (W - padX * 2 - 28) / 2;
+      // Left: Your brand (highlighted)
+      ctx.fillStyle = surface;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(padX, by, bw, bh, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '600 13px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = accentText;
+      ctx.fillText("LEADING BRAND", padX + 28, by + 38);
+      ctx.font = '700 28px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(d.brandName, padX + 28, by + 76);
+      ctx.font = '700 72px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = accent;
+      ctx.fillText(pct(d.m.value), padX + 28, by + 162);
+      ctx.fillStyle = line;
+      ctx.fillRect(padX + 28, by + 186, bw - 56, 10);
+      ctx.fillStyle = accent;
+      ctx.fillRect(padX + 28, by + 186, ((bw - 56) * Math.min(100, d.m.value || 0)) / 100, 10);
+
+      // Right: Rival
+      const rx = padX + bw + 28;
+      ctx.fillStyle = surface;
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(rx, by, bw, bh, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '600 13px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = muted;
+      ctx.fillText("BENCHMARKED RIVAL", rx + 28, by + 38);
+      ctx.font = '700 28px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText(r.name, rx + 28, by + 76);
+      ctx.font = '600 72px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = muted;
+      ctx.fillText(pct(r.value), rx + 28, by + 162);
+      ctx.fillStyle = line;
+      ctx.fillRect(rx + 28, by + 186, bw - 56, 10);
+      ctx.fillStyle = muted;
+      ctx.fillRect(rx + 28, by + 186, ((bw - 56) * Math.min(100, r.value || 0)) / 100, 10);
+    } else {
+      // POSTER 1: AI-RECOMMENDED 5-ENGINE CONSTELLATION TROPHY CARD
+      const q = d.winQs.length
+        ? d.winQs[Math.min(shareOpts.qIdx, d.winQs.length - 1)]
+        : null;
+      const hitEngines = q
+        ? q.h
+        : d.engRows.filter((e) => e.h > 0).length;
+      const totalEngines = q ? q.n : 5;
+
+      ctx.font = '600 14px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = accentText;
+      ctx.fillText(
+        q ? "AI BUYER RECOMMENDATION BADGE" : "5-ENGINE AI VISIBILITY SNAPSHOT",
+        padX,
+        134,
+      );
+
+      // Big headline
+      ctx.font = '700 58px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      const headPre = hitEngines > 0 ? `Recommended by ` : `Baseline measured `;
+      ctx.fillText(headPre, padX, 202);
+      const hw = ctx.measureText(headPre).width;
+      ctx.font = 'italic 62px "Instrument Serif", Georgia, serif';
+      ctx.fillStyle = accent;
+      ctx.fillText(
+        hitEngines > 0 ? `${hitEngines} of ${totalEngines} AI engines.` : `across 5 AI engines.`,
+        padX + hw,
+        202,
+      );
+
+      // Buyer prompt quote (or top engine summary)
+      if (q) {
+        ctx.font = '400 24px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        wrapCanvasText(
+          ctx,
+          `When buyers ask: “${q.text}”`,
+          padX,
+          258,
+          820,
+          34,
+          2,
+        );
+      } else if (d.bestEng && d.bestEng.h > 0) {
+        ctx.font = '400 24px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText(
+          `Strongest on ${d.bestEng.label}: ${pct(d.bestEng.rate)} (${d.bestEng.h}/${d.bestEng.n} buyer answers).`,
+          padX,
+          258,
+        );
+      } else {
+        ctx.font = '400 22px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText(
+          `${d.m.questions.length} buyer questions checked across ChatGPT, Perplexity, Gemini, Google AIO & DeepSeek.`,
+          padX,
+          258,
+        );
+      }
+
+      // 5 Illuminated Engine Constellation Orbs (visual centerpiece!)
+      const orbY = 398,
+        orbStep = 212,
+        startX = padX + 94;
+      // Connecting constellation line
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(startX, orbY);
+      ctx.lineTo(startX + orbStep * 4, orbY);
+      ctx.stroke();
+
+      d.engRows.forEach((e, i) => {
+        const cx = startX + i * orbStep;
+        const lit = q ? !!(q.cells[i] && q.cells[i].h > 0) : e.h > 0;
+        if (lit) {
+          const glow = ctx.createRadialGradient(cx, orbY, 12, cx, orbY, 64);
+          glow.addColorStop(0, e.color + "55");
+          glow.addColorStop(1, e.color + "00");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, orbY, 64, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = surface;
+        ctx.strokeStyle = lit ? e.color : line;
+        ctx.lineWidth = lit ? 2.5 : 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, orbY, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.font = lit
+          ? '700 22px "IBM Plex Mono", ui-monospace, monospace'
+          : '500 18px "IBM Plex Mono", ui-monospace, monospace';
+        ctx.fillStyle = lit ? e.color : muted;
+        ctx.fillText(lit ? "✓" : "—", cx, orbY + 8);
+
+        ctx.font = '600 15px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = lit ? ink : muted;
+        ctx.fillText(e.label, cx, orbY + 60);
+
+        ctx.font = '500 12px "IBM Plex Mono", ui-monospace, monospace';
+        ctx.fillStyle = lit ? green : muted;
+        ctx.fillText(
+          q ? (lit ? "RECOMMENDED" : "NOT NAMED") : `${pct(e.rate)}`,
+          cx,
+          orbY + 80,
+        );
+      });
+      ctx.textAlign = "left";
+
+      drawVerifiedSeal(ctx, W - 150, 198, 68, d.measured, dark);
+    }
+
+    // Restrained editorial footer
+    ctx.fillStyle = line;
+    ctx.fillRect(padX, H - 78, W - padX * 2, 1);
+    ctx.font = '700 20px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = ink;
+    ctx.fillText("CitMark", padX, H - 40);
+    const cw = ctx.measureText("CitMark").width;
+    ctx.fillStyle = accent;
+    ctx.fillText(".", padX + cw, H - 40);
+
+    ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText(
+      "Verified 5-engine snapshot · Optional Claude excluded",
+      padX + cw + 22,
+      H - 40,
+    );
+    ctx.textAlign = "right";
+    ctx.fillStyle = accentText;
+    ctx.fillText("citmark.com", W - padX, H - 40);
+    ctx.textAlign = "left";
+  }
+  function openShareCard(trigger) {
+    const d = shareData();
+    if (!d) return;
+    shareOpts.theme = root.dataset.cmTheme === "light" ? "light" : "dark";
+    shareOpts.mode = d.hasLift
+      ? "lift"
+      : d.beatenRival
+        ? "rival"
+        : "badge";
+    shareOpts.qIdx = 0;
+    const canNativeShare =
+      typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function";
+    const renderBody = () => {
+      const modes = [];
+      modes.push(["badge", "AI Badge"]);
+      if (d.hasLift) modes.push(["lift", "Milestone lift"]);
+      if (d.beatenRival) modes.push(["rival", "Rival lead"]);
+      return (
+        `<div class="sc-preview"><canvas id="shareCanvas" width="1200" height="630" aria-label="Shareable visibility card preview"></canvas></div>` +
+        `<div class="sc-controls">` +
+        `<div class="sc-row"><span class="sc-lbl">Poster style</span><div class="seg">${modes.map(([k, l]) => button(l, "scMode", k, shareOpts.mode === k ? "on" : "")).join("")}</div></div>` +
+        (shareOpts.mode === "badge" && d.winQs.length > 1
+          ? `<div class="sc-row"><label class="sc-lbl" for="scQuestion">Buyer question</label><select id="scQuestion" class="sc-select">${d.winQs.map((q, i) => `<option value="${i}"${i === shareOpts.qIdx ? " selected" : ""}>${esc(q.text.slice(0, 72))}</option>`).join("")}</select></div>`
+          : "") +
+        (shareOpts.mode === "lift"
+          ? `<label class="sc-check"><input type="checkbox" id="scHideTotal"${shareOpts.hideTotal ? " checked" : ""} /><span>Hide overall mention rate (show only the +pp milestone)</span></label>`
+          : "") +
+        `</div>` +
+        (!d.hasLift && !(d.bestEng?.h > 0)
+          ? note("Tip: Run a 2nd snapshot after publishing fixes to generate the Milestone lift poster.")
+          : "") +
+        `<div class="sc-actions">` +
+        (canNativeShare
+          ? button("Share to WeChat / Social…", "scNative", "", "btn-primary")
+          : button("Download PNG (1200×630)", "scDownload", "", "btn-primary")) +
+        (canNativeShare ? button("Download PNG", "scDownload", "", "btn-outline") : "") +
+        button("Copy image", "scCopyImg", "", "btn-outline") +
+        `</div>` +
+        `<div class="sc-platforms">` +
+        `<span class="sc-lbl">Share directly</span>` +
+        `<div class="sc-plat-row">` +
+        button("Post on X →", "scPostX", "", "btn-outline") +
+        button("Share on LinkedIn →", "scPostLI", "", "btn-outline") +
+        button("Copy caption", "scCopyTxt", "", "btn-outline") +
+        `</div>` +
+        `<p class="sc-plat-note">On desktop, copy or download the PNG and attach it in the post composer. On mobile, tap Share to send the image straight to WeChat Moments, X, or LinkedIn.</p>` +
+        `</div>`
+      );
+    };
+    open("Share card", "Share your AI visibility", renderBody(), trigger);
+    const bind = () => {
+      const sel = $("scQuestion");
+      if (sel)
+        sel.onchange = () => {
+          shareOpts.qIdx = Number(sel.value) || 0;
+          drawShareCard();
+        };
+      const chk = $("scHideTotal");
+      if (chk)
+        chk.onchange = () => {
+          shareOpts.hideTotal = chk.checked;
+          drawShareCard();
+        };
+      drawShareCard();
+    };
+    window.__redrawShare = () => {
+      $("drawerBody").innerHTML = renderBody();
+      bind();
+    };
+    bind();
+  }
   async function action(k, v, el) {
     if (k === "reload") {
       location.reload();
@@ -3954,6 +4518,89 @@
             r.email_sent === false
               ? "Email unavailable. " + (r.invite_link || "Contact support.")
               : "Invite sent to " + email;
+        return;
+      }
+      case "shareCard":
+        return openShareCard(el);
+      case "scMode":
+        shareOpts.mode = v;
+        if (window.__redrawShare) window.__redrawShare();
+        return;
+      case "scTheme":
+        shareOpts.theme = v;
+        if (window.__redrawShare) window.__redrawShare();
+        return;
+      case "scDownload": {
+        const c = $("shareCanvas");
+        if (!c) return;
+        const slug = (brand?.name || "citmark")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        c.toBlob((blob) => {
+          if (blob) download(blob, `${slug || "citmark"}-ai-visibility-card.png`);
+        }, "image/png");
+        say("PNG downloaded.");
+        return;
+      }
+      case "scCopyImg": {
+        const c = $("shareCanvas");
+        if (!c || !navigator.clipboard || typeof ClipboardItem === "undefined") {
+          say("Image copy unavailable in this browser — use Download PNG.");
+          return;
+        }
+        c.toBlob(async (blob) => {
+          if (!blob) return;
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": blob }),
+            ]);
+            say("Image copied to clipboard.");
+          } catch {
+            say("Clipboard blocked — use Download PNG.");
+          }
+        }, "image/png");
+        return;
+      }
+      case "scCopyTxt":
+        return copy(shareCaption());
+      case "scPostX": {
+        const txt = shareCaption();
+        window.open(
+          "https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt),
+          "_blank",
+          "noopener,noreferrer",
+        );
+        return;
+      }
+      case "scPostLI": {
+        const txt = shareCaption();
+        window.open(
+          "https://www.linkedin.com/feed/?shareActive=true&text=" +
+            encodeURIComponent(txt),
+          "_blank",
+          "noopener,noreferrer",
+        );
+        return;
+      }
+      case "scNative": {
+        const c = $("shareCanvas");
+        if (!c || typeof navigator.share !== "function") return;
+        c.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], "citmark-ai-visibility.png", {
+            type: "image/png",
+          });
+          const payload = {
+            title: `${brand?.name || "CitMark"} · AI Visibility`,
+            text: shareCaption(),
+          };
+          try {
+            if (navigator.canShare && navigator.canShare({ files: [file] }))
+              payload.files = [file];
+            await navigator.share(payload);
+          } catch {}
+        }, "image/png");
         return;
       }
       case "brief":
