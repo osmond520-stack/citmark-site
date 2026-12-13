@@ -296,7 +296,7 @@
       p === "/public/breakpoints" ||
       p === "/impact/score-series"
     )
-      return plan.track;
+      return plan.track || (read && plan === permissions.none);
     if (/^\/(agent|tools|toolkit|impact)\//.test(p)) return plan.studio;
     return false;
   }
@@ -611,12 +611,12 @@
       sources = new Map(),
       coverage = [],
       rivals = new Map();
-    if (
-      meta.question_set_hash &&
-      doc.run.question_set_hash &&
-      meta.question_set_hash !== doc.run.question_set_hash
-    )
-      run.question_set_hash = null;
+    const metaHash = str(meta.question_set_hash) || str(meta.question_set_version),
+      docHash = str(doc.run.question_set_hash) || str(doc.run.question_set_version);
+    run.question_set_hash =
+      metaHash && docHash && metaHash !== docHash
+        ? null
+        : docHash || metaHash || null;
     let total = 0;
     for (const a of doc.answers) {
       const i = seat(a?.engine);
@@ -1038,8 +1038,9 @@
           (r) =>
             num(timestamp(r.started_at)) &&
             end - timestamp(r.started_at) <= 90 * 86400000 &&
-            (!r.question_set_hash ||
-              r.question_set_hash === current.run.question_set_hash) &&
+            (!(str(r.question_set_hash) || str(r.question_set_version)) ||
+              (str(r.question_set_hash) || str(r.question_set_version)) ===
+                current.run.question_set_hash) &&
             !withheld.has(r.run_id),
         );
       if (withheld.has(current.run.run_id)) return;
@@ -2573,14 +2574,23 @@
         row("Free email test", "1 question × 5 engines × 3 rounds") +
         goBtn("plan", "Back to Plan & Runs")
       );
-    const v = await optional(api("/billing/view"));
+    const v =
+      plan === permissions.none ? null : await optional(api("/billing/view"));
     if (stopped) return "";
     if (plan.track) {
       await quota();
       if (!stopped) chrome();
     }
     const lines =
-      v?.source === "live"
+      plan === permissions.none
+        ? note(
+            identity.subscription_status === "past_due"
+              ? "Your latest payment needs attention. Choose a plan below or contact support@citmark.com."
+              : identity.subscription_status === "canceled"
+                ? "Your previous subscription has ended. Choose a plan below to run new snapshots and unlock English rewrites."
+                : "No active subscription yet. Start with a $29 one-time diagnosis or choose a monthly plan below.",
+          )
+        : v?.source === "live"
         ? [
             v.last_paid
               ? row(
@@ -2644,7 +2654,7 @@
               : retry("Balance unavailable.")
           }${note("Card payment · Review the current price at checkout.")}</div>`
         : "") +
-      `<details id="plans"><summary>Change plan</summary>${Object.entries(
+      `<details id="plans"${plan === permissions.none ? " open" : ""}><summary>Change plan</summary>${Object.entries(
         offers,
       )
         .filter(([k]) => !diag() || k.startsWith("growth"))
@@ -3368,6 +3378,80 @@
       (query.size ? "?" + query : "")
     );
   }
+  function noPlanBanner() {
+    const pastDue = identity.subscription_status === "past_due";
+    return `<div class="np-banner" role="status"><div><strong>${pastDue ? "Payment past due · Read-only archive" : "No active plan · Read-only archive"}</strong><p>${pastDue ? "Your past snapshots stay readable here. Update billing to resume scheduled runs and English rewrites." : "You are viewing your saved snapshot history. Pick a plan to run fresh 5-engine snapshots and unlock English rewrites."}</p></div><div class="np-banner-act">${goBtn("plan", "Choose a plan →", "btn-primary")}${link("/diagnosis/", "$29 Diagnosis", "btn-outline")}</div></div>`;
+  }
+  function noPlanStarter() {
+    const tabLabel = menu.find(([k]) => k === view)?.[1] || "Overview",
+      pastDue = identity.subscription_status === "past_due",
+      canceled = identity.subscription_status === "canceled",
+      eyebrow = brand ? `${tabLabel} · ${brand.name}` : tabLabel,
+      h1 = pastDue
+        ? "Resume your "
+        : canceled
+          ? "Reactivate "
+          : "See where AI ",
+      h1Em = pastDue
+        ? "AI visibility runs."
+        : canceled
+          ? `${brand ? brand.name : "your workspace"}.`
+          : "recommends rivals.",
+      sub = brand
+        ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run 15 buyer questions across 5 AI engines × 3 rounds (225 standard runs) and turn gaps into English fixes.`
+        : "Set up your brand and pick a plan to run 15 buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
+    const plans = [
+      {
+        eyebrow: "One-time check",
+        name: "Diagnosis",
+        price: "$29",
+        cadence: "once",
+        desc: "15 questions × 5 engines × 3 rounds (225 runs). Includes $29 credit toward Growth within 30 days.",
+        cta: link("/diagnosis/", "Get diagnosed →", "btn-outline"),
+      },
+      {
+        eyebrow: "Track",
+        name: "Monitoring",
+        price: "$49",
+        cadence: "/mo",
+        desc: "3,000 runs/mo. Scheduled snapshots, engine alerts, and before/after visibility diffs.",
+        cta: button("Review Monitoring", "offer", "monitoring", "btn-outline"),
+      },
+      {
+        eyebrow: "Most popular",
+        name: "Growth",
+        price: "$99",
+        cadence: "/mo · or $249/qtr",
+        desc: "6,000 runs/mo. Everything in Monitoring plus English rewrite drafts, Win Citations outreach, Site Health & llms.txt.",
+        cta: button("Review Growth →", "offer", "growth", "btn-primary"),
+        featured: true,
+      },
+      {
+        eyebrow: "Multi-brand",
+        name: "Team",
+        price: "$299",
+        cadence: "/mo",
+        desc: "15,000 runs/mo. 3–5 brands, team members, and read-only executive reporting.",
+        cta: button("Review Team", "offer", "team", "btn-outline"),
+      },
+    ];
+    return (
+      head(eyebrow, h1, h1Em, sub) +
+      (order ? orderStatus() : "") +
+      `<div class="np-steps" aria-label="How CitMark works">` +
+      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test 15 real buyer questions on ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek (225 standard runs).</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Pinpoint missed answers & cited rivals</strong><p>Read every verbatim answer side by side, see which competitors get picked, and spot the third-party domains AI cites.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Ship English fixes & re-test</strong><p>Use ready-to-publish English copy, outreach pitches, and llms.txt checks, then verify changes in your next snapshot.</p></div></div>` +
+      `</div>` +
+      `<div class="np-plans-head"><div><p class="eyebrow">Plans & one-time check</p><h2>Pick how you want to start</h2></div><div class="actions">${!brand && canCreate() ? goBtn("brands-new", "Add a brand", "btn-outline") : ""}${goBtn("plan", "Plan & Runs", "btn-outline")}</div></div>` +
+      `<div class="np-plans">${plans
+        .map(
+          (p) =>
+            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="mono">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
+        )
+        .join("")}</div>`
+    );
+  }
   async function render(focus = false) {
     if (stopped) return;
     const token = ++epoch;
@@ -3386,33 +3470,20 @@
       if (chapter()) body = await settingsPage();
       else if (brandError)
         body = retry("Could not load your workspace brands.");
-      else if (!brand)
-        body =
-          head("Overview", "Set up your", "workspace.") +
-          (canCreate()
-            ? goBtn("brands-new", "Add a brand", "btn-primary")
-            : goBtn("plan", "Plan & Runs"));
-      else if (plan === permissions.none)
-        body =
-          head(
-            "Overview",
-            brand.name,
-            "",
-            identity.subscription_status === "past_due"
-              ? "Payment past due."
-              : "No active plan.",
-          ) +
-          (order ? orderStatus() : note(dataError)) +
-          goBtn("plan", "Plan & Runs");
-      else if (view === "overview") body = dashboard();
-      else if (view === "questions") body = matrix();
-      else if (view === "competitors") body = await rivals(token);
-      else if (workspaces.includes(view)) body = await studio(token);
-      else if (view === "tools-p6") body = await historyView(token);
-      else
-        body =
-          head("404", "Page", "unavailable.") +
-          goBtn("overview", "Back to Overview");
+      else if (!brand) body = noPlanStarter();
+      else if (plan === permissions.none && !current) body = noPlanStarter();
+      else {
+        const archiveBar = plan === permissions.none ? noPlanBanner() : "";
+        if (view === "overview") body = archiveBar + dashboard();
+        else if (view === "questions") body = archiveBar + matrix();
+        else if (view === "competitors") body = archiveBar + (await rivals(token));
+        else if (workspaces.includes(view)) body = archiveBar + (await studio(token));
+        else if (view === "tools-p6") body = archiveBar + (await historyView(token));
+        else
+          body =
+            head("404", "Page", "unavailable.") +
+            goBtn("overview", "Back to Overview");
+      }
       if (token !== epoch || stopped) return;
       show(
         `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
@@ -3507,10 +3578,10 @@
         );
       if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
         jobs.push(diagnosisReport());
-      if (brand && plan.track) {
+      if (brand && (plan.track || plan === permissions.none)) {
         jobs.push(
           readSnapshots().catch((e) => {
-            dataError = e.message;
+            if (plan.track) dataError = e.message;
           }),
         );
         if (plan.studio) jobs.push(readDrafts());
