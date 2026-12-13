@@ -2020,7 +2020,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </aside>
 <div id="planChangeModal" aria-hidden="true"><div class="modal-mask" id="planChangeModalMask"></div><div class="modal-card" role="dialog" aria-label="Confirm plan change"><button class="modal-close" type="button" id="planChangeModalClose" aria-label="Close">✕</button><h3 id="planChangeModalTitle">Change plan</h3><p class="modal-price"><b id="planChangeModalPromo"></b> <s id="planChangeModalStandard"></s></p><p class="modal-note" id="planChangeModalNote"></p><div class="modal-actions"><a class="btn small" href="mailto:support@citmark.com">Contact support to change plan</a><button class="btn small ghost" type="button" id="planChangeModalCancel">Cancel</button></div></div></div>
  <div id="cancelModal" aria-hidden="true"><div class="modal-mask" id="cancelModalMask"></div><div class="modal-card" role="dialog" aria-label="Before you cancel"><button class="modal-close" type="button" id="cancelModalClose" aria-label="Close">✕</button><h3>Before you cancel</h3><p class="modal-note">To cancel your subscription, contact support. We’ll confirm the cancellation and its effective date by email.</p><div class="modal-actions"><a class="btn small danger" href="mailto:support@citmark.com">Contact support to cancel</a><button class="btn small ghost" type="button" id="cancelKeep">Keep subscription</button></div></div></div> <div id="secConfirm" aria-hidden="true"><div class="modal-mask" id="secConfirmMask"></div><div class="modal-card" role="dialog" aria-label="Confirm"><button class="modal-close" type="button" id="secConfirmClose" aria-label="Close">✕</button><h3 id="secConfirmTitle">Confirm</h3><p class="modal-note" id="secConfirmMsg"></p><div class="modal-actions"><button class="btn small" type="button" id="secConfirmGo">Confirm</button><button class="btn small ghost" type="button" id="secConfirmBack">Cancel</button></div></div></div>
-<script src="/dashboard/editorial.js?v=20261213c"></script>
+<script src="/dashboard/editorial.js?v=20261213v2"></script>
 <script>
 /* demo self-containment layer (v18, 2026-11-07): when this file is served as the
    standalone demo document (any path outside /dashboard), fence the network,
@@ -4455,8 +4455,8 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     document.querySelectorAll('.gate-hide-team').forEach(function (el) { el.style.display = multi ? '' : 'none'; });
     document.querySelectorAll('.gate-dev').forEach(function (el) { el.style.display = dev ? 'none' : ''; });
     document.querySelectorAll('.gate-hide-dev').forEach(function (el) { el.style.display = dev ? '' : 'none'; });
-    document.querySelectorAll('.cond-non-teams').forEach(function (el) { el.style.display = skin === 'teams' ? 'none' : ''; });
-    document.querySelectorAll('.cond-upgrade').forEach(function (el) { el.style.display = skin === 'teams' ? 'none' : ''; });
+    document.querySelectorAll('.cond-non-teams').forEach(function (el) { el.style.display = (skin === 'team' || skin === 'teams') ? 'none' : ''; });
+    document.querySelectorAll('.cond-upgrade').forEach(function (el) { el.style.display = (skin === 'team' || skin === 'teams') ? 'none' : ''; });
     document.querySelectorAll('.cond-downgrade').forEach(function (el) { el.style.display = skin === 'starter' ? 'none' : ''; });
     var gtH = document.querySelector('.gate-team h3');
     var gtD = document.querySelector('.gate-team .desc');
@@ -4470,7 +4470,7 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     var curIdx = (skin in TIERS) ? TIERS[skin] : -1;
     document.querySelectorAll('.up-row').forEach(function (el) { el.style.display = curIdx < TIERS[el.dataset.tier] ? '' : 'none'; });
     var upEmpty = document.getElementById('upEmpty');
-    if (upEmpty) upEmpty.style.display = skin === 'teams' ? '' : 'none';
+    if (upEmpty) upEmpty.style.display = (skin === 'team' || skin === 'teams') ? '' : 'none';
     var spT = document.getElementById('spTitle'); var spD = document.getElementById('spDesc'); var spM = document.getElementById('spMeter');
   var SP = { growth: ['Growth', '6,000 runs/mo \u00b7 5 engines \u00b7 You set the frequency', 62], monitoring: ['Monitoring', '3,000 runs/mo \u00b7 5 engines \u00b7 You set the frequency', 8], 'growth-90': ['Growth \u00b7 90 days', '6,000 runs/mo \u00b7 5 engines \u00b7 You set the frequency', 62], team: ['Team', '15,000 runs/mo \u00b7 5 engines \u00b7 3–5 brands', 100], noplan: ['No active plan', 'Your free snapshot is included', 0] };
   var spv = SP[skin] || SP.noplan; if (spT) spT.textContent = spv[0]; if (spD) spD.textContent = spv[1]; if (spM) spM.style.width = spv[2] + '%';
@@ -8795,6 +8795,6 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
 })();
 </script>
 
-<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213c">
+<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213v2">
 </body>
 </html>
