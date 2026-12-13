@@ -3196,8 +3196,8 @@
       title("No saved questions for this brand yet.") +
       note(
         covered
-          ? "Start from the suggested buyer questions for your category \u2014 20+ real buyer questions, grouped by intent. Or write your own above."
-          : "Your category's question bank is on the way. Start with these general buyer questions, or write your own above.",
+          ? "Start from the suggested buyer questions for your category, or write your own above."
+          : "Your category's question bank is on the way. For now, write your own questions above.",
       )
     );
   }
