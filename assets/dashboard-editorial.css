@@ -709,7 +709,11 @@ audio{max-width:100%}
 .np-banner p{margin:0;font-size:13px;color:var(--cm-muted)}
 .np-banner-act{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .np-banner-act a,.np-banner-act button{white-space:nowrap;flex-shrink:0}
-.np-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:6px 0 24px;margin:0 0 28px;border-bottom:1px solid var(--cm-line)}
+.np-try{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:2px 0 22px;margin:0 0 22px;border-bottom:1px solid var(--cm-line)}
+.np-try-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.np-try-act a{white-space:nowrap;flex-shrink:0}
+.np-try-note{margin:0;font-size:13px;color:var(--cm-muted);max-width:480px}
+.np-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:0 0 24px;margin:0 0 28px;border-bottom:1px solid var(--cm-line)}
 .np-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
 .np-idx{font-size:12px;color:var(--cm-accent-text);padding-top:2px}
 .np-step strong{display:block;font-size:14px;font-weight:600;color:var(--cm-ink);margin-bottom:4px}

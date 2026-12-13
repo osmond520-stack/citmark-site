@@ -3438,12 +3438,16 @@
     return (
       head(eyebrow, h1, h1Em, sub) +
       (order ? orderStatus() : "") +
+      `<div class="np-try">` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `</div>` +
       `<div class="np-steps" aria-label="How CitMark works">` +
       `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test 15 real buyer questions on ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek (225 standard runs).</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Pinpoint missed answers & cited rivals</strong><p>Read every verbatim answer side by side, see which competitors get picked, and spot the third-party domains AI cites.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Ship English fixes & re-test</strong><p>Use ready-to-publish English copy, outreach pitches, and llms.txt checks, then verify changes in your next snapshot.</p></div></div>` +
       `</div>` +
-      `<div class="np-plans-head"><div><p class="eyebrow">Plans & one-time check</p><h2>Pick how you want to start</h2></div><div class="actions">${!brand && canCreate() ? goBtn("brands-new", "Add a brand", "btn-outline") : ""}${goBtn("plan", "Plan & Runs", "btn-outline")}</div></div>` +
+      `<div class="np-plans-head"><div><p class="eyebrow">Plans & one-time check</p><h2>Pick how you want to start</h2></div><div class="actions">${!brand && canCreate() ? goBtn("brands-new", "Add a brand", "btn-outline") : ""}</div></div>` +
       `<div class="np-plans">${plans
         .map(
           (p) =>
