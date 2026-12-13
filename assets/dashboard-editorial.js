@@ -1356,7 +1356,11 @@
             )
             .join("") ||
           (draftList && !(inboxCount > 0)
-            ? note("No drafts waiting.")
+            ? !p || !m.h
+              ? `<div class="act-row"><span class="act-num">01</span><div><b>Read who AI named instead</b><p>Inspect verbatim answers across all 5 engines to see which rivals currently own your buyer questions.</p></div>${goBtn("questions", "Open AI Answers →", "btn-subtle")}</div>` +
+                `<div class="act-row"><span class="act-num">02</span><div><b>Run Site Health &amp; llms.txt check</b><p>Verify AI crawlers can read your site and generate a clean llms.txt file right away.</p></div>${goBtn("tools", "Open Site Health →", "btn-subtle")}</div>` +
+                `<div class="act-row"><span class="act-num">03</span><div><b>${!domainsSet() ? "Add 1–3 rival domains &amp; Brand Facts" : "Add verified Brand Facts"}</b><p>${!domainsSet() ? "Add competitors and key product facts so CitMark can map citation gaps and draft English fixes before your next re-test." : "Give CitMark verified product specs, pricing, and proof points before your next re-test."}</p></div>${!domainsSet() ? goBtn("brand-edit", "Add rivals →", "btn-subtle") : goBtn("facts", "Add Brand Facts →", "btn-subtle")}</div>`
+              : note("No drafts waiting.")
             : retry("Drafts unavailable."))
         : lock("English fixes");
     const prevTone = p
