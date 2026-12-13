@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CitMark Dashboard — Interactive Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --page: #FAF8F4; --paper: #F2EEE5; --surface: #FFFFFF;
+    --ink: #161513; --ink-2: #3E3C37; --muted: #767269;
+    --line: rgba(22,21,19,.085); --line-strong: rgba(22,21,19,.15);
+    --accent: #E8541E; --accent-text: #C43D0E; --accent-soft: rgba(232,84,30,.10);
+    --good: #2E7D5B; --good-soft: rgba(46,125,91,.11);
+    --bad: #B84233; --bad-soft: rgba(184,66,51,.10);
+    --e-gpt: #5B8A72; --e-pplx: #5C7C99; --e-gem: #7D7196; --e-aio: #BA7D4B; --e-ds: #C8523B;
+    --track: rgba(22,21,19,.065); --comp-fill: #2D2B28;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="dark"] {
+    --page: #101013; --paper: #17161B; --surface: #1B1A20;
+    --ink: #FAF8F4; --ink-2: #D4D1C8; --muted: #8E8B83;
+    --line: rgba(255,255,255,.085); --line-strong: rgba(255,255,255,.15);
+    --accent: #E8541E; --accent-text: #FF8B60; --accent-soft: rgba(232,84,30,.16);
+    --good: #34D399; --good-soft: rgba(52,211,153,.14);
+    --bad: #F87171; --bad-soft: rgba(248,113,113,.14);
+    --e-gpt: #6FA68B; --e-pplx: #7498B8; --e-gem: #988CB5; --e-aio: #D19462; --e-ds: #E06B52;
+    --track: rgba(255,255,255,.085); --comp-fill: #A5A29B;
+  }
+  body {
+    background: var(--page); color: var(--ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 112px;
+    transition: background-color .3s var(--ease), color .3s var(--ease);
+  }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .serif-em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; color: var(--accent); }
+  .shell { max-width: 1200px; margin: 0 auto; padding: 0 36px; }
+  button { font: inherit; cursor: pointer; background: none; border: 0; color: inherit; }
+
+  /* Preview Mode Switcher (Top thin bar just for prototype review) */
+  .proto-bar {
+    background: #161513; color: #FAF8F4; font-size: 11.5px;
+    padding: 8px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+  }
+  .proto-bar span.lbl { color: #9E9A92; text-transform: uppercase; letter-spacing: .08em; font-size: 10px; font-weight: 700; }
+  .proto-btn {
+    padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    color: #B8B4AC; border: 1px solid rgba(255,255,255,.14);
+    transition: all .18s var(--ease);
+  }
+  .proto-btn.on { background: #E8541E; color: #fff; border-color: #E8541E; }
+
+  /* Single-row Clean Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-in { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .t-left, .t-right { display: flex; align-items: center; gap: 10px; }
+  .wordmark { font-family: "Bricolage Grotesque", sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
+  .wordmark span { color: var(--accent); }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700;
+    transition: border-color .18s var(--ease), transform .15s var(--ease);
+  }
+  .brand-pill:hover { border-color: var(--line-strong); }
+  .brand-pill:active { transform: scale(.985); }
+  .b-ava { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--page); font-family: "Bricolage Grotesque", sans-serif; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .tier-chip { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--track); color: var(--ink-2); }
+
+  .quota-pill {
+    display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2);
+    transition: border-color .18s var(--ease);
+  }
+  .quota-pill:hover { border-color: var(--line-strong); }
+  .qp-bar { width: 44px; height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .qp-bar i { display: block; width: 41%; height: 100%; background: var(--accent); border-radius: 999px; transition: width .6s var(--ease); }
+  .qp-add { color: var(--accent-text); font-weight: 750; padding-left: 8px; border-left: 1px solid var(--line); }
+
+  .btn-run {
+    padding: 8px 16px; border-radius: 999px; background: var(--accent); color: #fff;
+    font-size: 12.5px; font-weight: 750; white-space: nowrap;
+    box-shadow: 0 10px 22px -8px rgba(232,84,30,.52);
+    transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+  }
+  .btn-run:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -8px rgba(232,84,30,.65); }
+  .btn-run:active { transform: scale(.98); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    display: grid; place-items: center; color: var(--ink-2); font-size: 14px;
+    transition: border-color .18s var(--ease), transform .15s var(--ease);
+  }
+  .icon-btn:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+
+  /* Context Strip */
+  .ctx-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; border-bottom: 1px solid var(--line); margin-bottom: 34px;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .ctx-left, .ctx-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--good); display: inline-block; margin-right: 6px;
+    box-shadow: 0 0 0 3px var(--good-soft);
+    animation: pulseGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 3px var(--good-soft); }
+    50% { box-shadow: 0 0 0 6px transparent; }
+  }
+  .ctx-link { color: var(--ink); font-weight: 700; text-decoration: none; font-size: 12px; transition: color .15s; }
+  .ctx-link:hover { color: var(--accent-text); }
+
+  /* Credit banner ($29 state) */
+  .credit-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 13px 18px; border-radius: 14px; margin-bottom: 24px;
+    background: var(--ink); color: var(--page); font-size: 13px;
+  }
+  .credit-banner strong { color: #FF9069; }
+  .credit-cta { padding: 7px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 750; }
+
+  /* Cover */
+  .cover { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; margin-bottom: 32px; }
+  .cover-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 10px; }
+  .cover h1 { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.04em; line-height: 1.07; max-width: 19ch; }
+  .cover-deck { font-size: 14.5px; color: var(--ink-2); margin-top: 13px; line-height: 1.6; max-width: 58ch; }
+  .cover-deck strong { color: var(--good); font-weight: 750; }
+  .cover-kpis { display: flex; gap: 28px; padding-left: 28px; border-left: 1px solid var(--line-strong); }
+  .ck-label { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .ck-val { font-family: "Bricolage Grotesque", sans-serif; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .ck-val.warn { color: var(--accent-text); }
+  .ck-sub { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+
+  /* Trajectory Plate */
+  .plate {
+    position: relative; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 22px; padding: 24px 30px 22px; margin-bottom: 44px; overflow: hidden;
+  }
+  .plate::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 48% 55% at 82% 20%, rgba(232,84,30,.12), transparent 72%),
+      radial-gradient(ellipse 35% 45% at 15% 85%, rgba(91,138,114,.08), transparent 70%);
+  }
+  [data-theme="dark"] .plate {
+    background: linear-gradient(180deg, #1B1A18 0%, #141312 100%);
+    border-color: rgba(255,255,255,.11);
+  }
+  [data-theme="dark"] .plate::before {
+    background:
+      radial-gradient(ellipse 48% 55% at 82% 20%, rgba(232,84,30,.22), transparent 72%),
+      linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+  .plate-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .plate-title { font-size: 13.5px; font-weight: 750; display: flex; align-items: center; gap: 10px; }
+  .plate-tag { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
+  .seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .seg button { font-size: 11px; font-weight: 650; color: var(--muted); padding: 4px 11px; border-radius: 999px; transition: all .2s var(--ease); }
+  .seg button.on { background: var(--ink); color: var(--page); }
+
+  /* Animated SVG Curve */
+  .curve-line { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: drawLine 1.1s var(--ease) forwards; }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  .pt-hit { cursor: pointer; transition: r .18s var(--ease); }
+  .pt-hit:hover { r: 7.5; }
+  .chart-tooltip {
+    position: absolute; z-index: 5; pointer-events: none; opacity: 0;
+    background: #161513; color: #FAF8F4; padding: 7px 11px; border-radius: 9px;
+    font-size: 11.5px; box-shadow: 0 12px 24px -8px rgba(0,0,0,.4);
+    transform: translate(-50%, -115%); transition: opacity .15s var(--ease);
+    white-space: nowrap;
+  }
+  .chart-tooltip.show { opacity: 1; }
+
+  /* Lower Split */
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; margin-bottom: 46px; }
+  .sec-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .sec-title-row { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); margin-bottom: 18px; }
+  .sec-title-row h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+  .sec-title-row a { font-size: 12px; font-weight: 700; color: var(--ink); text-decoration: none; }
+
+  .eng-list:hover .eng-row:not(:hover) { opacity: .48; }
+  .eng-row {
+    display: grid; grid-template-columns: 168px 1fr 48px 46px 46px; align-items: center; gap: 12px;
+    padding: 13px 6px; border-bottom: 1px solid var(--line); font-size: 13.5px; border-radius: 8px;
+    transition: opacity .2s var(--ease), background-color .18s var(--ease);
+  }
+  .eng-row:hover { background: var(--track); }
+  .eng-name { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .e-track { height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .e-fill { height: 100%; border-radius: 999px; width: 0; transition: width .85s var(--ease); }
+  .e-pct { font-size: 13px; font-weight: 750; text-align: right; }
+  .e-cnt { font-size: 11px; color: var(--muted); text-align: right; }
+  .e-d { font-size: 11.5px; font-weight: 700; text-align: right; }
+  .e-d.up { color: var(--good); }
+  .e-d.down { color: var(--bad); }
+  .opt-note { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: var(--track); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+
+  .comp-sub { margin-top: 28px; }
+  .comp-row { display: grid; grid-template-columns: 148px 1fr 56px; align-items: center; gap: 14px; padding: 9px 8px; border-radius: 8px; font-size: 13px; transition: background-color .15s; }
+  .comp-row:hover { background: var(--track); }
+  .comp-row.you { background: var(--accent-soft); font-weight: 800; }
+  .c-track { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .c-fill { height: 100%; border-radius: 999px; background: var(--comp-fill); width: 0; transition: width .9s var(--ease); }
+  .c-fill.you { background: var(--accent); }
+
+  .mover { padding: 16px 0; border-bottom: 1px solid var(--line); transition: transform .18s var(--ease); }
+  .mover:hover { transform: translateX(3px); }
+  .mover-top { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .m-tag { font-size: 10px; font-weight: 750; padding: 2px 8px; border-radius: 999px; letter-spacing: .04em; }
+  .m-tag.won { background: var(--good-soft); color: var(--good); }
+  .m-tag.lost { background: var(--bad-soft); color: var(--bad); }
+  .m-eng { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .m-q { font-size: 14.5px; font-weight: 700; line-height: 1.42; }
+  .m-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .actions { border-top: 1px solid var(--line-strong); }
+  .act { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .act-n { font-family: Georgia, serif; font-style: italic; font-size: 22px; color: var(--accent); }
+  .act-t { font-size: 15px; font-weight: 750; }
+  .act-d { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .act-btn { padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); transition: transform .15s var(--ease), border-color .15s; }
+  .act-btn:hover { transform: translateY(-1px); border-color: var(--ink); }
+  .act-btn.hot { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .act-btn.lock { border-style: dashed; color: var(--accent-text); border-color: rgba(232,84,30,.45); background: var(--accent-soft); }
+
+  /* Floating Bottom Command Dock (100% centered, spring slider) */
+  .floating-dock-wrap {
+    position: fixed; left: 0; right: 0; bottom: 22px; z-index: 50;
+    display: flex; justify-content: center; pointer-events: none; padding: 0 12px;
+  }
+  .floating-dock {
+    position: relative; pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px;
+    background: rgba(22, 21, 19, 0.90);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    box-shadow: 0 24px 54px -14px rgba(16,15,13,.50), 0 1px 0 rgba(255,255,255,.14) inset;
+    max-width: 100%; overflow-x: auto;
+  }
+  .dock-slider {
+    position: absolute; top: 6px; bottom: 6px; left: 6px; border-radius: 999px;
+    background: #FAF8F4; z-index: 0;
+    transition: transform .36s var(--ease), width .36s var(--ease);
+    box-shadow: 0 2px 10px rgba(0,0,0,.22);
+  }
+  .fd-item {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: #B2AEA6; white-space: nowrap;
+    transition: color .25s var(--ease);
+  }
+  .fd-item:hover { color: #FAF8F4; }
+  .fd-item.on { color: #161513; font-weight: 800; }
+  .fd-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: none; }
+  .fd-item.on .fd-dot { display: inline-block; }
+  .fd-item kbd { font-size: 10px; opacity: .45; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; line-height: 1.45; }
+  .fd-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: #fff; }
+
+  /* Placeholder Views for Tabs 2-5 */
+  .subview { display: none; animation: fadeUp .32s var(--ease); }
+  .subview.show { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .state-block { display: none; }
+  .state-block.show { display: block; }
+
+  /* Zero snapshot setup card */
+  .setup-card {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 22px; padding: 36px;
+  }
+  .setup-input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; margin-top: 6px; margin-bottom: 14px; }
+
+  @media (max-width: 820px) {
+    .shell { padding: 0 18px; }
+    .quota-pill, .tier-chip { display: none; }
+    .cover { grid-template-columns: 1fr; gap: 20px; }
+    .cover-kpis { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+    .split { grid-template-columns: 1fr; gap: 36px; }
+    .eng-row { grid-template-columns: 132px 1fr 42px 40px; }
+    .e-cnt { display: none; }
+    .act { grid-template-columns: 34px 1fr; }
+    .act .act-btn { grid-column: 2; justify-self: start; }
+    .fd-item { padding: 8px 12px; font-size: 12px; }
+    .fd-item kbd { display: none; }
+    .setup-card { grid-template-columns: 1fr; padding: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .curve-line { stroke-dashoffset: 0; }
+  }
+
+  [data-theme="dark"] .ic-moon { display: none; }
+  [data-theme="light"] .ic-sun { display: none; }
+  .brand-wrap { position: relative; }
+  .brand-menu {
+    position: absolute; top: calc(100% + 8px); left: 0; width: 256px; z-index: 40;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px;
+    padding: 8px; box-shadow: 0 20px 44px -14px rgba(0,0,0,.45);
+  }
+  .bm-head { font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 4px 8px 6px; }
+  .bm-item {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 9px; text-align: left;
+    background: var(--track);
+  }
+  .bm-item strong { display: block; font-size: 13px; color: var(--ink); }
+  .bm-item small { display: block; font-size: 11px; color: var(--muted); }
+  .bm-chk { margin-left: auto; color: var(--accent-text); font-weight: 800; font-size: 12px; }
+  .bm-sep { height: 1px; background: var(--line); margin: 8px 4px; }
+  .bm-add {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--accent-text);
+  }
+  .bm-add:hover { background: var(--accent-soft); }
+  .bm-tag { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+
+  /* Subview shared components */
+  .sv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 32px; margin-bottom: 28px; }
+  .sv-head h1 { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(28px, 3.2vw, 36px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+  .sv-sub { font-size: 14px; color: var(--ink-2); margin-top: 8px; max-width: 60ch; line-height: 1.55; }
+  .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .f-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); font-size: 12px; font-weight: 650; color: var(--ink-2);
+    transition: all .16s var(--ease);
+  }
+  .f-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+  .f-chip.on { background: var(--ink); color: var(--page); border-color: var(--ink); }
+
+  /* AI Answers split workbench */
+  .ans-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.35fr); gap: 36px; align-items: start; }
+  .q-list { border-top: 1px solid var(--line-strong); }
+  .q-item {
+    width: 100%; text-align: left; padding: 15px 12px; border-bottom: 1px solid var(--line);
+    border-radius: 10px; transition: background-color .16s var(--ease);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .q-item:hover { background: var(--track); }
+  .q-item.on { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+  .q-text { font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .ans-card {
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px; padding: 26px 28px;
+  }
+  .ans-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .ans-quote { font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
+  .hl-you { background: var(--accent-soft); color: var(--accent-text); font-weight: 750; padding: 1px 5px; border-radius: 5px; }
+  .hl-rival { font-weight: 800; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .hl-bad { background: var(--bad-soft); color: var(--bad); font-weight: 700; padding: 1px 5px; border-radius: 5px; }
+  .src-box { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .src-link { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); text-decoration: none; }
+  .src-link:last-child { border-bottom: 0; }
+  .src-link:hover { color: var(--accent-text); }
+
+  /* Rivals & Sources matrix */
+  .matrix-wrap { overflow-x: auto; border-top: 1px solid var(--line-strong); margin-bottom: 42px; }
+  .mx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mx-table th { text-align: left; padding: 12px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); border-bottom: 1px solid var(--line-strong); font-weight: 700; }
+  .mx-table td { padding: 14px 10px; border-bottom: 1px solid var(--line); }
+  .mx-table tr.you-tr { background: var(--accent-soft); font-weight: 800; }
+  .src-row { display: grid; grid-template-columns: 1.4fr 110px 90px auto; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+
+  /* Fix & Rewrite studio */
+  .rw-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.45fr); gap: 36px; align-items: start; }
+  .draft-card { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px; padding: 26px 28px; }
+  .draft-body {
+    margin-top: 18px; padding: 20px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line);
+    font-size: 13.5px; line-height: 1.72; color: var(--ink-2);
+  }
+  .draft-body h4 { font-family: "Bricolage Grotesque", sans-serif; font-size: 16px; color: var(--ink); margin-bottom: 10px; }
+  .draft-body p { margin-bottom: 10px; }
+  .draft-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  /* History & Diff */
+  .diff-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 34px; }
+  .diff-box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .hist-row { display: grid; grid-template-columns: 130px 1fr 120px 110px auto; align-items: center; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+
+  /* Settings */
+  .set-grid { display: grid; grid-template-columns: 220px 1fr; gap: 44px; align-items: start; }
+  .set-block { padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line-strong); }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .set-row:last-child { border-bottom: 0; }
+  .toggle {
+    width: 42px; height: 24px; border-radius: 999px; background: var(--track); border: 1px solid var(--line-strong);
+    position: relative; transition: background-color .2s var(--ease); flex: none;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ink); transition: transform .2s var(--ease);
+  }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle.on::after { transform: translateX(18px); background: #fff; }
+
+  @media (max-width: 820px) {
+    .ans-grid, .rw-grid, .set-grid, .diff-strip { grid-template-columns: 1fr; gap: 22px; }
+    .src-row, .hist-row { grid-template-columns: 1fr auto; }
+    .src-row > :nth-child(2), .src-row > :nth-child(3), .hist-row > :nth-child(2), .hist-row > :nth-child(4) { display: none; }
+  }
+
+
+  .eng-row { padding: 13px 0; }
+  .comp-row { padding: 10px 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .comp-row.you { margin: 4px -10px 0; padding: 10px 10px; border-bottom: 0; border-radius: 9px; }
+  .m-tag, .act-btn, .f-chip, .fd-item, .btn-run, .pill-btn { white-space: nowrap; flex-shrink: 0; }
+  .src-row { grid-template-columns: minmax(0, 1fr) auto auto 132px; }
+  .src-row .act-btn { justify-self: end; }
+
+</style>
+</head>
+<body>
+<!-- Prototype State Switcher -->
+<div class="proto-bar mono">
+  <span class="lbl">Preview State:</span>
+  <button class="proto-btn on" data-state="multi">Growth · Multi-Snapshot (#14)</button>
+  <button class="proto-btn" data-state="single">$29 Single Diagnosis (#1)</button>
+  <button class="proto-btn" data-state="zero">New Account · Zero Snapshot</button>
+  <span style="opacity:.45;">|</span>
+  <span style="color:#B8B4AC;">Default Dark Mode · Click Sun icon for Light Mode</span>
+</div>
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <div class="t-left">
+      <div class="wordmark">CitMark<span>.</span></div>
+      <div class="brand-wrap">
+        <button class="brand-pill" type="button" id="brandBtn" aria-expanded="false"><span class="b-ava">S</span>Sunseeker Robotics <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg></button>
+        <div class="brand-menu" id="brandMenu" hidden>
+          <div class="bm-head mono">Your Brands</div>
+          <button type="button" class="bm-item on"><span class="b-ava">S</span><span><strong>Sunseeker Robotics</strong><small>sunseekertech.com</small></span><span class="bm-chk">✓</span></button>
+          <div class="bm-sep"></div>
+          <button type="button" class="bm-add"><span>+ Add a brand</span><span class="bm-tag mono">Team · up to 5</span></button>
+        </div>
+      </div>
+      <span class="tier-chip mono" id="tierChip">Growth</span>
+    </div>
+    <div class="t-right">
+      <button class="quota-pill mono" type="button" id="quotaPill">
+        <span><strong>2,460</strong> / 6,000 runs</span>
+        <span class="qp-bar"><i></i></span>
+        <span class="qp-add">+ Add</span>
+      </button>
+      <button class="btn-run" type="button" id="runBtn">Run snapshot →</button>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Toggle theme"><svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ic-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.8A8.3 8.3 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z"/></svg></button>
+      <button class="icon-btn" type="button" aria-label="Settings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- VIEW 1: OVERVIEW -->
+  <div class="subview show" id="view-overview">
+    <!-- STATE A: MULTI SNAPSHOT (GROWTH) -->
+    <div class="state-block show" data-s="multi">
+      <div class="ctx-bar">
+        <div class="ctx-left mono">
+          <span><i class="pulse"></i>Measured Dec 12, 2026</span>
+          <span>·</span>
+          <span>This snapshot: 225 runs (5 standard engines)</span>
+        </div>
+        <div class="ctx-right">
+          <a class="ctx-link" href="#">Compare vs Dec 5</a>
+          <a class="ctx-link" href="#">Export brief →</a>
+        </div>
+      </div>
+
+      <section class="cover">
+        <div>
+          <div class="cover-eyebrow mono">5-Engine Mention Rate · Baseline Report</div>
+          <h1>Sunseeker is named in <span class="serif-em" id="heroPct">27.6%</span> of buyer answers.</h1>
+          <p class="cover-deck">Up <strong>+5.2% vs Dec 5</strong> across the same 15 buyer questions (62 of 225 measured runs; was 50 of 225).</p>
+        </div>
+        <div class="cover-kpis">
+          <div><div class="ck-label mono">Visibility Index</div><div class="ck-val mono"><span id="kpiScore">34</span><span style="font-size:15px;color:var(--muted);font-weight:500;">/100</span></div><div class="ck-sub">5-engine composite</div></div>
+          <div><div class="ck-label mono">Top Named</div><div class="ck-val">Mammotion</div><div class="ck-sub">80.0% mention share</div></div>
+          <div><div class="ck-label mono">Bad Mentions</div><div class="ck-val warn mono">2 open</div><div class="ck-sub">Click to inspect →</div></div>
+        </div>
+      </section>
+
+      <section class="plate" id="chartPlate">
+        <div class="chart-tooltip mono" id="chartTip"></div>
+        <div class="plate-head">
+          <div class="plate-title">5-Engine Mention Rate Trajectory <span class="plate-tag mono" id="trajTag">+5.2% since Dec 5</span></div>
+          <div class="seg" id="rangeSeg">
+            <button type="button" class="on" data-r="30">30 days</button>
+            <button type="button" data-r="90">90 days</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 1060 185" width="100%" height="185" fill="none" id="trajSvg" style="position:relative;z-index:1;">
+          <defs>
+            <linearGradient id="warmArea" x1="0" y1="60" x2="0" y2="152" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E8541E" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#E8541E" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="42" y1="22" x2="1036" y2="22" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <line x1="42" y1="66" x2="1036" y2="66" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <line x1="42" y1="110" x2="1036" y2="110" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <line x1="42" y1="152" x2="1036" y2="152" stroke="var(--line-strong)"/>
+          <text x="32" y="26" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">50%</text>
+          <text x="32" y="70" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">35%</text>
+          <text x="32" y="114" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">15%</text>
+          <text x="32" y="156" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">0%</text>
+          <line x1="752" y1="16" x2="752" y2="152" stroke="#E8541E" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <rect x="664" y="2" width="176" height="22" rx="11" fill="var(--surface)" stroke="rgba(232,84,30,0.45)"/>
+          <text x="752" y="16.5" text-anchor="middle" fill="var(--accent-text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">Action completed · Dec 7</text>
+          <path id="areaPath" d="M76 116 L305 112 L534 106 L788 96 L1004 74 L1004 152 L76 152 Z" fill="url(#warmArea)"/>
+          <path id="linePath" class="curve-line" d="M76 116 L305 112 L534 106 L788 96 L1004 74" stroke="#E8541E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="pts">
+            <circle class="pt-hit" cx="76" cy="116" r="4.5" fill="var(--paper)" stroke="#E8541E" stroke-width="2.2" data-tip="#10 · Nov 14 — 14.2% (32/225)"/>
+            <circle class="pt-hit" cx="305" cy="112" r="4.5" fill="var(--paper)" stroke="#E8541E" stroke-width="2.2" data-tip="#11 · Nov 21 — 16.0% (36/225)"/>
+            <circle class="pt-hit" cx="534" cy="106" r="4.5" fill="var(--paper)" stroke="#E8541E" stroke-width="2.2" data-tip="#12 · Nov 28 — 18.7% (42/225)"/>
+            <circle class="pt-hit" cx="788" cy="96" r="4.5" fill="var(--paper)" stroke="#E8541E" stroke-width="2.2" data-tip="#13 · Dec 5 — 22.4% (50/225)"/>
+            <circle class="pt-hit" cx="1004" cy="74" r="6" fill="#E8541E" stroke="var(--surface)" stroke-width="2.5" data-tip="#14 · Dec 12 — 27.6% (62/225) · +5.2%"/>
+          </g>
+          <text id="endLabel" x="1004" y="58" text-anchor="end" fill="var(--accent-text)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">27.6% (62/225)</text>
+          <text x="76" y="173" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">#10 · Nov 14</text>
+          <text x="305" y="173" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">#11 · Nov 21</text>
+          <text x="534" y="173" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">#12 · Nov 28</text>
+          <text x="788" y="173" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10.5">#13 · Dec 5</text>
+          <text x="1004" y="173" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">#14 · Dec 12</text>
+        </svg>
+      </section>
+
+      <section class="split" style="margin-bottom:36px;">
+        <div>
+          <div class="sec-kicker mono">5 Standard Engines · 45 Runs Each</div>
+          <div class="sec-title-row"><h2>Performance by engine</h2><a href="#" data-jump="answers">All 225 answers →</a></div>
+          <div class="eng-list">
+            <div class="eng-row"><div class="eng-name"><i class="swatch" style="background:var(--e-gpt)"></i>ChatGPT</div><div class="e-track"><div class="e-fill" data-w="42%" style="background:var(--e-gpt)"></div></div><div class="e-pct mono">42%</div><div class="e-cnt mono">19/45</div><div class="e-d up mono">+9%</div></div>
+            <div class="eng-row"><div class="eng-name"><i class="swatch" style="background:var(--e-pplx)"></i>Perplexity</div><div class="e-track"><div class="e-fill" data-w="36%" style="background:var(--e-pplx)"></div></div><div class="e-pct mono">36%</div><div class="e-cnt mono">16/45</div><div class="e-d up mono">+7%</div></div>
+            <div class="eng-row"><div class="eng-name"><i class="swatch" style="background:var(--e-gem)"></i>Gemini</div><div class="e-track"><div class="e-fill" data-w="29%" style="background:var(--e-gem)"></div></div><div class="e-pct mono">29%</div><div class="e-cnt mono">13/45</div><div class="e-d up mono">+4%</div></div>
+            <div class="eng-row"><div class="eng-name"><i class="swatch" style="background:var(--e-aio)"></i>Google AIO / AI Mode</div><div class="e-track"><div class="e-fill" data-w="18%" style="background:var(--e-aio)"></div></div><div class="e-pct mono">18%</div><div class="e-cnt mono">8/45</div><div class="e-d down mono">-2%</div></div>
+            <div class="eng-row"><div class="eng-name"><i class="swatch" style="background:var(--e-ds)"></i>DeepSeek</div><div class="e-track"><div class="e-fill" data-w="13%" style="background:var(--e-ds)"></div></div><div class="e-pct mono">13%</div><div class="e-cnt mono">6/45</div><div class="e-d mono" style="color:var(--muted);">0%</div></div>
+          </div>
+          <div class="opt-note"><span><strong>Claude (Optional)</strong> · Excluded from 5-engine 225-run average</span><span class="mono"><strong>33%</strong> (15/45) · <span style="color:var(--good);">+6%</span></span></div>
+        </div>
+        <div>
+          <div class="sec-kicker mono">Changed Since Dec 5</div>
+          <div class="sec-title-row"><h2>Question movers</h2></div>
+          <div class="mover"><div class="mover-top"><span class="m-tag won mono">GAINED · 2/3</span><span class="m-eng mono"><i class="swatch" style="background:var(--e-pplx);width:8px;height:8px;"></i>Perplexity</span></div><div class="m-q">“Best wire-free robotic mower for 35° steep slopes”</div><div class="m-meta">Was 0/3 on Dec 5 on the same buyer question.</div></div>
+          <div class="mover"><div class="mover-top"><span class="m-tag won mono">GAINED · 3/3</span><span class="m-eng mono"><i class="swatch" style="background:var(--e-gpt);width:8px;height:8px;"></i>ChatGPT</span></div><div class="m-q">“Sunseeker vs Mammotion Luba 2 reliability review”</div><div class="m-meta">Was 1/3 on Dec 5; now named in all 3 rounds.</div></div>
+          <div class="mover"><div class="mover-top"><span class="m-tag lost mono">DROPPED · 0/3</span><span class="m-eng mono"><i class="swatch" style="background:var(--e-aio);width:8px;height:8px;"></i>Google AIO / AI Mode</span></div><div class="m-q">“Top robotic lawn mowers with RTK navigation under $2,500”</div><div class="m-meta">Was 1/3 on Dec 5 on the same buyer question.</div></div>
+        </div>
+      </section>
+
+      <section class="split" style="margin-bottom:46px;">
+        <div>
+          <div class="sec-title-row" style="margin-bottom:10px;padding-bottom:10px;"><div class="sec-kicker mono" style="margin:0;">Brand Share · 225 Runs</div><a href="#" data-jump="competitors" style="font-size:11.5px;">Full matrix →</a></div>
+          <div class="comp-row"><span>Mammotion</span><div class="c-track"><div class="c-fill" data-w="80%"></div></div><span class="mono" style="text-align:right;font-weight:700;">80.0%</span></div>
+          <div class="comp-row"><span>Segway Navimow</span><div class="c-track"><div class="c-fill" data-w="76.9%"></div></div><span class="mono" style="text-align:right;font-weight:700;">76.9%</span></div>
+          <div class="comp-row"><span>Husqvarna</span><div class="c-track"><div class="c-fill" data-w="52.4%"></div></div><span class="mono" style="text-align:right;font-weight:700;">52.4%</span></div>
+          <div class="comp-row you"><span>Sunseeker (You)</span><div class="c-track"><div class="c-fill you" data-w="27.6%"></div></div><span class="mono" style="text-align:right;color:var(--accent-text);">27.6%</span></div>
+        </div>
+        <div>
+          <div class="sec-title-row" style="margin-bottom:10px;padding-bottom:10px;"><div class="sec-kicker mono" style="margin:0;">Top Cited Sources · 84 URLs</div><a href="#" data-jump="competitors" style="font-size:11.5px;">All sources →</a></div>
+          <div class="comp-row" style="grid-template-columns:1fr auto;"><span>reddit.com <span style="color:var(--muted);font-size:11.5px;">· r/automower</span></span><span class="mono" style="font-weight:700;text-align:right;">19 links</span></div>
+          <div class="comp-row" style="grid-template-columns:1fr auto;"><span>bestcordlessmower.com <span style="color:var(--muted);font-size:11.5px;">· Review</span></span><span class="mono" style="font-weight:700;text-align:right;">14 links</span></div>
+          <div class="comp-row" style="grid-template-columns:1fr auto;"><span>youtube.com <span style="color:var(--muted);font-size:11.5px;">· Comparisons</span></span><span class="mono" style="font-weight:700;text-align:right;">11 links</span></div>
+          <div class="comp-row you" style="grid-template-columns:1fr auto;"><span>sunseekertech.com <span style="color:var(--accent-text);font-size:11.5px;">· Your site</span></span><span class="mono" style="color:var(--accent-text);text-align:right;">9 links</span></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-kicker mono">Action Queue</div>
+        <div class="sec-title-row" style="margin-bottom:0;"><h2>This week’s top 3 fixes</h2><span style="font-size:12.5px;color:var(--muted);">Ranked by missing buyer questions</span></div>
+        <div class="actions">
+          <div class="act"><div class="act-n">01</div><div><div class="act-t">Publish a plain Sunseeker vs. Mammotion slope comparison page</div><div class="act-d">Missing from 4 of 5 steep-yard questions across Google AIO / AI Mode and DeepSeek.</div></div><button class="act-btn hot" data-jump="rewrites">Open rewrite draft →</button></div>
+          <div class="act"><div class="act-n">02</div><div><div class="act-t">Correct outdated battery-life claim cited by Perplexity</div><div class="act-d">2 answers quote a 2024 forum thread saying 90 min instead of 180 min.</div></div><button class="act-btn" data-jump="rewrites">Review correction →</button></div>
+          <div class="act"><div class="act-n">03</div><div><div class="act-t">Re-test 3 comparison questions after publishing your FAQ update</div><div class="act-d">Re-run the exact same buyer questions to verify whether mentions moved.</div></div><button class="act-btn" data-jump="snapshots">Run re-test →</button></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- STATE B: $29 SINGLE DIAGNOSIS -->
+    <div class="state-block" data-s="single">
+      <div class="ctx-bar"><div class="ctx-left mono"><span><i class="pulse"></i>Baseline #1 · Dec 12, 2026</span><span>·</span><span>This snapshot: 225 runs (5 standard engines)</span></div><div class="ctx-right"><a class="ctx-link" href="#">Export PDF →</a></div></div>
+      <div class="credit-banner">
+        <div>Your <strong>$29 diagnosis credit</strong> is active for 29 days — applies once toward Growth monthly (<strong>$70</strong> first month) or Growth Quarterly (<strong>$220</strong>).</div>
+        <button class="credit-cta" type="button">Apply $29 credit →</button>
+      </div>
+      <section class="cover">
+        <div>
+          <div class="cover-eyebrow mono">Baseline #1 · First Measured Snapshot</div>
+          <h1>Sunseeker is named in <span class="serif-em">22.2%</span> of buyer answers.</h1>
+          <p class="cover-deck">50 of 225 measured runs across 15 buyer questions × 5 standard engines × 3 rounds. Run a second check after publishing fixes to unlock trend &amp; diff.</p>
+        </div>
+        <div class="cover-kpis">
+          <div><div class="ck-label mono">Visibility Index</div><div class="ck-val mono">28<span style="font-size:15px;color:var(--muted);">/100</span></div><div class="ck-sub">Baseline #1</div></div>
+          <div><div class="ck-label mono">Top Named</div><div class="ck-val">Mammotion</div><div class="ck-sub">83.1% mention share</div></div>
+          <div><div class="ck-label mono">Included Audio</div><div class="ck-val mono">04:42</div><div class="ck-sub">Voice walkthrough</div></div>
+        </div>
+      </section>
+      <section class="plate" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+        <div style="position:relative;z-index:1;">
+          <div class="cover-eyebrow mono" style="margin-bottom:4px;">Included Voice Briefing</div>
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;">4-minute diagnosis walkthrough</div>
+          <div style="font-size:13px;color:var(--ink-2);margin-top:4px;">Plain summary of where Mammotion intercepts your buyers and the 3 pages to fix first.</div>
+        </div>
+        <button class="btn-run" type="button" style="position:relative;z-index:1;">▶ Play briefing (04:42)</button>
+      </section>
+      <section>
+        <div class="sec-kicker mono">Your 3-Step Fix List</div>
+        <div class="sec-title-row" style="margin-bottom:0;"><h2>What to fix first</h2></div>
+        <div class="actions">
+          <div class="act"><div class="act-n">01</div><div><div class="act-t">Publish a plain Sunseeker vs. Mammotion slope comparison page</div><div class="act-d">Missing from 4 of 5 steep-yard questions across Google AIO / AI Mode and DeepSeek.</div></div><button class="act-btn lock">Unlock English rewrite on Growth →</button></div>
+          <div class="act"><div class="act-n">02</div><div><div class="act-t">Update battery spec page to override 2024 Reddit thread</div><div class="act-d">Perplexity cites an outdated 90 min claim instead of 180 min.</div></div><button class="act-btn lock">Unlock correction draft →</button></div>
+          <div class="act"><div class="act-n">03</div><div><div class="act-t">Re-test the same 15 questions after publishing</div><div class="act-d">Measure whether mentions and citations moved on the exact same buyer prompts.</div></div><button class="act-btn lock">Run re-test on Growth →</button></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- STATE C: ZERO SNAPSHOT -->
+    <div class="state-block" data-s="zero">
+      <div class="ctx-bar"><div class="ctx-left mono"><span>No snapshots yet</span></div></div>
+      <div class="setup-card">
+        <div>
+          <div class="cover-eyebrow mono">30-Second Setup</div>
+          <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.1;">Run your first <span class="serif-em">baseline.</span></h1>
+          <p style="font-size:14px;color:var(--ink-2);margin-top:10px;line-height:1.6;">Enter your brand and domain. We’ll ask 15 buyer questions across 5 standard AI engines to see who gets recommended instead of you.</p>
+          <div style="margin-top:20px;">
+            <label class="mono" style="font-size:11px;color:var(--muted);">BRAND NAME</label>
+            <input class="setup-input" placeholder="e.g. Sunseeker Robotics">
+            <label class="mono" style="font-size:11px;color:var(--muted);">DOMAIN</label>
+            <input class="setup-input" placeholder="e.g. sunseekertech.com">
+            <button class="btn-run" type="button">Preview 15 buyer questions →</button>
+          </div>
+        </div>
+        <div style="background:var(--paper);border-radius:16px;padding:24px;border:1px solid var(--line);">
+          <div class="cover-eyebrow mono">Not ready to run yet?</div>
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:800;margin-bottom:8px;">Explore a live sample report</div>
+          <p style="font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:16px;">See a complete 225-run baseline with engine breakdowns, real AI answers, and rewrite drafts before running your own brand.</p>
+          <button class="act-btn hot" type="button" onclick="setState('multi')">Open live sample →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: AI ANSWERS -->
+  <div class="subview" id="view-answers">
+    <div class="sv-head">
+      <div>
+        <div class="cover-eyebrow mono">AI Answers · 225 Saved Proofs (Dec 12)</div>
+        <h1>Every AI answer, <span class="serif-em">word for word.</span></h1>
+        <p class="sv-sub">Click any buyer question to inspect exact engine responses, highlighted mentions, and cited source URLs.</p>
+      </div>
+    </div>
+    <div class="filter-bar" id="ansFilters">
+      <button class="f-chip on" data-eng="all">All 5 standard engines</button>
+      <button class="f-chip" data-eng="chatgpt"><i class="swatch" style="background:var(--e-gpt)"></i>ChatGPT</button>
+      <button class="f-chip" data-eng="perplexity"><i class="swatch" style="background:var(--e-pplx)"></i>Perplexity</button>
+      <button class="f-chip" data-eng="gemini"><i class="swatch" style="background:var(--e-gem)"></i>Gemini</button>
+      <button class="f-chip" data-eng="aio"><i class="swatch" style="background:var(--e-aio)"></i>Google AIO / AI Mode</button>
+      <button class="f-chip" data-eng="deepseek"><i class="swatch" style="background:var(--e-ds)"></i>DeepSeek</button>
+    </div>
+    <div class="ans-grid">
+      <div class="q-list" id="qList">
+        <button class="q-item on" data-q="0">
+          <div class="q-top"><span class="m-tag won mono">MENTIONED · 2/3</span><span class="mono" style="color:var(--muted);">Perplexity</span></div>
+          <div class="q-text">“Best wire-free robotic mower for 35° steep slopes”</div>
+        </button>
+        <button class="q-item" data-q="1">
+          <div class="q-top"><span class="m-tag lost mono">NEGATIVE · 2/3</span><span class="mono" style="color:var(--muted);">Perplexity</span></div>
+          <div class="q-text">“Sunseeker Orion X7 real battery runtime per charge”</div>
+        </button>
+        <button class="q-item" data-q="2">
+          <div class="q-top"><span class="m-tag won mono">MENTIONED · 3/3</span><span class="mono" style="color:var(--muted);">ChatGPT</span></div>
+          <div class="q-text">“Sunseeker vs Mammotion Luba 2 reliability review”</div>
+        </button>
+        <button class="q-item" data-q="3">
+          <div class="q-top"><span class="m-tag lost mono">MISSED · 0/3</span><span class="mono" style="color:var(--muted);">Google AIO / AI Mode</span></div>
+          <div class="q-text">“Top robotic lawn mowers with RTK navigation under $2,500”</div>
+        </button>
+      </div>
+      <div class="ans-card" id="ansDetail">
+        <div class="ans-meta">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="m-tag won mono" id="adStatus">MENTIONED · 2/3 ROUNDS</span>
+            <span class="mono" style="font-size:12px;color:var(--muted);" id="adEng">Perplexity · Dec 12</span>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">Round 2 of 3</span>
+        </div>
+        <div class="ans-quote" id="adQuote">
+          For yards with steep 35° slopes, <span class="hl-rival">Mammotion Luba 2 AWD</span> remains the most widely recommended wire-free mower due to its all-wheel drive traction. <span class="hl-you">Sunseeker Orion X7</span> is also a strong contender with dual-vision navigation and 35° slope rating, while <span class="hl-rival">Husqvarna Automower 435X</span> is preferred if you want dealer servicing.
+        </div>
+        <div class="src-box">
+          <div class="sec-kicker mono" style="margin-bottom:8px;">Cited Source URLs in This Answer</div>
+          <div id="adSources">
+            <a class="src-link" href="#" onclick="return false;"><span>reddit.com/r/automower/comments/steep-slope-2026</span><span class="mono" style="color:var(--muted);">Reddit</span></a>
+            <a class="src-link" href="#" onclick="return false;"><span>sunseekertech.com/compare/orion-x7-vs-luba-2</span><span class="mono" style="color:var(--good);">Your site</span></a>
+            <a class="src-link" href="#" onclick="return false;"><span>bestcordlessmower.com/steep-yard-tests</span><span class="mono" style="color:var(--muted);">Review</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: RIVALS & SOURCES -->
+  <div class="subview" id="view-competitors">
+    <div class="sv-head">
+      <div>
+        <div class="cover-eyebrow mono">Rivals &amp; Sources · 225 Measured Runs</div>
+        <h1>Who intercepts your buyers, and <span class="serif-em">where AI reads it.</span></h1>
+        <p class="sv-sub">Engine-by-engine mention share across the 5 standard engines, plus the exact domains AI engines cite most.</p>
+      </div>
+    </div>
+    <div class="sec-kicker mono" style="margin-bottom:10px;">Engine × Rival Share Matrix (Dec 12)</div>
+    <div class="matrix-wrap">
+      <table class="mx-table">
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Overall</th>
+            <th><i class="swatch" style="background:var(--e-gpt);display:inline-block;margin-right:6px;"></i>ChatGPT</th>
+            <th><i class="swatch" style="background:var(--e-pplx);display:inline-block;margin-right:6px;"></i>Perplexity</th>
+            <th><i class="swatch" style="background:var(--e-gem);display:inline-block;margin-right:6px;"></i>Gemini</th>
+            <th><i class="swatch" style="background:var(--e-aio);display:inline-block;margin-right:6px;"></i>Google AIO</th>
+            <th><i class="swatch" style="background:var(--e-ds);display:inline-block;margin-right:6px;"></i>DeepSeek</th>
+          </tr>
+        </thead>
+        <tbody class="mono">
+          <tr><td style="font-family:inherit;font-weight:700;">Mammotion</td><td>80.0%</td><td>84%</td><td>82%</td><td>78%</td><td>80%</td><td>76%</td></tr>
+          <tr><td style="font-family:inherit;font-weight:700;">Segway Navimow</td><td>76.9%</td><td>78%</td><td>76%</td><td>80%</td><td>78%</td><td>73%</td></tr>
+          <tr><td style="font-family:inherit;font-weight:700;">Husqvarna</td><td>52.4%</td><td>60%</td><td>49%</td><td>56%</td><td>58%</td><td>40%</td></tr>
+          <tr class="you-tr"><td style="font-family:inherit;">Sunseeker (You)</td><td style="color:var(--accent-text);">27.6%</td><td>42%</td><td>36%</td><td>29%</td><td style="color:var(--accent-text);">18%</td><td style="color:var(--accent-text);">13%</td></tr>
+          <tr><td style="font-family:inherit;font-weight:700;">Lymow</td><td>9.3%</td><td>11%</td><td>13%</td><td>7%</td><td>9%</td><td>7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-kicker mono">Top Cited Domains · 84 Full URLs Available on Growth</div>
+    <div class="sec-title-row"><h2>Where AI pulls answers</h2><a href="#" onclick="return false;">Export CSV →</a></div>
+    <div>
+      <div class="src-row"><div><strong>reddit.com</strong><div style="font-size:12px;color:var(--muted);">r/automower, r/lawncare comparison threads</div></div><span class="mono">19 citations</span><span class="m-tag lost mono">Missed 68%</span><button class="act-btn" data-jump="rewrites">Draft fix →</button></div>
+      <div class="src-row"><div><strong>bestcordlessmower.com</strong><div style="font-size:12px;color:var(--muted);">2026 wire-free mower spec comparison table</div></div><span class="mono">14 citations</span><span class="m-tag lost mono">Outdated spec</span><button class="act-btn" data-jump="rewrites">Draft email →</button></div>
+      <div class="src-row"><div><strong>youtube.com</strong><div style="font-size:12px;color:var(--muted);">Head-to-head steep-yard video transcripts</div></div><span class="mono">11 citations</span><span class="m-tag won mono">Named 55%</span><button class="act-btn" data-jump="answers">View proofs →</button></div>
+      <div class="src-row"><div><strong>sunseekertech.com</strong><div style="font-size:12px;color:var(--muted);">Your own product &amp; comparison pages</div></div><span class="mono">9 citations</span><span class="m-tag won mono">Your domain</span><button class="act-btn" data-jump="answers">View proofs →</button></div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: FIX & REWRITE -->
+  <div class="subview" id="view-rewrites">
+    <div class="sv-head">
+      <div>
+        <div class="cover-eyebrow mono">Fix &amp; Rewrite · 3 Ready Drafts</div>
+        <h1>Publish clear English fixes, <span class="serif-em">then re-test.</span></h1>
+        <p class="sv-sub">CitMark drafts plain, citation-ready pages and correction notes. Nothing is published or sent without your approval.</p>
+      </div>
+    </div>
+    <div class="rw-grid">
+      <div class="q-list" id="rwList">
+        <button class="q-item on" data-rw="0">
+          <div class="q-top"><span class="m-tag won mono">REWRITE · HIGH IMPACT</span><span class="mono" style="color:var(--muted);">01</span></div>
+          <div class="q-text">Sunseeker Orion X7 vs. Mammotion Luba 2 slope comparison page</div>
+        </button>
+        <button class="q-item" data-rw="1">
+          <div class="q-top"><span class="m-tag lost mono">CORRECTION · 2 BAD MENTIONS</span><span class="mono" style="color:var(--muted);">02</span></div>
+          <div class="q-text">Correct outdated 90-min battery claim cited by Perplexity</div>
+        </button>
+        <button class="q-item" data-rw="2">
+          <div class="q-top"><span class="mono" style="color:var(--accent-text);font-weight:700;">RE-TEST READY</span><span class="mono" style="color:var(--muted);">03</span></div>
+          <div class="q-text">FAQ block: RTK navigation under $2,500</div>
+        </button>
+      </div>
+      <div class="draft-card">
+        <div class="ans-meta">
+          <div>
+            <div class="sec-kicker mono" id="rwType" style="margin-bottom:4px;">Ready-to-Publish Comparison Section</div>
+            <div style="font-family:Bricolage Grotesque,sans-serif;font-size:19px;font-weight:800;" id="rwTitle">Sunseeker Orion X7 vs. Mammotion Luba 2 on 35° Slopes</div>
+          </div>
+        </div>
+        <div class="draft-body" id="rwBody">
+          <h4>Plain spec comparison for steep yards (up to 35° / 70%)</h4>
+          <p>Both the Sunseeker Orion X7 and Mammotion Luba 2 AWD operate without perimeter wires and handle slopes up to 35 degrees (70% grade) using all-wheel drive.</p>
+          <p>Where they differ for buyers: Orion X7 combines AONavi RTK with dual binocular vision for shaded tree lines, runs up to 180 minutes per charge (2026 battery pack), and ships with a 3-year US warranty.</p>
+        </div>
+        <div class="draft-foot">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="act-btn hot" type="button" id="copyDraftBtn">Copy Markdown</button>
+            <button class="act-btn" type="button" id="markDoneBtn">Mark action completed ✓</button>
+          </div>
+          <span class="mono" id="rwStatus" style="font-size:11.5px;color:var(--muted);">Target: Google AIO / AI Mode &amp; DeepSeek</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: HISTORY -->
+  <div class="subview" id="view-snapshots">
+    <div class="sv-head">
+      <div>
+        <div class="cover-eyebrow mono">History · Measured Baselines</div>
+        <h1>Compare any two <span class="serif-em">snapshots.</span></h1>
+        <p class="sv-sub">Objective diff between Dec 12 and Dec 5 on the exact same 15 buyer questions across 5 standard engines.</p>
+      </div>
+      <button class="btn-run" type="button">Run new snapshot →</button>
+    </div>
+    <div class="diff-strip">
+      <div class="diff-box"><div class="ck-label mono">5-Engine Mention Rate</div><div class="ck-val mono">22.4% → <span style="color:var(--accent-text);">27.6%</span></div><div class="ck-sub" style="color:var(--good);font-weight:700;">+5.2% (+12 answers)</div></div>
+      <div class="diff-box"><div class="ck-label mono">Visibility Index</div><div class="ck-val mono">28 → <span style="color:var(--good);">34</span></div><div class="ck-sub">+6 pts vs Dec 5</div></div>
+      <div class="diff-box"><div class="ck-label mono">Question Movers</div><div class="ck-val mono"><span style="color:var(--good);">+2</span> / <span style="color:var(--bad);">-1</span></div><div class="ck-sub">2 gained · 1 dropped</div></div>
+    </div>
+    <div class="sec-kicker mono" style="margin-bottom:8px;">All Completed Snapshots</div>
+    <div style="border-top:1px solid var(--line-strong);">
+      <div class="hist-row"><strong class="mono">Dec 12, 2026</strong><span>15 buyer questions × 5 engines × 3 rounds (225 runs)</span><strong class="mono" style="color:var(--accent-text);">27.6% (+5.2%)</strong><span class="mono">Index 34</span><button class="act-btn" data-jump="overview">View report</button></div>
+      <div class="hist-row"><strong class="mono">Dec 5, 2026</strong><span>15 buyer questions × 5 engines × 3 rounds (225 runs)</span><strong class="mono">22.4% (+3.7%)</strong><span class="mono">Index 28</span><button class="act-btn" data-jump="overview">Compare</button></div>
+      <div class="hist-row"><strong class="mono">Nov 28, 2026</strong><span>15 buyer questions × 5 engines × 3 rounds (225 runs)</span><strong class="mono">18.7% (+2.7%)</strong><span class="mono">Index 24</span><button class="act-btn" data-jump="overview">Compare</button></div>
+      <div class="hist-row"><strong class="mono">Nov 21, 2026</strong><span>15 buyer questions × 5 engines × 3 rounds (225 runs)</span><strong class="mono">16.0% (+1.8%)</strong><span class="mono">Index 21</span><button class="act-btn" data-jump="overview">Compare</button></div>
+    </div>
+  </div>
+
+  <!-- VIEW 6: SETTINGS -->
+  <div class="subview" id="view-settings">
+    <div class="sv-head">
+      <div>
+        <div class="cover-eyebrow mono">Workspace Settings</div>
+        <h1>Brand, engines &amp; <span class="serif-em">billing.</span></h1>
+      </div>
+      <button class="act-btn" type="button" data-jump="overview">← Back to Overview</button>
+    </div>
+    <div class="set-grid">
+      <div>
+        <div class="sec-kicker mono">Sections</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:13.5px;font-weight:700;">
+          <span>Brand &amp; Facts</span>
+          <span style="color:var(--muted);font-weight:600;">AI Engines</span>
+          <span style="color:var(--muted);font-weight:600;">Plan &amp; Runs</span>
+          <span style="color:var(--muted);font-weight:600;">Notifications</span>
+        </div>
+      </div>
+      <div>
+        <div class="set-block">
+          <div class="sec-kicker mono" style="margin-bottom:8px;">AI Engines</div>
+          <div class="set-row">
+            <div><strong>5 Standard Engines</strong><div style="font-size:12.5px;color:var(--muted);">ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, DeepSeek — always included.</div></div>
+            <span class="m-tag won mono">ALWAYS ON</span>
+          </div>
+          <div class="set-row">
+            <div><strong>Optional Claude Tracking</strong><div style="font-size:12.5px;color:var(--muted);">Tracked separately on Growth &amp; Team; excluded from the 5-engine 225-run average.</div></div>
+            <button class="toggle on" type="button" onclick="this.classList.toggle('on')" aria-label="Toggle Optional Claude"></button>
+          </div>
+        </div>
+        <div class="set-block">
+          <div class="sec-kicker mono" style="margin-bottom:8px;">Plan &amp; Monthly Quota</div>
+          <div class="set-row">
+            <div><strong>Growth Monthly ($99/mo)</strong><div style="font-size:12.5px;color:var(--muted);">2,460 / 6,000 runs used · Resets Jan 12, 2027.</div></div>
+            <button class="act-btn hot" type="button">Buy +1,000 runs ($19)</button>
+          </div>
+          <div class="set-row">
+            <div><strong>Need up to 5 brands?</strong><div style="font-size:12.5px;color:var(--muted);">Upgrade to Team ($299/mo · 15,000 runs/mo · clean brief exports).</div></div>
+            <button class="act-btn" type="button">View Team plan →</button>
+          </div>
+        </div>
+        <div>
+          <div class="sec-kicker mono" style="margin-bottom:8px;">Alerts</div>
+          <div class="set-row">
+            <div><strong>Negative mention alerts</strong><div style="font-size:12.5px;color:var(--muted);">Email immediately when an AI answer states an inaccurate or negative claim.</div></div>
+            <button class="toggle on" type="button" onclick="this.classList.toggle('on')" aria-label="Toggle negative alerts"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Floating Bottom Command Dock -->
+<div class="floating-dock-wrap">
+  <nav class="floating-dock" id="dock" aria-label="Workspace navigation">
+    <div class="dock-slider" id="dockSlider"></div>
+    <button class="fd-item on" data-v="overview"><i class="fd-dot"></i>Overview</button>
+    <button class="fd-item" data-v="answers"><i class="fd-dot"></i>AI Answers</button>
+    <button class="fd-item" data-v="competitors"><i class="fd-dot"></i>Rivals &amp; Sources</button>
+    <button class="fd-item" data-v="rewrites"><i class="fd-dot"></i>Fix &amp; Rewrite <span class="fd-badge mono">3</span></button>
+    <button class="fd-item" data-v="snapshots"><i class="fd-dot"></i>History</button>
+  </nav>
+</div>
+
+<script>
+  const dock = document.getElementById("dock");
+  const slider = document.getElementById("dockSlider");
+  const items = Array.from(dock.querySelectorAll(".fd-item"));
+  const views = Array.from(document.querySelectorAll(".subview"));
+
+  function moveSlider(el) {
+    slider.style.width = el.offsetWidth + "px";
+    slider.style.transform = `translateX(${el.offsetLeft - 6}px)`;
+  }
+
+  function setView(name) {
+    items.forEach(b => {
+      const active = b.dataset.v === name;
+      b.classList.toggle("on", active);
+      if (active) moveSlider(b);
+    });
+    views.forEach(v => v.classList.toggle("show", v.id === "view-" + name));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  items.forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+  document.querySelectorAll("[data-jump]").forEach(el => {
+    el.addEventListener("click", e => { e.preventDefault(); setView(el.dataset.jump); });
+  });
+
+  // Keyboard 1-5 shortcuts
+  const keyMap = { "1": "overview", "2": "answers", "3": "competitors", "4": "rewrites", "5": "snapshots" };
+  window.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey) return;
+    if (keyMap[e.key]) setView(keyMap[e.key]);
+  });
+
+  // Theme toggle
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+  });
+  const brandBtn = document.getElementById("brandBtn");
+  const brandMenu = document.getElementById("brandMenu");
+  brandBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = brandMenu.hidden;
+    brandMenu.hidden = !open;
+    brandBtn.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", () => {
+    brandMenu.hidden = true;
+    brandBtn.setAttribute("aria-expanded", "false");
+  });
+
+  // Prototype state switcher
+  const stateBtns = Array.from(document.querySelectorAll(".proto-btn"));
+  const stateBlocks = Array.from(document.querySelectorAll(".state-block"));
+  window.setState = function(s) {
+    setView("overview");
+    stateBtns.forEach(b => b.classList.toggle("on", b.dataset.state === s));
+    stateBlocks.forEach(b => b.classList.toggle("show", b.dataset.s === s));
+    document.getElementById("tierChip").textContent = s === "single" ? "Diagnosis" : (s === "zero" ? "Free" : "Growth");
+    if (s === "multi") animateBars();
+  };
+  stateBtns.forEach(b => b.addEventListener("click", () => setState(b.dataset.state)));
+
+  // Range switcher (30d / 90d) with line redraw
+  const rangeBtns = Array.from(document.querySelectorAll("#rangeSeg button"));
+  const linePath = document.getElementById("linePath");
+  const areaPath = document.getElementById("areaPath");
+  rangeBtns.forEach(b => b.addEventListener("click", () => {
+    rangeBtns.forEach(x => x.classList.toggle("on", x === b));
+    const d30 = "M76 116 L305 112 L534 106 L788 96 L1004 74";
+    const d90 = "M76 134 L305 126 L534 114 L788 96 L1004 74";
+    const d = b.dataset.r === "90" ? d90 : d30;
+    linePath.setAttribute("d", d);
+    areaPath.setAttribute("d", d + " L1004 152 L76 152 Z");
+    linePath.classList.remove("curve-line");
+    void linePath.offsetWidth;
+    linePath.classList.add("curve-line");
+    document.getElementById("trajTag").textContent = b.dataset.r === "90" ? "+14.8% in 90d" : "+5.2% since Dec 5";
+  }));
+
+  // Hover Tooltip on SVG points
+  const tip = document.getElementById("chartTip");
+  const plate = document.getElementById("chartPlate");
+  document.querySelectorAll(".pt-hit").forEach(pt => {
+    pt.addEventListener("mouseenter", e => {
+      const r = pt.getBoundingClientRect();
+      const pr = plate.getBoundingClientRect();
+      tip.textContent = pt.dataset.tip;
+      tip.style.left = (r.left - pr.left + r.width / 2) + "px";
+      tip.style.top = (r.top - pr.top) + "px";
+      tip.classList.add("show");
+    });
+    pt.addEventListener("mouseleave", () => tip.classList.remove("show"));
+  });
+
+  // Staggered bar & count-up animation
+  function animateBars() {
+    document.querySelectorAll("[data-w]").forEach((el, idx) => {
+      el.style.width = "0";
+      setTimeout(() => { el.style.width = el.dataset.w; }, 60 + idx * 45);
+    });
+  }
+  function countUp(el, target, suffix, decimals) {
+    const start = performance.now(), dur = 520;
+    function tick(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(decimals) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("load", () => {
+    moveSlider(items[0]);
+    animateBars();
+    countUp(document.getElementById("heroPct"), 27.6, "%", 1);
+    countUp(document.getElementById("kpiScore"), 34, "", 0);
+  });
+  window.addEventListener("resize", () => {
+    const cur = items.find(b => b.classList.contains("on"));
+    if (cur) moveSlider(cur);
+  });
+
+  document.querySelector("button[aria-label='Settings']").addEventListener("click", () => {
+    views.forEach(v => v.classList.toggle("show", v.id === "view-settings"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  const ansData = [
+    {
+      status: "MENTIONED · 2/3 ROUNDS", cls: "won", eng: "Perplexity · Dec 12",
+      quote: "For yards with steep 35° slopes, <span class='hl-rival'>Mammotion Luba 2 AWD</span> remains the most widely recommended wire-free mower due to its all-wheel drive traction. <span class='hl-you'>Sunseeker Orion X7</span> is also a strong contender with dual-vision navigation and 35° slope rating, while <span class='hl-rival'>Husqvarna Automower 435X</span> is preferred if you want dealer servicing."
+    },
+    {
+      status: "NEGATIVE · 2/3 ROUNDS", cls: "lost", eng: "Perplexity · Dec 12",
+      quote: "Owners on lawn care forums report that the <span class='hl-you'>Sunseeker Orion X7</span> <span class='hl-bad'>only runs about 90 minutes per charge</span> before returning to dock, which is shorter than <span class='hl-rival'>Mammotion Luba 2</span> on large multi-zone lawns."
+    },
+    {
+      status: "MENTIONED · 3/3 ROUNDS", cls: "won", eng: "ChatGPT · Dec 12",
+      quote: "Between <span class='hl-you'>Sunseeker Orion X7</span> and <span class='hl-rival'>Mammotion Luba 2</span>, buyers highlight Sunseeker’s camera-assisted obstacle avoidance and quieter blade motor, while Mammotion leads on wider cutting deck availability."
+    },
+    {
+      status: "MISSED · 0/3 ROUNDS", cls: "lost", eng: "Google AIO / AI Mode · Dec 12",
+      quote: "Top RTK wire-free robotic mowers under $2,500 include <span class='hl-rival'>Segway Navimow i110N</span>, <span class='hl-rival'>Mammotion Yuka 1500</span>, and <span class='hl-rival'>Husqvarna Automower 415X</span>. (Sunseeker was not named in any of the 3 measured rounds.)"
+    }
+  ];
+  document.querySelectorAll("#qList .q-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#qList .q-item").forEach(x => x.classList.remove("on"));
+      btn.classList.add("on");
+      const d = ansData[Number(btn.dataset.q)];
+      const st = document.getElementById("adStatus");
+      st.textContent = d.status;
+      st.className = "m-tag mono " + d.cls;
+      document.getElementById("adEng").textContent = d.eng;
+      document.getElementById("adQuote").innerHTML = d.quote;
+    });
+  });
+  document.querySelectorAll("#ansFilters .f-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#ansFilters .f-chip").forEach(c => c.classList.remove("on"));
+      chip.classList.add("on");
+    });
+  });
+
+  const rwData = [
+    {
+      type: "Ready-to-Publish Comparison Section",
+      title: "Sunseeker Orion X7 vs. Mammotion Luba 2 on 35° Slopes",
+      body: "<h4>Plain spec comparison for steep yards (up to 35° / 70%)</h4><p>Both the Sunseeker Orion X7 and Mammotion Luba 2 AWD operate without perimeter wires and handle slopes up to 35 degrees (70% grade) using all-wheel drive.</p><p>Where they differ for buyers: Orion X7 combines AONavi RTK with dual binocular vision for shaded tree lines, runs up to 180 minutes per charge (2026 battery pack), and ships with a 3-year US warranty.</p>",
+      target: "Target: Google AIO / AI Mode & DeepSeek"
+    },
+    {
+      type: "Fact Correction Note · For Spec Page & Review Editor",
+      title: "Clarify Orion X7 180-Minute Battery Spec (Replacing 2024 90-Min Rumor)",
+      body: "<h4>Verified 2026 Battery Specification</h4><p>Hi editor — we noticed your comparison table still lists the pre-production 2024 battery figure (90 min). The shipping 2026 Sunseeker Orion X7 uses a 10Ah pack tested at 180 minutes per charge on standard grass height. Spec sheet link: sunseekertech.com/orion-x7-specs.</p>",
+      target: "Target: Perplexity (2 negative answers)"
+    },
+    {
+      type: "FAQ Block · Under-$2,500 RTK Buyer Intent",
+      title: "Which Sunseeker RTK models are under $2,500?",
+      body: "<h4>Direct answer for buyer comparison pages</h4><p>Sunseeker offers wire-free RTK + Vision models starting under $2,500 for yards up to 0.75 acres, with no subscription fee required for RTK positioning.</p>",
+      target: "Target: Google AIO / AI Mode (dropped on Dec 12)"
+    }
+  ];
+  document.querySelectorAll("#rwList .q-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#rwList .q-item").forEach(x => x.classList.remove("on"));
+      btn.classList.add("on");
+      const d = rwData[Number(btn.dataset.rw)];
+      document.getElementById("rwType").textContent = d.type;
+      document.getElementById("rwTitle").textContent = d.title;
+      document.getElementById("rwBody").innerHTML = d.body;
+      document.getElementById("rwStatus").textContent = d.target;
+    });
+  });
+  document.getElementById("copyDraftBtn").addEventListener("click", function() {
+    this.textContent = "Copied ✓";
+    setTimeout(() => { this.textContent = "Copy Markdown"; }, 1600);
+  });
+  document.getElementById("markDoneBtn").addEventListener("click", function() {
+    this.textContent = "Marked completed · Re-test in 5 days ✓";
+    this.style.borderColor = "var(--good)";
+    this.style.color = "var(--good)";
+  });
+
+</script>
+</body>
+</html>
