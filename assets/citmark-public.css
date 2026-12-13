@@ -15,10 +15,15 @@
 .cm-header-inner, .cm-primary-nav, .cm-header-controls { display: flex; align-items: center; }
 .cm-header-inner { min-height: var(--cm-header-height); justify-content: space-between; gap: .7rem; }
 .cm-wordmark {
+  display: inline-flex; align-items: center;
   color: var(--cm-ink); font: 750 1.75rem/1 var(--cm-font-head);
-  letter-spacing: -.055em; text-decoration: none; white-space: nowrap;
+  letter-spacing: -.055em; text-decoration: none; white-space: nowrap; flex-shrink: 0;
 }
 .cm-wordmark span { color: var(--cm-accent); }
+.cm-wordmark .cm-logo { display: block; height: 21px; width: auto; }
+.cm-wordmark .cm-logo-dark { display: none; }
+:root[data-cm-theme="dark"] .cm-wordmark .cm-logo-light { display: none; }
+:root[data-cm-theme="dark"] .cm-wordmark .cm-logo-dark { display: block; }
 .cm-primary-nav { gap: clamp(.85rem, 2.6vw, 2.2rem); }
 .cm-primary-nav > a, .cm-sign-in, .cm-dropdown summary, .cm-drawer-nav > a {
   display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem;

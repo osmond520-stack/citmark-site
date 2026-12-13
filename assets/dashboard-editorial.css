@@ -761,6 +761,10 @@ audio{max-width:100%}
 .ob-done-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid var(--cm-line);flex-wrap:wrap}
 .ob-done-head .sub{margin:8px 0 0;font-size:14.5px;color:var(--cm-muted);max-width:640px}
 @media(max-width:860px){.ob-grid{grid-template-columns:1fr;gap:28px}.ob-card{padding:20px}.ob-rival-row,.ob-rivals-head{grid-template-columns:1fr}}
+.wordmark .cm-logo{display:block;height:19px;width:auto}
+.wordmark .cm-logo-dark{display:none}
+:root[data-cm-theme="dark"] .wordmark .cm-logo-light{display:none}
+:root[data-cm-theme="dark"] .wordmark .cm-logo-dark{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 

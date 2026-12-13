@@ -6,8 +6,11 @@
     <meta name="robots" content="noindex,nofollow" />
     <title>CitMark · Dashboard</title>
     <link rel="canonical" href="https://citmark.com/dashboard/" />
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=4.4" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=4.6" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
@@ -20,8 +23,8 @@
     <header class="topbar" hidden>
       <div class="topbar-in">
         <div class="tb-left">
-          <a class="wordmark" href="/dashboard/" data-go="overview"
-            >CitMark<span>.</span></a
+          <a class="wordmark" href="/dashboard/" data-go="overview" aria-label="CitMark"
+            ><img class="cm-logo cm-logo-light" src="/assets/brand/logotype.svg" alt="CitMark" width="111" height="20" decoding="async" /><img class="cm-logo cm-logo-dark" src="/assets/brand/logotype-dark.svg" alt="CitMark" width="111" height="20" decoding="async" /></a
           >
           <div id="identity"></div>
           <span class="tier-pill-head" id="headTier"></span>
