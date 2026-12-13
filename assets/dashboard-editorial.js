@@ -1,0 +1,4084 @@
+(() => {
+  "use strict";
+  // Production only. Data and capabilities come from the current same-origin session.
+  const $ = (id) => document.getElementById(id),
+    all = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  const root = document.documentElement,
+    main = document.querySelector("main"),
+    dialog = $("drawer");
+  const esc = (v) =>
+    String(v ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const str = (x) => (typeof x === "string" && x.trim() ? x : ""),
+    list = (x) => (Array.isArray(x) ? x : []),
+    has = (x) => x != null && x !== "";
+  const enc = encodeURIComponent,
+    num = Number.isFinite,
+    count = (x) => Number.isSafeInteger(x) && x >= 0;
+  const fmt = (x) => (num(x) ? x.toLocaleString("en-US") : "—"),
+    pct = (x) => (num(x) ? x.toFixed(1) + "%" : "—");
+  const rate = (h, n) =>
+    count(h) && count(n) && n > 0 && h <= n ? (h * 100) / n : null;
+  const timestamp = (x) => (str(x) ? Date.parse(x) : NaN);
+  const date = (v, year = false) =>
+    num(timestamp(v))
+      ? new Date(v).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: year ? "numeric" : undefined,
+          timeZone: "UTC",
+        })
+      : "Date unavailable";
+  const stamp = (x) =>
+    num(timestamp(x))
+      ? new Date(x).toISOString().slice(0, 16).replace("T", " ") + " UTC"
+      : "Time unavailable";
+  const money = (v) =>
+    has(v?.amount) && num(Number(v.amount))
+      ? (v.currency === "USD" ? "$" : esc(v.currency) + " ") +
+        Number(v.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })
+      : "—";
+  const cleanUrl = (v, relative = false) => {
+    try {
+      if (!str(v)) return "";
+      const u =
+        relative && /^\/(?![\/\\])/.test(v)
+          ? new URL(v, location.origin)
+          : new URL(v);
+      return !u.username &&
+        !u.password &&
+        ["https:", "http:"].includes(u.protocol)
+        ? u.href
+        : "";
+    } catch {
+      return "";
+    }
+  };
+  const host = (x) => {
+    try {
+      return new URL(cleanUrl(x)).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  };
+  const domain = (x) =>
+    str(x) && !/[\/?#@\s]/.test(x) ? host("https://" + x) : "";
+  const within = (h, d) => !!d && (h === d || h.endsWith("." + d));
+  const link = (url, label, cls = "") =>
+    cleanUrl(url, true)
+      ? `<a class="${cls}" rel="noopener noreferrer" target="_blank" href="${esc(cleanUrl(url, true))}">${esc(label)}</a>`
+      : "";
+  const textValue = (id) => $(id)?.value.trim() || "";
+  const button = (label, act, val = "", cls = "btn-outline", attrs = "") =>
+    `<button type="button" class="${cls}" data-act="${act}" data-val="${esc(val)}" ${attrs}>${esc(label)}</button>`;
+  const goBtn = (name, label, cls = "btn-outline") =>
+    `<button type="button" data-go="${name}" class="${cls}">${esc(label)}</button>`;
+  const tag = (label, kind = "muted") =>
+    `<span class="tag tag-${kind}">${esc(label)}</span>`;
+  const title = (x, aside = "", id = "") =>
+    `<div class="sec-row"><h2 ${id ? 'id="' + id + '"' : ""}>${esc(x)}</h2>${aside}</div>`;
+  const head = (k, a, b, p = "", actions = "") =>
+    `<div class="sub-head"><div><div class="kicker">${esc(k)}</div><h1>${esc(a)} <em>${esc(b)}</em></h1>${p ? `<p>${esc(p)}</p>` : ""}</div><div class="sub-head-right">${actions}</div></div>`;
+  const field = (id, label, value = "", type = "text", attrs = "") =>
+    `<label>${esc(label)}<input type="${type}" id="${id}" value="${esc(value)}" ${attrs}></label>`;
+  const row = (main, sub = "", actions = "") =>
+    `<div class="row"><div><strong>${esc(main)}</strong>${sub ? `<p>${esc(sub)}</p>` : ""}</div><div class="actions">${actions}</div></div>`;
+  const note = (x) => `<p class="muted">${esc(x)}</p>`;
+  const retry = (x) =>
+    `<div class="row" role="alert"><div>${esc(x)}</div>${button("Retry", "reload")}</div>`;
+  const emit = (name, detail, target = window) =>
+    target.dispatchEvent(new CustomEvent(name, { detail }));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const show = (html) => {
+    $("view").innerHTML = html;
+    $("view").dataset.ready = "true";
+    positionDock();
+  };
+  let view,
+    identity,
+    brand,
+    brands = [],
+    plan,
+    role,
+    credits,
+    ledger,
+    epoch = 0,
+    stopped = false,
+    lastFocus,
+    range = 30,
+    filter = "all",
+    selected,
+    inspected,
+    cases,
+    facts,
+    tools,
+    colData,
+    brandError = false;
+  let past = [],
+    runs = [],
+    current,
+    report,
+    order,
+    voucher,
+    draftList,
+    inboxCount,
+    diff,
+    changes,
+    timelineError = "",
+    dataError = "",
+    limitWeeks,
+    comparisonError = "",
+    extra,
+    evidence,
+    preview = "",
+    archive = "",
+    pendingRun = false,
+    guideTimer;
+  const draftsEdited = new Map(),
+    details = new Map(),
+    activeWrites = new Set();
+  const standardCounts = new Map();
+  window.dashboardCounts = standardCounts;
+  const permissions = Object.freeze({
+    diagnosis: {
+      name: "Diagnosis",
+      price: "$29 once",
+      runs: null,
+      track: false,
+      studio: false,
+      team: false,
+    },
+    monitoring: {
+      name: "Monitoring",
+      price: "$49/mo",
+      runs: 3000,
+      track: true,
+      studio: false,
+      team: false,
+    },
+    growth: {
+      name: "Growth",
+      price: "$99/mo",
+      runs: 6000,
+      track: true,
+      studio: true,
+      team: false,
+    },
+    team: {
+      name: "Team",
+      price: "$299/mo",
+      runs: 15000,
+      track: true,
+      studio: true,
+      team: true,
+    },
+    none: {
+      name: "No active plan",
+      price: "",
+      runs: null,
+      track: false,
+      studio: false,
+      team: false,
+    },
+  });
+  function tierOf(me) {
+    const key = String(me?.tier ?? "")
+      .trim()
+      .toLowerCase();
+    if (
+      key === "diagnosis" &&
+      !["refunded", "canceled", "cancelled", "expired"].includes(
+        me?.subscription_status,
+      )
+    )
+      return "diagnosis";
+    if (me?.subscription_status !== "active") return "none";
+    switch (key) {
+      case "monitoring":
+        return "monitoring";
+      case "growth":
+      case "growth-90":
+        return "growth";
+      case "team":
+      case "teams":
+        return "team";
+      default:
+        return "none";
+    }
+  }
+  const diag = () => plan === permissions.diagnosis;
+  const editable = () =>
+    ["owner", "member", "admin"].includes(role) || (!role && !plan?.team);
+  const owner = () => role === "owner";
+  const teamPath = () => "/teams/" + enc(identity.team_id);
+  const brandPath = () => "/brands/" + enc(brand.id);
+  const historyPath = "/snapshots/history";
+  const safeId = (x) =>
+    has(x) && ![".", ".."].includes(String(x)) && !/[\/\\\x00-\x1f]/.test(x);
+  const brandMatches = (d) =>
+    d &&
+    (!has(d.brand_id) || String(d.brand_id) === String(brand.id)) &&
+    (!has(d.brand_name) || d.brand_name === brand.name);
+  const draftMatches = (d) =>
+    brandMatches(d) &&
+    (!plan.team || has(d.brand_id) || has(d.brand_name) || brands.length === 1);
+  function stop(message, login = false) {
+    stopped = true;
+    epoch++;
+    clearTimeout(guideTimer);
+    if (dialog.open) close();
+    $("drawerBody").replaceChildren();
+    $("banner").replaceChildren();
+    $("guide").replaceChildren();
+    $("feedback").replaceChildren();
+    document.querySelector(".topbar").hidden = true;
+    document.querySelector(".dock-wrap").hidden = true;
+    details.clear();
+    standardCounts.clear();
+    draftsEdited.clear();
+    current = identity = brand = plan = draftList = report = undefined;
+    brands = [];
+    show(
+      head("CitMark · Dashboard", message, "") +
+        (login
+          ? '<a class="btn-primary" href="/?auth=login">Sign in</a>'
+          : button("Try again", "reload")),
+    );
+  }
+  function failure(message) {
+    return new Error(message);
+  }
+  function assert(ok, msg = "The response was incomplete. Please retry.") {
+    if (!ok) throw failure(msg);
+  }
+  // Deny unrecognized request families. Requests triggered through DOM events use the same checks.
+  function permitted(path, method) {
+    const p = path.split("?")[0],
+      read = method === "GET";
+    if (p === "/auth/me") return read;
+    if (!identity || stopped) return false;
+    if (
+      [
+        "/auth/logout",
+        "/auth/forgot-password",
+        "/auth/login-history",
+        "/billing/view",
+        "/billing/invoices",
+        "/connections",
+      ].includes(p)
+    )
+      return true;
+    if (p.startsWith("/connections/")) return editable() && method === "DELETE";
+    if (p === "/brands" && read) return true;
+    if (p === "/brands" || p === "/brands/suggest-name")
+      return editable() && canCreate();
+    if (p.startsWith("/diagnosis/")) return read && !!brand;
+    if (p === "/auth/post-purchase-guide/seen") return plan.track;
+    if (p.startsWith("/notifications")) return plan.track;
+    if (p === "/billing/points" || p === "/billing/checkout/pack")
+      return plan.track && (read || editable());
+    if (!read && !editable()) return false;
+    if (p.startsWith("/teams/")) {
+      if (!safeId(identity.team_id)) return false;
+      if (p === teamPath() + "/settings")
+        return plan.studio && (read || owner() || claudePermission === true);
+      return (
+        plan.team &&
+        (p === teamPath() + "/members" ||
+          (p === teamPath() + "/invites" && (owner() || role === "admin")))
+      );
+    }
+    if (!brand || !safeId(brand.id)) return false;
+    if (p === brandPath() || p === brandPath() + "/competitor-domains")
+      return plan !== permissions.none || !!order;
+    if (p.startsWith(brandPath() + "/facts")) return plan.studio;
+    if (
+      p.startsWith("/snapshots") ||
+      p === "/public/breakpoints" ||
+      p === "/impact/score-series"
+    )
+      return plan.track;
+    if (/^\/(agent|tools|toolkit|impact)\//.test(p)) return plan.studio;
+    return false;
+  }
+  const errors = {
+    brand_domain_invalid: "Check the website domain.",
+    brand_domain_taken: "That domain is already in use.",
+    pack_cap_exceeded: "Run pack limit reached for this period.",
+    no_active_subscription: "Run packs require an active plan.",
+    seats_exceeded:
+      "Member limit reached. Contact support to invite more people.",
+    tier_locked: "Your plan does not include this action.",
+    claude_not_enabled: "Claude is disabled for this workspace.",
+    insufficient_points: "Insufficient run balance.",
+  };
+  async function api(path, method = "GET", data, blob = false) {
+    assert(
+      !stopped && permitted(path, method),
+      "Access unavailable for this account.",
+    );
+    const writing = method !== "GET",
+      key = method + " " + path;
+    assert(
+      !writing || !activeWrites.has(key),
+      "A request is already in progress.",
+    );
+    if (writing) activeWrites.add(key);
+    const ac = new AbortController(),
+      timer = setTimeout(() => ac.abort(), writing ? 75000 : 12000);
+    try {
+      const r = await fetch(path, {
+        method,
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: ac.signal,
+        redirect: "error",
+        ...(data !== undefined
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }
+          : {}),
+      });
+      if (r.status === 401) {
+        stop("Your session has ended.", true);
+        throw failure("Sign in again.");
+      }
+      assert(!stopped);
+      if (!r.ok) {
+        let body = {};
+        try {
+          body = await r.json();
+        } catch {}
+        const reason = body?.reason || body?.detail;
+        const msg = Object.hasOwn(errors, reason)
+          ? errors[reason]
+          : {
+              403: "Access denied. Check your plan or workspace role.",
+              409: path.includes("invites")
+                ? "Already a member or invited."
+                : "These records cannot be compared or have changed.",
+              422: "Check the submitted details and try again.",
+              429:
+                count(body?.used) && count(body?.cap)
+                  ? `Limit reached · ${body.used} of ${body.cap} used.`
+                  : "Usage limit reached. Try again later.",
+            }[r.status] || "Request failed. Please retry.";
+        throw Object.assign(failure(msg), { status: r.status });
+      }
+      if (blob) {
+        assert(
+          !/text\/html|application\/json/.test(
+            r.headers.get("Content-Type") || "",
+          ),
+        );
+        return {
+          blob: await r.blob(),
+          name:
+            r.headers
+              .get("Content-Disposition")
+              ?.match(/filename="?([^";]+)/i)?.[1] || "draft.md",
+        };
+      }
+      if (path.endsWith("/invites")) assert(r.status === 201);
+      const raw = await r.text();
+      if (!raw && writing) return {};
+      const value = JSON.parse(raw);
+      assert(value !== null && typeof value === "object");
+      return value;
+    } catch (e) {
+      if (
+        e instanceof TypeError ||
+        e instanceof SyntaxError ||
+        e.name === "AbortError"
+      )
+        throw failure(
+          writing
+            ? "Could not confirm the change. Refresh before retrying."
+            : "Data unavailable. Try again.",
+        );
+      throw e;
+    } finally {
+      clearTimeout(timer);
+      activeWrites.delete(key);
+    }
+  }
+  const post = (path, d) => api(path, "POST", d);
+  const optional = (p) => p.catch(() => null);
+  function say(message) {
+    if (stopped) return;
+    const el = $(dialog.open ? "dialogFeedback" : "feedback");
+    el.textContent = message;
+    if (message) el.scrollIntoView({ block: "nearest" });
+  }
+  function close() {
+    if (dialog.open) dialog.close();
+    $("drawerBody").replaceChildren();
+    $("dialogFeedback").textContent = "";
+    if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
+    lastFocus = null;
+  }
+  function open(k, title, html, source) {
+    if (!dialog.open) lastFocus = source || document.activeElement;
+    $("drawerKicker").textContent = k;
+    $("drawerTitle").textContent = title;
+    $("dialogFeedback").textContent = "";
+    $("drawerBody").innerHTML = html;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    $("drawerClose").focus({ preventScroll: true });
+  }
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    close();
+  });
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
+      close();
+  });
+  $("drawerClose").onclick = close;
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name.replace(/[\/\\\r\n]/g, "-");
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function copy(value) {
+    assert(str(value), "Nothing to copy.");
+    try {
+      await navigator.clipboard.writeText(value);
+      say("Copied to clipboard.");
+    } catch {
+      say(
+        "Clipboard access unavailable. Select the text and copy it manually.",
+      );
+    }
+  }
+  function positionDock() {
+    const active = document.querySelector(".dock-item.on"),
+      slider = $("dockSlider");
+    slider.hidden = !active;
+    if (active) {
+      slider.style.width = active.offsetWidth + "px";
+      slider.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
+  }
+  function canCreate() {
+    return (
+      !brandError &&
+      ((!brands.length && plan.track) ||
+        (plan.team &&
+          brands.length <
+            Math.min(
+              count(identity.brand_limit) ? identity.brand_limit : 5,
+              5,
+            )))
+    );
+  }
+  function balance() {
+    return credits?.source === "live" && num(credits.balance)
+      ? credits.balance
+      : null;
+  }
+  function upgrade() {
+    const active =
+      voucher?.status === "active" &&
+      voucher.amountOff === 29 &&
+      (!voucher.currency || voucher.currency === "USD");
+    const desc = diag()
+      ? `$29 Diagnosis · One baseline. ${active ? "Apply your $29 credit to Growth" : "With an eligible $29 credit, Growth costs"} $70 for the first month or $220 for the first quarter ($249/qtr).${active && count(voucher.daysLeft) ? " " + voucher.daysLeft + " days left." : ""}`
+      : "Monitoring ($49/mo) includes snapshots, diffs and alerts. Growth ($99/mo) unlocks English drafts, outreach and Site Health.";
+    return `<div class="tier-banner"><p>${esc(desc)}</p>${button(active && diag() ? "Apply credit to Growth →" : "Upgrade to Growth →", "upgrade", "", "btn-primary")}</div>`;
+  }
+  function lock(feature, team = false) {
+    return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes 3–5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team && !diag() ? goBtn("plan", "Review plans") : button("Upgrade to Growth →", "upgrade", "", "btn-primary")}</section>`;
+  }
+  function chrome() {
+    if (stopped) return;
+    document.querySelector(".topbar").hidden = false;
+    document.querySelector(".dock-wrap").hidden = false;
+    const name = brand?.name || "Workspace";
+    $("identity").innerHTML =
+      `<button class="brand-sel" id="brandBtn" data-act="account" aria-label="${esc(name)} · My account"><span class="brand-ava">${esc(Array.from(name)[0].toUpperCase())}</span>${name.length <= 23 ? `<span class="b-name">${esc(name)}</span>` : ""}<span>▾</span></button>`;
+    $("headTier").textContent = plan.name.toUpperCase();
+    $("quota").innerHTML = num(balance())
+      ? `<span>${fmt(balance())} available</span>${plan.runs ? `<span class="quota-bar"><i style="width:${Math.min(100, Math.max(0, (balance() * 100) / plan.runs))}%"></i></span>` : ""}<strong>+ Add</strong>`
+      : "Plan & Runs";
+    $("runBtn").hidden = !diag() && (!plan.track || !editable());
+    $("runBtn").dataset.act = diag() ? "upgrade" : "run";
+    $("runBtn").innerHTML = diag()
+      ? "Growth →"
+      : pendingRun
+        ? "Running…"
+        : 'Run <span class="hide-mob">snapshot</span> →';
+    $("runBtn").disabled = pendingRun;
+    $("banner").innerHTML =
+      diag() || plan === permissions.monitoring ? upgrade() : "";
+    $("dockBadge").hidden = !plan.studio || !waiting().length;
+    $("dockBadge").textContent =
+      waiting().length > 99 ? "99+" : String(waiting().length);
+    const group = workspaces.includes(view) ? "inbox" : view;
+    all(".dock-item").forEach((el) => {
+      const match = el.dataset.go === group;
+      el.classList.toggle("on", match);
+      if (match) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    });
+    $("settingsBtn").classList.toggle("on", !!chapter());
+    positionDock();
+  }
+
+  // Aggregate only observed, scoreable rows. AIO and AI Mode occupy the same Google seat.
+  const engines = [
+    ["ChatGPT", "gpt", "GPT"],
+    ["Perplexity", "pplx", "PPLX"],
+    ["Gemini", "gem", "GEM"],
+    ["Google AIO", "aio", "AIO"],
+    ["DeepSeek", "ds", "DSK"],
+  ];
+  const seat = (k) =>
+    new Map([
+      ["chatgpt", 0],
+      ["perplexity", 1],
+      ["gemini", 2],
+      ["aio", 3],
+      ["ai_mode", 3],
+      ["deepseek", 4],
+      ["claude", 5],
+    ]).get(k);
+  const cells = () =>
+    Array.from({ length: 6 }, () => ({ n: 0, h: 0, answers: [] }));
+  function finalize(q) {
+    const std = q.cells.slice(0, 5);
+    q.n = std.filter((c) => c.n > 0).length;
+    q.h = std.filter((c) => c.h > 0).length;
+    q.gap = q.n === 5 && q.h <= 2;
+    q.strong = q.n === 5 && q.h >= 4;
+    q.negative = std.some((c) => c.negative);
+    q.wrong = std.some((c) => c.wrong);
+    q.score = q.n === 5 ? `${20 * q.h}% (${q.h}/5)` : `— (${q.n}/5 read)`;
+    return q;
+  }
+  const valid = (a) =>
+    a.status === "ok" && typeof a.summary?.brand_mentioned === "boolean";
+  const cited = (a) => [
+    ...new Set(
+      [
+        ...list(a.summary?.citation_hostnames).map(domain),
+        ...list(a.summary?.citation_urls).map(host),
+      ].filter(Boolean),
+    ),
+  ];
+  function summarize(run, rows, questions, sources, rivals, runs, signature) {
+    const std = rows.slice(0, 5),
+      n = std.reduce((s, c) => s + c.n, 0),
+      h = std.reduce((s, c) => s + c.h, 0);
+    return {
+      run,
+      rows,
+      questions: questions.map(finalize),
+      sources: sources.sort((a, b) => (b.count ?? -1) - (a.count ?? -1)),
+      rivals: rivals.sort((a, b) => b.value - a.value),
+      runs,
+      n,
+      h,
+      value: rate(h, n),
+      signature,
+      complete:
+        std.every((c) => c.n > 0) &&
+        questions.length > 0 &&
+        questions.every((q) => q.n === 5) &&
+        (runs === null || n === runs),
+    };
+  }
+  function measure(doc, meta) {
+    assert(
+      doc?.run?.brand_id === brand.id &&
+        doc.run.run_id === meta.run_id &&
+        Array.isArray(doc.answers),
+      "Snapshot unavailable for this brand.",
+    );
+    const run = {
+        ...meta,
+        ...doc.run,
+        points_charged: doc.points_charged ?? doc.run.points_charged,
+        points_multiplier: doc.points_multiplier ?? doc.run.points_multiplier,
+      },
+      byQ = new Map(),
+      rows = cells(),
+      sources = new Map(),
+      coverage = [],
+      rivals = new Map();
+    if (
+      meta.question_set_hash &&
+      doc.run.question_set_hash &&
+      meta.question_set_hash !== doc.run.question_set_hash
+    )
+      run.question_set_hash = null;
+    let total = 0;
+    for (const a of doc.answers) {
+      const i = seat(a?.engine);
+      if (i === undefined) continue;
+      const key = a.slot ?? a.question_id ?? a.question_text;
+      if (i < 5) total++;
+      let q;
+      if (has(key)) {
+        if (!byQ.has(key))
+          byQ.set(key, {
+            id: a.question_id,
+            slot: a.slot,
+            text: a.question_text || "Question wording unavailable",
+            cells: cells(),
+          });
+        q = byQ.get(key);
+        q.cells[i].answers.push(a);
+      }
+      if (!valid(a)) continue;
+      const yes = Number(a.summary.brand_mentioned);
+      rows[i].n++;
+      rows[i].h += yes;
+      if (q) {
+        const c = q.cells[i];
+        c.h += yes;
+        c.n++;
+        c.negative ||= a.summary.sentiment === "negative";
+        c.wrong ||= a.summary.wrong_fact === true;
+      }
+      if (i === 5) continue;
+      coverage.push(JSON.stringify([key, a.question_text, a.engine]));
+      for (const d of cited(a)) {
+        if (!sources.has(d))
+          sources.set(d, { domain: d, count: 0, urls: new Set() });
+        const entry = sources.get(d);
+        entry.count++;
+        if (plan.studio)
+          for (const u of list(a.summary.citation_urls))
+            if (host(u) === d) entry.urls.add(cleanUrl(u));
+      }
+      // Unknown competitor coverage stays unknown. Do not infer absence from a missing property.
+      for (const name of list(brand.competitors)) {
+        const state =
+          a.summary.competitor_mentions?.[name] ??
+          (Array.isArray(a.summary.competitors_mentioned)
+            ? a.summary.competitors_mentioned.includes(name)
+            : null);
+        if (typeof state !== "boolean") continue;
+        if (!rivals.has(name)) rivals.set(name, { name, n: 0, h: 0 });
+        const r = rivals.get(name);
+        r.n++;
+        r.h += Number(state);
+      }
+    }
+    const measured = [...rivals.values()]
+      .filter((r) => r.n === coverage.length)
+      .map((r) => ({ ...r, value: rate(r.h, r.n) }));
+    const result = summarize(
+      run,
+      rows,
+      [...byQ.values()].filter((q) =>
+        q.cells.slice(0, 5).some((c) => c.answers.length),
+      ),
+      [...sources.values()],
+      measured,
+      total,
+      JSON.stringify(coverage.sort()),
+    );
+    standardCounts.set(run.run_id, total);
+    emit("dashboard:counts", { run_id: run.run_id, count: total });
+    return result;
+  }
+  function diagnosisData(rep) {
+    const rows = cells(),
+      qs = [],
+      rivals = [];
+    let n = 0,
+      h = 0;
+    for (const item of list(rep.questions)) {
+      const q = {
+        id: item.id,
+        slot: item.slot,
+        text:
+          item.text ||
+          item.question_text ||
+          item.question ||
+          "Question wording unavailable",
+        cells: cells(),
+      };
+      engines.forEach(([name], i) => {
+        const s =
+          item.seats?.[name] ??
+          (i === 3 ? item.seats?.["Google AIO / AI Mode"] : null);
+        if (rate(s?.named, s?.valid) == null) return;
+        for (const c of [rows[i], q.cells[i]]) {
+          c.n += s.valid;
+          c.h += s.named;
+        }
+        if (str(s.answer_text))
+          q.cells[i].answers.push({
+            status: "ok",
+            answer_text: s.answer_text,
+            summary: { citation_hostnames: s.citation_hostnames },
+          });
+      });
+      if (rate(item.rivalNamed, item.rivalValid) != null) {
+        h += item.rivalNamed;
+        n += item.rivalValid;
+      }
+      qs.push(q);
+    }
+    engines.forEach(([key], i) => {
+      const v =
+        rep.ci?.byEngine?.[key] ??
+        (i === 3 ? rep.ci?.byEngine?.["Google AIO / AI Mode"] : null);
+      if (rate(v?.k, v?.n) != null) {
+        rows[i].h = v.k;
+        rows[i].n = v.n;
+      }
+    });
+    if (n && str(rep.rival))
+      rivals.push({ name: rep.rival, value: rate(h, n) });
+    const sources = list(rep.sources?.topDomains)
+      .filter((s) => domain(s.domain))
+      .map((s) => ({
+        domain: domain(s.domain),
+        count: count(s.count) ? s.count : null,
+      }));
+    const m = summarize(
+      { started_at: rep.deliveredOn },
+      rows,
+      qs,
+      sources,
+      rivals,
+      null,
+      "",
+    );
+    // namedCount/validCount are the diagnosis report's standard total only if there are no optional results.
+    if (
+      !m.n &&
+      !Object.keys(rep.ci?.byEngine || {}).some((k) => /claude/i.test(k)) &&
+      !list(rep.questions).some((q) =>
+        Object.keys(q.seats || {}).some((k) => /claude/i.test(k)),
+      ) &&
+      rate(rep.namedCount, rep.validCount) != null
+    ) {
+      m.n = rep.validCount;
+      m.h = rep.namedCount;
+      m.value = rate(m.h, m.n);
+    }
+    return m;
+  }
+  async function diagnosisReport() {
+    const [response, latest] = await Promise.all([
+      optional(api("/diagnosis/orders")),
+      optional(api("/diagnosis/report")),
+    ]);
+    if (stopped) return;
+    const mine = list(response?.orders ?? response)
+      .filter((r) => r.brand_id === brand.id)
+      .sort(
+        (a, b) =>
+          (timestamp(b.created_at) || 0) - (timestamp(a.created_at) || 0),
+      );
+    order = mine.find((r) => r.status === "delivered") || mine[0];
+    const doc =
+      order?.status === "delivered" && safeId(order.order_id)
+        ? await optional(
+            api("/diagnosis/report?order_id=" + enc(order.order_id)),
+          )
+        : latest;
+    if (stopped) return;
+    if (doc?.view === "refunded" || order?.status === "refunded") {
+      dataError = "This order has been refunded.";
+      return;
+    }
+    if (order && order.status !== "delivered") return;
+    const rep = doc?.report;
+    if (
+      !rep ||
+      !brandMatches(doc) ||
+      (rep.domain
+        ? domain(rep.domain) !== domain(brand.domain)
+        : rep.brand !== brand.name)
+    ) {
+      dataError = "Diagnosis report unavailable.";
+      return;
+    }
+    if (
+      plan === permissions.none &&
+      (!identity.tier || ["noplan", "none"].includes(identity.tier)) &&
+      brand.audit_only === true &&
+      order?.status === "delivered"
+    )
+      plan = permissions.diagnosis;
+    if (!diag()) return;
+    report = rep;
+    voucher = doc.voucher;
+    preview = str(
+      rep.draft_preview ||
+        rep.drafts?.[0]?.preview ||
+        rep.fixes?.[0]?.draft_preview,
+    )
+      .split(/\r\n?|\n/)
+      .slice(0, 3)
+      .join("\n");
+    current = diagnosisData(rep);
+    emit("dashboard:reports", [
+      {
+        brand,
+        orderId: order?.order_id,
+        voucher,
+        rep: { brand: rep.brand, deliveredOn: rep.deliveredOn },
+      },
+    ]);
+  }
+  const waiting = () => list(draftList).filter((d) => d.status === "waiting");
+  const used = () => list(draftList).filter((d) => d.status === "used");
+  const draftName = (d) =>
+    d.purpose_label ||
+    d.title ||
+    { "TPL-T5-B": "Contact the source", "TPL-T5-C": "Publish a correction" }[
+      d.template_key || d.template_id
+    ] ||
+    "English draft";
+  const draftById = (id) =>
+    list(draftList).find((d) => String(d.draft_id) === String(id));
+  const corresponds = (d, q) =>
+    !!q && has(d.question_id) && has(q.id)
+      ? String(d.question_id) === String(q.id)
+      : !!q &&
+        ((has(q.slot) &&
+          has(d.slot) &&
+          q.slot === d.slot &&
+          (!d.run_id || d.run_id === current?.run.run_id)) ||
+          (str(d.question_text) && q.text === d.question_text));
+  const matchDraft = (q) => waiting().find((d) => corresponds(d, q));
+  async function readDrafts() {
+    if (!plan.studio || !brand) return;
+    const [data, badge] = await Promise.all([
+      optional(api("/agent/drafts")),
+      optional(api("/agent/inbox/count")),
+    ]);
+    if (stopped) return;
+    draftList = Array.isArray(data?.drafts)
+      ? data.drafts
+          .filter(
+            (d) =>
+              draftMatches(d) &&
+              safeId(d.draft_id) &&
+              ["waiting", "used", "discarded"].includes(d.status),
+          )
+          .sort(
+            (a, b) =>
+              Number(b.status === "waiting") - Number(a.status === "waiting") ||
+              (timestamp(b.created_at) || 0) - (timestamp(a.created_at) || 0),
+          )
+      : null;
+    inboxCount = !plan.team && count(badge?.waiting) ? badge.waiting : null;
+    if (!draftById(selected)) selected = draftList?.[0]?.draft_id;
+  }
+  async function fetchDetail(meta) {
+    const key = meta.run_id;
+    assert(safeId(key));
+    if (!details.has(key)) {
+      const doc = await api(historyPath + "/" + enc(key));
+      const point = measure(doc, meta);
+      details.set(key, point);
+    }
+    return details.get(key);
+  }
+  const byTime = (x) => timestamp(x.run.started_at);
+  const comparable = (a, b) =>
+    a?.complete &&
+    b?.complete &&
+    a !== b &&
+    byTime(a) < byTime(b) &&
+    str(a.run.question_set_hash) &&
+    a.run.question_set_hash === b.run.question_set_hash &&
+    a.signature === b.signature &&
+    a.run.mix_version === b.run.mix_version &&
+    a.run.evidence_sufficient !== false &&
+    b.run.evidence_sufficient !== false;
+  const earlier = () => past.at(-1);
+  function unpackDiff(data) {
+    assert(Array.isArray(data?.questions));
+    const out = [];
+    for (const q of data.questions) {
+      if (q.question_text_changed || !has(q.slot)) continue;
+      for (const r of list(q.engines)) {
+        if (!(seat(r.engine) < 5)) continue;
+        const a = r.before,
+          b = r.after,
+          ok =
+            a?.status === "ok" &&
+            b?.status === "ok" &&
+            typeof a.brand_mentioned === "boolean" &&
+            typeof b.brand_mentioned === "boolean";
+        if (!ok) continue;
+        out.push({
+          ...r,
+          slot: q.slot,
+          text:
+            q.question_text_after ??
+            q.question_text_before ??
+            "Wording unavailable",
+          flip:
+            r.mention_flip === true && a.brand_mentioned !== b.brand_mentioned
+              ? b.brand_mentioned
+                ? "Gained"
+                : "Dropped"
+              : "",
+        });
+      }
+    }
+    return out.sort(
+      (a, b) =>
+        Number(!!b.flip) - Number(!!a.flip) ||
+        Number(!!b.answer_changed) - Number(!!a.answer_changed),
+    );
+  }
+  const diffUrl = (a, b) =>
+    historyPath +
+    "/diff?" +
+    new URLSearchParams({
+      brand: brand.id,
+      from_run: a.run.run_id,
+      to_run: b.run.run_id,
+    });
+  async function loadComparison(before, after) {
+    const d = await api(diffUrl(before, after));
+    assert(
+      brandMatches(d) &&
+        (!d.from_run_id || d.from_run_id === before.run.run_id) &&
+        (!d.to_run_id || d.to_run_id === after.run.run_id),
+    );
+    return unpackDiff(d);
+  }
+  let breaks = [],
+    withheld = new Set(),
+    verified = false;
+  function validPair(a, b) {
+    return (
+      verified &&
+      comparable(a, b) &&
+      ![a, b].some((p) => withheld.has(p.run.run_id)) &&
+      !breaks.some(
+        (s) =>
+          s.date > a.run.started_at.slice(0, 10) &&
+          s.date <= b.run.started_at.slice(0, 10),
+      )
+    );
+  }
+  async function readSnapshots() {
+    const data = await api(
+      historyPath + "?brand=" + enc(brand.id) + "&limit=50",
+    );
+    assert(Array.isArray(data.runs));
+    limitWeeks = data.locked_weeks;
+    const seen = new Set();
+    runs = data.runs
+      .filter(
+        (r) =>
+          r.brand_id === brand.id &&
+          safeId(r.run_id) &&
+          !seen.has(r.run_id) &&
+          seen.add(r.run_id) &&
+          ["done", "complete", "completed", "partial"].includes(r.status) &&
+          !(
+            r.engines?.length === 1 && ["aio", "ai_mode"].includes(r.engines[0])
+          ),
+      )
+      .sort((a, b) => timestamp(b.started_at) - timestamp(a.started_at));
+    if (!runs.length) {
+      if (data.runs.length) dataError = "No completed snapshot available.";
+      return;
+    }
+    const route = parseRoute(),
+      requested = route.route === "tools-p6" ? null : route.object;
+    const idx = requested ? runs.findIndex((r) => r.run_id === requested) : 0;
+    if (idx < 0) {
+      dataError = "This snapshot is unavailable for the current brand.";
+      return;
+    }
+    current = await fetchDetail(runs[idx]);
+    emit("dashboard:snapshot", { run: current.run, count: current.runs });
+    const end = byTime(current);
+    if (
+      !current.complete ||
+      !num(end) ||
+      !str(current.run.question_set_hash) ||
+      runs.length < 2
+    )
+      return;
+    try {
+      const [bp, series] = await Promise.all([
+        api(
+          "/public/breakpoints?from=" +
+            new Date(end - 90 * 86400000).toISOString().slice(0, 10) +
+            "&to=" +
+            current.run.started_at.slice(0, 10),
+        ),
+        api("/impact/score-series?brand_domain=" + enc(brand.domain)),
+      ]);
+      assert(
+        Array.isArray(bp?.breakpoints ?? bp) && Array.isArray(series?.points),
+      );
+      breaks = bp.breakpoints ?? bp;
+      withheld = new Set(
+        series.points
+          .filter((p) => p.evidence_sufficient === false)
+          .map((p) => p.run_id),
+      );
+      verified = true;
+      // Bound simultaneous reads and preserve chronological ordering.
+      const candidates = runs
+        .slice(idx + 1)
+        .filter(
+          (r) =>
+            num(timestamp(r.started_at)) &&
+            end - timestamp(r.started_at) <= 90 * 86400000 &&
+            (!r.question_set_hash ||
+              r.question_set_hash === current.run.question_set_hash) &&
+            !withheld.has(r.run_id),
+        );
+      if (withheld.has(current.run.run_id)) return;
+      for (let i = 0; i < candidates.length && !stopped; i += 4) {
+        const batch = await Promise.all(
+          candidates.slice(i, i + 4).map(fetchDetail),
+        );
+        if (stopped) return;
+        for (const m of batch)
+          if (
+            validPair(m, current) &&
+            (!earlier() || byTime(m) < byTime(past[0]))
+          )
+            past.unshift(m);
+      }
+    } catch {
+      timelineError = "Some history is unavailable. Refresh to retry.";
+    }
+    if (earlier()) {
+      try {
+        diff = await loadComparison(earlier(), current);
+        changes = diff.filter((r) => r.flip);
+      } catch {
+        comparisonError = "Comparison unavailable. Refresh to retry.";
+      }
+    }
+  }
+  async function quota() {
+    credits = await optional(api("/billing/points"));
+    if (!stopped)
+      emit(credits ? "dashboard:quota" : "dashboard:quota-error", credits);
+  }
+
+  const comparePrompt = () =>
+    timelineError
+      ? retry(timelineError)
+      : note(
+          "Run a 2nd snapshot to compare. Use the same question set and engine coverage.",
+        );
+  const swatch = (i) =>
+    `<i class="swatch" style="background:var(--e-${engines[i][1]})"></i>`;
+  const bar = (value, color) =>
+    `<div class="bar-track">${num(value) ? `<div class="bar-fill" style="width:${value}%;background:var(--${color})"></div>` : ""}</div>`;
+  const delta = (v, b) =>
+    num(v) && num(b) ? `${v > b ? "+" : ""}${(v - b).toFixed(1)} pp` : "—";
+  function highlights(text) {
+    const name = str(current?.run.brand_name) || str(brand.name);
+    if (!name) return esc(text);
+    const pattern = [...new Set([name, name.trim().split(/\s+/)[0]])]
+      .map((s) => s.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&"))
+      .join("|");
+    return String(text)
+      .split(
+        new RegExp(
+          "(?<![\\p{L}\\p{N}])(" + pattern + ")(?![\\p{L}\\p{N}])",
+          "giu",
+        ),
+      )
+      .map((s, i) => (i % 2 ? `<mark class="hl-you">${esc(s)}</mark>` : esc(s)))
+      .join("");
+  }
+  const domainsSet = () =>
+    list(brand?.competitors).some((k) => domain(brand.competitor_domains?.[k]));
+  const guideRivals = () =>
+    `<p>Add competitors and their domains, then run a snapshot.</p><div class="actions">${goBtn("brand-edit", "Add competitors")}${runButton()}</div>`;
+  function runButton() {
+    return plan.track && editable()
+      ? button("Run snapshot →", "run", "", "btn-primary")
+      : diag()
+        ? button("Upgrade to Growth →", "upgrade")
+        : "";
+  }
+  function race() {
+    const rows = current
+      ? [
+          { name: current.run.brand_name || brand.name, value: current.value },
+          ...current.rivals,
+        ]
+      : [];
+    return (
+      rows
+        .map(
+          (r, i) =>
+            `<div class="share-row ${i ? "" : "you"}"><span>${esc(r.name)}${i ? "" : " (You)"}</span>${bar(r.value, i ? "cm-muted" : "cm-accent")}<span class="mono">${pct(r.value)}</span></div>`,
+        )
+        .join("") +
+      (!domainsSet() && !diag()
+        ? guideRivals()
+        : !current?.rivals.length
+          ? note("Rival mention rates unavailable.")
+          : "")
+    );
+  }
+  const allowedSources = (m) =>
+    plan.studio ? m.sources : m.sources.slice(0, 3);
+  function sources(m, full = false) {
+    const records = allowedSources(m);
+    return (
+      records
+        .slice(0, full ? records.length : 4)
+        .map(
+          (s) =>
+            `<div class="src-mini-row ${within(s.domain, domain(brand.domain)) ? "you" : ""}"><div>${esc(s.domain)}${within(s.domain, domain(brand.domain)) ? " · Your site" : ""}${full && plan.studio ? [...(s.urls || [])].map((u) => `<p class="mono small">${link(u, u)}</p>`).join("") : ""}</div><span class="mono">${fmt(s.count)} cites</span></div>`,
+        )
+        .join("") || note("No source domains recorded.")
+    );
+  }
+  function chart() {
+    if (!$("plot") || !earlier()) return;
+    const points = [...past, current].filter(
+      (p) => byTime(current) - byTime(p) <= range * 86400000,
+    );
+    if (points.length < 2) {
+      $("plot").innerHTML = note(
+        "No comparable earlier snapshot in this range.",
+      );
+      return;
+    }
+    const w = Math.max(246, Math.floor($("plot").clientWidth)),
+      x0 = 44,
+      x1 = w - 18,
+      y0 = 174,
+      y1 = 22;
+    const max = Math.min(
+        100,
+        Math.max(
+          15,
+          Math.ceil(Math.max(...points.map((p) => p.value)) / 15) * 15,
+        ),
+      ),
+      steps = max === 100 ? 4 : 3;
+    const x = (p) =>
+      x0 +
+      ((byTime(p) - byTime(points[0])) * (x1 - x0)) /
+        (byTime(current) - byTime(points[0]));
+    const y = (p) => y0 - ((y0 - y1) * p.value) / max;
+    const line = points
+      .map((p, i) => `${i ? "L" : "M"} ${x(p)} ${y(p)}`)
+      .join(" ");
+    let lastX = -100;
+    const ticks = points
+      .map((p, i) => {
+        if (i !== points.length - 1 && (x(p) - lastX < 72 || x1 - x(p) < 82))
+          return "";
+        lastX = x(p);
+        return `<text x="${lastX}" y="202" text-anchor="${i === points.length - 1 ? "end" : i ? "middle" : "start"}">${date(p.run.started_at)}</text>`;
+      })
+      .join("");
+    const desc = (p) =>
+      `${date(p.run.started_at, true)} · ${pct(p.value)} · ${fmt(p.h)} of ${fmt(p.n)} valid`;
+    $("plot").innerHTML =
+      `<svg id="chart" viewBox="0 0 ${w} 212" role="img" aria-label="Standard mention rate from zero to ${max}%" font-size="11" font-family="IBM Plex Mono" fill="var(--cm-muted)">
+ <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8541e" stop-opacity=".3"/><stop offset="1" stop-color="#e8541e" stop-opacity="0"/></linearGradient></defs>
+ ${Array.from({ length: steps + 1 }, (_, i) => `<line x1="${x0}" x2="${x1}" y1="${y0 - (i * (y0 - y1)) / steps}" y2="${y0 - (i * (y0 - y1)) / steps}" stroke="currentColor" stroke-opacity=".13" stroke-dasharray="3 4"/><text data-tick="${i}" x="2" y="${y0 + 4 - (i * (y0 - y1)) / steps}">${(i * max) / steps}%</text>`).join("")}
+ <path id="chartArea" d="${line} L ${x1} ${y0} L ${x0} ${y0} Z" fill="url(#areaGrad)"/>
+ <path id="chartLine" d="${line}" fill="none" stroke="var(--cm-accent)" stroke-width="2.6" stroke-linejoin="round"/>
+ ${points.map((p) => `<circle cx="${x(p)}" cy="${y(p)}" r="5" tabindex="0" aria-label="${desc(p)}" data-rate="${p.value}" fill="var(--cm-accent)" stroke="var(--cm-surface)" stroke-width="2"><title>${desc(p)}</title></circle>`).join("")}${ticks}</svg><div id="chartReadout" class="mono">${desc(current)}</div>`;
+    all("#chart circle").forEach((c, i) => {
+      c.onfocus = c.onpointerenter = () => {
+        $("chartReadout").textContent = desc(points[i]);
+      };
+    });
+  }
+  function orderStatus() {
+    const d = order.delivery_status;
+    return (
+      (order.profile_complete === false
+        ? goBtn("brand-edit", "Complete brand profile")
+        : note(order.status)) +
+      (count(order.queue_position)
+        ? note(
+            `Queue position ${order.queue_position} · ${date(order.eta_date)}`,
+          )
+        : "") +
+      list(d?.stages)
+        .map((s) => row(s.stage, stamp(s.at)))
+        .join("") +
+      (d?.progress
+        ? note(`${fmt(d.progress.done)} of ${fmt(d.progress.total)} answers`)
+        : "") +
+      (d?.failure ? goBtn("help", "Delivery issue · Help") : "")
+    );
+  }
+  function dashboard() {
+    const m = current,
+      b = brand.name,
+      reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
+    if (!m)
+      return (
+        head(
+          "Overview",
+          b,
+          "",
+          dataError || "Your first snapshot will appear here.",
+        ) + (order ? orderStatus() : dataError ? retry(dataError) : runButton())
+      );
+    const p = earlier(),
+      c = m.rows[5],
+      q = m.questions.length;
+    const kpi = (a, v, t) =>
+      `<div><div class="ck-lbl">${esc(a)}</div><div class="ck-val">${esc(v)}</div><div class="ck-sub">${esc(t)}</div></div>`;
+    const top = m.rivals[0];
+    const queue = diag()
+      ? list(report?.fixes)
+          .slice(0, 3)
+          .map(
+            (f, i) =>
+              `<div class="act-row"><span class="act-num">0${i + 1}</span><div><b>${esc(f.title)}</b><p>${esc(f.body)}</p></div>${i === 0 ? goBtn("inbox", "Preview fix") : ""}</div>`,
+          )
+          .join("") || note("No directions supplied.")
+      : plan.studio
+        ? waiting()
+            .map(
+              (d, i) =>
+                `<div class="act-row"><span class="act-num">${String(i + 1).padStart(2, "0")}</span><div><b>${esc(draftName(d))}</b><p>${esc(d.claim_excerpt || d.brand_name)}</p></div>${button("Open fix →", "draft", d.draft_id, "btn-subtle")}</div>`,
+            )
+            .join("") ||
+          (draftList && !(inboxCount > 0)
+            ? note("No drafts waiting.")
+            : retry("Drafts unavailable."))
+        : lock("English fixes");
+    const prevTone = p
+      ? m.value > p.value
+        ? "delta-up"
+        : m.value < p.value
+          ? "delta-down"
+          : ""
+      : "";
+    const prev = p
+      ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
+      : "";
+    const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
+    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+ <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
+ <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
+ <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
+ <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div></div>
+ ${p ? `<section class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>` : comparePrompt()}
+ ${timelineError && p ? retry(timelineError) : ""}
+ <div class="ov-2col"><div><div class="kicker">Standard engines · valid answers</div>${title("Performance by engine", goBtn("questions", "Open matrix →", "sec-link"))}
+ ${engines
+   .map(([label, key], i) => {
+     const r = m.rows[i],
+       v = rate(r.h, r.n),
+       b = p?.rows[i];
+     return `<div class="eng-row"><span class="eng-name">${swatch(i)}${label}</span>${bar(v, "e-" + key)}<strong class="mono">${pct(v)}</strong><span class="mono">${r.n ? r.h + "/" + r.n : "—"}</span>${b ? `<span class="mono delta">${delta(v, rate(b.h, b.n))}</span>` : ""}</div>`;
+   })
+   .join("")}
+ <div class="claude-bar"><span>Claude (optional) · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
+ <div>${
+   p
+     ? `<div class="kicker">Since ${date(p.run.started_at)}</div>${title("Question movers", goBtn("tools-p6", "Timeline →", "sec-link"))}${
+         changes
+           ?.slice(0, 5)
+           .map(
+             (r) =>
+               `<div class="mover-item"><div class="mover-top">${tag(r.flip.toUpperCase(), r.flip === "Gained" ? "green" : "red")}${engines[seat(r.engine)][0]}</div><div class="mover-q">${esc(r.text)}</div></div>`,
+           )
+           .join("") ||
+         (diff?.length
+           ? note("No mention changes observed.")
+           : retry(comparisonError || "No comparable answers returned."))
+       }`
+     : title("Snapshot coverage") +
+       note(
+         `${m.questions.filter((q) => q.n === 5).length} questions have results from all five standard engines.`,
+       ) +
+       goBtn("questions", "Inspect answers →")
+ }</div></div>
+ <div class="ov-2col"><div>${title("Brand Share", goBtn("competitors", "Rivals →", "sec-link"), "share-title")}${race()}</div><div>${title("Top Cited Sources", goBtn("competitors", "View sources →", "sec-link"), "sources-title")}${sources(m)}</div></div>
+ ${
+   report
+     ? `<div class="set-block">${title("Voice briefing")}${
+         ["en", "zh"]
+           .map((l) => {
+             const url = cleanUrl(report.voice?.tracks?.[l]?.url, true);
+             return url
+               ? `<label>${l === "en" ? "English" : "Chinese"}<audio controls preload="none" src="${esc(url)}"></audio></label>`
+               : "";
+           })
+           .join("") || note("Audio unavailable.")
+       }</div>`
+     : ""
+ }
+ <div class="kicker">Action queue</div>${title("Next steps", goBtn("inbox", "Fix & Rewrite →", "sec-link"))}<div id="ovActionQueue">${queue}</div>`;
+  }
+
+  const questions = () => current?.questions || [];
+  const filters = [
+    ["all", "All questions"],
+    ["gap", "Priority gaps"],
+    ["wrong", "Wrong facts"],
+    ["negative", "Negative"],
+    ["strong", "Strong coverage"],
+    ["partial", "Incomplete"],
+  ];
+  const matches = (q, k) =>
+    k === "all" || (k === "partial" && q.n < 5) || q[k] === true;
+  const goFix = (q) =>
+    matchDraft(q)
+      ? button(
+          "Open fix draft →",
+          "draft",
+          matchDraft(q).draft_id,
+          "btn-subtle",
+        )
+      : goBtn("facts", "Correct in Brand Facts →", "btn-subtle");
+  function matrix() {
+    const qs = questions();
+    if (!qs.length)
+      return (
+        head(
+          "AI Answers",
+          "Buyer",
+          "answers",
+          dataError || "No tracked questions available.",
+        ) + runButton()
+      );
+    const body = qs
+      .map((q, i) => {
+        if (!matches(q, filter)) return "";
+        const dots = engines
+          .map(([name, key, short], j) => {
+            const c = q.cells[j],
+              v = c.wrong
+                ? "Wrong fact"
+                : !c.n
+                  ? "Unavailable"
+                  : c.h
+                    ? "Mentioned"
+                    : "Not mentioned";
+            return `<span class="mx-cell" data-short="${short}" title="${name} · ${v}" aria-label="${name} · ${v}"><i class="mx-dot ${c.wrong ? "neg" : !c.n ? "na" : !c.h ? "miss" : ""}" ${c.h && !c.wrong ? `style="background:var(--e-${key})"` : ""}></i></span>`;
+          })
+          .join("");
+        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><span class="idx mono">${String(i + 1).padStart(2, "0")}</span><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? goBtn("facts", "Fix fact →", "btn-subtle") : q.gap ? button("Draft fix →", "fix", i, "btn-subtle") : button("Inspect", "inspect", i)}</div></div>`;
+      })
+      .join("");
+    const cols = [
+      ["gap", "Priority gaps", "Two or fewer engines mentioned the brand."],
+      [
+        "wrong",
+        "Fact checks",
+        "Only answers explicitly flagged for a wrong fact are counted.",
+      ],
+      [
+        "partial",
+        "Incomplete coverage",
+        "At least one standard engine has no valid answer.",
+      ],
+    ];
+    return (
+      head(
+        `AI answers · ${qs.length} × 5 coverage radar · ${date(current.run.started_at)}`,
+        "Scan every gap,",
+        "inspect word for word.",
+        "A dot indicates at least one mention. An empty circle means no mention. A dash means no valid result.",
+        tag("Claude excluded from /5"),
+      ) +
+      `<div class="filter-bar">${filters.map(([k, l]) => button(`${l} (${qs.filter((q) => matches(q, k)).length})`, "filter", k, "chip " + (filter === k ? "on" : ""), "aria-pressed=" + (filter === k))).join("")}</div>
+ <div class="mx-table"><div class="mx-head"><span>#</span><span>Buyer question</span>${engines.map(([, , s], i) => `<span class="c-eng">${swatch(i)} ${s}</span>`).join("")}<span class="c-rate">5-engine rate</span><span class="c-rate">Action</span></div>${body || note("No questions match this filter.")}</div>
+ <div class="editorial-3col">${cols.map(([k, l, t], i) => `<div class="ed-col"><div class="ed-col-num">0${i + 1}</div><h3>${l} · ${qs.filter((q) => matches(q, k)).length}</h3><p>${t}</p>${button("Review →", "filter", k, "btn-subtle")}</div>`).join("")}</div>`
+    );
+  }
+  function inspect(i, source, qs = questions()) {
+    const q = qs[i];
+    assert(q);
+    const cards = engines
+      .map(([name], j) => {
+        const c = q.cells[j],
+          state = c.wrong
+            ? "Wrong fact"
+            : !c.n
+              ? "Unavailable"
+              : c.h
+                ? "Mentioned"
+                : "Not mentioned";
+        const answers = c.answers
+          .map((a) => {
+            const body =
+              a.status === "ok" && a.engine !== "ai_mode"
+                ? str(a.answer_text)
+                : "";
+            const snippet =
+              a.status === "ok" && a.engine !== "ai_mode" && !body
+                ? str(a.answer_excerpt)
+                : "";
+            const domains = cited(a).filter(
+              (d) =>
+                plan.studio ||
+                allowedSources(current).some((s) => s.domain === d),
+            );
+            return `<div class="answer">${body || snippet ? `${snippet ? tag("Excerpt") : ""}<p class="quote ans-quote">${highlights(body || snippet)}</p>` : note(a.status === "ok" ? "Verbatim text unavailable." : "No valid answer recorded.")}<div class="actions">${domains.map((d) => (d.length > 34 ? `<span class="mono small">${esc(d)}</span>` : `<span class="cite-pill ${within(d, domain(brand.domain)) ? "own" : ""}">${esc(d)}</span>`)).join("")}</div></div>`;
+          })
+          .join("");
+        return `<article class="ans-block"><div class="ans-top"><span class="eng-name">${swatch(j)}${name}</span>${tag(state, c.wrong ? "red" : c.h ? "green" : "muted")}</div>${answers || note("Verbatim answer unavailable.")}<div class="ans-foot">${goFix(q)}${matchDraft(q) ? goBtn("facts", "Correct in Brand Facts →") : ""}</div></article>`;
+      })
+      .join("");
+    open("Standard engines · " + q.score, q.text, cards, source);
+  }
+  // Tracking transitions are distinct from evidence. A reply never establishes a citation.
+  const transitions = {
+    new: ["sent", "archived"],
+    drafted: ["sent", "archived"],
+    sent: ["replied", "archived"],
+    replied: ["archived"],
+  };
+  function sourceUrls(r) {
+    return [
+      ...new Set(
+        [
+          r.url,
+          r.source_url,
+          ...list(r.cited_urls),
+          ...list(r.citation_urls),
+          ...list(r.urls),
+        ]
+          .map((x) => cleanUrl(typeof x === "string" ? x : x?.url))
+          .filter(Boolean),
+      ),
+    ];
+  }
+  const labels = ["To contact", "Sent", "Cited"];
+  function column(r) {
+    if (r.tracking_state === "archived") return -1;
+    if (
+      r.tracking_state === "cited" ||
+      r.cited === true ||
+      num(timestamp(r.cited_at))
+    )
+      return 2;
+    if (["sent", "replied"].includes(r.tracking_state)) return 1;
+    return ["new", "drafted"].includes(r.tracking_state) ? 0 : -1;
+  }
+  function channelBreakdown(data) {
+    const urls = new Set(
+      [data, ...colData, ...list(data.none_layer).filter(brandMatches)].flatMap(
+        sourceUrls,
+      ),
+    );
+    if (!urls.size)
+      return note("No cited URLs available for a channel breakdown.");
+    const groups = new Map();
+    for (const url of urls) {
+      const d = host(url);
+      const key = within(d, domain(brand.domain))
+        ? "Own site"
+        : within(d, "reddit.com")
+          ? "Reddit"
+          : within(d, "youtube.com") || d === "youtu.be"
+            ? "YouTube"
+            : "Review sites / other";
+      groups.set(key, (groups.get(key) || 0) + 1);
+    }
+    return (
+      title("Channel gap breakdown") +
+      [...groups.entries()]
+        .map(
+          ([k, n], i) =>
+            `<div class="channel-row"><span>${k}</span>${bar((n * 100) / urls.size, ["e-pplx", "e-aio", "e-gpt", "e-ds"][i])}<span class="mono" data-total="${n}">${n} ${n === 1 ? "URL" : "URLs"}</span></div>`,
+        )
+        .join("") +
+      note(
+        `${urls.size} unique cited URLs from Win Citations. Other domains include unclassified sites.`,
+      )
+    );
+  }
+  async function rivals(token) {
+    const data = plan.studio
+      ? await optional(api("/tools/win-citations?brand_id=" + enc(brand.id)))
+      : null;
+    if (token !== epoch) return "";
+    const ok =
+      data &&
+      brandMatches(data) &&
+      data.run_id &&
+      data.reason !== "no_snapshots";
+    colData = ok
+      ? list(data.opportunities).filter(
+          (r) => brandMatches(r) && domain(r.source_domain),
+        )
+      : [];
+    const board = labels
+      .map((label, i) => {
+        const items = colData
+          .map((r, n) => ({ r, n }))
+          .filter((x) => column(x.r) === i);
+        return `<div class="kb-col"><div class="kb-head">${label}${tag(items.length, ["muted", "amber", "green"][i])}</div>${
+          items
+            .map(({ r, n }) => {
+              const isOwn =
+                brand?.domain &&
+                domain(r.source_domain) === domain(brand.domain);
+              const badgeText =
+                r.tracking_state === "replied"
+                  ? "replied"
+                  : num(r.citation_count)
+                    ? r.citation_count + " cites"
+                    : num(r.questions_count)
+                      ? r.questions_count +
+                        (r.questions_count === 1 ? " query" : " queries")
+                      : r.tracking_state;
+              return `<article class="kb-card${isOwn ? " own" : ""}" role="group" tabindex="0" data-act="source" data-val="${n}"><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono kb-meta">${esc(badgeText)}</span></div><div class="kb-url">${esc(sourceUrls(r)[0] || "Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
+                [
+                  ["questions_count", "questions"],
+                  ["competitor_count", "rivals"],
+                  ["engine_count", "engines"],
+                  ["gap_score", "gap"],
+                ]
+                  .filter(([k]) => num(r[k]))
+                  .map(
+                    ([k, t]) =>
+                      r[k] + " " + (r[k] === 1 ? t.replace(/s$/, "") : t),
+                  )
+                  .join(" · "),
+              )}</span>${button("Outreach →", "source", n, "btn-subtle")}</div></article>`;
+            })
+            .join("") || note("No entries.")
+        }</div>`;
+      })
+      .join("");
+    const unavailable = !plan.studio
+      ? lock("Win Citations · full URLs and email pitches")
+      : !data || !brandMatches(data)
+        ? retry("Win Citations unavailable.")
+        : !ok
+          ? note("No snapshot available for outreach.")
+          : "";
+    return (
+      head(
+        "Rivals & Sources · Win citations",
+        "Outrank rivals on the sites",
+        "AI trusts.",
+        "Compare measured mentions and inspect cited pages.",
+        goBtn("brand-edit", "Manage rival domains"),
+      ) +
+      `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Citation mix</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
+ <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
+   unavailable ||
+   `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
+     .filter((r) => column(r) < 0)
+     .map((r) =>
+       row(
+         r.source_domain,
+         r.tracking_state || "Tracking state unavailable",
+         button("Inspect", "source", colData.indexOf(r)),
+       ),
+     )
+     .join("")}${list(data.none_layer)
+     .filter(brandMatches)
+     .map((r) => row(r.source_domain || r.domain, "No gap recorded"))
+     .join("")}`
+ }</section>${ok && current ? `<section class="ledger-sec">${title("Cited domains · snapshot")}${sources(current, true)}</section>` : ""}`
+    );
+  }
+  async function sourceDrawer(i, source) {
+    assert(plan.studio && view === "competitors");
+    const r = colData[i];
+    assert(r);
+    inspected = r;
+    const token = epoch;
+    let pitch = str(r.email_draft || r.outreach_email || r.pitch || r.email);
+    const id = r.draft_id || r.draft_ref;
+    if (!pitch && safeId(id)) {
+      const doc = await optional(api("/agent/inbox/" + enc(id)));
+      if (epoch !== token) return;
+      if (doc && brandMatches(doc)) pitch = str(doc.content || doc.body);
+    }
+    if (pitch && /^\S+@\S+\.\S+$/.test(pitch.trim())) pitch = "";
+    const actions =
+      editable() && column(r) !== 2
+        ? (transitions[r.tracking_state] || [])
+            .map((k) =>
+              button(
+                {
+                  sent: "Mark as sent",
+                  replied: "Mark replied",
+                  archived: "Archive",
+                }[k],
+                "move",
+                k,
+              ),
+            )
+            .join("")
+        : "";
+    open(
+      "Win Citations · " + (labels[column(r)] || "Tracking"),
+      r.source_domain,
+      sourceUrls(r)
+        .map((u) => `<p class="mono small">${link(u, u)}</p>`)
+        .join("") +
+        note(
+          "Nothing sends from this workspace. A reply stays in Sent until a citation is recorded.",
+        ) +
+        `<div class="actions">${actions}</div>` +
+        (pitch
+          ? `<pre id="pitch">${esc(pitch)}</pre>${button("Copy outreach email", "pitch", "", "btn-primary")}`
+          : note("No outreach email supplied.") +
+            (editable() && r.tracking_state === "new"
+              ? button("Draft outreach", "writePitch")
+              : "") +
+            goBtn("inbox", "Review drafts")),
+      source,
+    );
+  }
+
+  const workspaces = ["inbox", "tools", "facts"],
+    publishedDate = (d) => d.published_at || d.used_at;
+  function funnel(pairs) {
+    return (
+      '<div class="funnel-line">' +
+      pairs
+        .map(
+          ([n, t, tone]) =>
+            `<div class="fl-item"><span class="fl-num mono${tone ? " fl-" + tone : ""}">${esc(n ?? "—")}</span><span class="fl-lbl">${esc(t)}</span></div>`,
+        )
+        .join('<span class="arrow muted">→</span>') +
+      "</div>"
+    );
+  }
+  function studioHeader() {
+    const dated = used().filter((d) => num(timestamp(publishedDate(d))));
+    const ready =
+      dated.length === used().length && current && num(byTime(current))
+        ? dated.filter((d) => timestamp(publishedDate(d)) > byTime(current))
+            .length
+        : null;
+    return (
+      head(
+        "Fix & Rewrite · English copy studio",
+        "Ship English fixes,",
+        "then re-test.",
+        "Edit copy locally and record when you publish it. No changes are sent to your site.",
+      ) +
+      (draftList
+        ? funnel([
+            [waiting().length, "Needs review"],
+            [used().length, "Published"],
+            [ready, "Ready to re-test"],
+            [
+              diff?.length
+                ? (() => {
+                    const gained = changes.filter(
+                      (d) => d.flip === "Gained",
+                    ).length;
+                    return gained > 0 ? "+" + gained : gained;
+                  })()
+                : null,
+              "Mentions gained · observed",
+              diff?.length && changes.some((d) => d.flip === "Gained")
+                ? "green"
+                : "",
+            ],
+          ])
+        : "") +
+      `<nav class="wb-tabs" aria-label="Writing studio">${workspaces.map((k, i) => goBtn(k, ["Drafts & Fixes", "Site Health & llms.txt", "Brand Facts"][i], "wb-tab " + (view === k ? "on" : ""))).join("")}</nav>`
+    );
+  }
+  function log() {
+    if (!earlier()) return comparePrompt();
+    return `<section class="ledger-sec" id="publishedLog">${title("Published fixes & observed changes", goBtn("tools-p6", "Timeline →", "sec-link"))}${
+      used()
+        .map((d) => {
+          const t = timestamp(publishedDate(d)),
+            next = [...past, current].find((m) => byTime(m) > t),
+            before = past.filter((m) => byTime(m) < t).at(-1);
+          const pair = [before, next].map((m) =>
+            m?.questions.find((q) => corresponds(d, q)),
+          );
+          const observation = pair.every((q) => q?.n === 5)
+            ? pair.map((q) => q.h + "/5").join(" → ")
+            : "—";
+          return `<div class="ledger-row"><span class="mono">${date(publishedDate(d), true)}</span><strong>${esc(draftName(d))}</strong><span>${next ? "Observed " + date(next.run.started_at) : "No later observation"}</span><span class="mono">${observation}</span>${before && next ? button("View diff", "compare", before.run.run_id + "|" + next.run.run_id) : goBtn("tools-p6", "Timeline")}</div>`;
+        })
+        .join("") || note("No published fixes recorded.")
+    }${button("Activity & weekly feed", "activity")}</section>`;
+  }
+  let copyDoc;
+  async function studio(token) {
+    const intro = studioHeader();
+    if (!plan.studio) {
+      const pre = diag()
+        ? title("Draft #1 · Three-line preview") +
+          (preview
+            ? `<pre id="preview">${esc(preview)}</pre>`
+            : note("No preview was included in this diagnosis."))
+        : "";
+      return (
+        intro +
+        (view === "inbox" ? pre : "") +
+        lock(
+          view === "tools"
+            ? "Site Health & llms.txt"
+            : view === "facts"
+              ? "Brand Facts"
+              : "English copy & re-tests",
+        )
+      );
+    }
+    if (view === "tools") return intro + (await health(token));
+    if (view === "facts") return intro + (await factList(token));
+    const d = draftById(selected);
+    const extras = `<div class="actions">${button("Review bad mentions", "cases")}${!earlier() ? button("Activity & weekly feed", "activity") : ""}</div>`;
+    if (!draftList) return intro + retry("Draft list unavailable.") + extras;
+    if (!d)
+      return (
+        intro +
+        (inboxCount > 0
+          ? retry("Waiting drafts are unavailable.")
+          : note("No drafts to review.")) +
+        extras +
+        log()
+      );
+    const doc = await optional(api("/agent/inbox/" + enc(d.draft_id)));
+    if (token !== epoch) return "";
+    copyDoc =
+      doc && brandMatches(doc) && (!doc.draft_id || doc.draft_id === d.draft_id)
+        ? doc
+        : null;
+    const rail = draftList
+      .map(
+        (r) =>
+          `<div class="q-rail-item ${d === r ? "on" : ""}" role="button" tabindex="0" aria-pressed="${d === r}" data-act="draft" data-val="${esc(r.draft_id)}"><div><b>${esc(draftName(r))}</b><p>${esc(r.claim_excerpt || r.brand_name)}</p><small>${date(r.created_at, true)}</small></div>${tag(r.status === "used" ? "Published" : r.status === "waiting" ? "Review" : "Discarded", r.status === "used" ? "green" : "accent")}</div>`,
+      )
+      .join("");
+    let editor = retry("Draft body unavailable.");
+    if (copyDoc) {
+      const original = str(doc.content || doc.body),
+        body = draftsEdited.get(d.draft_id) ?? original;
+      const info = { ...d, ...doc },
+        q = questions().find((q) => corresponds(info, q));
+      const quote = q?.cells
+        .slice(0, 5)
+        .flatMap((c) => c.answers)
+        .find(
+          (a) =>
+            a.status === "ok" &&
+            a.engine !== "ai_mode" &&
+            str(a.answer_text) &&
+            (!info.engine || info.engine === a.engine) &&
+            (!info.run_id || info.run_id === current.run.run_id) &&
+            (!info.answer_id || a.answer_id === info.answer_id),
+        );
+      const target = info.target_url || info.facts?.source_url,
+        f = doc.facts;
+      editor = `${title(draftName(d), tag(d.status === "used" ? "Published" : d.status))}<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>
+ ${quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
+ ${original ? `<label>English copy · editable<textarea class="editor-box" id="draftArea">${esc(body)}</textarea></label><small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small><div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" ? button("Mark as published", "status", "used") + button("Discard", "discard") : d.status === "used" ? runButton() : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
+ ${f ? `<div class="spaced">${title("Draft references")}${note([f.brand, f.correct_fact].filter(Boolean).join(" · "))}${link(f.fact_link, f.fact_link)}</div>` : ""}${d.case_id ? button("Open linked case", "case", d.case_id) : ""}`;
+    }
+    return (
+      intro +
+      `<div class="studio-2col"><aside><div class="q-rail">${rail}</div>${extras}</aside><section class="editor-desk" id="desk" tabindex="-1">${editor}</section></div>` +
+      log()
+    );
+  }
+  async function factList(token) {
+    const data = await api(brandPath() + "/facts");
+    if (token !== epoch) return "";
+    assert(
+      Array.isArray(data.facts) &&
+        (!data.brand?.id || data.brand.id === brand.id),
+    );
+    facts = data.facts;
+    const dirty =
+      data.has_unconfirmed || facts.some((f) => f.status !== "confirmed");
+    return (
+      title(
+        "Official brand facts",
+        editable()
+          ? button("+ Add official fact", "editFact", "", "btn-primary")
+          : "",
+      ) +
+      (dirty && editable()
+        ? button("Confirm fact set", "confirmFacts", "", "btn-subtle")
+        : data.baseline?.version
+          ? note(
+              "Baseline v" +
+                data.baseline.version +
+                " · confirmed " +
+                date(data.baseline.confirmed_at, true),
+            )
+          : "") +
+      (facts
+        .map(
+          (f, i) =>
+            `<div class="row"><div><strong>${esc(f.statement)}</strong> <span>${tag(f.status === "confirmed" ? "Confirmed" : "Unconfirmed", f.status === "confirmed" ? "green" : "amber")}</span><p>${link(f.source_link, f.source_link)} · ${date(f.updated_at, true)}</p></div><div class="actions">${editable() ? button("Edit", "editFact", i) + button("Remove", "removeFact", i) : ""}</div></div>`,
+        )
+        .join("") || note("No facts recorded."))
+    );
+  }
+  function editFact(i) {
+    const f = i === "" ? {} : facts[i];
+    open(
+      "Brand Facts",
+      f.statement ? "Edit fact" : "Add official fact",
+      `<label>Statement<textarea rows="4" id="statement">${esc(f.statement)}</textarea></label>${field("factLink", "Source URL", f.source_link, "url")}<div class="actions">${button("Save fact", "saveFact", i, "btn-primary")}${button("Cancel", "close")}</div>`,
+    );
+  }
+  function checks(run) {
+    const result = list(run?.results || run?.findings);
+    return (
+      note(
+        [
+          run.url || run.page_url,
+          date(run.created_at, true),
+          ...["pass", "fail", "unknown"]
+            .filter((k) => count(run.summary?.[k]))
+            .map((k) => run.summary[k] + " " + k),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      ) +
+      result
+        .map((r) =>
+          row(
+            r.title,
+            [
+              r.group,
+              r.detail,
+              r.evidence_anchor?.quote,
+              r.evidence_anchor?.locator,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            tag(
+              ["pass", "fail", "unknown"].includes(r.status)
+                ? r.status
+                : "unknown",
+              r.status === "pass" ? "green" : "amber",
+            ),
+          ),
+        )
+        .join("")
+    );
+  }
+  let llmTimer,
+    llmPoll = 0;
+  function llms(doc, token) {
+    if (!doc) return retry("Could not load llms.txt.");
+    if (doc.status === "generating") {
+      if (llmPoll++ < 30)
+        llmTimer = setTimeout(async () => {
+          if (epoch !== token || stopped) return;
+          const d = await optional(
+            api("/tools/llms-txt?brand_id=" + enc(brand.id)),
+          );
+          if (epoch === token && $("llm")) $("llm").innerHTML = llms(d, token);
+        }, 2000);
+      else return retry("Still generating. Check again later.");
+      return note("Generating…");
+    }
+    return (
+      (doc.status === "ready"
+        ? note(
+            "Generated " +
+              date(doc.generated_at, true) +
+              (count(doc.entry_count)
+                ? " · " + doc.entry_count + " entries"
+                : ""),
+          ) +
+          (doc.content_preview
+            ? `<pre class="mono" id="llmPreview">${esc(doc.content_preview)}</pre>${button("Copy preview", "copyLlm")} `
+            : "") +
+          link(doc.download_url, "Download llms.txt", "btn-outline")
+        : note(
+            doc.status === "failed"
+              ? "Generation failed."
+              : "No file available.",
+          )) +
+      (editable()
+        ? `<div class="actions">${button(doc.status === "ready" ? "Regenerate" : "Generate llms.txt", "generate", "", "btn-primary")}</div>`
+        : "")
+    );
+  }
+  async function health(token) {
+    const q = "?brand_id=" + enc(brand.id);
+    const [a, history, l] = await Promise.all(
+      [
+        "/tools/ai-readiness/latest",
+        "/tools/ai-readiness/runs",
+        "/tools/llms-txt",
+      ].map((path) => optional(api(path + q))),
+    );
+    if (token !== epoch) return "";
+    const audit = a?.run || a;
+    return `<div class="ov-2col"><div>${title("AI readiness audit")}${editable() ? field("rdUrl", "Page URL", "https://" + brand.domain + "/", "url") + button("Run checkup", "audit", "", "btn-primary") : ""}
+ ${!audit ? retry("Readiness unavailable.") : audit.run_id || audit.results ? checks(audit) : note("No audit available.")}
+ <details><summary>Readiness history</summary>${history ? list(history.runs).map(checks).join("") || note("No previous checks.") : retry("History unavailable.")}</details>${button("Page checkup & brief", "checkup")}</div>
+ <div>${title("llms.txt generator")}<div id="llm">${llms(l, token)}</div></div></div>`;
+  }
+  let checkData;
+  async function checkup(latest) {
+    const token = epoch,
+      d = await optional(api("/toolkit/page-checkup/history?limit=50"));
+    if (token !== epoch) return;
+    const runs = list(d?.runs);
+    checkData = latest || runs[0];
+    open(
+      "Site Health",
+      "Page checkup",
+      (editable()
+        ? field(
+            "checkUrl",
+            "Page URL",
+            checkData?.page_url || "https://" + brand.domain + "/",
+            "url",
+          ) + button("Check page", "checkRun", "", "btn-primary")
+        : "") +
+        (checkData
+          ? checks(checkData) +
+            list(checkData.fixes)
+              .map((f) =>
+                row(
+                  f.instruction,
+                  [f.before, f.after].filter(Boolean).join(" → "),
+                ),
+              )
+              .join("") +
+            (checkData.brief
+              ? `<pre>${esc(checkData.brief)}</pre>${button("Copy dev brief", "copyBrief")}`
+              : "")
+          : d
+            ? note("No page checks yet.")
+            : retry("History unavailable.")) +
+        title("Past checks") +
+        runs
+          .map((r) =>
+            row(
+              r.page_url,
+              date(r.created_at, true) + " · " + (r.checkset_version || ""),
+            ),
+          )
+          .join(""),
+    );
+  }
+  async function activity() {
+    const token = epoch,
+      end = new Date(),
+      start = new Date(end);
+    start.setDate(end.getDate() - ((end.getDay() + 6) % 7));
+    start.setHours(0, 0, 0, 0);
+    const q = "?brand_domain=" + enc(brand.domain);
+    const [a, b, s] = await Promise.all(
+      [
+        "/impact/actions" + q,
+        "/impact/weekly-feed" +
+          q +
+          "&window_start=" +
+          enc(start.toISOString()) +
+          "&window_end=" +
+          enc(end.toISOString()),
+        "/impact/score-series" + q,
+      ].map((path) => optional(api(path))),
+    );
+    const events = (doc) =>
+      doc
+        ? list(doc.actions)
+            .map((r) =>
+              row(
+                r.title,
+                [
+                  r.status,
+                  date(r.done_at || r.occurred_at, true),
+                  r.retest_status?.label,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              ),
+            )
+            .join("") || note("No activity recorded.")
+        : note("Activity unavailable.");
+    if (token === epoch)
+      open(
+        "History",
+        "Activity & weekly feed",
+        title("This week") +
+          events(b) +
+          title("Recorded actions") +
+          events(a) +
+          title("Snapshot evidence") +
+          (s
+            ? list(s.points)
+                .map((p) =>
+                  row(
+                    date(p.started_at, true),
+                    p.evidence_sufficient === false
+                      ? "Insufficient evidence"
+                      : pct(details.get(p.run_id)?.value),
+                  ),
+                )
+                .join("") || note("No results.")
+            : retry("Series unavailable.")),
+      );
+  }
+  const templates = {
+    "TPL-T5-A": [
+      "brand",
+      "claim_text",
+      "correct_fact",
+      "date",
+      "engine",
+      "fact_link",
+      "question",
+      "sender",
+    ],
+    "TPL-T5-B": [
+      "brand",
+      "correct_fact",
+      "documentation_link",
+      "fact_link",
+      "quoted_statement",
+      "sender",
+      "source_url",
+    ],
+    "TPL-T5-C": ["brand", "correct_fact", "fact_link"],
+    "TPL-T5-D": ["action_taken", "brand", "specific_point"],
+  };
+  const casePath = "/toolkit/bad-mention/cases";
+  let caseData, presentation;
+  async function showCases() {
+    const token = epoch,
+      d = await api(casePath);
+    if (token !== epoch) return;
+    presentation = d.presentation || {};
+    cases = list(d.cases);
+    open(
+      "Fix & Rewrite",
+      "Review bad mentions",
+      d.armed
+        ? note(d.text || presentation.armed_text)
+        : (cases
+            .map((c) =>
+              row(
+                c.claim_text,
+                [c.classification, c.retest?.label, c.origin]
+                  .filter(Boolean)
+                  .join(" · "),
+                button("Open", "case", c.id),
+              ),
+            )
+            .join("") || note("No cases.")) +
+            (editable()
+              ? title("Report a mention") +
+                note(presentation.manual_header_note) +
+                field("claim", "Claim") +
+                field("claimUrl", "Source URL (optional)") +
+                button("Open case", "newCase", "", "btn-primary")
+              : ""),
+    );
+  }
+  async function showCase(id) {
+    assert(safeId(id));
+    const token = epoch,
+      c = await api(casePath + "/" + enc(id));
+    if (token !== epoch) return;
+    assert(brandMatches(c) && String(c.id) === String(id));
+    caseData = c;
+    const p = c.presentation || presentation || {};
+    open(
+      "Review a mention",
+      c.claim_text,
+      note(
+        [c.classification, c.status, c.retest?.label]
+          .filter(Boolean)
+          .join(" · "),
+      ) +
+        goBtn("facts", "Review Brand Facts") +
+        (c.baseline_missing
+          ? note(p.baseline_missing_body || "Confirm your facts first.")
+          : "") +
+        list(c.classification_basis)
+          .map((r) =>
+            typeof r === "string"
+              ? note(r)
+              : row(
+                  r.said || r.claim || r.claim_text || r.what_was_said,
+                  r.fact || r.confirmed || r.fact_text || r.your_fact,
+                ),
+          )
+          .join("") +
+        (c.classification === "pending" && editable() && !c.baseline_missing
+          ? note(c.proposed_classification || p.change_prompt) +
+            `<div class="actions">${Object.entries(p.class_labels || {})
+              .map(([k, l]) => button(l, "classify", k))
+              .join("")}</div>`
+          : "") +
+        (c.classification === "neutral_accurate" ? note(p.accurate_body) : "") +
+        list(c.checklist)
+          .map((s) =>
+            row(
+              s.action,
+              s.exit,
+              editable() && Object.hasOwn(templates, s.template_ref)
+                ? button("Create draft", "template", s.template_ref)
+                : "",
+            ),
+          )
+          .join("") +
+        (c.draft_ref ? button("Review draft", "draft", c.draft_ref) : ""),
+    );
+  }
+  async function templateForm(key) {
+    assert(Object.hasOwn(templates, key));
+    const c = caseData,
+      token = epoch;
+    const [d, set] = await Promise.all([
+      safeId(c.draft_ref)
+        ? optional(api("/agent/inbox/" + enc(c.draft_ref)))
+        : null,
+      optional(api(brandPath() + "/facts")),
+    ]);
+    if (token !== epoch) return;
+    const f = brandMatches(d) ? d.facts : null,
+      bs = c.classification_basis?.[0];
+    const correct =
+      c.facts?.correct_fact ||
+      f?.correct_fact ||
+      bs?.fact ||
+      bs?.confirmed ||
+      bs?.fact_text ||
+      bs?.your_fact ||
+      "";
+    const vals = {
+      brand: brand.name,
+      claim_text: c.claim_text,
+      quoted_statement: c.claim_text,
+      source_url: c.claim_source?.url,
+      correct_fact: correct,
+      fact_link:
+        c.facts?.fact_link ||
+        f?.fact_link ||
+        list(set?.facts).find(
+          (x) => x.status === "confirmed" && x.statement === correct,
+        )?.source_link,
+    };
+    open(
+      "Bad mention",
+      "Draft details",
+      templates[key]
+        .map((k) => field("slot-" + k, k.replaceAll("_", " "), vals[k]))
+        .join("") + button("Generate draft", "caseDraft", key, "btn-primary"),
+    );
+  }
+
+  let pair, historyDiff, archivePoint;
+  function archiveRows() {
+    const qs = archivePoint?.questions ?? questions();
+    const items = qs
+      .map((q, i) => ({ q, i }))
+      .filter(({ q }) => q.text.toLowerCase().includes(archive.toLowerCase()));
+    return (
+      `<p class="mono" id="archiveCount">${items.length} of ${qs.length} questions</p>` +
+      (items
+        .map(
+          ({ q, i }) =>
+            `<div class="ledger-row"><span class="mono">${date(archivePoint.run.started_at)}</span><strong>${esc(q.text)}</strong><span class="mono">${q.score}</span>${tag(q.n < 5 ? "Incomplete" : q.strong ? "Strong" : q.gap ? "Gap" : "Mixed", q.strong ? "green" : "muted")}${button("Inspect →", "archiveInspect", i)}</div>`,
+        )
+        .join("") || note("No questions found."))
+    );
+  }
+  function archiveBlock() {
+    return `<section class="ledger-sec"><div class="kicker">Evidence archive · 5 standard engines</div>${title("Tracked questions", `<input type="search" id="archiveSearch" aria-label="Filter questions" placeholder="Filter questions…" value="${esc(archive)}">`)}<div id="archiveRows">${archiveRows()}</div></section>`;
+  }
+  async function fetchEvidence(row, [a, b]) {
+    const args = new URLSearchParams({
+      before_run: a.run.run_id,
+      after_run: b.run.run_id,
+      slot: row.slot,
+      engine: row.engine,
+    });
+    const ev = await api(historyPath + "/evidence?" + args);
+    assert(
+      brandMatches(ev) &&
+        (!ev.engine || ev.engine === row.engine) &&
+        (!has(ev.slot) || String(ev.slot) === String(row.slot)),
+    );
+    return ev;
+  }
+  function panes(r, ev, windowPair) {
+    if (!ev) return note("Evidence unavailable. Please retry.");
+    return `<div class="diff-2col">${["before", "after"]
+      .map((k, i) => {
+        const side = ev[k],
+          text = r.engine === "ai_mode" ? "" : str(side?.answer_text);
+        const mention =
+          typeof side?.brand_mentioned === "boolean"
+            ? side.brand_mentioned
+              ? "Mentioned"
+              : "Not mentioned"
+            : "Unscored";
+        const paneClass =
+          i === 1 && side?.brand_mentioned === true
+            ? " diff-pane is-gained"
+            : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped"
+              ? " diff-pane is-dropped"
+              : " diff-pane";
+        return `<div class="${paneClass.trim()}"><div class="diff-lbl"><span>${i ? "After" : "Before"} · ${date(windowPair[i].run.started_at)} · ${engines[seat(r.engine)][0]}</span><span class="${i === 1 && side?.brand_mentioned === true ? "delta-up" : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped" ? "delta-down" : ""}">${mention}</span></div><p class="ans-quote">${text ? highlights(text) : "Verbatim text unavailable."}</p>${note(list(side?.citation_hostnames).map(domain).filter(Boolean).join(" · "))}</div>`;
+      })
+      .join("")}</div>`;
+  }
+  async function historyView(token) {
+    const intro = head(
+      "History · Evidence archive",
+      "Snapshots & shipped fixes,",
+      "side by side.",
+      "Publication and observation dates describe timing. Changes may have multiple explanations.",
+      (plan.track && current ? button("Export brief", "brief") : "") +
+        runButton(),
+    );
+    archivePoint = current;
+    const pinned = parseRoute().object;
+    if (pinned && plan.track) {
+      const run = runs.find((r) => r.run_id === pinned);
+      if (!run)
+        return (
+          intro +
+          note("This archive is unavailable for this brand.") +
+          goBtn("tools-p6", "Latest archive")
+        );
+      archivePoint = await fetchDetail(run);
+      if (stopped || token !== epoch) return "";
+    }
+    if (!plan.track)
+      return (
+        intro +
+        lock("History diffs") +
+        comparePrompt() +
+        (current ? archiveBlock() : "")
+      );
+    if (!current)
+      return (
+        intro +
+        (dataError ? retry(dataError) : note("No completed snapshots yet."))
+      );
+    let a = earlier(),
+      b = current;
+    const p = new URLSearchParams(location.search),
+      from = p.get("from_run"),
+      to = p.get("to_run");
+    let issue = "";
+    if (from || to) {
+      const requested = [from, to].map((id) =>
+        runs.find((r) => r.run_id === id),
+      );
+      if (requested.every(Boolean)) {
+        const [first, last] = await Promise.all(requested.map(fetchDetail));
+        if (
+          validPair(first, last) &&
+          byTime(current) - byTime(first) <= 90 * 86400000
+        ) {
+          a = first;
+          b = last;
+        } else issue = "These snapshots are not comparable.";
+      } else issue = "The requested pair is unavailable.";
+    }
+    if (token !== epoch) return "";
+    pair = a && !issue ? [a, b] : null;
+    historyDiff = null;
+    evidence = null;
+    if (pair) {
+      historyDiff =
+        a === earlier() && b === current
+          ? diff
+          : await optional(loadComparison(a, b));
+      if (token !== epoch) return "";
+      if (historyDiff?.length)
+        evidence = await optional(fetchEvidence(historyDiff[0], pair));
+    }
+    if (token !== epoch) return "";
+    const options = (sel) =>
+      runs
+        .map(
+          (r) =>
+            `<option value="${esc(r.run_id)}" ${sel?.run.run_id === r.run_id ? "selected" : ""}>${esc(stamp(r.started_at))}</option>`,
+        )
+        .join("");
+    const selectors =
+      runs.length > 1
+        ? `<div class="compare-inline"><label>Earlier snapshot<select id="before">${options(a)}</select></label><span class="muted" aria-hidden="true">→</span><label>Later snapshot<select id="after">${options(b)}</select></label>${button("Compare snapshots", "pair")}</div>`
+        : "";
+    const rows = historyDiff || [],
+      g = rows.filter((r) => r.flip === "Gained").length,
+      l = rows.filter((r) => r.flip === "Dropped").length;
+    const kpis = pair
+      ? funnel([
+          [pct(a.value) + " → " + pct(b.value), "Mention rate"],
+          [
+            delta(b.value, a.value),
+            "Change",
+            b.value > a.value ? "green" : b.value < a.value ? "red" : "",
+          ],
+          [rows.length ? (g > 0 ? "+" + g : g) : null, "Gained", g > 0 ? "green" : ""],
+          [rows.length ? (l > 0 ? "-" + l : l) : null, "Dropped", l > 0 ? "red" : ""],
+        ])
+      : "";
+    const events = [
+      ...runs.map((r) => ({ time: r.started_at, r })),
+      ...used().map((d) => ({ time: publishedDate(d), d })),
+    ].sort((a, b) => (timestamp(b.time) || 0) - (timestamp(a.time) || 0));
+    const log = events
+      .map(({ r, d, time }) => {
+        const m = r ? details.get(r.run_id) : null;
+        const detail =
+          pair && r?.run_id === b.run.run_id
+            ? rows.length
+              ? `<strong>${esc(rows[0].text)}</strong>${panes(rows[0], evidence, pair)}<details><summary>All comparisons (${rows.length})</summary>${rows.map((x, i) => row(x.text, [engines[seat(x.engine)][0], x.flip, x.answer_changed ? "Wording changed" : "", list(x.citations_gained).length + " citations gained", list(x.citations_lost).length + " lost"].filter(Boolean).join(" · "), button("Evidence", "evidence", i))).join("")}</details>`
+              : historyDiff
+                ? note("No comparable answers returned.")
+                : retry("Diff unavailable.")
+            : "";
+        return `<article class="tl-node"><i class="tl-pin ${r ? "snap" : "action"}"></i><div class="tl-date">${r ? "Observed" : "Published"} · ${stamp(time)} ${m ? tag(pct(m.value)) : ""}</div>${title(d ? draftName(d) : "Snapshot" + (m ? " · " + m.runs + " standard runs" : ""), r ? button("View archive", "archive", r.run_id) : button("Open fix", "draft", d.draft_id))}${detail}</article>`;
+      })
+      .join("");
+    return (
+      intro +
+      kpis +
+      selectors +
+      (issue ? note(issue) : !a ? comparePrompt() : "") +
+      (count(limitWeeks) && limitWeeks
+        ? note(limitWeeks + " earlier weeks outside your plan.")
+        : "") +
+      `<section class="tl-wrap spaced">${log}</section><div id="archive">${archiveBlock()}</div>`
+    );
+  }
+  const settings = [
+    ["brand-edit", "Brand & Rivals", "brands-new"],
+    ["plan", "Plan & Runs", "pricing-cards"],
+    ["connections", "Connections"],
+    ["billing", "Invoices"],
+    ["team", "Team"],
+    ["developer", "Workspace API"],
+    ["notifications", "Notifications"],
+    [
+      "security",
+      "Security",
+      "security-password",
+      "security-logins",
+      "security-delete",
+      "security-export",
+    ],
+    ["help", "Help"],
+  ];
+  const chapter = () =>
+    settings.find(([k, _, ...rest]) => view === k || rest.includes(view));
+  const support = (label, subject) =>
+    `<a class="btn-outline" href="mailto:support@citmark.com?subject=${enc(subject)}">${esc(label)}</a>`;
+  const confirm = (heading, text, label, action, val = "") =>
+    open(
+      "Confirm",
+      heading,
+      note(text) +
+        `<div class="actions">${button(label, action, val, "btn-primary")}${button("Cancel", "close")}</div>`,
+    );
+  function account() {
+    open(
+      "My account",
+      identity.email || plan.name,
+      note(plan.name + " · " + brand?.name) +
+        (plan.team
+          ? brands
+              .map((b) =>
+                row(
+                  b.name,
+                  b.domain,
+                  b.id === brand?.id
+                    ? tag("Active", "accent")
+                    : button("Switch", "brand", b.id),
+                ),
+              )
+              .join("")
+          : "") +
+        `<div class="actions">${canCreate() && editable() ? goBtn("brands-new", "Add brand") : ""}${goBtn("plan", "Plan & Runs")}${goBtn("brand-edit", "Settings")}${goBtn("help", "Help")}${button("Find a page", "search")}${button("Log out", "logout")}</div>`,
+    );
+  }
+  const menu = [
+    ["overview", "Overview"],
+    ["questions", "AI Answers"],
+    ["competitors", "Rivals & Sources"],
+    ["inbox", "Drafts & Fixes"],
+    ["tools", "Site Health & llms.txt"],
+    ["facts", "Brand Facts"],
+    ["tools-p6", "History"],
+    ...settings,
+  ];
+  function findPage() {
+    open(
+      "Navigate",
+      "Find a page",
+      field("pageQuery", "Search pages") +
+        `<div id="results" class="actions">${menu.map(([k, l]) => goBtn(k, l)).join("")}</div>`,
+    );
+    $("pageQuery").oninput = () =>
+      all("#results button").forEach(
+        (b) =>
+          (b.hidden = !b.textContent
+            .toLowerCase()
+            .includes(textValue("pageQuery").toLowerCase())),
+      );
+    $("pageQuery").focus();
+  }
+  function editBrand() {
+    if (brandError) return retry("Could not load brands.");
+    if (view === "brands-new" || !brand) {
+      if (!canCreate() || !editable())
+        return (
+          note("Brand creation unavailable for this account.") +
+          goBtn("plan", "Review plans")
+        );
+      return (
+        title("Add a brand") +
+        note(
+          "Add your website, review questions and connections, then run a snapshot.",
+        ) +
+        field("bnDomain", "Website") +
+        field("bnName", "Brand name") +
+        `<div class="actions">${button("Add brand", "createBrand", "", "btn-primary")}${goBtn("overview", "Cancel")}</div>`
+      );
+    }
+    const can = editable() && (plan !== permissions.none || !!order);
+    const names = list(brand.competitors);
+    return `<div class="set-block">${title("Brand profile", canCreate() && can ? goBtn("brands-new", "Add brand") : "")}${note("Used in snapshots, drafts and outreach.")}<div class="form-2col">${field("brandNameInput", "Brand name", brand.name)}${field("brandDomainInput", "Primary domain", brand.domain)}</div>
+ <div class="actions">${can ? button("Save brand", "saveBrand", "", "btn-primary") : ""}${goBtn("overview", "Cancel")}</div></div>
+ <div class="set-block">${title(`Tracked competitors (${names.length})`)}${note("Select names during snapshot setup. Add domains here to identify citation gaps.")}
+ <div class="form-2col">${names.map((name, i) => field("rival" + i, name, brand.competitor_domains?.[name])).join("")}</div><div class="actions">${names.length && can ? button("Save competitor domains", "domains", "", "btn-primary") : ""}${can && plan.track ? button("+ Add competitor", "run", "competitor") : ""}</div></div>
+ <div class="set-block">${title("Snapshot setup & question set")}${note(questions().length + " tracked questions · 5 standard engines")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div></div>`;
+  }
+  const providers = [
+    ["search_console", "Google Search Console", "/auth/google/connect"],
+    ["shopify", "Shopify", "/auth/shopify/login"],
+    ["woocommerce", "WooCommerce"],
+    ["wix", "Wix"],
+    ["squarespace", "Squarespace"],
+  ];
+  async function connections() {
+    const data = await api("/connections");
+    assert(Array.isArray(data));
+    return (
+      title("Connected services") +
+      providers
+        .map(([key, name, url]) => {
+          const c = data.find((v) => v.provider === key);
+          return !c && !url
+            ? ""
+            : row(
+                name,
+                c
+                  ? [c.status || "Connected", c.account]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "Not connected",
+                !editable()
+                  ? ""
+                  : c
+                    ? button("Disconnect", "disconnect", key)
+                    : `<a class="btn-outline" href="${url}">Connect</a>`,
+              );
+        })
+        .join("")
+    );
+  }
+  async function invoices() {
+    const d = await api("/billing/invoices");
+    assert(Array.isArray(d.invoices));
+    return (
+      title("Invoices") +
+      (d.invoices
+        .map((v) =>
+          row(
+            date(v.created_at, true),
+            money(v) + " · " + (v.status || "—"),
+            v.url
+              ? link(v.url, "View", "btn-outline") +
+                  link(
+                    v.url + (v.url.includes("?") ? "&" : "?") + "download=1",
+                    "Download",
+                    "btn-outline",
+                  )
+              : "",
+          ),
+        )
+        .join("") || note("No invoices recorded."))
+    );
+  }
+  const offers = {
+    monitoring: [
+      "Monitoring",
+      "$49/mo · 3,000 runs/mo · Snapshots, alerts and diffs",
+    ],
+    growth: [
+      "Growth",
+      "$99/mo · 6,000 runs/mo · English drafts, outreach, Site Health and llms.txt",
+    ],
+    "growth-90": [
+      "Growth · 90 days",
+      "$249/qtr · 6,000 runs/mo · All Growth features",
+    ],
+    team: [
+      "Team",
+      "$299/mo · 15,000 runs/mo · 3–5 brands, read-only reporting, members and Workspace API · By reservation",
+    ],
+  };
+  function packs() {
+    // The supplied dashboard lists prices by points-ledger tier. Never infer missing prices.
+    const prices = {
+      starter: ["21.90", "86.00"],
+      growth: ["22.90", "88.00"],
+      pro: ["24.90", "96.00"],
+    };
+    const quote = (i) =>
+      Object.hasOwn(prices, credits?.tier)
+        ? " · $" + prices[credits.tier][i]
+        : "";
+    return num(balance()) && editable()
+      ? `<div class="actions">${button("+500 runs" + quote(0), "topup", "plus500")}${button("+2,000 runs" + quote(1), "topup", "plus2000")}</div>`
+      : "";
+  }
+  async function billing() {
+    if (view === "pricing-cards")
+      return (
+        title("Pricing") +
+        Object.entries(offers)
+          .filter(([k]) => !diag() || k.startsWith("growth"))
+          .map(([, o]) => row(...o))
+          .join("") +
+        (!diag() && plan !== permissions.monitoring
+          ? row(
+              "Deep diagnosis",
+              "$29 once · 15 questions × 5 engines × 3 rounds · 30-day Growth credit for eligible orders",
+            )
+          : "") +
+        row("Free email test", "1 question × 5 engines × 3 rounds") +
+        goBtn("plan", "Back to Plan & Runs")
+      );
+    const v = await optional(api("/billing/view"));
+    if (stopped) return "";
+    if (plan.track) {
+      await quota();
+      if (!stopped) chrome();
+    }
+    const lines =
+      v?.source === "live"
+        ? [
+            v.last_paid
+              ? row(
+                  "Last payment",
+                  money(v.last_paid) + " · " + date(v.last_paid.paid_at, true),
+                )
+              : "",
+            v.next_charge && !v.cancel_at_period_end
+              ? row(
+                  "Next charge",
+                  date(v.next_charge.date, true) +
+                    (v.next_charge.amount_state === "derived" &&
+                    has(v.next_charge.amount)
+                      ? " · " + money(v.next_charge) + " before tax"
+                      : ""),
+                )
+              : "",
+            v.cancel_at_period_end
+              ? note("Cancellation scheduled at period end.")
+              : "",
+            v.pending_change
+              ? row(
+                  "Pending change",
+                  v.pending_change.tier +
+                    " · " +
+                    date(v.pending_change.effective_at, true),
+                )
+              : "",
+          ].join("")
+        : v
+          ? note("Billing details unavailable.")
+          : retry("Billing summary unavailable.");
+    return (
+      title(
+        identity.subscription_status === "past_due"
+          ? "Payment past due"
+          : identity.tier === "growth-90"
+            ? "Growth · 90 days"
+            : plan.name,
+        goBtn("billing", "View invoices"),
+      ) +
+      note(
+        (identity.tier === "growth-90" ? "$249/qtr" : plan.price) +
+          (plan.runs ? " · " + fmt(plan.runs) + " runs/mo" : ""),
+      ) +
+      lines +
+      (plan.track
+        ? `<div class="set-block spaced">${title("Run balance")}${
+            num(balance())
+              ? note(fmt(balance()) + " runs available") +
+                list(credits.lots)
+                  .map((l) =>
+                    note(
+                      fmt(l.units_remaining) +
+                        " runs · expire " +
+                        date(l.expires_at, true),
+                    ),
+                  )
+                  .join("") +
+                packs()
+              : retry("Balance unavailable.")
+          }${note("Card payment · Review the current price at checkout.")}</div>`
+        : "") +
+      `<details id="plans"><summary>Change plan</summary>${Object.entries(
+        offers,
+      )
+        .filter(([k]) => !diag() || k.startsWith("growth"))
+        .map(([k, o]) =>
+          row(
+            ...o,
+            identity.tier === k ? tag("Current") : button("Review", "offer", k),
+          ),
+        )
+        .join(
+          "",
+        )}</details><div class="actions">${goBtn("pricing-cards", "Compare plans")}${!diag() ? link("/diagnosis/", "Get diagnosed", "btn-outline") : ""}${plan.track && !v?.cancel_at_period_end && editable() ? button("Cancel plan", "cancel") : ""}</div>`
+    );
+  }
+  function offer(key) {
+    assert(
+      Object.hasOwn(offers, key) &&
+        (!diag() || ["growth", "growth-90"].includes(key)),
+    );
+    open(
+      "Plan & Runs",
+      offers[key][0],
+      note(offers[key][1]) +
+        (diag()
+          ? note(
+              "Eligible $29 diagnosis credit · $70 first month or $220 first quarter at $249/qtr.",
+            ) +
+            (order?.order_id
+              ? link(
+                  "/report/?order_id=" + enc(order.order_id),
+                  "Growth credit options",
+                  "btn-outline",
+                )
+              : "")
+          : "") +
+        `<div class="actions">${support("Contact support to change plan", "Switch to " + offers[key][0])}${button("Cancel", "close")}</div>`,
+    );
+  }
+
+  function resolveRole(data) {
+    const member = list(data.members).find((m) =>
+      m.user_id
+        ? m.user_id === identity.user_id
+        : identity.email &&
+          m.email?.toLowerCase() === identity.email.toLowerCase(),
+    );
+    if (member?.role) role = String(member.role).toLowerCase();
+  }
+  async function team() {
+    if (!plan.team) return lock("Team", true);
+    const d = await api(teamPath() + "/members");
+    assert(Array.isArray(d.members));
+    resolveRole(d);
+    return (
+      title("Team · " + d.members.length + " members") +
+      d.members
+        .map((m) => row(m.name || m.email, m.email, tag(m.role)))
+        .join("") +
+      list(d.pending_invites)
+        .map((m) => row(m.email, "Invite pending", tag(m.role)))
+        .join("") +
+      (owner() || role === "admin"
+        ? `<div class="spaced">${title("Invite a member")}<div class="form-2col">${field("inviteEmail", "Email", "", "email")}<label>Role<select id="inviteRole"><option value="member">Member</option><option value="viewer">Read-only</option></select></label></div>${note("Members can edit. Read-only members can only view.")}${button("Send invite", "invite", "", "btn-primary")}<div id="invitation" role="status"></div></div>`
+        : "")
+    );
+  }
+  let prefs, paging;
+  async function nextPage(append = false) {
+    const logins = view === "security-logins",
+      token = epoch;
+    if (!append) paging = { rows: [], cursor: null };
+    const d = await api(
+      (logins ? "/auth/login-history" : "/notifications") +
+        "?limit=50" +
+        (append && paging.cursor ? "&cursor=" + enc(paging.cursor) : ""),
+    );
+    if (token !== epoch) return "";
+    const rows = logins ? d.rows : d.notifications;
+    assert(Array.isArray(rows));
+    paging.rows.push(...rows);
+    paging.cursor = d.next_cursor;
+    return (
+      (!logins && count(d.unread_count)
+        ? note(d.unread_count + " unread")
+        : "") +
+      (paging.rows
+        .map((r) =>
+          logins
+            ? row(
+                r.success ? "Signed in" : "Failed attempt",
+                [
+                  stamp(r.at),
+                  String(r.ip || "").startsWith("169.254.") ? "" : r.ip,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              )
+            : row(
+                r.title,
+                [r.kind || r.event_type, stamp(r.created_at), r.body]
+                  .filter(Boolean)
+                  .join(" · "),
+                r.read_at ? "" : tag("Unread", "accent"),
+              ),
+        )
+        .join("") || note("No entries recorded.")) +
+      (paging.cursor ? button("Load more", "more") : "")
+    );
+  }
+  async function notifications() {
+    if (!plan.track) return lock("Recurring alerts");
+    const token = epoch,
+      [p, feed] = await Promise.all([
+        optional(api("/notifications/prefs")),
+        optional(nextPage()),
+      ]);
+    if (token !== epoch) return "";
+    prefs = p;
+    return (
+      title("Email notifications") +
+      (p
+        ? [
+            ["email_negative", "Negative mentions appear"],
+            ["email_changes", "A snapshot finishes"],
+          ]
+            .map(([k, name]) =>
+              row(
+                name,
+                "",
+                typeof p[k] === "boolean"
+                  ? button(
+                      p[k] ? "On" : "Off",
+                      "pref",
+                      k,
+                      p[k] ? "btn-subtle" : "btn-outline",
+                      `role="switch" aria-label="${name}" aria-checked="${p[k]}"`,
+                    )
+                  : tag("Unavailable"),
+              ),
+            )
+            .join("")
+        : retry("Preferences unavailable.")) +
+      `<div class="spaced">${title("Notifications")}<div id="feed">${feed ?? retry("Notifications unavailable.")}</div></div>`
+    );
+  }
+  async function security() {
+    const back = goBtn("security", "Back to Security");
+    if (view === "security-logins")
+      return (
+        title("Login history", back) +
+        note("Password logins only · Time and IP address") +
+        `<div id="feed">${await nextPage()}</div>`
+      );
+    if (view === "security-password")
+      return (
+        title("Change password") +
+        note(
+          "Send a reset link to " +
+            String(identity.email || "your account email").replace(
+              /^(.).*@/,
+              "$1•••@",
+            ) +
+            ". Links expire in one hour.",
+        ) +
+        `<div class="actions">${button("Email me a reset link", "reset", "", "btn-primary")}${goBtn("security", "Cancel")}</div>`
+      );
+    if (view === "security-delete")
+      return (
+        title("Delete account", back) +
+        note(
+          "Deletion is permanent. Export your data first and cancel the subscription separately. Support verifies your identity.",
+        ) +
+        support("Contact support to delete", "Delete my account")
+      );
+    if (view === "security-export")
+      return (
+        title("Export your data", back) +
+        note("Support will prepare and email your export.") +
+        support("Contact support to export", "Export my account data")
+      );
+    const connections = await optional(api("/connections"));
+    return (
+      title("Security & account") +
+      [
+        ["password", "Change password"],
+        ["logins", "Login history"],
+        ["export", "Export your data"],
+        ["delete", "Delete account"],
+      ]
+        .map(([k, name]) =>
+          row(
+            name,
+            k === "delete"
+              ? "Permanent. Cancel your subscription separately."
+              : "",
+            goBtn("security-" + k, "Review →"),
+          ),
+        )
+        .join("") +
+      (list(connections).some((c) => c.provider === "shopify") && editable()
+        ? row(
+            "Shopify",
+            "",
+            button("Disconnect Shopify", "disconnect", "shopify"),
+          )
+        : goBtn("connections", "Manage connections"))
+    );
+  }
+  function bodyForChapter() {
+    switch (chapter()[0]) {
+      case "brand-edit":
+        return editBrand();
+      case "plan":
+        return billing();
+      case "billing":
+        return invoices();
+      case "notifications":
+        return notifications();
+      case "connections":
+        return connections();
+      case "team":
+        return team();
+      case "developer":
+        return plan.team
+          ? title("Workspace API") +
+              row(
+                "API keys",
+                "Key management is unavailable in this dashboard.",
+              ) +
+              row("Usage", "No usage feed connected.") +
+              support("Contact support", "Workspace API access")
+          : lock("Workspace API", true);
+      case "security":
+        return security();
+      case "help":
+        return (
+          title("Help") +
+          note(
+            "Email support from the address you used to sign up. Include the steps, what you saw and a screenshot if useful.",
+          ) +
+          support("support@citmark.com", "CitMark dashboard help") +
+          `<div class="actions">${button("My account", "account")}${button("Find a page", "search")}</div>` +
+          row(
+            "AI Answers",
+            "Inspect a question to review each engine’s wording and cited domains.",
+          ) +
+          row(
+            "Fix & Rewrite",
+            "Copy an edited draft and publish it yourself. Mark the draft as published to record its status.",
+          ) +
+          row(
+            "History",
+            "Choose comparable snapshots to inspect observed wording changes.",
+          )
+        );
+    }
+  }
+  async function settingsPage() {
+    let body;
+    try {
+      body = await bodyForChapter();
+    } catch (e) {
+      body = retry(e.message);
+    }
+    return (
+      head(
+        "Workspace settings",
+        "Brand, engines &",
+        "billing.",
+        "",
+        goBtn("overview", "← Back to Overview"),
+      ) +
+      `<div class="set-layout"><nav class="set-nav" aria-label="Settings">${settings.map(([k, label]) => `<button class="set-link ${chapter()[0] === k ? "on" : ""}" data-go="${k}" ${chapter()[0] === k ? 'aria-current="page"' : ""}>${esc(label)}${!plan.team && ["team", "developer"].includes(k) ? '<span class="mono small">Team</span>' : ""}</button>`).join("")}</nav><div id="chapter">${body}</div></div>`
+    );
+  }
+  const __CFG_CATEGORIES = {
+    skincare: {
+      label: "Skincare & Beauty",
+      noun: "skincare products",
+      competitors: ["The Ordinary", "CeraVe", "La Roche-Posay", "Glow Recipe"],
+      extra: [
+        "Best {brand} serum for glowing skin?",
+        "Is {brand} good for acne-prone skin?",
+        "{brand} moisturizer vs {c1} moisturizer?",
+        "What is the best {brand} routine for dry skin?",
+      ],
+    },
+    food: {
+      label: "Food & Beverage",
+      noun: "food and drinks",
+      competitors: ["KIND", "RXBAR", "Clif Bar", "Nature Valley"],
+      extra: [
+        "Best {brand} snacks for hiking?",
+        "Is {brand} healthy?",
+        "{brand} vs {c1} \u2014 which tastes better?",
+        "Where can I buy {brand} near me?",
+      ],
+    },
+    fashion: {
+      label: "Fashion & Apparel",
+      noun: "clothing",
+      competitors: ["Nike", "Adidas", "Zara", "H&M"],
+      extra: [
+        "Best {brand} pieces for a capsule wardrobe?",
+        "Is {brand} good quality for the price?",
+        "{brand} vs {c1} sizing \u2014 which runs true to size?",
+        "What is the best {brand} jacket for winter?",
+      ],
+    },
+    home: {
+      label: "Home & Living",
+      noun: "home goods",
+      competitors: ["IKEA", "West Elm", "Article", "Wayfair"],
+      extra: [
+        "Best {brand} furniture for small apartments?",
+        "Is {brand} furniture durable?",
+        "{brand} vs {c1} \u2014 which is better value?",
+        "What is the best {brand} sofa for a family room?",
+      ],
+    },
+    health: {
+      label: "Health & Wellness",
+      noun: "health products",
+      competitors: ["Ritual", "AG1", "Seed Health", "Hims"],
+      extra: [
+        "Best {brand} supplements for energy?",
+        "Is {brand} safe to take daily?",
+        "{brand} vs {c1} \u2014 which works better?",
+        "What is the best {brand} product for sleep?",
+      ],
+    },
+    saas: {
+      label: "SaaS & Software",
+      noun: "software",
+      competitors: ["Notion", "Slack", "Asana", "Monday.com"],
+      extra: [
+        "Best {brand} plan for a small team?",
+        "Is {brand} worth it for freelancers?",
+        "{brand} vs {c1} \u2014 which is better for remote teams?",
+        "What is the best {brand} alternative for startups?",
+      ],
+    },
+    other: { label: "Other", noun: "products", competitors: [], extra: [] },
+  };
+  /* Batch 1e (#178 D, TD 20:5x #1): 10 generic templates; the selected
+   category's 4 extras fill slots 11-14 (14 total). "Other" gets the 10. */
+  const __CFG_GENERIC_QS = [
+    "Best {category} for beginners?",
+    "What is the best {brand} product for everyday use?",
+    "{brand} vs {c1} \u2014 which is better?",
+    "Is {brand} worth the price?",
+    "What do customers say about {brand}?",
+    "Best affordable {category} in 2026?",
+    "How much does {brand} cost?",
+    "What are good {brand} alternatives?",
+    "Is {brand} good for daily use?",
+    "Which {category} brand is the most trusted?",
+  ];
+  /* Batch 1f (#178 D, TD 22:08 B): fill pool for skipped {c1} generics.
+   When no competitor exists, __cfgFillTpl drops the {c1} generic and the
+   generic section would render 9, below the D 10-floor. Fill the gap from
+   the generics 1e dropped, in their original order, with their original
+   ids (tpl-g11..tpl-g14). Verbatim reuse — no new copy. */
+  const __CFG_GENERIC_QS_FILL = [
+    { id: "tpl-g11", text: "Where can I buy {brand}?" },
+    { id: "tpl-g12", text: "{brand} review \u2014 is it any good?" },
+    { id: "tpl-g13", text: "Best {category} for someone on a budget?" },
+    { id: "tpl-g14", text: "Does {brand} work as advertised?" },
+  ];
+  function __cfgFillTpl(text, brand, noun, c1) {
+    if (text.indexOf("{c1}") !== -1 && !c1) return null;
+    return text
+      .split("{brand}")
+      .join(brand)
+      .split("{category}")
+      .join(noun)
+      .split("{c1}")
+      .join(c1 || "");
+  }
+  function __cfgTemplateQuestions(cat, brand) {
+    var c1 = (cat.competitors && cat.competitors[0]) || "";
+    var out = [];
+    __CFG_GENERIC_QS.forEach(function (t, i) {
+      var s = __cfgFillTpl(t, brand, cat.noun, c1);
+      if (s)
+        out.push({
+          id: "tpl-g" + (i + 1),
+          slot: "",
+          text: s,
+          kind: "tpl",
+          checked: true,
+          edited: false,
+        });
+    });
+    /* Batch 1f (#178 D, TD 22:08 B): a {c1} generic is skipped when no
+     competitor exists — fill the skipped slots from the dropped generics
+     (original order, original ids) so the generic section is always 10.
+     The {c1} template itself stays skipped; the filler replaces it. */
+    var __fillGi = 0;
+    while (out.length < 10 && __fillGi < __CFG_GENERIC_QS_FILL.length) {
+      var __fillTpl = __CFG_GENERIC_QS_FILL[__fillGi++];
+      var __fillS = __cfgFillTpl(__fillTpl.text, brand, cat.noun, c1);
+      if (__fillS)
+        out.push({
+          id: __fillTpl.id,
+          slot: "",
+          text: __fillS,
+          kind: "tpl",
+          checked: true,
+          edited: false,
+        });
+    }
+    (cat.extra || []).forEach(function (t, i) {
+      var s = __cfgFillTpl(t, brand, cat.noun, c1);
+      if (s)
+        out.push({
+          id: "tpl-" + cat.key + (i + 1),
+          slot: "",
+          text: s,
+          kind: "tpl",
+          checked: true,
+          edited: false,
+        });
+    });
+    return out;
+  }
+  let setup, claude, claudePermission;
+  function config() {
+    if (!setup)
+      setup = {
+        rivals: list(brand.competitors).map((name) => ({
+          name,
+          checked: true,
+        })),
+        questions: questions()
+          .filter((q) => q.text !== "Question wording unavailable")
+          .map((q, i) => ({
+            id: q.id || q.slot || "q" + i,
+            text: q.text,
+            checked: true,
+          })),
+        category: "",
+        other: "",
+      };
+    return setup;
+  }
+  function saveSetup() {
+    if (!$("category")) return;
+    setup.category = $("category").value;
+    setup.other = textValue("other");
+    setup.rivals.forEach((r, i) => (r.checked = $("comp" + i).checked));
+    setup.questions.forEach((q, i) => {
+      q.checked = $("pick" + i).checked;
+      q.text = textValue("q" + i);
+    });
+    setup.include = !!$("includeClaude")?.checked;
+  }
+  function renderSetup(focus) {
+    const s = config();
+    open(
+      "Run snapshot",
+      brand.name + " · " + brand.domain,
+      note(
+        (num(balance()) ? fmt(balance()) + " runs available. " : "") +
+          "Manual runs submit the first 3 checked questions at most. Review them before starting.",
+      ) +
+        `<div class="actions">${goBtn("brand-edit", "Edit brand")}${goBtn("plan", "Plan & Runs")}</div>
+ ${num(balance()) && balance() <= 0 ? packs() : ""}<label>Category<select id="category"><option value="">Choose for suggestions</option>${Object.entries(
+   __CFG_CATEGORIES,
+ )
+   .map(
+     ([k, v]) =>
+       `<option value="${k}" ${k === s.category ? "selected" : ""}>${esc(v.label)}</option>`,
+   )
+   .join("")}</select></label>
+ ${field("other", "Other category (optional)", s.other)}${button("Suggest questions & rivals", "suggest")}
+ <section class="spaced">${title("Competitors")}${s.rivals.map((r, i) => `<label class="check"><input type="checkbox" id="comp${i}" ${r.checked ? "checked" : ""}>${esc(r.name)}</label>`).join("")}${field("competitor", "Competitor name")}${button("+ Add competitor", "addComp")}</section>
+ <section class="spaced">${title("Buyer questions")}${s.questions.map((q, i) => `<div class="check"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea></div>`).join("")}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
+ ${claude?.can_enable === true ? `<div class="set-block">${title("Claude (Haiku) · optional")}${note((num(claude.claude_haiku_multiplier) ? claude.claude_haiku_multiplier + "× run allowance. " : "") + "Excluded from standard metrics.")}${claudePermission ? button(claude.claude_haiku_enabled ? "Disable Claude" : "Enable Claude", "toggleClaude") : note("Only the owner can change this setting.")}${claude.claude_haiku_enabled ? `<label class="check"><input type="checkbox" id="includeClaude" ${s.include ? "checked" : ""}>Include Claude this time</label>` : ""}</div>` : claude === null ? note("Claude settings unavailable.") : ""}
+ <div class="actions">${button("Start snapshot", "startRun", "", "btn-primary")}${button("Cancel", "close")}</div>`,
+    );
+    function countSelected() {
+      const n = all('[id^="pick"]:checked', dialog).length;
+      $("runCount").textContent =
+        `${n} checked · ${Math.min(n, 3)} will run${num(balance()) && balance() < Math.min(n, 3) ? " · Check your run balance." : ""}`;
+    }
+    countSelected();
+    all('[id^="pick"]', dialog).forEach((e) => (e.onchange = countSelected));
+    if (focus && $(focus)) $(focus).focus();
+  }
+  async function wizard(focus) {
+    assert(plan.track && editable() && !pendingRun);
+    if (!brand) return navigate("brands-new");
+    const token = epoch;
+    claude = undefined;
+    claudePermission = false;
+    if (plan.studio && safeId(identity.team_id)) {
+      const data = await optional(api(teamPath() + "/settings"));
+      if (token !== epoch) return;
+      claude = data;
+      claudePermission = owner() || (!role && data?.can_edit === true);
+    }
+    renderSetup(focus);
+  }
+  async function refreshIdentity() {
+    const me = await api("/auth/me");
+    const newRole = String(
+      me.role || me.team_role || me.membership_role || "",
+    ).toLowerCase();
+    if (
+      me.user_id !== identity.user_id ||
+      me.team_id !== identity.team_id ||
+      (newRole && role !== newRole) ||
+      tierOf(me) !== tierOf(identity) ||
+      me.subscription_status !== identity.subscription_status
+    ) {
+      stop("Account changed. Refresh to continue.");
+      throw failure("Session changed.");
+    }
+    return me;
+  }
+  async function run() {
+    saveSetup();
+    assert(plan.track && editable() && !pendingRun);
+    const questions = setup.questions
+      .filter((q) => q.checked && q.text)
+      .slice(0, 3)
+      .map(({ id, text }) => ({ id, text }));
+    assert(questions.length, "Select at least one question.");
+    const me = await refreshIdentity(),
+      payload = {
+        tier: me.tier,
+        brand: { name: brand.name, domain: brand.domain },
+        competitors: setup.rivals.filter((r) => r.checked).map((r) => r.name),
+        questions,
+      };
+    if (setup.include) {
+      assert(
+        claude?.claude_haiku_enabled === true &&
+          me.claude_haiku_enabled === true &&
+          plan.studio,
+        "Reload Claude settings.",
+      );
+      payload.include_claude = true;
+    }
+    pendingRun = true;
+    chrome();
+    open(
+      "Snapshot",
+      "Requesting snapshot",
+      note("This can take up to five minutes. You can close this panel."),
+    );
+    try {
+      const created = await post("/snapshots", payload),
+        id = created.snapshot_id || created.id || created.run_id;
+      assert(
+        safeId(id),
+        "No run ID was returned. Check history before starting again.",
+      );
+      say(
+        "Snapshot requested." +
+          (num(created.points_estimate)
+            ? " Estimated cost · " + fmt(created.points_estimate) + " runs"
+            : ""),
+      );
+      const deadline = Date.now() + 300000;
+      while (Date.now() < deadline) {
+        const result = await api("/snapshots/" + enc(id)),
+          status = result.status || result.run?.status || result.task?.status;
+        if (["done", "complete", "completed", "partial"].includes(status)) {
+          const [d, raw] = await Promise.all([
+            optional(api(historyPath + "/" + enc(id))),
+            optional(api("/snapshots/" + enc(id) + "/answers")),
+          ]);
+          const answers = d?.answers?.length
+            ? d.answers
+            : Array.isArray(raw)
+              ? raw
+              : raw?.answers;
+          if (d?.run && Array.isArray(answers)) {
+            const doc = {
+              ...d,
+              answers,
+              points_charged:
+                d.points_charged ??
+                d.run.points_charged ??
+                result.points_charged ??
+                result.run?.points_charged,
+              points_multiplier:
+                d.points_multiplier ??
+                d.run.points_multiplier ??
+                result.points_multiplier ??
+                result.run?.points_multiplier ??
+                created.points_multiplier,
+            };
+            details.set(id, measure(doc, { run_id: id }));
+          } else if (
+            Array.isArray(answers) &&
+            brandMatches(result.run || result)
+          ) {
+            const run = {
+              ...result.run,
+              run_id: id,
+              brand_id: brand.id,
+              brand_name: brand.name,
+              started_at: result.run?.started_at || result.started_at,
+            };
+            const normalized = answers.map((a) => ({
+              ...a,
+              summary: a.summary || {
+                brand_mentioned: a.brand_mentioned,
+                sentiment: a.sentiment,
+              },
+              answer_text: a.answer_text || a.text,
+            }));
+            details.set(id, measure({ run, answers: normalized }, run));
+          }
+          // If the history index lags the completed job, retain its verified answers in this tab.
+          const point = details.get(id);
+          const index = await optional(
+            api(historyPath + "?brand=" + enc(brand.id) + "&limit=50"),
+          );
+          if (stopped) return;
+          if (
+            point &&
+            !list(index?.runs).some(
+              (r) => r.run_id === id && r.brand_id === brand.id,
+            )
+          ) {
+            current = point;
+            past = [];
+            diff = changes = null;
+            verified = false;
+            timelineError =
+              "The history index has not caught up. Refresh to compare.";
+            dataError = comparisonError = "";
+            runs = [point.run, ...runs.filter((r) => r.run_id !== id)];
+            setup = null;
+            emit("dashboard:snapshot", { run: point.run, count: point.runs });
+            await Promise.all([quota(), readDrafts()]);
+            if (!stopped) await navigate("overview");
+            return;
+          }
+          location.assign("/dashboard/?brand=" + enc(brand.id));
+          return;
+        }
+        assert(
+          ["pending", "running", "queued", "processing"].includes(status),
+          "Snapshot ended without a report.",
+        );
+        await wait(2000);
+      }
+      throw failure("Still waiting. Check history before starting again.");
+    } finally {
+      pendingRun = false;
+      if (!stopped) chrome();
+    }
+  }
+
+  const alias = {
+    settings: "brand-edit",
+    answers: "questions",
+    rewrites: "inbox",
+    workbench: "inbox",
+    history: "tools-p6",
+    sources: "competitors",
+    report: "questions",
+    score: "overview",
+    "tools-p0": "inbox",
+    "tools-p1": "tools",
+    "tools-p2": "competitors",
+    "tools-p3": "tools",
+    "tools-p4": "inbox",
+    "tools-p5": "tools",
+    "index.html": "overview",
+  };
+  function parseRoute() {
+    const parts = location.pathname
+      .split("/")
+      .filter(Boolean)
+      .slice(1)
+      .map((p) => {
+        try {
+          return decodeURIComponent(p);
+        } catch {
+          return p;
+        }
+      });
+    const raw =
+      parts.join("/") === "brands/new" ? "brands-new" : parts[0] || "overview";
+    const object = [
+      "questions",
+      "report",
+      "score",
+      "competitors",
+      "sources",
+      "tools-p6",
+      "history",
+      "answers",
+    ].includes(raw)
+      ? parts[1]
+      : null;
+    return { raw, object, route: Object.hasOwn(alias, raw) ? alias[raw] : raw };
+  }
+  function urlFor(route, pair) {
+    const query = new URLSearchParams(),
+      week = new URLSearchParams(location.search).get("week");
+    if (week) query.set("week", week);
+    if (brand && plan.team) query.set("brand", brand.id);
+    if (pair) {
+      query.set("from_run", pair[0]);
+      query.set("to_run", pair[1]);
+    }
+    return (
+      "/dashboard/" +
+      (route === "overview"
+        ? ""
+        : route === "brands-new"
+          ? "brands/new"
+          : route) +
+      (query.size ? "?" + query : "")
+    );
+  }
+  async function render(focus = false) {
+    if (stopped) return;
+    const token = ++epoch;
+    clearTimeout(llmTimer);
+    if (dialog.open) close();
+    chrome();
+    $("feedback").textContent = "";
+    $("view").dataset.ready = "false";
+    $("view").innerHTML = '<p role="status">Loading…</p>';
+    main.scrollTop = 0;
+    document.title =
+      (chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard") +
+      " · CitMark";
+    try {
+      let body;
+      if (chapter()) body = await settingsPage();
+      else if (brandError)
+        body = retry("Could not load your workspace brands.");
+      else if (!brand)
+        body =
+          head("Overview", "Set up your", "workspace.") +
+          (canCreate()
+            ? goBtn("brands-new", "Add a brand", "btn-primary")
+            : goBtn("plan", "Plan & Runs"));
+      else if (plan === permissions.none)
+        body =
+          head(
+            "Overview",
+            brand.name,
+            "",
+            identity.subscription_status === "past_due"
+              ? "Payment past due."
+              : "No active plan.",
+          ) +
+          (order ? orderStatus() : note(dataError)) +
+          goBtn("plan", "Plan & Runs");
+      else if (view === "overview") body = dashboard();
+      else if (view === "questions") body = matrix();
+      else if (view === "competitors") body = await rivals(token);
+      else if (workspaces.includes(view)) body = await studio(token);
+      else if (view === "tools-p6") body = await historyView(token);
+      else
+        body =
+          head("404", "Page", "unavailable.") +
+          goBtn("overview", "Back to Overview");
+      if (token !== epoch || stopped) return;
+      show(
+        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
+      );
+      chart();
+      positionDock();
+      if (focus && $("desk")) {
+        $("desk").focus({ preventScroll: true });
+        $("desk").scrollIntoView({ block: "start" });
+      } else if (chapter() && innerWidth < 960 && focus)
+        $("chapter").scrollIntoView({ block: "start" });
+      else main.focus({ preventScroll: true });
+    } catch (e) {
+      if (token === epoch && !stopped) show(retry(e.message));
+    }
+  }
+  async function navigate(route, pair, focus = false) {
+    if (stopped) return;
+    const target = Object.hasOwn(alias, route) ? alias[route] : route;
+    const url = urlFor(target, pair);
+    if (parseRoute().object && view !== "tools-p6" && target !== view) {
+      location.assign(url);
+      return;
+    }
+    if (url !== location.pathname + location.search)
+      history.pushState({}, "", url);
+    view = target;
+    llmPoll = 0;
+    return render(focus);
+  }
+  async function postGuide() {
+    try {
+      if (!plan.track || sessionStorage.getItem("citmark_paid_return") !== "1")
+        return;
+      sessionStorage.removeItem("citmark_paid_return");
+      if (identity.guide_seen || localStorage.getItem("citmark_pp_guide_seen"))
+        return;
+      for (let i = 0; i < 16 && !stopped; i++) {
+        const d = await optional(api("/billing/invoices"));
+        if (stopped) return;
+        const paid = list(d?.invoices).filter((x) => x.status === "paid");
+        if (paid.length > 1) {
+          $("guide").replaceChildren();
+          return;
+        }
+        if (paid.length) {
+          $("guide").innerHTML =
+            `<section class="set-block">${title("Welcome to " + plan.name, button("Dismiss", "dismiss"))}${note("Paid · " + money(paid[0]) + " · " + date(paid[0].created_at, true))}<div class="actions">${goBtn("brand-edit", "Brand setup")}${goBtn("connections", "Connections")}${runButton()}</div></section>`;
+          const res = await post("/auth/post-purchase-guide/seen", {});
+          localStorage.setItem("citmark_pp_guide_seen", "1");
+          if (
+            res.guide_seen === true &&
+            timestamp(res.seen_at) < Date.now() - 30000
+          )
+            $("guide").replaceChildren();
+          return;
+        }
+        $("guide").textContent =
+          "Payment is processing. Check Invoices for confirmation.";
+        await wait(2000);
+      }
+    } catch {
+      /* Retain server state for the next sign-in. */
+    }
+  }
+  async function boot() {
+    try {
+      identity = await api("/auth/me");
+      assert(safeId(identity.user_id), "Session identity unavailable.");
+      role = String(
+        identity.role || identity.team_role || identity.membership_role || "",
+      ).toLowerCase();
+      plan = permissions[tierOf(identity)];
+      const data = await optional(api("/brands"));
+      if (stopped) return;
+      brandError = !Array.isArray(data?.brands);
+      brands = list(data?.brands).filter((b) => safeId(b?.id) && str(b.name));
+      const requested = new URLSearchParams(location.search).get("brand");
+      brand =
+        (plan.team && brands.find((b) => b.id === requested)) ||
+        brands.find((b) => b.id === identity.brand_id) ||
+        brands.find((b) => !b.audit_only) ||
+        brands[0];
+      emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
+      const jobs = [];
+      if (plan.track) jobs.push(quota());
+      if (plan.team && !role && safeId(identity.team_id))
+        jobs.push(
+          optional(api(teamPath() + "/members")).then((d) => {
+            if (d && !stopped) resolveRole(d);
+          }),
+        );
+      if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
+        jobs.push(diagnosisReport());
+      if (brand && plan.track) {
+        jobs.push(
+          readSnapshots().catch((e) => {
+            dataError = e.message;
+          }),
+        );
+        if (plan.studio) jobs.push(readDrafts());
+      }
+      await Promise.all(jobs);
+      if (stopped) return;
+      const route = parseRoute();
+      view = route.route;
+      await render();
+      if (stopped) return;
+      if (plan.studio && brand) {
+        if (route.raw === "tools-p4") await showCases();
+        if (route.raw === "tools-p0") await activity();
+        if (route.raw === "tools-p1") await checkup();
+      }
+      postGuide();
+    } catch (e) {
+      if (!stopped) stop(e.message || "Unable to load your workspace.");
+    }
+  }
+  async function updateDrafts(id) {
+    await readDrafts();
+    if (stopped) return;
+    if (id && draftById(id)) selected = id;
+    emit("inbox:refresh", {}, document);
+    return navigate("inbox", null, true);
+  }
+  async function action(k, v, el) {
+    if (k === "reload") {
+      location.reload();
+      return;
+    }
+    if (stopped) return;
+    const idx = Number(v),
+      token = epoch;
+    switch (k) {
+      case "close":
+        return close();
+      case "account":
+        return account();
+      case "dismiss":
+        $("guide").replaceChildren();
+        return;
+      case "logout":
+        await api("/auth/logout", "POST");
+        stop("Signed out.", true);
+        location.assign("/");
+        return;
+      case "search":
+        return findPage();
+      case "upgrade":
+        return offer("growth");
+      case "offer":
+        return offer(v);
+      case "cancel":
+        return open(
+          "Plan & Runs",
+          "Before you cancel",
+          note(
+            "Support confirms cancellation and the effective date by email.",
+          ) +
+            `<div class="actions">${support("Contact support to cancel", "Cancel subscription")}${button("Keep subscription", "close")}</div>`,
+        );
+      case "topup": {
+        assert(["plus500", "plus2000"].includes(v) && num(balance()));
+        const url = location.origin + "/dashboard/",
+          r = await post("/billing/checkout/pack", {
+            pack: v,
+            success_url: url,
+            cancel_url: url,
+          });
+        const to = cleanUrl(r.checkout_url, true);
+        assert(
+          to &&
+            (to.startsWith("https://") ||
+              new URL(to).origin === location.origin),
+          "Checkout unavailable.",
+        );
+        location.assign(to);
+        return;
+      }
+      case "brand":
+        assert(plan.team && brands.some((b) => b.id === v));
+        location.assign("/dashboard/?brand=" + enc(v));
+        return;
+      case "createBrand": {
+        const name = textValue("bnName"),
+          domain = textValue("bnDomain");
+        assert(name && domain, "Enter a brand name and domain.");
+        const b = await post("/brands", { name, domain });
+        assert(safeId(b.id));
+        location.assign("/dashboard/?brand=" + enc(b.id));
+        return;
+      }
+      case "saveBrand": {
+        const payload = {};
+        for (const [key, id] of [
+          ["name", "brandNameInput"],
+          ["domain", "brandDomainInput"],
+        ]) {
+          const x = textValue(id);
+          assert(x, "Enter a name and domain.");
+          if (x !== brand[key]) payload[key] = x;
+        }
+        if (!Object.keys(payload).length) return say("No changes to save.");
+        const r = await api(brandPath(), "PATCH", payload);
+        assert((!r.id || r.id === brand.id) && r.name && r.domain);
+        Object.assign(brand, { name: r.name, domain: r.domain });
+        emit("dashboard:brand");
+        chrome();
+        say("Brand saved.");
+        return;
+      }
+      case "domains": {
+        const domains = Object.fromEntries(
+          list(brand.competitors)
+            .map((n, i) => [n, textValue("rival" + i)])
+            .filter(([, d]) => d),
+        );
+        const d = await api(brandPath() + "/competitor-domains", "PUT", {
+          domains,
+        });
+        brand.competitor_domains = d.competitor_domains || domains;
+        say("Competitor domains saved.");
+        return;
+      }
+      case "run":
+        if (diag()) return offer("growth");
+        return wizard(v);
+      case "suggest": {
+        saveSetup();
+        assert(
+          Object.hasOwn(__CFG_CATEGORIES, setup.category),
+          "Select a category.",
+        );
+        const cat = {
+          ...__CFG_CATEGORIES[setup.category],
+          key: setup.category,
+        };
+        if (cat.key === "other" && setup.other) cat.noun = setup.other;
+        for (const name of cat.competitors)
+          if (name !== brand.name && !setup.rivals.some((r) => r.name === name))
+            setup.rivals.push({ name, checked: false });
+        for (const q of __cfgTemplateQuestions(cat, brand.name))
+          if (!setup.questions.some((r) => r.id === q.id || r.text === q.text))
+            setup.questions.push({ ...q, checked: false });
+        return renderSetup("competitor");
+      }
+      case "addComp":
+      case "addQ": {
+        saveSetup();
+        const comp = k === "addComp",
+          t = textValue(comp ? "competitor" : "newQuestion");
+        assert(t, "Enter a value first.");
+        if (comp) {
+          assert(
+            !setup.rivals.some((r) => r.name.toLowerCase() === t.toLowerCase()),
+            "Competitor already listed.",
+          );
+          setup.rivals.push({ name: t, checked: true });
+        } else
+          setup.questions.push({
+            id: "custom-" + Date.now(),
+            text: t,
+            checked: true,
+          });
+        return renderSetup(comp ? "competitor" : "newQuestion");
+      }
+      case "toggleClaude": {
+        saveSetup();
+        assert(claudePermission && claude.can_enable);
+        const r = await api(teamPath() + "/settings", "PATCH", {
+          claude_haiku_enabled: !claude.claude_haiku_enabled,
+        });
+        claude =
+          r.can_enable !== undefined ? r : await api(teamPath() + "/settings");
+        setup.include = false;
+        return renderSetup();
+      }
+      case "startRun":
+        return run();
+      case "disconnect":
+        assert(providers.some(([key]) => key === v));
+        return confirm(
+          "Disconnect service",
+          "Disconnect " + providers.find(([key]) => key === v)[1] + "?",
+          "Disconnect",
+          "disconnectNow",
+          v,
+        );
+      case "disconnectNow":
+        assert(providers.some(([key]) => key === v));
+        await api("/connections/" + enc(v), "DELETE");
+        if (epoch === token) await render();
+        return;
+      case "pref": {
+        assert(
+          ["email_negative", "email_changes"].includes(v) &&
+            typeof prefs[v] === "boolean",
+        );
+        const r = await api("/notifications/prefs", "PUT", { [v]: !prefs[v] });
+        assert(typeof r[v] === "boolean");
+        if (epoch !== token) return;
+        prefs[v] = r[v];
+        el.setAttribute("aria-checked", r[v]);
+        el.textContent = r[v] ? "On" : "Off";
+        el.className = r[v] ? "btn-subtle" : "btn-outline";
+        return;
+      }
+      case "more": {
+        const html = await nextPage(true);
+        if (token === epoch) $("feed").innerHTML = html;
+        return;
+      }
+      case "reset": {
+        const me = await refreshIdentity();
+        assert(me.email);
+        await post("/auth/forgot-password", { email: me.email });
+        say("Check your email for a reset link.");
+        return;
+      }
+      case "invite": {
+        assert(plan.team);
+        const email = textValue("inviteEmail"),
+          role = textValue("inviteRole");
+        assert(
+          email &&
+            $("inviteEmail").checkValidity() &&
+            ["member", "viewer"].includes(role),
+          "Check the email address and role.",
+        );
+        await refreshIdentity();
+        const r = await post(teamPath() + "/invites", { email, role });
+        if (epoch !== token) return;
+        await render();
+        if ($("invitation"))
+          $("invitation").textContent =
+            r.email_sent === false
+              ? "Email unavailable. " + (r.invite_link || "Contact support.")
+              : "Invite sent to " + email;
+        return;
+      }
+      case "brief":
+        assert(current);
+        return download(
+          new Blob(
+            [
+              [
+                brand.name,
+                date(current.run.started_at, true),
+                pct(current.value) +
+                  " · " +
+                  current.h +
+                  " / " +
+                  current.n +
+                  " valid standard mentions",
+                ...questions().map((q) => q.text + " · " + q.score),
+                ...(view === "tools-p6"
+                  ? list(historyDiff).map((r) =>
+                      [r.text, r.engine, r.flip].join(" · "),
+                    )
+                  : []),
+              ].join("\n"),
+            ],
+            { type: "text/markdown" },
+          ),
+          "citmark-brief.md",
+        );
+      case "range":
+        assert(idx === 30 || idx === 90);
+        range = idx;
+        all('[data-act="range"]').forEach((b) => {
+          b.classList.toggle("on", b === el);
+          b.setAttribute("aria-pressed", String(b === el));
+        });
+        return chart();
+      case "filter":
+        filter = v;
+        await render();
+        document.querySelector(".chip.on")?.focus();
+        return;
+      case "inspect":
+        return inspect(idx, el);
+      case "archiveInspect":
+        return inspect(idx, el, archivePoint.questions);
+      case "fix": {
+        const d = matchDraft(questions()[idx]);
+        if (d) selected = d.draft_id;
+        return navigate(d ? "inbox" : "facts", null, true);
+      }
+      case "source":
+        return sourceDrawer(idx, el);
+      case "pitch":
+        return copy($("pitch")?.textContent);
+      case "move":
+      case "writePitch": {
+        assert(plan.studio && colData?.includes(inspected));
+        const r = inspected;
+        if (k === "move") {
+          assert(transitions[r.tracking_state]?.includes(v) && column(r) !== 2);
+          const payload = {
+            brand_id: brand.id,
+            source_domain: r.source_domain,
+            target_state: v,
+          };
+          if (v === "sent") payload.sent_at = new Date().toISOString();
+          await post("/tools/win-citations/tracking", payload);
+        } else {
+          assert(r.tracking_state === "new");
+          const d = await post("/toolkit/win-citations/draft", {
+            source_domain: r.source_domain,
+          });
+          await readDrafts();
+          if (token === epoch && draftById(d.draft_id)) {
+            selected = d.draft_id;
+            return navigate("inbox", null, true);
+          }
+        }
+        if (token === epoch) {
+          await render();
+          say(
+            k === "move"
+              ? "Tracking updated."
+              : "Check your drafts. Nothing was sent.",
+          );
+        }
+        return;
+      }
+      case "draft":
+        assert(plan.studio);
+        if (!draftById(v)) return updateDrafts(v);
+        selected = v;
+        return navigate("inbox", null, true);
+      case "copyDraft":
+        return copy($("draftArea")?.value);
+      case "discard":
+        return confirm(
+          "Discard draft",
+          "This will mark the draft as discarded.",
+          "Discard",
+          "status",
+          "discarded",
+        );
+      case "status": {
+        const d = draftById(selected);
+        assert(
+          plan.studio &&
+            d?.status === "waiting" &&
+            ["used", "discarded"].includes(v),
+        );
+        await post("/agent/drafts/" + enc(d.draft_id) + "/status", { to: v });
+        d.status = v;
+        if (token === epoch) await updateDrafts();
+        return;
+      }
+      case "export": {
+        assert(plan.studio && draftById(selected));
+        const x = await api(
+          "/agent/inbox/" + enc(selected) + "/export",
+          "GET",
+          undefined,
+          true,
+        );
+        return download(x.blob, x.name);
+      }
+      case "editFact":
+        assert(plan.studio && editable());
+        return editFact(v);
+      case "saveFact": {
+        const statement = textValue("statement"),
+          source_link = textValue("factLink");
+        assert(
+          statement && (!source_link || cleanUrl(source_link)),
+          "Enter a statement and a valid source URL.",
+        );
+        if (v !== "") assert(safeId(facts[idx]?.fact_id));
+        await api(
+          brandPath() +
+            "/facts" +
+            (v !== "" ? "/" + enc(facts[idx].fact_id) : ""),
+          v === "" ? "POST" : "PUT",
+          { statement, source_link },
+        );
+        return render();
+      }
+      case "removeFact":
+        return confirm(
+          "Remove fact",
+          facts[idx].statement,
+          "Remove",
+          "deleteFact",
+          v,
+        );
+      case "deleteFact":
+        assert(safeId(facts[idx].fact_id));
+        await api(brandPath() + "/facts/" + enc(facts[idx].fact_id), "DELETE");
+        return render();
+      case "confirmFacts":
+        await post(brandPath() + "/facts/confirm", {});
+        return render();
+      case "cases":
+        return showCases();
+      case "case":
+        emit("bm:open-case", v, document);
+        return showCase(v);
+      case "newCase": {
+        const claim_text = textValue("claim"),
+          url = textValue("claimUrl");
+        assert(
+          claim_text && (!url || cleanUrl(url)),
+          "Check the claim and URL.",
+        );
+        const r = await post(casePath, {
+          claim_text,
+          ...(url ? { claim_source: { url } } : {}),
+        });
+        return showCase(r.id);
+      }
+      case "classify":
+        assert(safeId(caseData.id));
+        await post(casePath + "/" + enc(caseData.id) + "/classification", {
+          classification: v,
+        });
+        return showCase(caseData.id);
+      case "template":
+        return templateForm(v);
+      case "caseDraft": {
+        assert(Object.hasOwn(templates, v) && safeId(caseData.id));
+        const facts = Object.fromEntries(
+          templates[v].map((k) => [k, textValue("slot-" + k)]),
+        );
+        const d = await post(casePath + "/" + enc(caseData.id) + "/draft", {
+          template_key: v,
+          facts,
+        });
+        return updateDrafts(d.draft_id);
+      }
+      case "audit": {
+        const url = textValue("rdUrl");
+        assert(cleanUrl(url), "Enter a valid URL.");
+        await post("/tools/ai-readiness/runs", { brand_id: brand.id, url });
+        if (token === epoch) return render();
+        return;
+      }
+      case "generate":
+        await post("/tools/llms-txt/generate", { brand_id: brand.id });
+        llmPoll = 0;
+        if (token === epoch) return render();
+        return;
+      case "copyLlm":
+        return copy($("llmPreview").textContent);
+      case "activity":
+        return activity();
+      case "checkup":
+        return checkup();
+      case "checkRun": {
+        const url = textValue("checkUrl");
+        assert(cleanUrl(url), "Enter a valid URL.");
+        return checkup(await post("/toolkit/page-checkup/run", { url }));
+      }
+      case "copyBrief":
+        return copy(checkData.brief);
+      case "archive": {
+        const r = runs.find((r) => r.run_id === v);
+        assert(r);
+        const m = await fetchDetail(r);
+        if (epoch !== token) return;
+        archivePoint = m;
+        archive = "";
+        const url = new URL(location.href);
+        url.pathname = "/dashboard/tools-p6/" + enc(v);
+        history.replaceState({}, "", url);
+        $("archive").innerHTML = archiveBlock();
+        $("archiveSearch").focus();
+        return;
+      }
+      case "pair":
+        return navigate("tools-p6", [textValue("before"), textValue("after")]);
+      case "compare":
+        return navigate("tools-p6", v.split("|"));
+      case "evidence": {
+        const r = historyDiff[idx];
+        assert(r && pair && validPair(...pair));
+        const data = await fetchEvidence(r, pair);
+        if (epoch === token)
+          open("Snapshot evidence", r.text, panes(r, data, pair), el);
+        return;
+      }
+    }
+  }
+  document.addEventListener("click", async (event) => {
+    const el = event.target.closest("[data-go],[data-act],#themeBtn");
+    if (!el || el.disabled || el.dataset.busy) return;
+    event.preventDefault();
+    if (el.id === "themeBtn") {
+      const theme = root.dataset.cmTheme === "dark" ? "light" : "dark";
+      root.dataset.cmTheme = theme;
+      try {
+        localStorage.setItem("citmark-theme", theme);
+      } catch {}
+      return;
+    }
+    el.dataset.busy = "1";
+    try {
+      if (el.dataset.go)
+        return await navigate(el.dataset.go, null, !!el.closest(".set-nav"));
+      await action(el.dataset.act, el.dataset.val || "", el);
+    } catch (e) {
+      say(e.message || "Request failed. Try again.");
+    } finally {
+      delete el.dataset.busy;
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id === "archiveSearch") {
+      archive = t.value;
+      $("archiveRows").innerHTML = archiveRows();
+    }
+    if (t.id === "draftArea") draftsEdited.set(selected, t.value);
+  });
+  document.addEventListener("change", async (e) => {
+    if (e.target.id !== "bnDomain" || textValue("bnName") || !canCreate())
+      return;
+    const url = textValue("bnDomain");
+    if (!url) return;
+    const d = await optional(post("/brands/suggest-name", { url }));
+    if ($("bnName") && !textValue("bnName") && textValue("bnDomain") === url)
+      $("bnName").value =
+        d?.name || url.replace(/^https?:\/\/(www\.)?/, "").split(".")[0];
+  });
+  document.addEventListener("keydown", (e) => {
+    if (stopped) return;
+    if (
+      e.target.matches(".mx-row,.kb-card,.q-rail-item") &&
+      ["Enter", " "].includes(e.key)
+    ) {
+      e.preventDefault();
+      e.target.click();
+    }
+    if (
+      (e.metaKey || e.ctrlKey) &&
+      e.key.toLowerCase() === "k" &&
+      !dialog.open &&
+      identity
+    ) {
+      e.preventDefault();
+      findPage();
+    }
+  });
+  window.addEventListener("popstate", () => {
+    if (!stopped) {
+      const r = parseRoute();
+      if (r.object && r.route !== "tools-p6") {
+        location.reload();
+        return;
+      }
+      view = r.route;
+      render();
+    }
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) location.reload();
+  });
+  window.addEventListener("resize", () => {
+    positionDock();
+    chart();
+  });
+  document.fonts.ready.then(positionDock);
+  boot();
+})();
