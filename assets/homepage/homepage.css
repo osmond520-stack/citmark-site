@@ -42,6 +42,10 @@ button { color: inherit; }
   background: var(--cm-surface); box-shadow: var(--cm-shadow-float);
 }
 .bench-stage { position: relative; isolation: isolate; margin-top: 0; }
+/* QA 2026-12-13: the stage backdrop bleeds 2rem past the stage on both sides by
+   design; clip it at the hero shell's box so it ends at the screen edge instead
+   of widening the page (mobile horizontal overflow). */
+.cm-shell:has(> .bench-stage) { overflow-x: hidden; overflow-x: clip; }
 [data-cm-theme="light"] .bench-stage::before {
   content: ""; position: absolute; z-index: -1; inset: -10rem -2rem -3rem; pointer-events: none;
   background:
