@@ -289,14 +289,14 @@
     }
     if (!brand || !safeId(brand.id)) return false;
     if (p === brandPath() || p === brandPath() + "/competitor-domains")
-      return plan !== permissions.none || !!order;
+      return editable();
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
     if (
       p.startsWith("/snapshots") ||
       p === "/public/breakpoints" ||
       p === "/impact/score-series"
     )
-      return plan.track;
+      return plan.track || (read && plan === permissions.none);
     if (/^\/(agent|tools|toolkit|impact)\//.test(p)) return plan.studio;
     return false;
   }
@@ -468,7 +468,7 @@
   function canCreate() {
     return (
       !brandError &&
-      ((!brands.length && plan.track) ||
+      (!brands.length ||
         (plan.team &&
           brands.length <
             Math.min(
@@ -498,7 +498,8 @@
   function chrome() {
     if (stopped) return;
     document.querySelector(".topbar").hidden = false;
-    document.querySelector(".dock-wrap").hidden = false;
+    document.querySelector(".dock-wrap").hidden =
+      view === "onboarding" || (!brand && !chapter());
     const name = brand?.name || "Workspace";
     $("identity").innerHTML =
       `<button class="brand-sel" id="brandBtn" data-act="account" aria-label="${esc(name)} · My account"><span class="brand-ava">${esc(Array.from(name)[0].toUpperCase())}</span>${name.length <= 23 ? `<span class="b-name">${esc(name)}</span>` : ""}<span>▾</span></button>`;
@@ -611,12 +612,12 @@
       sources = new Map(),
       coverage = [],
       rivals = new Map();
-    if (
-      meta.question_set_hash &&
-      doc.run.question_set_hash &&
-      meta.question_set_hash !== doc.run.question_set_hash
-    )
-      run.question_set_hash = null;
+    const metaHash = str(meta.question_set_hash) || str(meta.question_set_version),
+      docHash = str(doc.run.question_set_hash) || str(doc.run.question_set_version);
+    run.question_set_hash =
+      metaHash && docHash && metaHash !== docHash
+        ? null
+        : docHash || metaHash || null;
     let total = 0;
     for (const a of doc.answers) {
       const i = seat(a?.engine);
@@ -1038,8 +1039,9 @@
           (r) =>
             num(timestamp(r.started_at)) &&
             end - timestamp(r.started_at) <= 90 * 86400000 &&
-            (!r.question_set_hash ||
-              r.question_set_hash === current.run.question_set_hash) &&
+            (!(str(r.question_set_hash) || str(r.question_set_version)) ||
+              (str(r.question_set_hash) || str(r.question_set_version)) ===
+                current.run.question_set_hash) &&
             !withheld.has(r.run_id),
         );
       if (withheld.has(current.run.run_id)) return;
@@ -1223,18 +1225,38 @@
       (d?.failure ? goBtn("help", "Delivery issue · Help") : "")
     );
   }
+  function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
+    const bal = num(balance()) ? `${fmt(balance())} runs available · ` : "";
+    const rivalsCount = list(brand?.competitors).length || Object.keys(brand?.competitor_domains || {}).length;
+    const primary =
+      plan.track && editable()
+        ? button("Run your first snapshot →", "run", "", "btn-primary")
+        : runButton();
+    return (
+      head(`${tabLabel} · ${brand.name}`, titleA, titleB, sub) +
+      (order ? orderStatus() : dataError ? retry(dataError) : "") +
+      `<div class="np-try">` +
+      `<div class="np-try-act">${primary}${!diag() ? goBtn("brand-edit", rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors", "btn-outline") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">${bal}15 buyer questions × 5 AI engines × 3 rounds (225 standard runs) · usually finishes in 2–4 minutes.</p>` +
+      `</div>` +
+      `<div class="np-steps" aria-label="What happens in your first snapshot">` +
+      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Confirm questions &amp; rivals</strong><p>Pick your category prompt set or edit questions directly, and list up to 3 competitors to benchmark side by side.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Run 225 checks across 5 engines</strong><p>We query ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek 3 times each to reduce single-run noise.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, 15×5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
+      `</div>`
+    );
+  }
   function dashboard() {
     const m = current,
       b = brand.name,
       reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
     if (!m)
-      return (
-        head(
-          "Overview",
-          b,
-          "",
-          dataError || "Your first snapshot will appear here.",
-        ) + (order ? orderStatus() : dataError ? retry(dataError) : runButton())
+      return firstRunLaunchpad(
+        "Overview",
+        "Run your first ",
+        "AI snapshot.",
+        dataError ||
+          `${b} (${brand.domain || "domain configured"}) is ready. Launch your baseline 5-engine snapshot to populate your visibility score, rival gaps, and action queue.`,
       );
     const p = earlier(),
       c = m.rows[5],
@@ -1350,13 +1372,12 @@
   function matrix() {
     const qs = questions();
     if (!qs.length)
-      return (
-        head(
-          "AI Answers",
-          "Buyer",
-          "answers",
-          dataError || "No tracked questions available.",
-        ) + runButton()
+      return firstRunLaunchpad(
+        "AI Answers",
+        "Your 15×5 answer ",
+        "matrix starts here.",
+        dataError ||
+          `Run your first snapshot for ${brand.name} to inspect verbatim responses from ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek side by side.`,
       );
     const body = qs
       .map((q, i) => {
@@ -2573,14 +2594,23 @@
         row("Free email test", "1 question × 5 engines × 3 rounds") +
         goBtn("plan", "Back to Plan & Runs")
       );
-    const v = await optional(api("/billing/view"));
+    const v =
+      plan === permissions.none ? null : await optional(api("/billing/view"));
     if (stopped) return "";
     if (plan.track) {
       await quota();
       if (!stopped) chrome();
     }
     const lines =
-      v?.source === "live"
+      plan === permissions.none
+        ? note(
+            identity.subscription_status === "past_due"
+              ? "Your latest payment needs attention. Choose a plan below or contact support@citmark.com."
+              : identity.subscription_status === "canceled"
+                ? "Your previous subscription has ended. Choose a plan below to run new snapshots and unlock English rewrites."
+                : "No active subscription yet. Start with a $29 one-time diagnosis or choose a monthly plan below.",
+          )
+        : v?.source === "live"
         ? [
             v.last_paid
               ? row(
@@ -2644,7 +2674,7 @@
               : retry("Balance unavailable.")
           }${note("Card payment · Review the current price at checkout.")}</div>`
         : "") +
-      `<details id="plans"><summary>Change plan</summary>${Object.entries(
+      `<details id="plans"${plan === permissions.none ? " open" : ""}><summary>Change plan</summary>${Object.entries(
         offers,
       )
         .filter(([k]) => !diag() || k.startsWith("growth"))
@@ -3368,6 +3398,153 @@
       (query.size ? "?" + query : "")
     );
   }
+  let obStep = 1;
+  function onboardingPlans() {
+    return [
+      {
+        eyebrow: "One-time check",
+        name: "Diagnosis",
+        price: "$29",
+        cadence: "once",
+        desc: "15 questions × 5 engines × 3 rounds (225 runs). Includes $29 credit toward Growth within 30 days.",
+        cta: link("/diagnosis/", "Get diagnosed →", "btn-outline"),
+      },
+      {
+        eyebrow: "Track",
+        name: "Monitoring",
+        price: "$49",
+        cadence: "/mo",
+        desc: "3,000 runs/mo. Scheduled snapshots, engine alerts, and before/after visibility diffs.",
+        cta: button("Review Monitoring", "offer", "monitoring", "btn-outline"),
+      },
+      {
+        eyebrow: "Most popular",
+        name: "Growth",
+        price: "$99",
+        cadence: "/mo · or $249/qtr",
+        desc: "6,000 runs/mo. Everything in Monitoring plus English rewrite drafts, Win Citations outreach, Site Health & llms.txt.",
+        cta: button("Review Growth →", "offer", "growth", "btn-primary"),
+        featured: true,
+      },
+      {
+        eyebrow: "Multi-brand",
+        name: "Team",
+        price: "$299",
+        cadence: "/mo",
+        desc: "15,000 runs/mo. 3–5 brands, team members, and read-only executive reporting.",
+        cta: button("Review Team", "offer", "team", "btn-outline"),
+      },
+    ];
+  }
+  function onboardingWizard() {
+    const step = !brand ? 1 : obStep === 2 ? 2 : obStep === 3 ? 3 : 1;
+    const steps = [
+      ["01", "Brand & site"],
+      ["02", "Main rivals"],
+      ["03", "First check"],
+    ];
+    const progress = `<nav class="ob-progress" aria-label="Onboarding steps">${steps
+      .map(([n, label], i) => {
+        const numStep = i + 1;
+        const cls =
+          numStep === step ? "on" : numStep < step ? "done" : "";
+        return `<span class="ob-step-pill ${cls}"><span class="mono">${n}</span>${label}</span>`;
+      })
+      .join('<span class="ob-sep" aria-hidden="true"></span>')}</nav>`;
+    if (step === 1) {
+      return (
+        `<div class="ob-wrap">${progress}<div class="ob-grid">` +
+        `<div class="ob-copy"><p class="eyebrow">Step 01 of 03 · Setup</p><h1 class="cover-title">Tell us which site <em>to check.</em></h1><p class="sub">Enter your main website and brand name. We use this to match how ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek refer to your brand.</p>` +
+        `<div class="ob-notes"><div class="ob-note"><span class="mono">01</span><span>Takes under 60 seconds — you can edit this anytime in Settings.</span></div><div class="ob-note"><span class="mono">02</span><span>No credit card required to finish workspace setup.</span></div></div></div>` +
+        `<div class="ob-card"><h2>Your brand</h2><p class="ob-card-sub">Paste your homepage domain and we&rsquo;ll suggest your brand name.</p>` +
+        `<div class="field"><label for="obDomain">Website domain</label><input id="obDomain" type="text" placeholder="e.g. acme.com" value="${esc(brand?.domain || "")}" autocomplete="url" /></div>` +
+        `<div class="field"><label for="obName">Brand name</label><input id="obName" type="text" placeholder="e.g. Acme" value="${esc(brand?.name || "")}" /></div>` +
+        `<div class="ob-card-act">${button("Save & continue →", "obCreate", "", "btn-primary")}</div></div>` +
+        `</div></div>`
+      );
+    }
+    if (step === 2) {
+      const existing = Object.entries(brand?.competitor_domains || {});
+      const rows = [0, 1, 2]
+        .map((i) => {
+          const pair = existing[i] || ["", ""];
+          return `<div class="ob-rival-row"><input id="obRivalName${i}" type="text" placeholder="Competitor ${i + 1} name" aria-label="Competitor ${i + 1} name" value="${esc(pair[0])}" /><input id="obRivalDom${i}" type="text" placeholder="competitor${i + 1}.com" aria-label="Competitor ${i + 1} domain" value="${esc(pair[1])}" /></div>`;
+        })
+        .join("");
+      return (
+        `<div class="ob-wrap">${progress}<div class="ob-grid">` +
+        `<div class="ob-copy"><p class="eyebrow">Step 02 of 03 · ${esc(brand.name)}</p><h1 class="cover-title">Who do buyers <em>compare you with?</em></h1><p class="sub">Add 1 to 3 rivals and their domains. When AI recommends them instead of ${esc(brand.name)}, we highlight the exact pages and third-party domains driving their citations.</p>` +
+        `<div class="ob-notes"><div class="ob-note"><span class="mono">01</span><span>Optional — you can skip now and add rivals later in Brand &amp; Rivals.</span></div></div></div>` +
+        `<div class="ob-card"><h2>Tracked rivals (optional)</h2><p class="ob-card-sub">Saved directly to ${esc(brand.name)}&rsquo;s workspace.</p>` +
+        `<div class="ob-rivals-head"><span>Competitor name</span><span>Domain</span></div>` +
+        rows +
+        `<div class="ob-card-act">${button("Save rivals & continue →", "obRivals", "", "btn-primary")}${button("Skip for now", "obSkip", "", "btn-outline")}</div></div>` +
+        `</div></div>`
+      );
+    }
+    const rivalCount = Object.keys(brand?.competitor_domains || {}).length;
+    const plans = onboardingPlans();
+    return (
+      `<div class="ob-wrap">${progress}` +
+      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="cover-title">${esc(brand.name)} is <em>ready to scan.</em></h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
+      `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
+      `<div class="np-try">` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `</div>` +
+      `<div class="np-plans-head"><div><p class="eyebrow">Plans &amp; one-time check</p><h2>Pick how you want to start</h2></div></div>` +
+      `<div class="np-plans">${plans
+        .map(
+          (p) =>
+            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="mono">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
+        )
+        .join("")}</div></div>`
+    );
+  }
+  function noPlanBanner() {
+    const pastDue = identity.subscription_status === "past_due";
+    return `<div class="np-banner" role="status"><div><strong>${pastDue ? "Payment past due · Read-only archive" : "No active plan · Read-only archive"}</strong><p>${pastDue ? "Your past snapshots stay readable here. Update billing to resume scheduled runs and English rewrites." : "You are viewing your saved snapshot history. Pick a plan to run fresh 5-engine snapshots and unlock English rewrites."}</p></div><div class="np-banner-act">${goBtn("plan", "Choose a plan →", "btn-primary")}${link("/diagnosis/", "$29 Diagnosis", "btn-outline")}</div></div>`;
+  }
+  function noPlanStarter() {
+    const tabLabel = menu.find(([k]) => k === view)?.[1] || "Overview",
+      pastDue = identity.subscription_status === "past_due",
+      canceled = identity.subscription_status === "canceled",
+      eyebrow = brand ? `${tabLabel} · ${brand.name}` : tabLabel,
+      h1 = pastDue
+        ? "Resume your "
+        : canceled
+          ? "Reactivate "
+          : "See where AI ",
+      h1Em = pastDue
+        ? "AI visibility runs."
+        : canceled
+          ? `${brand ? brand.name : "your workspace"}.`
+          : "recommends rivals.",
+      sub = brand
+        ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run 15 buyer questions across 5 AI engines × 3 rounds (225 standard runs) and turn gaps into English fixes.`
+        : "Set up your brand and pick a plan to run 15 buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
+    const plans = onboardingPlans();
+    return (
+      head(eyebrow, h1, h1Em, sub) +
+      (order ? orderStatus() : "") +
+      `<div class="np-try">` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `</div>` +
+      `<div class="np-steps" aria-label="How CitMark works">` +
+      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test 15 real buyer questions on ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek (225 standard runs).</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Pinpoint missed answers & cited rivals</strong><p>Read every verbatim answer side by side, see which competitors get picked, and spot the third-party domains AI cites.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Ship English fixes & re-test</strong><p>Use ready-to-publish English copy, outreach pitches, and llms.txt checks, then verify changes in your next snapshot.</p></div></div>` +
+      `</div>` +
+      `<div class="np-plans-head"><div><p class="eyebrow">Plans & one-time check</p><h2>Pick how you want to start</h2></div><div class="actions">${!brand && canCreate() ? goBtn("brands-new", "Add a brand", "btn-outline") : ""}</div></div>` +
+      `<div class="np-plans">${plans
+        .map(
+          (p) =>
+            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="mono">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
+        )
+        .join("")}</div>`
+    );
+  }
   async function render(focus = false) {
     if (stopped) return;
     const token = ++epoch;
@@ -3386,33 +3563,20 @@
       if (chapter()) body = await settingsPage();
       else if (brandError)
         body = retry("Could not load your workspace brands.");
-      else if (!brand)
-        body =
-          head("Overview", "Set up your", "workspace.") +
-          (canCreate()
-            ? goBtn("brands-new", "Add a brand", "btn-primary")
-            : goBtn("plan", "Plan & Runs"));
-      else if (plan === permissions.none)
-        body =
-          head(
-            "Overview",
-            brand.name,
-            "",
-            identity.subscription_status === "past_due"
-              ? "Payment past due."
-              : "No active plan.",
-          ) +
-          (order ? orderStatus() : note(dataError)) +
-          goBtn("plan", "Plan & Runs");
-      else if (view === "overview") body = dashboard();
-      else if (view === "questions") body = matrix();
-      else if (view === "competitors") body = await rivals(token);
-      else if (workspaces.includes(view)) body = await studio(token);
-      else if (view === "tools-p6") body = await historyView(token);
-      else
-        body =
-          head("404", "Page", "unavailable.") +
-          goBtn("overview", "Back to Overview");
+      else if (view === "onboarding" || !brand) body = onboardingWizard();
+      else if (plan === permissions.none && !current) body = noPlanStarter();
+      else {
+        const archiveBar = plan === permissions.none ? noPlanBanner() : "";
+        if (view === "overview") body = archiveBar + dashboard();
+        else if (view === "questions") body = archiveBar + matrix();
+        else if (view === "competitors") body = archiveBar + (await rivals(token));
+        else if (workspaces.includes(view)) body = archiveBar + (await studio(token));
+        else if (view === "tools-p6") body = archiveBar + (await historyView(token));
+        else
+          body =
+            head("404", "Page", "unavailable.") +
+            goBtn("overview", "Back to Overview");
+      }
       if (token !== epoch || stopped) return;
       show(
         `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
@@ -3507,10 +3671,10 @@
         );
       if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
         jobs.push(diagnosisReport());
-      if (brand && plan.track) {
+      if (brand && (plan.track || plan === permissions.none)) {
         jobs.push(
           readSnapshots().catch((e) => {
-            dataError = e.message;
+            if (plan.track) dataError = e.message;
           }),
         );
         if (plan.studio) jobs.push(readDrafts());
@@ -3596,6 +3760,45 @@
         assert(plan.team && brands.some((b) => b.id === v));
         location.assign("/dashboard/?brand=" + enc(v));
         return;
+      case "obCreate": {
+        const name = textValue("obName"),
+          dom = textValue("obDomain");
+        assert(name && dom, "Enter your website domain and brand name.");
+        const b = await post("/brands", { name, domain: dom });
+        assert(safeId(b.id));
+        brand = b;
+        if (!brands.some((x) => x.id === b.id)) brands.unshift(b);
+        emit("dashboard:brand");
+        obStep = 2;
+        view = "onboarding";
+        return render();
+      }
+      case "obRivals": {
+        assert(brand && safeId(brand.id));
+        const domains = {};
+        for (let i = 0; i < 3; i++) {
+          const rn = textValue("obRivalName" + i),
+            rd = textValue("obRivalDom" + i);
+          if (rn && rd) domains[rn] = rd;
+          else if (rd && !rn) {
+            const clean = rd.replace(/^https?:\/\/(www\.)?/, "").split(/[/?#]/)[0];
+            if (clean) domains[clean.split(".")[0]] = rd;
+          }
+        }
+        if (Object.keys(domains).length) {
+          const res = await api(brandPath() + "/competitor-domains", "PUT", {
+            domains,
+          });
+          brand.competitor_domains = res.competitor_domains || domains;
+        }
+        obStep = 3;
+        view = "onboarding";
+        return render();
+      }
+      case "obSkip":
+        obStep = 3;
+        view = "onboarding";
+        return render();
       case "createBrand": {
         const name = textValue("bnName"),
           domain = textValue("bnDomain");
@@ -4033,14 +4236,25 @@
     if (t.id === "draftArea") draftsEdited.set(selected, t.value);
   });
   document.addEventListener("change", async (e) => {
-    if (e.target.id !== "bnDomain" || textValue("bnName") || !canCreate())
+    if (
+      (e.target.id !== "bnDomain" && e.target.id !== "obDomain") ||
+      !canCreate()
+    )
       return;
-    const url = textValue("bnDomain");
+    const targetNameId = e.target.id === "obDomain" ? "obName" : "bnName";
+    if (textValue(targetNameId)) return;
+    const url = textValue(e.target.id);
     if (!url) return;
     const d = await optional(post("/brands/suggest-name", { url }));
-    if ($("bnName") && !textValue("bnName") && textValue("bnDomain") === url)
-      $("bnName").value =
-        d?.name || url.replace(/^https?:\/\/(www\.)?/, "").split(".")[0];
+    if (
+      $(targetNameId) &&
+      !textValue(targetNameId) &&
+      textValue(e.target.id) === url
+    )
+      $(targetNameId).value =
+        (d?.name || url.replace(/^https?:\/\/(www\.)?/, "").split(".")[0])
+          .split(/\s+[—–|-]\s+/)[0]
+          .trim();
   });
   document.addEventListener("keydown", (e) => {
     if (stopped) return;
