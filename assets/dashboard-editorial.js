@@ -3760,10 +3760,58 @@
       /* Retain server state for the next sign-in. */
     }
   }
+  // Crisp support chat (boss order 2026-12-14): same Website ID and inbox as
+  // the public site (PR #323), same interaction-armed deferred loader. The
+  // signed-in identity is attached (email + nickname + user_id session data)
+  // so support can match the conversation to the account. Chat must never
+  // break the app: everything is guarded.
+  function initCrisp() {
+    try {
+      window.$crisp = window.$crisp || [];
+      window.CRISP_WEBSITE_ID = "7fc49d53-a991-4a0f-9884-730d9fce1cdb";
+      const email = str(identity?.email);
+      if (email) {
+        window.$crisp.push(["set", "user:email", [email]]);
+        window.$crisp.push(["set", "user:nickname", [email.split("@")[0]]]);
+      }
+      if (safeId(identity?.user_id))
+        window.$crisp.push([
+          "set",
+          "session:data",
+          [[["user_id", identity.user_id]]],
+        ]);
+      let loaded = false;
+      const load = () => {
+        if (loaded) return;
+        loaded = true;
+        const d = document;
+        const el = d.createElement("script");
+        el.src = "https://client.crisp.chat/l.js";
+        el.async = 1;
+        d.getElementsByTagName("head")[0].appendChild(el);
+      };
+      const evs = ["pointerdown", "keydown", "scroll", "touchstart"];
+      const go = () => {
+        evs.forEach((e) => window.removeEventListener(e, go));
+        load();
+      };
+      const arm = () => {
+        evs.forEach((e) =>
+          window.addEventListener(e, go, { passive: true, once: true }),
+        );
+        setTimeout(go, 10000);
+      };
+      if (document.readyState === "complete") arm();
+      else window.addEventListener("load", arm);
+    } catch {
+      /* chat is optional; the app is not */
+    }
+  }
   async function boot() {
     try {
       identity = await api("/auth/me");
       assert(safeId(identity.user_id), "Session identity unavailable.");
+      initCrisp();
       role = String(
         identity.role || identity.team_role || identity.membership_role || "",
       ).toLowerCase();
