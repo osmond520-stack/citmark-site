@@ -3914,24 +3914,24 @@
     if (shareOpts.mode === "lift" && d.p) {
       // POSTER 2: MILESTONE LIFT MAGAZINE POSTER
       const diffNum = (d.m.value || 0) - (d.p.value || 0);
-      // Glowing upward trajectory arc in background
+      // Glowing upward trajectory arc in background (stays cleanly below the right seal)
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(padX, 468);
-      ctx.bezierCurveTo(360, 462, 540, 390, 820, 270);
-      ctx.bezierCurveTo(960, 210, 1060, 175, W - padX, 148);
-      const gradStroke = ctx.createLinearGradient(padX, 468, W - padX, 148);
+      ctx.moveTo(padX, 496);
+      ctx.bezierCurveTo(360, 490, 620, 438, 860, 366);
+      ctx.bezierCurveTo(980, 330, 1065, 316, W - padX, 304);
+      const gradStroke = ctx.createLinearGradient(padX, 496, W - padX, 304);
       gradStroke.addColorStop(0, dark ? "rgba(78,190,134,0.18)" : "rgba(29,130,82,0.18)");
       gradStroke.addColorStop(1, accent);
       ctx.strokeStyle = gradStroke;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.stroke();
       // Area under curve
-      ctx.lineTo(W - padX, 515);
-      ctx.lineTo(padX, 515);
+      ctx.lineTo(W - padX, 520);
+      ctx.lineTo(padX, 520);
       ctx.closePath();
-      const gradFill = ctx.createLinearGradient(0, 150, 0, 515);
-      gradFill.addColorStop(0, dark ? "rgba(232,84,30,0.16)" : "rgba(232,84,30,0.08)");
+      const gradFill = ctx.createLinearGradient(0, 304, 0, 520);
+      gradFill.addColorStop(0, dark ? "rgba(232,84,30,0.14)" : "rgba(232,84,30,0.07)");
       gradFill.addColorStop(1, "rgba(232,84,30,0)");
       ctx.fillStyle = gradFill;
       ctx.fill();
