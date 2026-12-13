@@ -1225,18 +1225,38 @@
       (d?.failure ? goBtn("help", "Delivery issue · Help") : "")
     );
   }
+  function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
+    const bal = num(balance()) ? `${fmt(balance())} runs available · ` : "";
+    const rivalsCount = list(brand?.competitors).length || Object.keys(brand?.competitor_domains || {}).length;
+    const primary =
+      plan.track && editable()
+        ? button("Run your first snapshot →", "run", "", "btn-primary")
+        : runButton();
+    return (
+      head(`${tabLabel} · ${brand.name}`, titleA, titleB, sub) +
+      (order ? orderStatus() : dataError ? retry(dataError) : "") +
+      `<div class="np-try">` +
+      `<div class="np-try-act">${primary}${!diag() ? goBtn("brand-edit", rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors", "btn-outline") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">${bal}15 buyer questions × 5 AI engines × 3 rounds (225 standard runs) · usually finishes in 2–4 minutes.</p>` +
+      `</div>` +
+      `<div class="np-steps" aria-label="What happens in your first snapshot">` +
+      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Confirm questions &amp; rivals</strong><p>Pick your category prompt set or edit questions directly, and list up to 3 competitors to benchmark side by side.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Run 225 checks across 5 engines</strong><p>We query ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek 3 times each to reduce single-run noise.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, 15×5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
+      `</div>`
+    );
+  }
   function dashboard() {
     const m = current,
       b = brand.name,
       reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
     if (!m)
-      return (
-        head(
-          "Overview",
-          b,
-          "",
-          dataError || "Your first snapshot will appear here.",
-        ) + (order ? orderStatus() : dataError ? retry(dataError) : runButton())
+      return firstRunLaunchpad(
+        "Overview",
+        "Run your first ",
+        "AI snapshot.",
+        dataError ||
+          `${b} (${brand.domain || "domain configured"}) is ready. Launch your baseline 5-engine snapshot to populate your visibility score, rival gaps, and action queue.`,
       );
     const p = earlier(),
       c = m.rows[5],
@@ -1352,13 +1372,12 @@
   function matrix() {
     const qs = questions();
     if (!qs.length)
-      return (
-        head(
-          "AI Answers",
-          "Buyer",
-          "answers",
-          dataError || "No tracked questions available.",
-        ) + runButton()
+      return firstRunLaunchpad(
+        "AI Answers",
+        "Your 15×5 answer ",
+        "matrix starts here.",
+        dataError ||
+          `Run your first snapshot for ${brand.name} to inspect verbatim responses from ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek side by side.`,
       );
     const body = qs
       .map((q, i) => {
