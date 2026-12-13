@@ -1261,11 +1261,18 @@
             ? note("No drafts waiting.")
             : retry("Drafts unavailable."))
         : lock("English fixes");
+    const prevTone = p
+      ? m.value > p.value
+        ? "delta-up"
+        : m.value < p.value
+          ? "delta-down"
+          : ""
+      : "";
     const prev = p
-      ? `<strong>${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
+      ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
@@ -1521,23 +1528,34 @@
           .filter((x) => column(x.r) === i);
         return `<div class="kb-col"><div class="kb-head">${label}${tag(items.length, ["muted", "amber", "green"][i])}</div>${
           items
-            .map(
-              ({ r, n }) =>
-                `<article class="kb-card" role="group" tabindex="0" data-act="source" data-val="${n}"><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono">${esc(r.tracking_state)}</span></div><div class="kb-url">${esc(sourceUrls(r)[0] || "Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
-                  [
-                    ["questions_count", "questions"],
-                    ["competitor_count", "rivals"],
-                    ["engine_count", "engines"],
-                    ["gap_score", "gap"],
-                  ]
-                    .filter(([k]) => num(r[k]))
-                    .map(
-                      ([k, t]) =>
-                        r[k] + " " + (r[k] === 1 ? t.replace(/s$/, "") : t),
-                    )
-                    .join(" · "),
-                )}</span>${button("Outreach →", "source", n, "btn-subtle")}</div></article>`,
-            )
+            .map(({ r, n }) => {
+              const isOwn =
+                brand?.domain &&
+                domain(r.source_domain) === domain(brand.domain);
+              const badgeText =
+                r.tracking_state === "replied"
+                  ? "replied"
+                  : num(r.citation_count)
+                    ? r.citation_count + " cites"
+                    : num(r.questions_count)
+                      ? r.questions_count +
+                        (r.questions_count === 1 ? " query" : " queries")
+                      : r.tracking_state;
+              return `<article class="kb-card${isOwn ? " own" : ""}" role="group" tabindex="0" data-act="source" data-val="${n}"><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono kb-meta">${esc(badgeText)}</span></div><div class="kb-url">${esc(sourceUrls(r)[0] || "Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
+                [
+                  ["questions_count", "questions"],
+                  ["competitor_count", "rivals"],
+                  ["engine_count", "engines"],
+                  ["gap_score", "gap"],
+                ]
+                  .filter(([k]) => num(r[k]))
+                  .map(
+                    ([k, t]) =>
+                      r[k] + " " + (r[k] === 1 ? t.replace(/s$/, "") : t),
+                  )
+                  .join(" · "),
+              )}</span>${button("Outreach →", "source", n, "btn-subtle")}</div></article>`;
+            })
             .join("") || note("No entries.")
         }</div>`;
       })
@@ -1634,8 +1652,8 @@
       '<div class="funnel-line">' +
       pairs
         .map(
-          ([n, t]) =>
-            `<div class="fl-item"><span class="fl-num mono">${esc(n ?? "—")}</span><span class="fl-lbl">${esc(t)}</span></div>`,
+          ([n, t, tone]) =>
+            `<div class="fl-item"><span class="fl-num mono${tone ? " fl-" + tone : ""}">${esc(n ?? "—")}</span><span class="fl-lbl">${esc(t)}</span></div>`,
         )
         .join('<span class="arrow muted">→</span>') +
       "</div>"
@@ -1662,9 +1680,17 @@
             [ready, "Ready to re-test"],
             [
               diff?.length
-                ? changes.filter((d) => d.flip === "Gained").length
+                ? (() => {
+                    const gained = changes.filter(
+                      (d) => d.flip === "Gained",
+                    ).length;
+                    return gained > 0 ? "+" + gained : gained;
+                  })()
                 : null,
               "Mentions gained · observed",
+              diff?.length && changes.some((d) => d.flip === "Gained")
+                ? "green"
+                : "",
             ],
           ])
         : "") +
@@ -2204,7 +2230,13 @@
               ? "Mentioned"
               : "Not mentioned"
             : "Unscored";
-        return `<div class="diff-pane"><div class="diff-lbl"><span>${i ? "After" : "Before"} · ${date(windowPair[i].run.started_at)} · ${engines[seat(r.engine)][0]}</span><span>${mention}</span></div><p class="ans-quote">${text ? highlights(text) : "Verbatim text unavailable."}</p>${note(list(side?.citation_hostnames).map(domain).filter(Boolean).join(" · "))}</div>`;
+        const paneClass =
+          i === 1 && side?.brand_mentioned === true
+            ? " diff-pane is-gained"
+            : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped"
+              ? " diff-pane is-dropped"
+              : " diff-pane";
+        return `<div class="${paneClass.trim()}"><div class="diff-lbl"><span>${i ? "After" : "Before"} · ${date(windowPair[i].run.started_at)} · ${engines[seat(r.engine)][0]}</span><span class="${i === 1 && side?.brand_mentioned === true ? "delta-up" : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped" ? "delta-down" : ""}">${mention}</span></div><p class="ans-quote">${text ? highlights(text) : "Verbatim text unavailable."}</p>${note(list(side?.citation_hostnames).map(domain).filter(Boolean).join(" · "))}</div>`;
       })
       .join("")}</div>`;
   }
@@ -2286,7 +2318,7 @@
         .join("");
     const selectors =
       runs.length > 1
-        ? `<div class="form-2col"><label>Earlier snapshot<select id="before">${options(a)}</select></label><label>Later snapshot<select id="after">${options(b)}</select></label></div>${button("Compare snapshots", "pair")}`
+        ? `<div class="compare-inline"><label>Earlier snapshot<select id="before">${options(a)}</select></label><span class="muted" aria-hidden="true">→</span><label>Later snapshot<select id="after">${options(b)}</select></label>${button("Compare snapshots", "pair")}</div>`
         : "";
     const rows = historyDiff || [],
       g = rows.filter((r) => r.flip === "Gained").length,
@@ -2294,9 +2326,13 @@
     const kpis = pair
       ? funnel([
           [pct(a.value) + " → " + pct(b.value), "Mention rate"],
-          [delta(b.value, a.value), "Change"],
-          [rows.length ? g : null, "Gained"],
-          [rows.length ? l : null, "Dropped"],
+          [
+            delta(b.value, a.value),
+            "Change",
+            b.value > a.value ? "green" : b.value < a.value ? "red" : "",
+          ],
+          [rows.length ? (g > 0 ? "+" + g : g) : null, "Gained", g > 0 ? "green" : ""],
+          [rows.length ? (l > 0 ? "-" + l : l) : null, "Dropped", l > 0 ? "red" : ""],
         ])
       : "";
     const events = [
