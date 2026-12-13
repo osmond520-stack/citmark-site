@@ -275,6 +275,7 @@
     if (p.startsWith("/diagnosis/")) return read && !!brand;
     if (p === "/auth/post-purchase-guide/seen") return plan.track;
     if (p.startsWith("/notifications")) return plan.track;
+    if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
       return plan.track && (read || editable());
     if (!read && !editable()) return false;
@@ -2554,7 +2555,7 @@
     if(t.id==="logoFile" && t.files.length) { saveLogo(t.files[0]); t.value="" }
   });
   function logoEditor(){
-    return `<div class="row"><span id="logoPreview">${avatar(brand,48)}</span>${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove","removeLogo"):""}</div>`+note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")+'<p id="logoStatus" role="status">Saved in this browser. Cloud sync coming soon.</p>';
+    return `<div class="settings-logo"><span id="logoPreview">${avatar(brand,48)}</span><div class="settings-logo-details"><div class="settings-logo-actions">${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove","removeLogo"):""}</div>${note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")}</div></div><p id="logoStatus" role="status">Saved in this browser. Cloud sync coming soon.</p>`;
   }
   const pop=document.createElement("div");
   pop.popover="auto";
@@ -2679,9 +2680,13 @@
     }
     const can = editable() && (plan !== permissions.none || !!order);
     const names = rivalNames();
-    return `<div class="set-block">${title("Brand profile", canCreate() && can ? goBtn("brands-new", "Add brand") : "")}${logoEditor()}${note("Used in snapshots, drafts and outreach.")}<div class="form-2col">${field("brandNameInput", "Brand name", brand.name)}${field("brandDomainInput", "Primary domain", brand.domain)}</div>
- <div class="actions">${can ? button("Save changes", "saveBrand", "", "btn-primary","disabled") : ""}${goBtn("overview", "Cancel")}</div></div>
- <div class="set-block">${title(`Tracked competitors (${names.length})`)}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
+    return `<div class="settings-profile">${title("Brand profile", canCreate() && can ? goBtn("brands-new", "Add brand") : "")}${logoEditor()}
+ <div class="settings-profile-fields">
+   ${field("brandNameInput", "Brand name", brand.name)}
+   ${field("brandDomainInput", "Primary domain", brand.domain)}
+   ${can ? button("Save changes", "saveBrand", "", "btn-primary", "disabled") : ""}
+ </div></div>
+ <div class="set-block">${title(`Tracked competitors (${names.length})`, guideTip("brand-edit"))}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
  <div id="rivalRows">${names.map((name,i)=>rivalRow(name,i,can)).join("")}</div><div class="actions">${can ? button("Save competitor domains","domains","","btn-primary")+button("+ Add rival","addRival"):""}</div></div>
   <div class="set-block">${title("Snapshot engine & cadence")}${note(questions().length + " tracked questions · 5 standard engines · Manual snapshots")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div>${plan.studio?note("Optional Claude Haiku uses 8× runs and is excluded from the five-engine score. Configure it in Snapshot setup."):""}</div>`;
   }
@@ -2771,10 +2776,18 @@
     const allowance=credits.monthly_points||plan.runs;
     const total=Math.max(allowance+extras,balance(),base+extras,1);
     const reset=credits.reset_at||monthly[0]?.expires_at;
-    return `<div class="v-track"><i style="width:${100*base/total}%"></i><i style="width:${100*extras/total}%"></i></div>
-      ${note("Monthly pool · "+(monthly.length?fmt(base):"—")+"   /   Add-on packs · "+fmt(extras))}
+    const expiring = lots.filter(l => l.expires_at)
+      .map(l => fmt(l.units_remaining) + " runs · " + date(l.expires_at));
+    return `<div class="settings-meter-head">
+        <span>Run balance ${guideTip("plan")}</span>
+        <div class="settings-meter-legend">
+          <span>Monthly pool (${monthly.length ? fmt(base) : "—"})</span>
+          <span>Rollover packs (${fmt(extras)})</span>
+        </div>
+      </div>
+      <div class="v-track" aria-hidden="true"><i style="width:${100*base/total}%"></i><i style="width:${100*extras/total}%"></i></div>
       <div class="v-stats">${[["Remaining",fmt(balance())],["Used this cycle",monthly.length?fmt(Math.max(0,allowance-base)):"—"],["Next reset",reset?date(reset):"—"]].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}</div>`+
-      note(lots.filter(l=>l.expires_at).map(l=>fmt(l.units_remaining)+" expire "+date(l.expires_at)).join(" · "));
+      (expiring.length ? `<p class="settings-expiry">Expiring batches: ${esc(expiring.join(" · "))}</p>` : "");
   }
   function packs(){
     const prices={starter:["21.90","86.00"],growth:["22.90","88.00"],pro:["24.90","96.00"]};
@@ -2792,7 +2805,7 @@
     const portal=cleanUrl(v?.portal_url||v?.customer_portal_url||"",true);
     const manage=portal && /^https:\/\/([\w-]+\.)*creem\.io\//.test(portal)?link(portal,"Manage billing","btn-outline"):support("Manage billing by email","Manage billing");
     const active=diag()&&voucher?.status==="active"&&voucher.amountOff===29&&(!voucher.currency||voucher.currency==="USD");
-    const action=plan.track?manage:diag()?button(active?"Apply $29 credit →":"View Growth","upgrade"):link("/diagnosis/","Get $29 Diagnosis →","btn-primary");
+    const action=!canStartSubscription()?manage:diag()?button(active?"Apply $29 credit →":"View Growth","upgrade"):link(diagnosisHref(),"Get $29 Diagnosis →","btn-primary");
     const upgradeKeys=plan.team?[]:plan.studio?["team"]:["growth","growth-90"];
     if(plan===permissions.none) upgradeKeys.unshift("monitoring");
     if(view==="pricing-cards"&&!plan.team&&!diag())upgradeKeys.splice(0,upgradeKeys.length,...Object.keys(offers));
@@ -2800,39 +2813,70 @@
       v.last_paid?row("Last payment",date(v.last_paid.paid_at,true)+" · "+money(v.last_paid)):"",
       v.next_charge?.amount_state==="derived"&&has(v.next_charge.amount)?note("Estimated next charge · "+money(v.next_charge)+" before tax"):""
     ].join("") : "";
-    return `<section class="v-plan">${title(plan.name+" · "+(identity.tier==="growth-90"?"$249 / 90 days":plan.price||"Choose a plan"),action)}
-    ${tag(plan.track?identity.subscription_status:diag()?"One-time":"No subscription")}${plan.track?meter():diag()?note(active?"$29 credit active"+(count(voucher.daysLeft)?" · "+voucher.daysLeft+" days left":"")+". $70 first month or $220 first quarter on Growth only. Not valid on Monitoring.":"One-time diagnosis. Only eligible Growth upgrades receive credit."):note("Start with one diagnosis or subscribe for ongoing snapshots.")}
+    const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
+    const status = plan.track ? identity.subscription_status : diag() ? "One-time" : "No subscription";
+    return `<section class="v-plan">
+    <div class="settings-plan-top">
+      <div class="settings-plan-id">
+        <h2>${esc(plan.name)}</h2>
+        ${price ? `<span class="mono settings-plan-price">${esc(price)}</span>` : ""}
+        ${tag(status === "active" ? "Active" : status, status === "active" ? "green" : "muted")}
+      </div>
+      ${action}
+    </div>
+    ${plan.track?meter():diag()?note(active?"$29 credit active"+(count(voucher.daysLeft)?" · "+voucher.daysLeft+" days left":"")+". $70 first month or $220 first quarter on Growth only. Not valid on Monitoring.":"One-time diagnosis. Only eligible Growth upgrades receive credit."):note("Start with one diagnosis or subscribe for ongoing snapshots.")}
     ${details}${v?.next_charge?.date&&!v.cancel_at_period_end?note("Next charge · "+date(v.next_charge.date,true)):""}
     ${v?.cancel_at_period_end?note("Cancellation scheduled"):""}
     ${v?.pending_change?.effective_at?note("Plan change · "+v.pending_change.tier+" · "+date(v.pending_change.effective_at,true)):""}
     ${plan.track&&editable()&&!v?.cancel_at_period_end?button("Cancel plan","cancel","","sec-link"):""}</section>
-    ${upgradeKeys.map(k=>row(...offers[k],button("Review →","offer",k))).join("")}
+    ${upgradeKeys.map(k=>row(...offers[k],canStartSubscription() ? offerButton(k) : "")).join("")}
     ${!plan.team&&!diag()&&view!=="pricing-cards"?goBtn("pricing-cards","Compare plans","sec-link"):""}
     <section class="set-block">${packs()}</section>`;
   }
-  function offer(key) {
+  function canStartSubscription() {
+    return (plan === permissions.none || diag()) &&
+      !["trialing", "past_due", "unpaid", "paused"].includes(identity.subscription_status);
+  }
+
+  function diagnosisHref() {
+    const website = domain(brand?.domain);
+    return "/diagnosis/" + (website ? "?domain=" + enc(website) : "") + "#buy";
+  }
+
+  function offerButton(key, cls = "btn-outline") {
+    if (key === "team" && !plan.track) {
+      return support("Request Team access →", "CitMark Team access");
+    }
+    if (!canStartSubscription()) return button("Manage billing →", "offer", key, cls);
+    const labels = {
+      monitoring: "Start Monitoring →",
+      growth: "Start Growth →",
+      "growth-90": "Start Growth quarterly →",
+    };
+    return button(labels[key], "offer", key, cls);
+  }
+
+  async function offer(key) {
     assert(
       Object.hasOwn(offers, key) &&
         (!diag() || ["growth", "growth-90"].includes(key)),
     );
-    open(
-      "Plan & Runs",
-      offers[key][0],
-      note(offers[key][1]) +
-        (diag()
-          ? note(
-              "Eligible $29 diagnosis credit · $70 first month or $220 first quarter at $249/qtr.",
-            ) +
-            (order?.order_id
-              ? link(
-                  "/report/?order_id=" + enc(order.order_id),
-                  "Growth credit options",
-                  "btn-outline",
-                )
-              : "")
-          : "") +
-        `<div class="actions">${support("Contact support to change plan", "Switch to " + offers[key][0])}${button("Cancel", "close")}</div>`,
-    );
+    if (!canStartSubscription()) return navigate("plan");
+    if (diag() && voucher?.status === "active" && !voucher.code && safeId(order?.order_id)) {
+      return location.assign("/report/?order_id=" + enc(order.order_id));
+    }
+    if (key === "team") return location.assign("mailto:support@citmark.com?subject=CitMark%20Team%20access");
+    const checkout = await post("/billing/checkout", {
+      tier: key === "growth-90" ? "growth" : key,
+      period: key === "growth-90" ? "quarterly" : "monthly",
+      intent: "start",
+      success_url: location.origin + "/success",
+      cancel_url: location.origin + urlFor(view),
+      ...(diag() && voucher?.status === "active" && voucher.code ? { voucher_code: voucher.code } : {}),
+    });
+    const url = cleanUrl(checkout.checkout_url);
+    assert(/^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(url), "Could not open checkout. Please try again.");
+    location.assign(url);
   }
 
   function resolveRole(data) {
@@ -3070,8 +3114,18 @@
       try{return '<section id="part-'+id+'">'+await bodyForChapter(id)+'</section>'}
       catch(e){return retry(e.message)}
     }));
-    return head("Workspace settings",label,"","",goBtn("overview","← Overview"))+
-      `<div class="set-layout"><nav class="set-nav" aria-label="Settings">${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}</button>`).join("")}</nav><div id="chapter">${bodies.join("")}</div></div>`;
+    const settingsBody = bodies.join("");
+    return `<div class="set-layout">
+      <nav class="set-nav" aria-label="Settings">${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}</button>`).join("")}</nav>
+      <div id="chapter">
+        <header class="settings-page-head">
+          <div><h1>${esc(label)}</h1><p class="page-sub">${esc(guides[key][0])}</p></div>
+          ${button("?", "pageHelp", "", "settings-help", 'aria-label="How this page works"')}
+        </header>
+        ${guideBar(settingsBody, key)}
+        ${settingsBody}
+      </div>
+    </div>`;
   }
   const guides={
     overview:["See whether AI recommends you more this week, and pick your next fix.","Confirm your domain|Run a baseline|Review your first gap","A move from 2 to 3 mentions in 5 answers is a 20 percentage point gain.","brand-edit","Review brand"],
@@ -3098,14 +3152,21 @@
     connections:["API","Workspace API access requires Team."],
     notifications:["Email alerts","Email preferences are separate from the notification bell."]
   };
-  function guideBar(body){
+  function guideTip(key) {
+    const tip = tips[key][1] + " Reading this uses 0 runs.";
+    return `<button class="v-tip" aria-label="${esc(tip)}" data-tip="${esc(tip)}">?</button>`;
+  }
+  function guideBar(body, settingsKey){
     const g=guides[guideKey()];
     if(!g)return "";
-    const [term,tip]=tips[guideKey()];
+    const [term]=tips[guideKey()];
     const empty=!chapter()?(!current||(view==="inbox"&&!waiting().length)||(view==="competitors"&&!domainsSet())||(view==="tools-p6"&&runs.length<2)):
       (view==="brand-edit"&&!brand)||(view==="plan"&&!plan.track)||(view==="team"&&!plan.team)||
       (view==="connections"&&!body.includes('data-act="disconnect"'))|| (view==="notifications"&&!plan.track);
-    return `<div class="v-guide"><span>${g[0]}</span><span class="v-aside">${term} <button class="v-tip" aria-label="${tip}" data-tip="${tip} Reading this uses 0 runs.">?</button>${button("?","pageHelp","","icon-btn",'aria-label="How this page works"')}</span></div>`+
+    const guidance = settingsKey
+      ? ((settingsKey === "plan" && plan.track) || settingsKey === "brand-edit" ? "" : `<p class="settings-inline-tip">${term} ${guideTip(settingsKey)}</p>`)
+      : `<div class="v-guide"><span>${g[0]}</span><span class="v-aside">${term} ${guideTip(guideKey())}${button("?","pageHelp","","icon-btn",'aria-label="How this page works"')}</span></div>`;
+    return guidance +
       (empty?`<div class="v-steps">${g[1].split("|").map((s,i)=>`<span>0${i+1} · ${s}</span>`).join("")}${goBtn(g[3],g[4]+" →","btn-primary")}</div>`:"");
   }
   const __CFG_CATEGORIES = {
@@ -3602,7 +3663,7 @@
         price: "$29",
         cadence: "once",
         desc: "15 questions × 5 engines × 3 rounds (225 runs). Includes $29 credit toward Growth within 30 days.",
-        cta: link("/diagnosis/", "Get diagnosed →", "btn-outline"),
+        cta: `<a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>`,
       },
       {
         eyebrow: "Track",
@@ -3610,7 +3671,7 @@
         price: "$49",
         cadence: "/mo",
         desc: "3,000 runs/mo. Scheduled snapshots, engine alerts, and before/after visibility diffs.",
-        cta: button("Review Monitoring", "offer", "monitoring", "btn-outline"),
+        cta: offerButton("monitoring", "btn-outline"),
       },
       {
         eyebrow: "Most popular",
@@ -3618,7 +3679,7 @@
         price: "$99",
         cadence: "/mo · or $249/qtr",
         desc: "6,000 runs/mo. Everything in Monitoring plus English rewrite drafts, Win Citations outreach, Site Health & llms.txt.",
-        cta: button("Review Growth →", "offer", "growth", "btn-primary"),
+        cta: offerButton("growth", "btn-primary"),
         featured: true,
       },
       {
@@ -3626,8 +3687,8 @@
         name: "Team",
         price: "$299",
         cadence: "/mo",
-        desc: "15,000 runs/mo. 3–5 brands, team members, and read-only executive reporting.",
-        cta: button("Review Team", "offer", "team", "btn-outline"),
+        desc: "15,000 runs/mo. Up to 5 brands, team members, and read-only executive reporting. By reservation.",
+        cta: offerButton("team", "btn-outline"),
       },
     ];
   }
@@ -3775,7 +3836,7 @@
       }
       if (token !== epoch || stopped) return;
       show(
-        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${guideBar(body)}${body}</section>`,
+        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${chapter() ? "" : guideBar(body)}${body}</section>`,
       );
       const heading=$("view").querySelector(".sub-head,.cover-head");
       if(heading) {
@@ -3790,7 +3851,7 @@
         $("desk").focus({ preventScroll: true });
         $("desk").scrollIntoView({ block: "start" });
       } else if (chapter() && innerWidth < 960 && focus)
-        $("chapter").scrollIntoView({ block: "start" });
+        if (group()[0] === view) $("chapter").scrollIntoView({ block: "start" });
       else main.focus({ preventScroll: true });
     } catch (e) {
       if (token === epoch && !stopped) show(retry(e.message));
