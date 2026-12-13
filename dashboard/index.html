@@ -1336,7 +1336,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       <button class="fd-item" type="button" data-route="overview" aria-label="Overview"><span>Overview</span><span>Overview</span></button>
       <button class="fd-item" type="button" data-route="questions" aria-label="AI Answers"><span>AI Answers</span><span>Answers</span></button>
       <button class="fd-item" type="button" data-route="competitors" aria-label="Rivals & Sources"><span>Rivals & Sources</span><span>Rivals</span></button>
-      <button class="fd-item" type="button" data-route="tools" aria-label="Fix & Rewrite"><span>Fix & Rewrite</span><span>Fix</span><span class="fd-badge" id="inboxBadge" hidden></span></button>
+      <button class="fd-item" type="button" data-route="inbox" aria-label="Fix & Rewrite"><span>Fix & Rewrite</span><span>Fix</span><span class="fd-badge" id="inboxBadge" hidden></span></button>
       <button class="fd-item" type="button" data-route="tools-p6" aria-label="History"><span>History</span><span>History</span></button>
     </nav>
   </div>
@@ -1577,7 +1577,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
 <div class="card" data-live-layer id="questionsLiveCard" hidden>
 <h3>Questions</h3>
-<p class="desc">Questions we ask AI about your brand, plus templates and suggestions.</p>
+<p class="desc">Visibility counts standard engines that mentioned you at least once. Optional Claude is excluded.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Question</th><th>Mentioned on</th><th>Sentiment</th><th>Visibility</th><th>Tags</th></tr></thead>
 <tbody id="qRows"></tbody>
@@ -1587,7 +1587,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <div class="card">
 <h3>Question templates</h3>
 <p class="desc">Templates let you reuse question patterns like "best {product} for {use}".</p>
-<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Templates are examples on this screen.</h4></div></div></div>
+<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Try “Which {product} works best for {use}?” Replace both terms with details your buyers care about.</h4></div></div></div>
 </div>
 
 <div class="card">
@@ -1629,7 +1629,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 
 <div class="card" data-bface="side">
 <h3>Competitors AI recommends instead of you</h3>
-<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Competitor mentions were not measured.</h4><p>This snapshot only measured your own brand. Run a new snapshot to include competitors.</p><div class="state-actions"><button class="btn" type="button" data-state-run>Run snapshot</button></div></div></div></div>
+<div class="empty"><div class="empty-in"><svg class="rg" viewBox="0 0 56 56" fill="none"><circle cx="28.0" cy="28.0" r="27.0" stroke="#141311" stroke-opacity="0.3"/><circle cx="28.0" cy="28.0" r="17.5" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="8.2" stroke="#141311" stroke-opacity="0.15"/><circle cx="28.0" cy="28.0" r="3.5" fill="#E8541E"/></svg><div><h4>Competitor mentions were not measured.</h4><p>Add the brands you want to track, then run another snapshot.</p><div class="state-actions"><button type="button" class="btn ghost" id="addRivals">Add competitors</button><button class="btn" type="button" data-state-run>Run snapshot</button></div></div></div></div>
 </div></section>
 
       <!-- ============ VIEW: SOURCES (shell, Phase 3) ============ -->
@@ -1655,23 +1655,28 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
       <!-- ============ VIEW: TOOLS (shell, Phase 3) ============ -->
             <section class="view" id="view-tools"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head">
 <h2>Toolkit</h2>
-<p class="desc">Tools that turn your score into fixes.</p>
+<p class="desc">Choose a tool to act on your latest snapshot.</p>
+<div class="tier-guide">
+<p><b>$29 Diagnosis / Monitoring</b>Preview findings and get a fix list.</p>
+<p><b>Growth ($99/mo)</b>Full English rewrites, source URLs and re-tests.</p>
+<p><b>Team ($299/mo)</b>Multiple brands, batch llms.txt and API access.</p>
+</div>
 </div>
 
 <div class="tool-row"><div><h3>Impact tracker <button type="button" class="tool-info-btn" data-tool-info="impact" aria-label="About Impact tracker">?</button></h3>
-<p>See how your score moved after each fix.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn" data-go="tools-p0">Open Impact tracker</button></div>
+<p>See how your score moved after each fix.</p></div> <button type="button" class="btn" data-go="tools-p0">Open Impact tracker</button></div>
 
-<div class="tool-row"><div><h3>Page checkup <button type="button" class="tool-info-btn" data-tool-info="checkup" aria-label="About Page checkup">?</button></h3> <p>Why AI skips your pages, and the brief to fix it.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p1">Open Page checkup</button></div>
+<div class="tool-row"><div><h3>Page checkup <button type="button" class="tool-info-btn" data-tool-info="checkup" aria-label="About Page checkup">?</button></h3> <p>Why AI skips your pages, and the brief to fix it.</p></div> <button type="button" class="btn ghost" data-go="tools-p1">Open Page checkup</button></div>
 
-<div class="tool-row"><div><h3>Win citations <button type="button" class="tool-info-btn" data-tool-info="citations" aria-label="About Win citations">?</button></h3> <p>Sites that cite your competitors but not you, with outreach drafts.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p2">Open Win citations</button></div>
+<div class="tool-row"><div><h3>Win citations <button type="button" class="tool-info-btn" data-tool-info="citations" aria-label="About Win citations">?</button></h3> <p>Sites that cite your competitors but not you, with outreach drafts.</p></div> <button type="button" class="btn ghost" data-go="tools-p2">Open Win citations</button></div>
 
-<div class="tool-row"><div><h3>AI readiness <button type="button" class="tool-info-btn" data-tool-info="readiness" aria-label="About AI readiness">?</button></h3> <p>Can AI read your site? A technical check, plus a one-line brief for your developer.</p> <p class="tk-tier">Included on all plans · full audit on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p3">Open AI readiness</button></div>
+<div class="tool-row"><div><h3>AI readiness <button type="button" class="tool-info-btn" data-tool-info="readiness" aria-label="About AI readiness">?</button></h3> <p>Can AI read your site? A technical check, plus a one-line brief for your developer.</p></div> <button type="button" class="btn ghost" data-go="tools-p3">Open AI readiness</button></div>
 
 <div class="tool-row"><div><h3>llms.txt generator <button type="button" class="tool-info-btn" data-tool-info="llms" aria-label="About llms.txt generator">?</button></h3> <p>A small file that tells AI what your site is about.</p> <p class="tk-tier">All plans · batch generation on Team</p></div> <button type="button" class="btn ghost" data-go="tools-p5">Open llms.txt generator</button></div>
 
-<div class="tool-row"><div><h3>Fix a bad mention <button type="button" class="tool-info-btn" data-tool-info="mention" aria-label="About Fix a bad mention">?</button></h3> <p>Step-by-step when AI gets your facts wrong.</p> <p class="tk-tier">All plans · deeper on Growth and above</p></div> <button type="button" class="btn ghost" data-go="tools-p4">Open Fix a bad mention</button></div>
+<div class="tool-row"><div><h3>Fix a bad mention <button type="button" class="tool-info-btn" data-tool-info="mention" aria-label="About Fix a bad mention">?</button></h3> <p>Step-by-step when AI gets your facts wrong.</p></div> <button type="button" class="btn ghost" data-go="tools-p4">Open Fix a bad mention</button></div>
 
-<div class="tool-row"><div><h3>Answer history <button type="button" class="tool-info-btn" data-tool-info="history" aria-label="About Answer history">?</button></h3> <p>See how AI's answers about you changed, word for word.</p></div> <button type="button" class="btn ghost" data-go="tools-p6">Open Answer history</button></div>
+
 
 
 
@@ -1693,7 +1698,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <section class="view" id="view-tools-p3"><button class="back-btn" type="button" data-go="tools" aria-label="Back to Toolkit">← Back to Toolkit</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head view-intro"><h2>AI readiness</h2><p class="desc">Can AI read your site? A technical check, plus a one-line brief for your developer.</p></div><div class="card"><div class="tk-row"><div class="tk-row-top"><span>Readability check</span><span class="tk-badge-notconn">Not connected</span></div></div></div><div class="card" data-live-layer id="rdRunCard" hidden><h3>Run a readiness check</h3><div class="tk-run"><input id="rdUrl" type="url" aria-label="Page URL" aria-describedby="rdUrlErr" inputmode="url" autocomplete="url" placeholder="https://yourbrand.com/page"><button class="btn" type="button" id="rdRunBtn">Run readiness check</button></div><p class="desc" id="rdUrlErr" role="status" hidden></p><p class="desc" id="rdCap" hidden></p><p class="desc" id="rdNone" hidden>No readiness check run for this brand. Run one to see if AI can read your site.</p></div><div class="card" data-live-layer id="rdResultsCard" hidden><h3>Latest checkup</h3><p class="desc" id="rdSummary"></p><div id="rdResults"></div></div><div class="card" data-live-layer id="rdHistoryCard" hidden><h3>History</h3><div id="rdHistory"></div></div><div class="card state-card fail" data-live-layer id="rdError" hidden><div class="state-eyebrow">AI readiness</div><p class="state-title">Couldn’t load your readiness data.</p><div class="state-actions"><button class="btn" type="button" id="rdRetry">Retry</button></div></div></section>
 <section class="view" id="view-tools-p4"><button class="back-btn" type="button" data-go="tools" aria-label="Back to Toolkit">← Back to Toolkit</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head view-intro"><h2>Fix a bad mention</h2><p class="desc">Step-by-step when AI gets your facts wrong.</p></div><p class="tk-context" id="negFixContext" style="display:none"></p><div class="card"><div class="tk-row"><div class="tk-row-top"><span>Negative-mention playbook</span><span class="tk-badge-notconn">Not connected</span></div></div></div><div class="card" data-live-layer id="bmListCard" hidden><h3>Cases</h3><div id="bmList"></div><div class="empty" id="bmEmpty" hidden><p class="desc">No bad mentions to fix. If AI says something negative or wrong about you, it will show up here automatically.</p><button class="btn ghost" type="button" id="bmEmptyLink">Report something AI got wrong</button></div></div><div class="card state-card" data-live-layer id="bmArmed" hidden><div class="state-eyebrow">Fix a bad mention</div><p class="state-title" id="bmArmedText"></p></div><div class="card" data-live-layer id="bmNewCard" hidden><h3>Open a case manually</h3><p class="desc" id="bmNewNote"></p><label class="tk-s" id="bmClaimLabel" for="bmClaim"></label><textarea id="bmClaim" rows="3" style="width:100%"></textarea><label class="tk-s" id="bmWhereLabel" for="bmWhere"></label><input id="bmWhere" type="text" style="width:100%"><p class="desc" id="bmNewErr" role="status" hidden></p><div class="state-actions"><button class="btn" type="button" id="bmCreateBtn">Open case</button></div></div><div class="card" data-live-layer id="bmDetailCard" hidden><button class="btn small" type="button" id="bmBackBtn">Back to cases</button><h3 id="bmClaimText"></h3><p class="desc" id="bmMeta"></p><div id="bmBaseline"></div><div id="bmProposal"></div><div id="bmAccurate"></div><div id="bmSteps"></div><div id="bmDraftBox"></div></div><div class="card state-card fail" data-live-layer id="bmError" hidden><div class="state-eyebrow">Fix a bad mention</div><p class="state-title">Couldn’t load your cases.</p><div class="state-actions"><button class="btn" type="button" id="bmRetry">Retry</button></div></div></section>
 <section class="view" id="view-tools-p5"><button class="back-btn" type="button" data-go="tools" aria-label="Back to Toolkit">← Back to Toolkit</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head view-intro"><h2>llms.txt generator</h2><p class="desc">A small file that tells AI what your site is about.</p></div><div class="card"><div class="tk-row"><div class="tk-row-top"><span>File generation</span><span class="badge-ok">Always allowed</span><span class="tk-badge-notconn">Not connected</span></div></div></div><div class="card" data-live-layer id="llmCard" hidden><h3>Your llms.txt</h3><p class="desc" id="llmStatus">You haven’t generated an llms.txt file.</p><pre id="llmPreview" hidden style="white-space:pre-wrap;word-break:break-word;font-size:12px"></pre><div class="state-actions"><button class="btn" type="button" id="llmGenBtn">Generate llms.txt</button><a class="btn" id="llmDl" href="#" hidden>Download</a></div></div><div class="card state-card fail" data-live-layer id="llmError" hidden><div class="state-eyebrow">llms.txt generator</div><p class="state-title">Couldn’t load your llms.txt status.</p><div class="state-actions"><button class="btn" type="button" id="llmRetry">Retry</button></div></div></section>
-<section class="view" id="view-tools-p6"><button class="back-btn" type="button" data-go="tools" aria-label="Back to Toolkit">← Back to Toolkit</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head view-intro"><h2>Answer history</h2><p class="desc">See how AI's answers about you changed, word for word &mdash; run by run, question by question.</p></div><div class="card"><h3>Snapshot runs</h3><div id="t7Runs"><div class="state-face" role="status"><div class="state-eyebrow">Answer history</div><p class="state-title">Loading answer history…</p></div></div></div><div class="card" id="t7LockedCard" hidden><p class="t7-locked-count" id="t7LockedCount"></p><p class="desc" id="t7LockedNote"></p><button type="button" class="btn small ghost" data-go="plan">See plans</button></div><div class="card" id="t7DetailCard" hidden><h3 id="t7DetailTitle">Snapshot details</h3><p class="desc" id="t7DetailMeta"></p><div id="t7DetailBody"></div></div><div class="card"><h3>Compare two runs</h3><div id="t7Compare"></div></div></section>
+<section class="view" id="view-tools-p6"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head view-intro"><h2>Answer history</h2><p class="desc">See how AI's answers about you changed, word for word &mdash; run by run, question by question.</p></div><div class="card"><h3>Snapshot runs</h3><div id="t7Runs"><div class="state-face" role="status"><div class="state-eyebrow">Answer history</div><p class="state-title">Loading answer history…</p></div></div></div><div class="card" id="t7LockedCard" hidden><p class="t7-locked-count" id="t7LockedCount"></p><p class="desc" id="t7LockedNote"></p><button type="button" class="btn small ghost" data-go="plan">See plans</button></div><div class="card" id="t7DetailCard" hidden><h3 id="t7DetailTitle">Snapshot details</h3><p class="desc" id="t7DetailMeta"></p><div id="t7DetailBody"></div></div><div class="card"><h3>Compare two runs</h3><div id="t7Compare"></div></div></section>
 
             <section class="view" id="view-inbox"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card pg-head"><h2>Drafts</h2></div><div class="card state-card" id="inboxLoading" role="status"><p class="state-title">Loading drafts…</p></div><div class="card state-card" data-demo-layer><p class="state-title">No drafts to review.</p><p class="state-desc">Drafts from Win citations and Fix a bad mention appear here.</p></div><div class="inbox-split"><div class="card" data-live-layer id="inboxListCard" hidden><p class="desc" id="inboxCaughtUp" hidden>You're all caught up.</p><div id="inboxList"></div></div><div class="card state-card" data-live-layer id="inboxEmpty" hidden><div class="state-eyebrow">Drafts</div><p class="state-title">No drafts to review.</p><p class="state-desc">Drafts from Win citations and Fix a bad mention appear here. CitMark never sends anything for you.</p></div><div class="card" data-live-layer id="inboxDetailCard" hidden><div class="tk-row-top"><span><button class="btn small" type="button" id="inboxBackBtn">← Drafts</button> <button class="btn small ghost" type="button" id="inboxToCaseBtn">Back to case</button></span><span class="tk-badge-note" id="inboxChip"></span></div><p class="desc" id="inboxMeta"></p><div id="inboxBodyBox"></div><div id="inboxProv"></div><div class="state-actions"><button class="btn" type="button" id="inboxExportBtn">Download draft</button><button class="btn ghost" type="button" id="inboxCopyBtn">Copy text</button><button class="btn ghost" type="button" id="inboxUsedBtn">Mark as used</button><button class="btn ghost" type="button" id="inboxDiscardBtn">Discard</button></div><p class="desc" id="inboxMsg" role="status" hidden></p></div></div><div class="card state-card fail" data-live-layer id="inboxError" hidden><div class="state-eyebrow">Drafts</div><p class="state-title">Couldn’t load your drafts.</p><div class="state-actions"><button class="btn" type="button" id="inboxRetry">Retry</button></div></div></section><section class="view" id="view-facts"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card"><h2>Confirmed facts</h2><p class="desc">We check what AI says against the facts you confirm here. Nothing is used until you confirm it.</p></div><div class="card" data-live-layer id="factsBar" hidden><p class="desc">Changes aren’t confirmed yet. New cases can’t be checked against them until you confirm.</p><div class="state-actions"><button class="btn" type="button" id="factsConfirmBtn">Confirm facts</button></div><p class="desc" id="factsBarErr" role="status" hidden></p></div><p class="desc" data-live-layer id="factsVerLine" hidden></p><div class="card" data-live-layer id="factsListCard" hidden><div id="factsList"></div></div><div class="card state-card" data-live-layer id="factsEmpty" hidden><div class="state-eyebrow">Confirmed facts</div><p class="state-title">No facts added.</p><p class="state-desc">Add facts about your brand, like "We ship worldwide", and we’ll flag AI answers that contradict them.</p></div><div class="card" data-live-layer id="factsAddCard" hidden><h3>Add a fact</h3><div class="field"><label for="factStmt">Fact</label><input type="text" id="factStmt" placeholder="Marlow shoes are not made of leather."></div><div class="field"><label for="factLink">Source link</label><input type="text" id="factLink" placeholder="https://"></div><p class="desc" id="factAddErr" role="status" hidden></p><div class="state-actions"><button class="btn ghost" type="button" id="factAddBtn">Add fact</button></div></div><div class="card state-card fail" data-live-layer id="factsError" hidden><div class="state-eyebrow">Confirmed facts</div><p class="state-title">Couldn’t load your facts.</p><div class="state-actions"><button class="btn" type="button" id="factsRetry">Retry</button></div></div></section><section class="view" id="view-notifications"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p><div class="card state-card" data-empty-slot><div class="state-eyebrow">Notifications</div><p class="state-title">No notifications.</p><p class="state-desc">We’ll post here when a snapshot finishes, your score changes, or AI says something negative.</p><div class="state-actions"><button class="btn ghost" type="button" data-go="settings">Notification settings</button></div></div><div class="card">
 <h2>Notifications</h2>
@@ -1717,11 +1722,13 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </div></section>
 
       <!-- ============ VIEW: SETTINGS (shell, Phase 3) ============ -->
-      <section class="view" id="view-settings"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p> <h2 class="pg-head" style="margin:0 0 12px;font-size:34px;font-weight:800;letter-spacing:-.04em">Settings</h2> <div class="card"><div class="set-links"> <button class="set-link" type="button" data-go="brand-edit" aria-label="Brand profile"><span class="set-link-text"><span class="set-link-label" title="Brand">Brand</span><span class="set-link-status" id="hubBrandStatus">Add your brand</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="connections" aria-label="Manage connections"><span class="set-link-text"><span class="set-link-label" title="Connections">Connections</span><span class="set-link-status" id="connLinkStatus">Loading connections…</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="billing" aria-label="View invoices"><span class="set-link-text"><span class="set-link-label" title="Invoices">Invoices</span><span class="set-link-status">Receipts for your payments.</span></span><span aria-hidden="true">›</span></button> </div></div> <div class="card"><h3>Team &amp; Developer</h3><div class="set-links"> <button class="set-link gated teamdev-row" type="button" data-go="team" aria-label="Team" id="teamMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Team">Team</span><span class="set-link-status" id="hubTeamStatus">Growth and above</span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> <button class="set-link gated teamdev-row" type="button" data-go="developer" aria-label="Developer" id="developerMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Developer">Developer</span><span class="set-link-status"></span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> </div></div> <div class="card"><h3>Notifications</h3>
+      <section class="view" id="view-settings"><p class="sample-note">Sample data. Run a snapshot to see your own results.</p> <h2 class="pg-head" style="margin:0 0 12px;font-size:34px;font-weight:800;letter-spacing:-.04em">Settings</h2>
+
+<div class="card"><div class="set-links"> <button class="set-link" type="button" data-go="brand-edit" aria-label="Brand profile"><span class="set-link-text"><span class="set-link-label" title="Brand">Brand</span><span class="set-link-status" id="hubBrandStatus">Add your brand</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="connections" aria-label="Manage connections"><span class="set-link-text"><span class="set-link-label" title="Connections">Connections</span><span class="set-link-status" id="connLinkStatus">Loading connections…</span></span><span aria-hidden="true">›</span></button> <button class="set-link" type="button" data-go="billing" aria-label="View invoices"><span class="set-link-text"><span class="set-link-label" title="Invoices">Invoices</span><span class="set-link-status">Receipts for your payments.</span></span><span aria-hidden="true">›</span></button> </div></div> <div class="card"><h3>Team &amp; Developer</h3><div class="set-links"> <button class="set-link gated teamdev-row" type="button" data-go="team" aria-label="Team" id="teamMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Team">Team</span><span class="set-link-status" id="hubTeamStatus">Members and roles</span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> <button class="set-link gated teamdev-row" type="button" data-go="developer" aria-label="Developer" id="developerMenuRow" disabled aria-disabled="true"><span class="set-link-text"><span class="set-link-label" title="Developer">Developer</span><span class="set-link-status"></span></span><span class="set-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button> </div></div> <div class="card"><h3>Notifications</h3>
 
 <div class="switch-row"><div><b title="Email me when negative mentions appear">Email me when negative mentions appear</b></div><button class="notif-toggle on" type="button" role="switch" aria-checked="true" data-pref="email_negative" aria-label="Email me when negative mentions appear"><span class="knob"></span></button></div>
 <div class="switch-row"><div><b title="Email me when a snapshot finishes">Email me when a snapshot finishes</b></div><button class="notif-toggle on" type="button" role="switch" aria-checked="true" data-pref="email_changes" aria-label="Email me when a snapshot finishes"><span class="knob"></span></button></div>
-</div> <div class="card sec-title-card" id="securityEntryCard" data-go="security" role="button" tabindex="0" aria-label="Security"><span class="sec-title-main"><span class="sec-title">Security</span><span class="sec-title-status">Password, login history, data export, delete account</span></span><span class="sec-title-arrow" aria-hidden="true">›</span></div> </section>
+</div> <div class="card sec-title-card" id="securityEntryCard" data-go="security" role="button" tabindex="0" aria-label="Security"><span class="sec-title-main"><span class="sec-title">Security</span><span class="sec-title-status">Password, login history, data export, delete account</span></span><span class="sec-title-arrow" aria-hidden="true">›</span></div> <div class="editor profile-actions"><button class="ctx-link" data-account>My account</button><button class="ctx-link" data-search>Find a page</button></div></section>
 <section class="view" id="view-security-password"><button class="back-btn" type="button" data-go="settings" aria-label="Back to Settings">← Back to Settings</button><p class="sample-note">Sample data. Run a snapshot to see your own results.</p>
 <div class="card"><h3>Change password</h3>
 <p class="desc" id="pwResetNote" style="margin:0 0 12px">We'll send a password reset link to your account email.</p>
@@ -1765,7 +1772,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 <button class="btn brand-cancel" type="button" data-go="settings">Cancel</button>
 <span class="brand-save-note" id="brandSaveNote" role="status"></span>
 </div></div>
-<div class="card"><h3>Competitor domains</h3>
+<div class="card"><h3 id="rivalTarget" tabindex="-1">Competitor domains</h3>
 <p class="desc">Add competitor domains so Win citations can find sites that cite them but not you. Competitors without a domain are still tracked by name.</p>
 <div id="compDomList"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -2013,7 +2020,7 @@ html[data-state="empty"]:not([data-brand-none]) .ov-fresh{display:none!important
 </aside>
 <div id="planChangeModal" aria-hidden="true"><div class="modal-mask" id="planChangeModalMask"></div><div class="modal-card" role="dialog" aria-label="Confirm plan change"><button class="modal-close" type="button" id="planChangeModalClose" aria-label="Close">✕</button><h3 id="planChangeModalTitle">Change plan</h3><p class="modal-price"><b id="planChangeModalPromo"></b> <s id="planChangeModalStandard"></s></p><p class="modal-note" id="planChangeModalNote"></p><div class="modal-actions"><a class="btn small" href="mailto:support@citmark.com">Contact support to change plan</a><button class="btn small ghost" type="button" id="planChangeModalCancel">Cancel</button></div></div></div>
  <div id="cancelModal" aria-hidden="true"><div class="modal-mask" id="cancelModalMask"></div><div class="modal-card" role="dialog" aria-label="Before you cancel"><button class="modal-close" type="button" id="cancelModalClose" aria-label="Close">✕</button><h3>Before you cancel</h3><p class="modal-note">To cancel your subscription, contact support. We’ll confirm the cancellation and its effective date by email.</p><div class="modal-actions"><a class="btn small danger" href="mailto:support@citmark.com">Contact support to cancel</a><button class="btn small ghost" type="button" id="cancelKeep">Keep subscription</button></div></div></div> <div id="secConfirm" aria-hidden="true"><div class="modal-mask" id="secConfirmMask"></div><div class="modal-card" role="dialog" aria-label="Confirm"><button class="modal-close" type="button" id="secConfirmClose" aria-label="Close">✕</button><h3 id="secConfirmTitle">Confirm</h3><p class="modal-note" id="secConfirmMsg"></p><div class="modal-actions"><button class="btn small" type="button" id="secConfirmGo">Confirm</button><button class="btn small ghost" type="button" id="secConfirmBack">Cancel</button></div></div></div>
-<script src="/dashboard/editorial.js?v=20261213"></script>
+<script src="/dashboard/editorial.js?v=20261213c"></script>
 <script>
 /* demo self-containment layer (v18, 2026-11-07): when this file is served as the
    standalone demo document (any path outside /dashboard), fence the network,
@@ -2559,7 +2566,7 @@ function normAnswer(a) {
     question_text: a.question_text || a.text || "",
     engine: a.engine || "",
     status: a.status || (sm ? "ok" : null),
-    brand_mentioned: (typeof a.brand_mentioned === "boolean") ? a.brand_mentioned : (sm ? !!sm.brand_mentioned : null),
+    brand_mentioned: (typeof a.brand_mentioned === "boolean") ? a.brand_mentioned : (typeof sm?.brand_mentioned === "boolean" ? sm.brand_mentioned : null),
     mention_type: a.mention_type || (sm ? sm.mention_type : null),
     sentiment: a.sentiment || (sm ? sm.sentiment : null),
     needs_review: (typeof a.needs_review === "boolean") ? a.needs_review : (sm ? sm.mention_type === "implicit" : false),
@@ -2623,7 +2630,7 @@ function normScore(raw, rawAnswers) {
   if (!out.by_question.length && answers.length) {
     out.by_question = questions.map(function (q) {
       var valid = answers.filter(function (a) { return a.question_id === q.id && a.status !== "error"; });
-      var known = valid.filter(function (a) { return a.brand_mentioned !== null; });
+      var known = valid.filter(function (a) { return typeof a.brand_mentioned === "boolean"; });
       var hits = valid.filter(function (a) { return a.brand_mentioned === true; });
       return { question_id: q.id, value: known.length ? (hits.length / known.length * 100) : null, hits: hits.length, n_valid: known.length };
     });
@@ -2647,6 +2654,10 @@ function runEngines() {
    these live cards show only when real data is in hand. Sentiment shown is
    the worst case across mentioning answers (negative wins); unknown mention
    data renders as "—", never as a miss. */
+function standardSeat(engine) {
+  if (engine === "aio" || engine === "ai_mode") return "google";
+  return ["chatgpt","perplexity","gemini","deepseek"].includes(engine) ? engine : null;
+}
 function renderQuestions() {
   var card = document.getElementById("questionsLiveCard");
   var body = document.getElementById("qRows");
@@ -2656,16 +2667,23 @@ function renderQuestions() {
   if (!qs.length || !ans.length) { card.hidden = true; body.innerHTML = ""; return; }
   body.innerHTML = qs.map(function (q) {
     var rows = ans.filter(function (a) { return a.question_id === q.id; });
-    var valid = rows.filter(function (a) { return a.status !== "error"; });
-    var known = valid.filter(function (a) { return a.brand_mentioned !== null; });
+    var valid = rows.filter(a => standardSeat(a.engine) && a.status === "ok");
+    var known = valid.filter(function (a) { return typeof a.brand_mentioned === "boolean"; });
     var hits = valid.filter(function (a) { return a.brand_mentioned === true; });
-    var mentionedOn = hits.map(function (a) { return engineMeta(a.engine).name; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; }).join(", ") || "—";
+    var mentionedOn = hits.map(function (a) { return standardSeat(a.engine)==="google" ? "Google AIO / AI Mode" : engineMeta(a.engine).name; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; }).join(", ") || "—";
     var sent = null;
     hits.forEach(function (a) { if (a.sentiment === "negative") sent = "negative"; });
     if (!sent) { for (var i = 0; i < hits.length; i++) { if (hits[i].sentiment) { sent = hits[i].sentiment; break; } } }
-    var visTxt = known.length ? (hits.length / known.length * 100).toFixed(1) + "% (" + hits.length + "/" + known.length + ")" : "—";
+    const covered = new Set(known.map(a=>standardSeat(a.engine))).size;
+    const named = new Set(hits.map(a=>standardSeat(a.engine))).size;
+    const visTxt = covered === 5 ? (named * 20) + "% (" + named + "/5)" : "Partial · " + covered + "/5 measured";
     return "<tr class=\"clickable\"><td class=\"q\"><b>" + escapeHtml(q.text) + "</b></td><td data-label=\"Mentioned on\">" + escapeHtml(mentionedOn) + "</td><td data-label=\"Sentiment\">" + (sent ? "<span class=\"tag\">" + escapeHtml(cap1(sent)) + "</span>" : "—") + "</td><td data-label=\"Visibility\">" + visTxt + "</td><td data-label=\"Tags\">—</td></tr>";
   }).join("");
+  const table = body.closest("table");
+  for (const col of [2,4]) {
+    const empty = [...body.rows].every(row=>["","—"].includes(row.cells[col].textContent.trim()));
+    for (const row of table.rows) row.cells[col].hidden = empty;
+  }
   card.hidden = false;
 }
 function renderCompetitors() {
@@ -4429,8 +4447,8 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
   var PLAN_PRICES = { growth: '$99/mo', monitoring: '$49/mo', 'growth-90': '$249 for 90 days', team: '$299/mo' };
   var TIERS = { starter: 0, growth: 1, pro: 2, teams: 3, monitoring: 0, 'growth-90': 2, team: 3 };
   function syncGating(skin) {
-    var multi = skin === 'growth' || skin === 'pro' || skin === 'teams';
-    var dev = skin === 'pro' || skin === 'teams';
+    var dev = skin === 'team' || skin === 'teams' || skin === 'pro';
+    var multi = dev || skin === 'growth' || skin === 'growth-90';
     document.querySelectorAll('.cond-team').forEach(function (el) { el.style.display = multi ? '' : 'none'; });
     document.querySelectorAll('.cond-dev').forEach(function (el) { el.style.display = dev ? '' : 'none'; });
     document.querySelectorAll('.gate-team').forEach(function (el) { el.style.display = multi ? 'none' : ''; });
@@ -4476,15 +4494,15 @@ document.querySelectorAll("[data-view]").forEach(function (b) {
     if (cur === 'team' && !multi) go('settings');
     if (cur === 'developer' && !dev) go('settings');
     if (window.__renderPlanHistory) window.__renderPlanHistory();
-    /* Gated menu rows 20261026: Team needs Growth and above; Developer is gated for every current plan. The default skin is the fail-closed base, so both start gated. */
-    var teamOk = skin !== 'starter';
+    var teamOk = multi;
+    document.getElementById("hubTeamStatus").textContent = multi ? "Manage members and roles" : "Growth or Team required";
     document.querySelectorAll('#teamMenuRow, #moreSheet [data-view="team"]').forEach(function (row) {
       row.classList.toggle('gated', !teamOk);
       row.disabled = !teamOk;
       row.setAttribute('aria-disabled', String(!teamOk));
     });
     var devRow = document.getElementById('developerMenuRow');
-    if (devRow) { var devOk = skin === 'pro' || skin === 'teams'; devRow.classList.toggle('gated', !devOk); devRow.disabled = !devOk; devRow.setAttribute('aria-disabled', devOk ? 'false' : 'true'); }
+    if (devRow) { var devOk = dev; devRow.classList.toggle('gated', !devOk); devRow.disabled = !devOk; devRow.setAttribute('aria-disabled', devOk ? 'false' : 'true'); }
   }
   /* P1 wiring 20261028: skin switch no longer drives gating; gating follows the /auth/me tier (session-layer script). */
   var planUp = document.getElementById('planUpgradeBtn');
@@ -5432,7 +5450,7 @@ window.__dlParse = function () {
     }
   } catch (e) {}
   if (out.view === "answers") out.view = "questions";
-  if (out.view === "rewrites") out.view = "tools";
+  if (out.view === "rewrites") out.view = "inbox";
   if (out.view === "history") out.view = "tools-p6";
   if (out.view === "brands" && out.object === "new") { out.view = "brands-new"; out.object = null; }
   return out;
@@ -5487,6 +5505,8 @@ function fetchJSON(path){
   });
 }
 function normDetail(resp){
+  if (resp.run) window.recordStandardCounts(resp);
+
   return (resp.answers || []).map(function(a){
     var sm = a.summary || null;
     return [a.question_text, a.engine, sm ? !!sm.brand_mentioned : null, sm ? sm.sentiment : null];
@@ -5519,12 +5539,42 @@ function t7Face(fail, title, desc, actions){
  return '<div class="state-face' + (fail ? " fail" : "") + '" role="' + (fail ? "alert" : "status") + '"><div class="state-eyebrow">Answer history</div><p class="state-title">' + title + "</p>" + (desc ? '<p class="state-desc">' + desc + "</p>" : "") + (actions || "") + "</div>";
 }
 var runsEl, cmpEl, detCard, detTitle, detMeta, detBody;
+function runLabel(r) {
+ const engines = r.engines || [];
+ const n = new Set(engines.map(standardSeat).filter(Boolean)).size;
+ const count = window.dashboardCounts.get(r.run_id);
+ return n + " standard engine" + (n===1?"":"s") + (engines.includes("claude") ? " (+ Claude optional)" : "") +
+   (count == null ? "" : " · " + count + " standard answers");
+}
+function syncRunLabels(){
+ if (!runsEl) return;
+ runsEl.querySelectorAll(".t7-run").forEach((el,i)=>{
+   const r=RUNS[i];
+   if (r) el.querySelector(".t7-meta").textContent=r.brand_name+" · "+runLabel(r);
+ });
+}
+window.addEventListener("dashboard:counts",syncRunLabels);
+// Fetch missing counts only for visible history rows. The list endpoint omits them.
+const countObserver = new IntersectionObserver(entries=>{
+  entries.forEach(({target,isIntersecting})=>{
+    if (!isIntersecting) return;
+    countObserver.unobserve(target);
+    const id = target.dataset.run;
+    if (window.dashboardCounts.has(id) || id === curDetailId) return;
+    fetchJSON("/snapshots/history/"+encodeURIComponent(id)).then(resp=>{
+      if (resp.run?.run_id===id && Array.isArray(resp.answers)) window.recordStandardCounts(resp);
+    }).catch(()=>{
+      if (!window.dashboardCounts.has(id)) target.querySelector(".t7-meta").append(" · Count unavailable");
+    });
+  });
+});
 function renderRuns(){
+ countObserver.disconnect();
  if(!RUNS.length){ runsEl.innerHTML = t7Face(false, "No snapshot.", "Run a snapshot to start your answer history.", '<div class="state-actions"><button class="btn" type="button" data-state-run>Run snapshot</button></div>'); return; }
  runsEl.innerHTML = RUNS.map(function(r,i){
-  return '<button type="button" class="t7-run" data-run="'+r.run_id+'" aria-current="'+(i===0)+'"><b>'+dstr(r.started_at)+'</b><span class="t7-meta">'+esc(r.brand_name)+' &middot; '+r.engines.length+' engines</span><span class="t7-status">'+esc(r.status)+'</span></button>';
+  return '<button type="button" class="t7-run" data-run="'+r.run_id+'" aria-current="'+(i===0)+'"><b>'+dstr(r.started_at)+'</b><span class="t7-meta">'+esc(r.brand_name)+' &middot; '+runLabel(r)+'</span><span class="t7-status">'+esc(r.status)+'</span></button>';
  }).join("");
- runsEl.querySelectorAll(".t7-run").forEach(function(b){ b.addEventListener("click", function(){ selectRun(b.getAttribute("data-run")); }); });
+ runsEl.querySelectorAll(".t7-run").forEach(function(b){ if (HTTP) countObserver.observe(b); b.addEventListener("click", function(){ selectRun(b.getAttribute("data-run")); }); });
 }
 var curDetailId = null;
 function foldHistory(host, selector, label) {
@@ -5548,11 +5598,14 @@ function paintDetail(id){
   /* Batch 1b (#178 B3/B4): engine ids render as display names (ChatGPT, not
      chatgpt) and sentiment with a capital, matching the Questions page. */
   var __eng = (typeof engineMeta === "function") ? engineMeta(a[1]).name : a[1];
+  if (standardSeat(a[1])==="google") __eng="Google AIO / AI Mode";
   var __sent = (a[2] && a[3]) ? String(a[3]).charAt(0).toUpperCase() + String(a[3]).slice(1) : "—";
   return "<tr><td>"+esc(a[0])+"</td><td>"+esc(__eng)+"</td><td>"+(a[2]===null?"No answer":a[2]?"Mentioned":"Not mentioned")+"</td><td>"+esc(__sent)+"</td></tr>";
  }).join("");
  detBody.innerHTML = rows ? '<div class="t7-answrap"><table class="t7-ans"><tr><th>Question</th><th>Engine</th><th>Brand</th><th>Sentiment</th></tr>'+rows+"</table></div>" : t7Face(false, "No answers stored.", "This run has no answer rows to show.");
  foldHistory(detBody, ".t7-ans tr:has(td)", "answers");
+ const optional = (DETAIL[id] || []).filter(a=>a[1]==="claude").length;
+ if (optional) detMeta.textContent += " · " + (DETAIL[id].filter(a=>standardSeat(a[1])).length) + " standard answers + " + optional + " optional Claude answers";
 }
 function selectRun(id){
  runsEl.querySelectorAll(".t7-run").forEach(function(b){ b.setAttribute("aria-current", String(b.getAttribute("data-run")===id)); });
@@ -5603,6 +5656,12 @@ function paintDiff(b, a, diffObj, host){
  var __wc = sm.answers_changed, __ac = sm.answers_compared;
   var __w1 = (__wc === __ac) ? ("Wording changed in all " + __ac + " answers.") : ("Wording changed in " + __wc + " of " + __ac + " answers.");
   var __w2 = sm.mention_flips ? (sm.mention_flips + " mention" + (sm.mention_flips === 1 ? "" : "s") + " changed.") : "Your mentions did not change.";
+  if (diffObj.items.some(it=>it.engine==="claude")) {
+    const measured = diffObj.items.filter(it=>standardSeat(it.engine));
+    const flips = measured.filter(it=>it.mention_flip).length;
+    __w1 = flips + " mention changes across " + measured.length + " standard comparisons.";
+    __w2 = "Claude rows are excluded from these totals.";
+  }
   html += '<div class="t7-sum">' + __w1 + " " + __w2 + "</div>";
  html += diffObj.items.map(function(it){
   var chips = "";
@@ -5612,7 +5671,7 @@ function paintDiff(b, a, diffObj, host){
   if(it.citations_gained.length) chips += '<span class="t7-chip gain">Citations +'+it.citations_gained.length+"</span>";
   if(it.citations_lost.length) chips += '<span class="t7-chip loss">Citations &minus;'+it.citations_lost.length+"</span>";
   if(it.question_text_changed) chips += '<span class="t7-chip">Question wording changed</span>';
-  return '<div class="t7-item"><p class="t7-q">'+esc(it.question_text)+' <span class="t7-eng">'+esc(engineMeta(it.engine).name)+'</span></p>'+chips+' <button type="button" class="btn ghost" data-evi="'+it.slot+'|'+esc(it.engine)+'">View answers</button><div class="t7-evi-host"></div></div>';
+  return '<div class="t7-item"><p class="t7-q">'+esc(it.question_text)+' <span class="t7-eng">'+esc(standardSeat(it.engine)==='google'?'Google AIO / AI Mode':engineMeta(it.engine).name)+'</span></p>'+chips+' <button type="button" class="btn ghost" data-evi="'+it.slot+'|'+esc(it.engine)+'">View answers</button><div class="t7-evi-host"></div></div>';
  }).join("");
  host.innerHTML = html;
  foldHistory(host, ".t7-item", "comparisons");
@@ -6789,7 +6848,7 @@ window.$crisp.push(["set", "session:event", [[["page:dashboard", {}, 0]]]]);
   var hubStarted = false;
   function feedHub(members) {
     var hub = document.getElementById("hubTeamStatus");
-    if (hub && members && members.length) hub.textContent = "Growth and above \u00b7 " + members.length + (members.length === 1 ? " member now" : " members now");
+    if (hub && members && members.length) hub.textContent = members.length + (members.length === 1 ? " member now" : " members now");
   }
   function loadHub() {
     fetch("/auth/me", { credentials: "same-origin" })
@@ -7415,6 +7474,14 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
     }).catch(function () { btn.disabled = false; });
   });
   var wr = $("winRetry"); if (wr) wr.addEventListener("click", loadWin);
+  document.getElementById("addRivals").onclick=function(){
+    window.go("brand-edit");
+    requestAnimationFrame(()=>{
+      const target=document.getElementById("rivalTarget");
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"center"});
+    });
+  };
   var cdsBtn = document.getElementById("compDomSaveBtn"); if (cdsBtn) cdsBtn.addEventListener("click", saveCompDomains);
 
   /* ---------------- p3: ai readiness (brand-keyed) ---------------- */
@@ -7822,10 +7889,16 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
       row.innerHTML = '<div class="tk-row-top"><span class="tk-t">' + esc(e.purpose_label || PURPOSE[e.template_id || e.template_key] || "Draft") + "</span>" + chipHtml(e.status) + "</div>" +
         '<div class="tk-s">' + esc(e.brand_name || "") + (e.claim_excerpt ? " \u00B7 " + esc(e.claim_excerpt) : "") + "</div>" +
         '<div class="tk-s">' + esc(fmtDate(e.created_at)) + "</div>";
+      row.tabIndex = 0;
+      row.setAttribute("role","button");
+      row.addEventListener("keydown", event=>{
+        if (event.key==="Enter" || event.key===" ") { event.preventDefault(); row.click(); }
+      });
       row.addEventListener("click", function () { openDetail(e.draft_id); });
       box.appendChild(row);
     });
     var has = entries.length > 0;
+    $("inboxEmpty").querySelector(".state-title").textContent = serverWaiting>0 ? "Waiting drafts are unavailable. Refresh to try again." : "No drafts to review.";
     $("inboxCaughtUp").hidden = !(has && waitingCount() === 0);
     $("inboxListCard").hidden = !has;
     $("inboxEmpty").hidden = has;
@@ -7933,7 +8006,11 @@ html[data-brand-failed] .state-strip, html[data-brand-failed] .state-foot { disp
   var prevGo = window.go;
   window.go = function (v) {
     var r = prevGo.apply(this, arguments);
-    if (v === "inbox" && live()) loadList();
+    if (v === "inbox" && live()) {
+      current = null;
+      $("inboxDetailCard").hidden = true;
+      loadList();
+    }
     return r;
   };
   document.addEventListener("DOMContentLoaded", function () { if (live()) { getJ("/agent/inbox/count").then(function (d) { if (d && typeof d.waiting === "number") { serverWaiting = d.waiting; paintBadge(); } }).catch(function () { loadList(); }); } });
@@ -8718,6 +8795,6 @@ html[data-state="real"]:not([data-brand-empty],[data-brand-failed]) :is(
 })();
 </script>
 
-<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213b">
+<link rel="stylesheet" href="/dashboard/editorial.css?v=20261213c">
 </body>
 </html>

@@ -514,3 +514,32 @@ html[data-theme] :is(#view-questions,#view-competitors) .empty {
 @media (min-width: 901px) {
   #view-questions :is(th,td):nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
 }
+
+.app .main .content { padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important; }
+#questionsLiveCard [hidden] { display:none !important; }
+.tier-guide { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-block:24px; }
+.tier-guide b { display:block; color:var(--ink); margin-bottom:6px; }
+.profile-actions { display:flex; gap:22px; margin-bottom:20px; }
+#view-inbox .inbox-row { padding:20px 0; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); }
+#view-inbox .tk-row-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#view-inbox .tk-s { color:var(--ink-2); margin-top:6px; }
+#view-inbox .tk-badge-note { background:var(--accent-soft); color:var(--accent-text); }
+#view-inbox .inbox-row:hover .tk-t { color:var(--accent-text); }
+@media (max-width: 760px) {
+  .tier-guide { grid-template-columns:1fr; gap:8px; }
+  #view-tools-p6 .t7-meta { white-space:normal; }
+  #view-competitors .state-actions { display:flex; flex-wrap:wrap; gap:10px; }
+}
+@media print {
+  html[data-theme] body:has(#view-overview.active) { background:white !important; color:black !important; }
+  body:has(#view-overview.active) :is(.topbar,.floating-dock-wrap,button:not(.mover),.ctx-right,.chart-tooltip,#dgCards,#dgHistory,#ovDone) { display:none !important; }
+  #editorial { --page:white; --paper:white; --ink:#161513; --ink-2:#323232; --muted:#555; --line:#ddd; --line-strong:#aaa; --accent-text:#a43a12; }
+  #editorial .plate { background:white !important; break-inside:avoid; }
+  #editorial :is(.eng-row,.mover,.comp-row,.act) { break-inside:avoid; }
+  #editorial button.mover { display:block !important; }
+  #editorial * { animation:none !important; print-color-adjust:exact; }
+}
+#view-inbox .tk-row-top > span:last-child { padding:3px 10px; font-size:12px; font-weight:650; line-height:1.5; border-radius:999px; }
+#view-inbox .inbox-row:last-child { border-bottom:0; }
+#view-inbox .inbox-row:focus-visible { outline:2px solid var(--accent); }
+#view-tools-p6 { padding-top: 24px; }

@@ -18,7 +18,7 @@
     overview: {overview:"Overview", score:"Visibility score"},
     questions: {questions:"Questions", report:"Report"},
     competitors: {competitors:"Rivals", sources:"Sources"},
-    tools: {tools:"Toolkit", inbox:"Drafts", facts:"Your facts"},
+    tools: {inbox:"Drafts", tools:"Toolkit", facts:"Your facts"},
     "tools-p6": {"tools-p6":"History"},
     settings: {settings:"Settings", plan:"Plan", notifications:"Notifications", security:"Security", help:"Help"}
   };
@@ -44,7 +44,7 @@
     const group = Object.keys(groups).find(key => Object.hasOwn(groups[key],view))
       || (view.startsWith("tools-") ? "tools" : "settings");
     for (const button of document.querySelectorAll(".fd-item,.editor .icon-btn[data-route]")){
-      const active = button.dataset.route === group;
+      const active = button.dataset.route === (group === "tools" ? "inbox" : group);
       button.classList.toggle("on", active);
       if (active) button.setAttribute("aria-current","page");
       else button.removeAttribute("aria-current");
@@ -54,12 +54,12 @@
     links.innerHTML = view === "overview" || group === "tools-p6" ? "" :
       Object.entries(groups[group]).map(([route,label]) =>
         `<button data-route="${route}" ${route === view ? 'aria-current="page"' : ""}>${label}</button>`).join("");
-    if (view === "settings") links.insertAdjacentHTML("beforeend",'<button data-account>Account menu</button><button data-search>Search pages</button>');
+
     if (view !== "overview") panel.querySelectorAll("audio").forEach(track=>track.pause());
   }
   const viewObserver = new MutationObserver(syncView);
   document.querySelectorAll(".view").forEach(view => viewObserver.observe(view,{attributes:true,attributeFilter:["class"]}));
-  const resize = new ResizeObserver(positionDock);
+  const resize = new ResizeObserver(()=>requestAnimationFrame(positionDock));
   resize.observe(dock);
   dock.querySelectorAll("button").forEach(item => resize.observe(item));
   new MutationObserver(() => {root.dataset.theme = root.dataset.cmTheme;})
@@ -157,7 +157,17 @@
   }
 
   // Every plotted value uses the same denominator as the headline.
+  // The history index has no counts. Reuse measured answers, never infer runs from plan size.
+  window.dashboardCounts = new Map();
+  window.recordStandardCounts = ({run,answers})=>{
+    if (!run?.run_id || !Array.isArray(answers)) return;
+    const count = answers.filter(a=>Number.isInteger(keys[a.engine]) && keys[a.engine]<5).length;
+    if (window.dashboardCounts.get(run.run_id)===count) return;
+    window.dashboardCounts.set(run.run_id,count);
+    window.dispatchEvent(new Event("dashboard:counts"));
+  };
   function measure(detail){
+    window.recordStandardCounts(detail);
     const {run, answers} = detail;
     const rows = Array.from({length:6},()=>({hits:0,n:0}));
     const domains = new Map();
@@ -250,7 +260,7 @@
       (prev ? `${delta(value,prev.value)} vs ${date(prev.run.started_at)}.` : "Missing answers are excluded.");
     panel.innerHTML = `<div class="ctx-bar"><div class="ctx-left mono"><span><i class="pulse"></i>Measured ${date(run.started_at)}</span>
       <span>This snapshot: ${runs} runs · ${rows.slice(0,5).filter(r=>r.n).length} of 5 standard engines measured</span></div>
-      <div class="ctx-right">${prev ? `<a href="${link}" class="ctx-link">Compare vs ${date(prev.run.started_at)}</a>`:""}<button data-route="score" class="ctx-link">Visibility score</button><button data-route="report" class="ctx-link">Full report →</button></div></div>
+      <div class="ctx-right">${prev ? `<a href="${link}" class="ctx-link">Compare vs ${date(prev.run.started_at)}</a>`:""}<button data-route="score" class="ctx-link">Visibility score</button><button data-route="report" class="ctx-link">Full report</button><button class="ctx-link" data-export>Export brief</button></div></div>
       ${heading(run.brand_name,value,deck,[["Mentions",`${hits} / ${n}`],["Questions",count],["Domains",current.sources.length]],complete)}
       ${problem ? notice(problem) : ""}
       ${prev ? '<section id="trajectory" class="plate"></section>' : ""}
@@ -272,7 +282,9 @@
     draw();
     let width = chart.clientWidth;
     chartResize = new ResizeObserver(()=>{
-      if (chart.clientWidth && width!==chart.clientWidth){width=chart.clientWidth;draw();}
+      requestAnimationFrame(()=>{
+        if (chart.isConnected && chart.clientWidth && width!==chart.clientWidth){width=chart.clientWidth;draw();}
+      });
     });
     chartResize.observe(chart);
     chart.onclick = event=>{
@@ -395,6 +407,7 @@
     if (button.hasAttribute("data-sample")) showSample();
     if (button.hasAttribute("data-close")) closeSample();
     if (button.hasAttribute("data-retry")) {latest=null;window.__bsRefresh();refresh();}
+    if (button.hasAttribute("data-export")) window.print();
     if (button.hasAttribute("data-account")) $("idAvatarBtn").click();
     if (button.hasAttribute("data-search")) $("moreBtn").click();
   });
