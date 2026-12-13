@@ -289,7 +289,7 @@
     }
     if (!brand || !safeId(brand.id)) return false;
     if (p === brandPath() || p === brandPath() + "/competitor-domains")
-      return plan !== permissions.none || !!order;
+      return editable();
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
     if (
       p.startsWith("/snapshots") ||
@@ -468,7 +468,7 @@
   function canCreate() {
     return (
       !brandError &&
-      ((!brands.length && plan.track) ||
+      (!brands.length ||
         (plan.team &&
           brands.length <
             Math.min(
@@ -498,7 +498,8 @@
   function chrome() {
     if (stopped) return;
     document.querySelector(".topbar").hidden = false;
-    document.querySelector(".dock-wrap").hidden = false;
+    document.querySelector(".dock-wrap").hidden =
+      view === "onboarding" || (!brand && !chapter());
     const name = brand?.name || "Workspace";
     $("identity").innerHTML =
       `<button class="brand-sel" id="brandBtn" data-act="account" aria-label="${esc(name)} · My account"><span class="brand-ava">${esc(Array.from(name)[0].toUpperCase())}</span>${name.length <= 23 ? `<span class="b-name">${esc(name)}</span>` : ""}<span>▾</span></button>`;
@@ -3378,29 +3379,9 @@
       (query.size ? "?" + query : "")
     );
   }
-  function noPlanBanner() {
-    const pastDue = identity.subscription_status === "past_due";
-    return `<div class="np-banner" role="status"><div><strong>${pastDue ? "Payment past due · Read-only archive" : "No active plan · Read-only archive"}</strong><p>${pastDue ? "Your past snapshots stay readable here. Update billing to resume scheduled runs and English rewrites." : "You are viewing your saved snapshot history. Pick a plan to run fresh 5-engine snapshots and unlock English rewrites."}</p></div><div class="np-banner-act">${goBtn("plan", "Choose a plan →", "btn-primary")}${link("/diagnosis/", "$29 Diagnosis", "btn-outline")}</div></div>`;
-  }
-  function noPlanStarter() {
-    const tabLabel = menu.find(([k]) => k === view)?.[1] || "Overview",
-      pastDue = identity.subscription_status === "past_due",
-      canceled = identity.subscription_status === "canceled",
-      eyebrow = brand ? `${tabLabel} · ${brand.name}` : tabLabel,
-      h1 = pastDue
-        ? "Resume your "
-        : canceled
-          ? "Reactivate "
-          : "See where AI ",
-      h1Em = pastDue
-        ? "AI visibility runs."
-        : canceled
-          ? `${brand ? brand.name : "your workspace"}.`
-          : "recommends rivals.",
-      sub = brand
-        ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run 15 buyer questions across 5 AI engines × 3 rounds (225 standard runs) and turn gaps into English fixes.`
-        : "Set up your brand and pick a plan to run 15 buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
-    const plans = [
+  let obStep = 1;
+  function onboardingPlans() {
+    return [
       {
         eyebrow: "One-time check",
         name: "Diagnosis",
@@ -3435,6 +3416,95 @@
         cta: button("Review Team", "offer", "team", "btn-outline"),
       },
     ];
+  }
+  function onboardingWizard() {
+    const step = !brand ? 1 : obStep === 2 ? 2 : obStep === 3 ? 3 : 1;
+    const steps = [
+      ["01", "Brand & site"],
+      ["02", "Main rivals"],
+      ["03", "First check"],
+    ];
+    const progress = `<nav class="ob-progress" aria-label="Onboarding steps">${steps
+      .map(([n, label], i) => {
+        const numStep = i + 1;
+        const cls =
+          numStep === step ? "on" : numStep < step ? "done" : "";
+        return `<span class="ob-step-pill ${cls}"><span class="mono">${n}</span>${label}</span>`;
+      })
+      .join('<span class="ob-sep" aria-hidden="true"></span>')}</nav>`;
+    if (step === 1) {
+      return (
+        `<div class="ob-wrap">${progress}<div class="ob-grid">` +
+        `<div class="ob-copy"><p class="eyebrow">Step 01 of 03 · Setup</p><h1 class="cover-title">Tell us which site <em>to check.</em></h1><p class="sub">Enter your main website and brand name. We use this to match how ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek refer to your brand.</p>` +
+        `<div class="ob-notes"><div class="ob-note"><span class="mono">01</span><span>Takes under 60 seconds — you can edit this anytime in Settings.</span></div><div class="ob-note"><span class="mono">02</span><span>No credit card required to finish workspace setup.</span></div></div></div>` +
+        `<div class="ob-card"><h2>Your brand</h2><p class="ob-card-sub">Paste your homepage domain and we&rsquo;ll suggest your brand name.</p>` +
+        `<div class="field"><label for="obDomain">Website domain</label><input id="obDomain" type="text" placeholder="e.g. acme.com" value="${esc(brand?.domain || "")}" autocomplete="url" /></div>` +
+        `<div class="field"><label for="obName">Brand name</label><input id="obName" type="text" placeholder="e.g. Acme" value="${esc(brand?.name || "")}" /></div>` +
+        `<div class="ob-card-act">${button("Save & continue →", "obCreate", "", "btn-primary")}</div></div>` +
+        `</div></div>`
+      );
+    }
+    if (step === 2) {
+      const existing = Object.entries(brand?.competitor_domains || {});
+      const rows = [0, 1, 2]
+        .map((i) => {
+          const pair = existing[i] || ["", ""];
+          return `<div class="ob-rival-row"><input id="obRivalName${i}" type="text" placeholder="Competitor ${i + 1} name" aria-label="Competitor ${i + 1} name" value="${esc(pair[0])}" /><input id="obRivalDom${i}" type="text" placeholder="competitor${i + 1}.com" aria-label="Competitor ${i + 1} domain" value="${esc(pair[1])}" /></div>`;
+        })
+        .join("");
+      return (
+        `<div class="ob-wrap">${progress}<div class="ob-grid">` +
+        `<div class="ob-copy"><p class="eyebrow">Step 02 of 03 · ${esc(brand.name)}</p><h1 class="cover-title">Who do buyers <em>compare you with?</em></h1><p class="sub">Add 1 to 3 rivals and their domains. When AI recommends them instead of ${esc(brand.name)}, we highlight the exact pages and third-party domains driving their citations.</p>` +
+        `<div class="ob-notes"><div class="ob-note"><span class="mono">01</span><span>Optional — you can skip now and add rivals later in Brand &amp; Rivals.</span></div></div></div>` +
+        `<div class="ob-card"><h2>Tracked rivals (optional)</h2><p class="ob-card-sub">Saved directly to ${esc(brand.name)}&rsquo;s workspace.</p>` +
+        `<div class="ob-rivals-head"><span>Competitor name</span><span>Domain</span></div>` +
+        rows +
+        `<div class="ob-card-act">${button("Save rivals & continue →", "obRivals", "", "btn-primary")}${button("Skip for now", "obSkip", "", "btn-outline")}</div></div>` +
+        `</div></div>`
+      );
+    }
+    const rivalCount = Object.keys(brand?.competitor_domains || {}).length;
+    const plans = onboardingPlans();
+    return (
+      `<div class="ob-wrap">${progress}` +
+      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="cover-title">${esc(brand.name)} is <em>ready to scan.</em></h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
+      `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
+      `<div class="np-try">` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `</div>` +
+      `<div class="np-plans-head"><div><p class="eyebrow">Plans &amp; one-time check</p><h2>Pick how you want to start</h2></div></div>` +
+      `<div class="np-plans">${plans
+        .map(
+          (p) =>
+            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="mono">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
+        )
+        .join("")}</div></div>`
+    );
+  }
+  function noPlanBanner() {
+    const pastDue = identity.subscription_status === "past_due";
+    return `<div class="np-banner" role="status"><div><strong>${pastDue ? "Payment past due · Read-only archive" : "No active plan · Read-only archive"}</strong><p>${pastDue ? "Your past snapshots stay readable here. Update billing to resume scheduled runs and English rewrites." : "You are viewing your saved snapshot history. Pick a plan to run fresh 5-engine snapshots and unlock English rewrites."}</p></div><div class="np-banner-act">${goBtn("plan", "Choose a plan →", "btn-primary")}${link("/diagnosis/", "$29 Diagnosis", "btn-outline")}</div></div>`;
+  }
+  function noPlanStarter() {
+    const tabLabel = menu.find(([k]) => k === view)?.[1] || "Overview",
+      pastDue = identity.subscription_status === "past_due",
+      canceled = identity.subscription_status === "canceled",
+      eyebrow = brand ? `${tabLabel} · ${brand.name}` : tabLabel,
+      h1 = pastDue
+        ? "Resume your "
+        : canceled
+          ? "Reactivate "
+          : "See where AI ",
+      h1Em = pastDue
+        ? "AI visibility runs."
+        : canceled
+          ? `${brand ? brand.name : "your workspace"}.`
+          : "recommends rivals.",
+      sub = brand
+        ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run 15 buyer questions across 5 AI engines × 3 rounds (225 standard runs) and turn gaps into English fixes.`
+        : "Set up your brand and pick a plan to run 15 buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
+    const plans = onboardingPlans();
     return (
       head(eyebrow, h1, h1Em, sub) +
       (order ? orderStatus() : "") +
@@ -3474,7 +3544,7 @@
       if (chapter()) body = await settingsPage();
       else if (brandError)
         body = retry("Could not load your workspace brands.");
-      else if (!brand) body = noPlanStarter();
+      else if (view === "onboarding" || !brand) body = onboardingWizard();
       else if (plan === permissions.none && !current) body = noPlanStarter();
       else {
         const archiveBar = plan === permissions.none ? noPlanBanner() : "";
@@ -3671,6 +3741,45 @@
         assert(plan.team && brands.some((b) => b.id === v));
         location.assign("/dashboard/?brand=" + enc(v));
         return;
+      case "obCreate": {
+        const name = textValue("obName"),
+          dom = textValue("obDomain");
+        assert(name && dom, "Enter your website domain and brand name.");
+        const b = await post("/brands", { name, domain: dom });
+        assert(safeId(b.id));
+        brand = b;
+        if (!brands.some((x) => x.id === b.id)) brands.unshift(b);
+        emit("dashboard:brand");
+        obStep = 2;
+        view = "onboarding";
+        return render();
+      }
+      case "obRivals": {
+        assert(brand && safeId(brand.id));
+        const domains = {};
+        for (let i = 0; i < 3; i++) {
+          const rn = textValue("obRivalName" + i),
+            rd = textValue("obRivalDom" + i);
+          if (rn && rd) domains[rn] = rd;
+          else if (rd && !rn) {
+            const clean = rd.replace(/^https?:\/\/(www\.)?/, "").split(/[/?#]/)[0];
+            if (clean) domains[clean.split(".")[0]] = rd;
+          }
+        }
+        if (Object.keys(domains).length) {
+          const res = await api(brandPath() + "/competitor-domains", "PUT", {
+            domains,
+          });
+          brand.competitor_domains = res.competitor_domains || domains;
+        }
+        obStep = 3;
+        view = "onboarding";
+        return render();
+      }
+      case "obSkip":
+        obStep = 3;
+        view = "onboarding";
+        return render();
       case "createBrand": {
         const name = textValue("bnName"),
           domain = textValue("bnDomain");
@@ -4108,14 +4217,25 @@
     if (t.id === "draftArea") draftsEdited.set(selected, t.value);
   });
   document.addEventListener("change", async (e) => {
-    if (e.target.id !== "bnDomain" || textValue("bnName") || !canCreate())
+    if (
+      (e.target.id !== "bnDomain" && e.target.id !== "obDomain") ||
+      !canCreate()
+    )
       return;
-    const url = textValue("bnDomain");
+    const targetNameId = e.target.id === "obDomain" ? "obName" : "bnName";
+    if (textValue(targetNameId)) return;
+    const url = textValue(e.target.id);
     if (!url) return;
     const d = await optional(post("/brands/suggest-name", { url }));
-    if ($("bnName") && !textValue("bnName") && textValue("bnDomain") === url)
-      $("bnName").value =
-        d?.name || url.replace(/^https?:\/\/(www\.)?/, "").split(".")[0];
+    if (
+      $(targetNameId) &&
+      !textValue(targetNameId) &&
+      textValue(e.target.id) === url
+    )
+      $(targetNameId).value =
+        (d?.name || url.replace(/^https?:\/\/(www\.)?/, "").split(".")[0])
+          .split(/\s+[—–|-]\s+/)[0]
+          .trim();
   });
   document.addEventListener("keydown", (e) => {
     if (stopped) return;
