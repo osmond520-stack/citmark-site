@@ -18,6 +18,10 @@
 <link rel="stylesheet" href="/assets/citmark-conversion.css">
 <style>
 .auth-card-consent a { white-space: nowrap; }
+#authCard .name-field { display: none; }
+#authCard.mode-register.mode-free-register :is(.name-field, .pw-field, .cf-field) { display: block; }
+#authCard.mode-register.mode-free-register .points-checkout { display: none; }
+#authCard.mode-register:not(.mode-free-register) .points-free { display: none; }
 @media (min-width: 72rem) {
   html[data-cm-page="signup"] #authCard.auth-stage {
     grid-template-columns: minmax(0, 1fr) minmax(32rem, 36rem);
@@ -57,7 +61,12 @@
     <h1>Check your <em>inbox.</em></h1>
     <p class="cm-hero-deck">If this email has anything waiting, a link is on the way.</p>
   </header>
-    <ol class="auth-points points-register">
+    <ol class="auth-points points-register points-free">
+      <li><span>01</span>Create your free account &mdash; no credit card required.</li>
+      <li><span>02</span>Set up your brand and rivals in a 60-second guide.</li>
+      <li><span>03</span>Try 1 free question, view a sample report, or pick a plan anytime.</li>
+    </ol>
+    <ol class="auth-points points-register points-checkout">
       <li><span>01</span>No password yet. Set it from the email after checkout.</li>
       <li><span>02</span>The full $29 applies once toward Growth within 30 days.</li>
       <li><span>03</span>Cancel anytime. No annual lock-in.</li>
@@ -90,6 +99,11 @@
         </div>
         <div class="auth-card-divider" aria-hidden="true"><span>or</span></div>
         <form id="authCardLoginForm" novalidate>
+          <div class="f-field capsule-field name-field">
+            <label for="authCardFullName">Full name</label>
+            <input type="text" id="authCardFullName" aria-describedby="authCardNameErr" name="full_name" autocomplete="name" placeholder="Your name">
+          </div>
+          <p class="field-err" id="authCardNameErr">Enter your name.</p>
           <div class="f-field capsule-field">
             <label for="authCardLoginEmail">Email</label>
             <input type="email" id="authCardLoginEmail" aria-describedby="authCardEmailErr" name="email" autocomplete="email" placeholder="E-mail address">
@@ -135,6 +149,11 @@
   "use strict";
   var card = document.getElementById("authCard");
   var form = document.getElementById("authCardLoginForm");
+  var nameInput = document.getElementById("authCardFullName");
+  var nameErr = document.getElementById("authCardNameErr");
+  var nameField = nameInput ? nameInput.closest(".capsule-field") : null;
+  function showName(on) { if (nameInput && nameErr && nameField) showFieldError(nameInput, nameErr, nameField, on); }
+  if (nameInput) nameInput.addEventListener("input", function () { if (nameInput.value.trim()) showName(false); });
   var emailInput = document.getElementById("authCardLoginEmail");
   var pwInput = document.getElementById("authCardLoginPassword");
   
@@ -210,19 +229,25 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
   }
+  function isCheckoutRegister() {
+    return mode === "register" && !!window.__citmarkTier;
+  }
   function setMode(next) {
     mode = next; resetMode = false;
-    showEmail(false); showPassword(false);
+    var freeReg = next === "register" && !window.__citmarkTier;
+    showName(false); showEmail(false); showPassword(false); showCf(false);
     if (next === "register") cmTrack("signup_view");
     card.classList.toggle("mode-register", next === "register");
+    card.classList.toggle("mode-free-register", freeReg);
     card.classList.toggle("mode-pending", next === "pending");
     card.classList.remove("mode-reset");
-    if (submitBtn) submitBtn.setAttribute("aria-label", mode === "register" ? "Continue to checkout" : "Log in");
-    if (submitTxt) submitTxt.textContent = mode === "register" ? "Continue to checkout" : "Log in";
+    var ctaLabel = next === "register" ? (freeReg ? "Create free account" : "Continue to checkout") : "Log in";
+    if (submitBtn) submitBtn.setAttribute("aria-label", ctaLabel);
+    if (submitTxt) submitTxt.textContent = ctaLabel;
     if (footText) footText.textContent = mode === "register" ? "Already have an account?" : "New to CitMark?";
     if (toggle) toggle.textContent = mode === "register" ? "Log in" : "Sign up";
     if (pwInput) pwInput.setAttribute("autocomplete", mode === "register" ? "new-password" : "current-password");
-    if (mode === "register") showMsg("We'll email your password link after checkout.", false);
+    if (mode === "register" && !freeReg) showMsg("We'll email your password link after checkout.", false);
     else showMsg("", false);
   }
   function setResetMode(on) {
@@ -376,12 +401,21 @@
   if (form) form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (busy) return;
+    var freeReg = mode === "register" && !window.__citmarkTier;
+    var fullName = nameInput ? nameInput.value.trim() : "";
     var email = emailInput ? emailInput.value.trim() : "";
+    var badName = freeReg && !fullName;
     var badEmail = !emailOK(email);
-    var badPassword = mode === "login" && !resetMode && !pwInput.value;
+    var badPassword = (mode === "login" || freeReg) && !resetMode && !pwInput.value;
+    var badCf = freeReg && !resetMode && cfBad();
+    showName(badName);
     showEmail(badEmail);
     showPassword(badPassword);
-    if (badEmail || badPassword) { (badEmail ? emailInput : pwInput).focus(); return; }
+    showCf(badCf);
+    if (badName || badEmail || badPassword || badCf) {
+      (badName ? nameInput : badEmail ? emailInput : badPassword ? pwInput : cfInp).focus();
+      return;
+    }
     if (resetMode) {
       if (!email || email.indexOf("@") < 0) { showMsg("Enter a valid email address.", true); return; }
       setBusy(true, "Sending reset link…");
@@ -397,21 +431,23 @@
         .then(function () { setBusy(false); });
       return;
     }
-    if (mode === "register") {
-      /* Email-first: no password at signup; checkout starts here and the
-         password is set from the post-payment email (REL #109). */
+    if (isCheckoutRegister()) {
+      /* Paid-intent checkout-first (?tier=monitoring|growth|growth-90|team) */
       cmTrack("email_submit");
       startCheckout(email);
       return;
     }
     var password = pwInput ? pwInput.value : "";
     if (!email || email.indexOf("@") < 0) { showMsg("Enter a valid email address.", true); return; }
-    setBusy(true, "Signing in…");
+    setBusy(true, mode === "register" ? "Creating account…" : "Signing in…");
     showMsg("", false);
     var url = mode === "register" ? "https://citmark.com/auth/register" : "https://citmark.com/auth/login";
     var tier = window.__citmarkTier || null;
     var payload = { email: email, password: password };
-    if (mode === "register" && tier) payload.tier = tier;
+    if (mode === "register") {
+      payload.full_name = fullName;
+      if (tier) payload.tier = tier;
+    }
     fetch(url, { method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .then(function (resp) {
@@ -441,8 +477,8 @@
       .then(function () { setBusy(false); });
   });
 
-  // Intent priority (finalized): ?tier= whitelist wins and overwrites the stored intent;
-  // out-of-whitelist values are ignored and the stored intent stands.
+  // Only an explicit ?tier= in the URL enters checkout-first mode;
+  // direct /signup/ visits default to free email+password registration.
   window.__citmarkTier = null;
   try {
     var q = new URLSearchParams(window.location.search).get("tier");
@@ -450,7 +486,7 @@
       window.__citmarkTier = q.toLowerCase();
       sessionStorage.setItem("citmark_pending_tier", window.__citmarkTier);
     } else {
-      window.__citmarkTier = sessionStorage.getItem("citmark_pending_tier");
+      sessionStorage.removeItem("citmark_pending_tier");
     }
   } catch (e) {}
   // Signed-in visitors go straight to the dashboard (finalized landing rule),
