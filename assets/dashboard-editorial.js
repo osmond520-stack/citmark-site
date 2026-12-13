@@ -495,6 +495,63 @@
   function lock(feature, team = false) {
     return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes 3–5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team && !diag() ? goBtn("plan", "Review plans") : button("Upgrade to Growth →", "upgrade", "", "btn-primary")}</section>`;
   }
+  let runStartedAt = 0,
+    runStatusText = "queued",
+    runEst = null,
+    runDoneCount = null,
+    runTotalCount = null,
+    runReady = false,
+    runTick = 0;
+  function fmtElapsed(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000)),
+      m = Math.floor(s / 60),
+      r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+  function runBanner() {
+    if (runReady)
+      return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong><span>Your updated 5-engine report is ready to view.</span></div></div><div class="run-bar-r">${button("View results →", "viewReady", "", "btn-primary")}</div></div>`;
+    if (!pendingRun) return "";
+    const elapsed = fmtElapsed(Date.now() - runStartedAt);
+    const prog =
+      num(runDoneCount) && num(runTotalCount) && runTotalCount > 0
+        ? ` · ${fmt(runDoneCount)}/${fmt(runTotalCount)} answers`
+        : "";
+    const nextAction = !domainsSet()
+      ? goBtn("brand-edit", "While it runs: Add rival domains →", "btn-outline")
+      : plan.studio
+        ? goBtn("facts", "While it runs: Add Brand Facts →", "btn-outline")
+        : link("/sample-report/", "While it runs: Sample report →", "btn-outline");
+    return `<div class="run-bar" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>Checking 5 AI engines · <span id="runElapsed" class="mono">${elapsed}</span>${prog}</strong><span>Safe to close this tab — running on our servers. We&rsquo;ll email you when your report is ready.</span></div></div><div class="run-bar-r">${nextAction}${button("Progress", "runStatus", "", "btn-subtle")}</div></div>`;
+  }
+  function openRunDrawer(trigger) {
+    const elapsed = fmtElapsed(Date.now() - runStartedAt);
+    const st = String(runStatusText || "running").toLowerCase();
+    const s1 = "done",
+      s2 = ["done", "complete", "completed", "partial"].includes(st)
+        ? "done"
+        : "active",
+      s3 = s2 === "done" ? "done" : "wait";
+    const body =
+      `<div class="rw-timer"><div class="rw-t-l"><span class="run-pulse"></span><div><div id="rwElapsed" class="mono rw-val">${elapsed}</div><div class="rw-sub">Elapsed · Auto-checking every 2s</div></div></div><div class="rw-t-r"><div class="mono rw-est">Usually 2–4 min</div><div class="rw-sub">${num(runEst) ? "Est. " + fmt(runEst) + " runs" : "5 standard engines"}</div></div></div>` +
+      `<div class="rw-stages">` +
+      `<div class="rw-stage ${s1}"><span class="mono">01</span><span>Request queued &amp; questions locked</span><span class="mono">✓ Done</span></div>` +
+      `<div class="rw-stage ${s2}"><span class="mono">02</span><span>Querying 5 AI engines × 3 rounds</span><span class="mono">${s2 === "done" ? "✓ Done" : "● Running"}</span></div>` +
+      `<div class="rw-stage ${s3}"><span class="mono">03</span><span>Scoring mentions &amp; cited domains</span><span class="mono">${s3 === "done" ? "✓ Done" : "Next"}</span></div>` +
+      `</div>` +
+      `<div class="rw-eng-head mono"><span>Active engines · Optional Claude excluded</span><span>${num(runDoneCount) && num(runTotalCount) ? fmt(runDoneCount) + "/" + fmt(runTotalCount) + " answers" : "Live"}</span></div>` +
+      `<div class="rw-engs">${engines
+        .map(
+          ([label, key]) =>
+            `<div class="rw-eng"><span><i class="swatch" style="background:var(--e-${key})"></i>${label}</span><span class="mono rw-live"><i class="rw-shimmer"></i>Querying…</span></div>`,
+        )
+        .join("")}</div>` +
+      note(
+        "Safe to close this panel or leave this tab — your snapshot keeps running on our servers and we'll notify you as soon as it finishes.",
+      ) +
+      `<div class="actions">${button("Keep working in background", "close", "", "btn-primary")}${!domainsSet() ? goBtn("brand-edit", "Add rival domains", "btn-outline") : plan.studio ? goBtn("facts", "Edit Brand Facts", "btn-outline") : ""}</div>`;
+    open("Snapshot in progress", "Checking 5 AI engines.", body, trigger);
+  }
   function chrome() {
     if (stopped) return;
     document.querySelector(".topbar").hidden = false;
@@ -507,16 +564,30 @@
     $("quota").innerHTML = num(balance())
       ? `<span>${fmt(balance())} available</span>${plan.runs ? `<span class="quota-bar"><i style="width:${Math.min(100, Math.max(0, (balance() * 100) / plan.runs))}%"></i></span>` : ""}<strong>+ Add</strong>`
       : "Plan & Runs";
-    $("runBtn").hidden = !diag() && (!plan.track || !editable());
-    $("runBtn").dataset.act = diag() ? "upgrade" : "run";
-    $("runBtn").innerHTML = diag()
-      ? "Growth →"
-      : pendingRun
-        ? "Running…"
-        : 'Run <span class="hide-mob">snapshot</span> →';
-    $("runBtn").disabled = pendingRun;
+    const rb = $("runBtn");
+    rb.hidden = !diag() && (!plan.track || !editable());
+    rb.classList.toggle("is-running", pendingRun && !runReady);
+    rb.classList.toggle("is-ready", runReady);
+    if (diag()) {
+      rb.dataset.act = "upgrade";
+      rb.innerHTML = "Growth →";
+      rb.disabled = false;
+    } else if (runReady) {
+      rb.dataset.act = "viewReady";
+      rb.innerHTML = '✓ <span class="hide-mob">Report</span> ready →';
+      rb.disabled = false;
+    } else if (pendingRun) {
+      rb.dataset.act = "runStatus";
+      rb.innerHTML = `<span class="run-pulse-sm"></span><span class="hide-mob">Checking · </span><span id="runBtnElapsed" class="mono">${fmtElapsed(Date.now() - runStartedAt)}</span>`;
+      rb.disabled = false;
+    } else {
+      rb.dataset.act = "run";
+      rb.innerHTML = 'Run <span class="hide-mob">snapshot</span> →';
+      rb.disabled = false;
+    }
     $("banner").innerHTML =
-      diag() || plan === permissions.monitoring ? upgrade() : "";
+      (pendingRun || runReady ? runBanner() : "") +
+      (diag() || plan === permissions.monitoring ? upgrade() : "");
     $("dockBadge").hidden = !plan.studio || !waiting().length;
     $("dockBadge").textContent =
       waiting().length > 99 ? "99+" : String(waiting().length);
@@ -1207,22 +1278,27 @@
   }
   function orderStatus() {
     const d = order.delivery_status;
+    const done = d?.progress?.done,
+      total = d?.progress?.total;
+    const pctDone =
+      num(done) && num(total) && total > 0
+        ? Math.min(100, Math.round((done * 100) / total))
+        : 0;
+    const meta = [
+      num(done) && num(total) ? `${fmt(done)} / ${fmt(total)} answers` : "",
+      count(order.queue_position) ? `Queue #${order.queue_position}` : "",
+      order.eta_date ? `Est. ${date(order.eta_date)}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return (
-      (order.profile_complete === false
-        ? goBtn("brand-edit", "Complete brand profile")
-        : note(order.status)) +
-      (count(order.queue_position)
-        ? note(
-            `Queue position ${order.queue_position} · ${date(order.eta_date)}`,
-          )
+      `<div class="diag-wait" role="status">` +
+      `<div class="diag-wait-top"><strong>$29 Deep Diagnosis · ${esc(order.profile_complete === false ? "Complete brand profile to start" : order.status || "In progress")}</strong>${meta ? `<span class="mono diag-wait-meta">${esc(meta)}</span>` : ""}</div>` +
+      (pctDone
+        ? `<div class="diag-wait-bar"><i style="width:${pctDone}%"></i></div>`
         : "") +
-      list(d?.stages)
-        .map((s) => row(s.stage, stamp(s.at)))
-        .join("") +
-      (d?.progress
-        ? note(`${fmt(d.progress.done)} of ${fmt(d.progress.total)} answers`)
-        : "") +
-      (d?.failure ? goBtn("help", "Delivery issue · Help") : "")
+      `<div class="diag-wait-foot"><span>We&rsquo;ll email your full report and bilingual voice briefing as soon as it finishes.</span><div class="actions">${order.profile_complete === false ? goBtn("brand-edit", "Complete brand profile →", "btn-primary") : link("/sample-report/", "While you wait: Sample report →", "btn-outline")}${d?.failure ? goBtn("help", "Delivery issue · Help", "btn-outline") : ""}</div></div>` +
+      `</div>`
     );
   }
   function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
@@ -3222,12 +3298,21 @@
       payload.include_claude = true;
     }
     pendingRun = true;
+    runReady = false;
+    runStartedAt = Date.now();
+    runStatusText = "queued";
+    runEst = null;
+    runDoneCount = runTotalCount = null;
     chrome();
-    open(
-      "Snapshot",
-      "Requesting snapshot",
-      note("This can take up to five minutes. You can close this panel."),
-    );
+    close();
+    clearInterval(runTick);
+    runTick = setInterval(() => {
+      if (!pendingRun || stopped) return;
+      const t = fmtElapsed(Date.now() - runStartedAt);
+      if ($("runElapsed")) $("runElapsed").textContent = t;
+      if ($("runBtnElapsed")) $("runBtnElapsed").textContent = t;
+      if ($("rwElapsed")) $("rwElapsed").textContent = t;
+    }, 1000);
     try {
       const created = await post("/snapshots", payload),
         id = created.snapshot_id || created.id || created.run_id;
@@ -3235,16 +3320,16 @@
         safeId(id),
         "No run ID was returned. Check history before starting again.",
       );
-      say(
-        "Snapshot requested." +
-          (num(created.points_estimate)
-            ? " Estimated cost · " + fmt(created.points_estimate) + " runs"
-            : ""),
-      );
+      runEst = num(created.points_estimate) ? created.points_estimate : null;
+      runStatusText = "running";
+      chrome();
       const deadline = Date.now() + 300000;
       while (Date.now() < deadline) {
         const result = await api("/snapshots/" + enc(id)),
           status = result.status || result.run?.status || result.task?.status;
+        runStatusText = status || "running";
+        if (num(result.progress?.done)) runDoneCount = result.progress.done;
+        if (num(result.progress?.total)) runTotalCount = result.progress.total;
         if (["done", "complete", "completed", "partial"].includes(status)) {
           const [d, raw] = await Promise.all([
             optional(api(historyPath + "/" + enc(id))),
@@ -3299,6 +3384,15 @@
             api(historyPath + "?brand=" + enc(brand.id) + "&limit=50"),
           );
           if (stopped) return;
+          document.title = "✓ Report ready · CitMark";
+          if (chapter() || view === "facts") {
+            pendingRun = false;
+            runReady = true;
+            clearInterval(runTick);
+            chrome();
+            say("Snapshot finished — click View results when you are ready.");
+            return;
+          }
           if (
             point &&
             !list(index?.runs).some(
@@ -3331,6 +3425,7 @@
       throw failure("Still waiting. Check history before starting again.");
     } finally {
       pendingRun = false;
+      clearInterval(runTick);
       if (!stopped) chrome();
     }
   }
@@ -4520,6 +4615,12 @@
               : "Invite sent to " + email;
         return;
       }
+      case "runStatus":
+        return openRunDrawer(el);
+      case "viewReady":
+        runReady = false;
+        location.assign("/dashboard/?brand=" + enc(brand.id));
+        return;
       case "shareCard":
         return openShareCard(el);
       case "scMode":
