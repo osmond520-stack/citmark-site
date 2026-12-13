@@ -3183,6 +3183,24 @@
     return out;
   }
   let setup, claude, claudePermission;
+  // Bleed-stop (defect order 2026-12-14): the setup dialog may seed only from
+  // this brand's own formal snapshot runs — a measured point whose run carries
+  // its run_id and this brand's id (measure() asserts the brand match).
+  // Diagnosis-derived or foreign question sets never prefill; the dialog then
+  // opens on the empty state below.
+  const seedEligible = () =>
+    !!(current?.run?.run_id && current.run.brand_id === brand.id);
+  function emptyQuestions(s) {
+    const covered = Object.hasOwn(__CFG_CATEGORIES, s.category);
+    return (
+      title("No saved questions for this brand yet.") +
+      note(
+        covered
+          ? "Start from the suggested buyer questions for your category, or write your own above."
+          : "Your category's question bank is on the way. For now, write your own questions above.",
+      )
+    );
+  }
   function config() {
     if (!setup)
       setup = {
@@ -3190,7 +3208,7 @@
           name,
           checked: true,
         })),
-        questions: questions()
+        questions: (seedEligible() ? questions() : [])
           .filter((q) => q.text !== "Question wording unavailable")
           .map((q, i) => ({
             id: q.id || q.slot || "q" + i,
@@ -3233,7 +3251,7 @@
    .join("")}</select></label>
  ${field("other", "Other category (optional)", s.other)}${button("Suggest questions & rivals", "suggest")}
  <section class="spaced">${title("Competitors")}${s.rivals.map((r, i) => `<div class="check check-row"><label class="check-main"><input type="checkbox" id="comp${i}" ${r.checked ? "checked" : ""}><span>${esc(r.name)}</span></label><button type="button" class="check-del" data-act="delComp" data-val="${i}" aria-label="Remove ${esc(r.name)}" title="Remove">×</button></div>`).join("")}${field("competitor", "Competitor name")}${button("+ Add competitor", "addComp")}</section>
- <section class="spaced">${title("Buyer questions")}${s.questions.map((q, i) => `<div class="check check-row"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea><button type="button" class="check-del" data-act="delQ" data-val="${i}" aria-label="Remove question ${i + 1}" title="Remove">×</button></div>`).join("")}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
+ <section class="spaced">${title("Buyer questions")}${s.questions.length ? s.questions.map((q, i) => `<div class="check check-row"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea><button type="button" class="check-del" data-act="delQ" data-val="${i}" aria-label="Remove question ${i + 1}" title="Remove">×</button></div>`).join("") : emptyQuestions(s)}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
  ${claude?.can_enable === true ? `<div class="set-block">${title("Claude (Haiku) · optional")}${note((num(claude.claude_haiku_multiplier) ? claude.claude_haiku_multiplier + "× run allowance. " : "") + "Excluded from standard metrics.")}${claudePermission ? button(claude.claude_haiku_enabled ? "Disable Claude" : "Enable Claude", "toggleClaude") : note("Only the owner can change this setting.")}${claude.claude_haiku_enabled ? `<label class="check"><input type="checkbox" id="includeClaude" ${s.include ? "checked" : ""}>Include Claude this time</label>` : ""}</div>` : claude === null ? note("Claude settings unavailable.") : ""}
  <div class="actions">${button("Start snapshot", "startRun", "", "btn-primary")}${button("Cancel", "close")}</div>`,
     );
