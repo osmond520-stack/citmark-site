@@ -372,7 +372,7 @@
   function headerBuyer() {
     var brand = page.report && page.report.brand;
     var email = page.email || "";
-    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r">' +
+    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark"><img src="/assets/brand/logotype.svg" alt="CitMark" width="111" height="20" style="display:block;height:20px;width:auto"></a><div class="top-r">' +
       langSwitch() +
       '<a class="back" href="/dashboard/" aria-label="Back to dashboard">' + ICON_BACK + '<span class="bt">Dashboard</span></a>' +
       '<div class="acct"><button class="avatar" id="acct-btn" type="button" aria-label="Account menu" aria-expanded="false" aria-haspopup="true"><span class="av">' + esc(initials(email, brand)) + '</span><span class="em">' + esc(email) + '</span>' + ICON_CHEV + '</button>' +
@@ -381,11 +381,11 @@
   }
 
   function headerReader(label) {
-    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r gentle"><span class="chip line hdr-ro">' + ICON_EYE + ' ' + esc(label) + '</span>' + langSwitch() + '</div></div></header>';
+    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark"><img src="/assets/brand/logotype.svg" alt="CitMark" width="111" height="20" style="display:block;height:20px;width:auto"></a><div class="top-r gentle"><span class="chip line hdr-ro">' + ICON_EYE + ' ' + esc(label) + '</span>' + langSwitch() + '</div></div></header>';
   }
 
   function headerSample() {
-    return '<header class="top" data-conv="header"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r gentle">' +
+    return '<header class="top" data-conv="header"><div class="top-in"><a class="logo" href="/" aria-label="CitMark"><img src="/assets/brand/logotype.svg" alt="CitMark" width="111" height="20" style="display:block;height:20px;width:auto"></a><div class="top-r gentle">' +
       '<a class="hdr-link" href="/pricing/" data-slot="header" data-target="pricing">' + esc(tr("Pricing")) + '</a>' +
       '<a class="btn ghost sm hdr-run" href="' + esc(diagHref("header")) + '" data-slot="header" data-target="diagnosis">' + esc(tr("Run on your brand")) + '</a>' +
       '<span class="chip line hdr-ro">' + ICON_EYE + ' ' + esc(tr("Sample data")) + '</span>' +
@@ -393,7 +393,7 @@
   }
 
   function headerPlain() {
-    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark">CitMark<i>.</i></a><div class="top-r gentle">' + langSwitch() + '</div></div></header>';
+    return '<header class="top"><div class="top-in"><a class="logo" href="/" aria-label="CitMark"><img src="/assets/brand/logotype.svg" alt="CitMark" width="111" height="20" style="display:block;height:20px;width:auto"></a><div class="top-r gentle">' + langSwitch() + '</div></div></header>';
   }
 
   function footer(opts) {

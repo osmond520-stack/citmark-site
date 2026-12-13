@@ -3761,17 +3761,17 @@
     const { m, p, brandName, measured, prevDate, bestEng, winQs, beatenRival } = d;
     if (shareOpts.mode === "lift" && p && num(m.value) && num(p.value)) {
       const diffTxt = delta(m.value, p.value);
-      return `${brandName} AI search visibility: ${diffTxt} (${prevDate} → ${measured}) across 5 AI engines${!shareOpts.hideTotal ? ` — now recommended in ${pct(m.value)} of buyer answers` : ""}. Measured with CitMark · https://citmark.com`;
+      return `${brandName} AI search visibility: ${diffTxt} (${prevDate} → ${measured}) across 5 AI engines${!shareOpts.hideTotal ? ` — now named in ${pct(m.value)} of buyer answers` : ""}. Measured with CitMark · https://citmark.com`;
     }
     if (shareOpts.mode === "rival" && beatenRival) {
       return `${brandName} (${pct(m.value)}) leads ${beatenRival.name} (${pct(beatenRival.value)}) across 5 AI search engines (${measured}). Measured with CitMark · https://citmark.com`;
     }
     if (shareOpts.mode === "badge" && winQs.length) {
       const q = winQs[Math.min(shareOpts.qIdx, winQs.length - 1)];
-      return `When buyers ask AI "${q.text}", ${brandName} is recommended by ${q.h} of ${q.n} AI engines (${measured}). Measured with CitMark · https://citmark.com`;
+      return `When buyers ask AI "${q.text}", ${brandName} is named by ${q.h} of ${q.n} AI engines (${measured}). Measured with CitMark · https://citmark.com`;
     }
     if (bestEng && bestEng.h > 0) {
-      return `${brandName} on ${bestEng.label}: recommended in ${pct(bestEng.rate)} of buyer answers (${bestEng.h}/${bestEng.n}) on ${measured}. Measured with CitMark · https://citmark.com`;
+      return `${brandName} on ${bestEng.label}: named in ${pct(bestEng.rate)} of buyer answers (${bestEng.h}/${bestEng.n}) on ${measured}. Measured with CitMark · https://citmark.com`;
     }
     return `Measured ${brandName}'s baseline across 5 AI search engines on ${measured}. Tracked with CitMark · https://citmark.com`;
   }
@@ -3914,24 +3914,24 @@
     if (shareOpts.mode === "lift" && d.p) {
       // POSTER 2: MILESTONE LIFT MAGAZINE POSTER
       const diffNum = (d.m.value || 0) - (d.p.value || 0);
-      // Glowing upward trajectory arc in background
+      // Glowing upward trajectory arc in background (stays cleanly below the right seal)
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(padX, 468);
-      ctx.bezierCurveTo(360, 462, 540, 390, 820, 270);
-      ctx.bezierCurveTo(960, 210, 1060, 175, W - padX, 148);
-      const gradStroke = ctx.createLinearGradient(padX, 468, W - padX, 148);
+      ctx.moveTo(padX, 496);
+      ctx.bezierCurveTo(360, 490, 620, 438, 860, 366);
+      ctx.bezierCurveTo(980, 330, 1065, 316, W - padX, 304);
+      const gradStroke = ctx.createLinearGradient(padX, 496, W - padX, 304);
       gradStroke.addColorStop(0, dark ? "rgba(78,190,134,0.18)" : "rgba(29,130,82,0.18)");
       gradStroke.addColorStop(1, accent);
       ctx.strokeStyle = gradStroke;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.stroke();
       // Area under curve
-      ctx.lineTo(W - padX, 515);
-      ctx.lineTo(padX, 515);
+      ctx.lineTo(W - padX, 520);
+      ctx.lineTo(padX, 520);
       ctx.closePath();
-      const gradFill = ctx.createLinearGradient(0, 150, 0, 515);
-      gradFill.addColorStop(0, dark ? "rgba(232,84,30,0.16)" : "rgba(232,84,30,0.08)");
+      const gradFill = ctx.createLinearGradient(0, 304, 0, 520);
+      gradFill.addColorStop(0, dark ? "rgba(232,84,30,0.14)" : "rgba(232,84,30,0.07)");
       gradFill.addColorStop(1, "rgba(232,84,30,0)");
       ctx.fillStyle = gradFill;
       ctx.fill();
@@ -3954,7 +3954,7 @@
       ctx.font = 'italic 40px "Instrument Serif", Georgia, serif';
       ctx.fillStyle = ink;
       ctx.fillText(
-        `in AI buyer recommendations (${d.prevDate} → ${d.measured}).`,
+        `in AI buyer answers (${d.prevDate} → ${d.measured}).`,
         padX,
         340,
       );
@@ -4066,7 +4066,7 @@
       ctx.font = '600 14px "IBM Plex Mono", ui-monospace, monospace';
       ctx.fillStyle = accentText;
       ctx.fillText(
-        q ? "AI BUYER RECOMMENDATION BADGE" : "5-ENGINE AI VISIBILITY SNAPSHOT",
+        q ? "AI BUYER VISIBILITY BADGE" : "5-ENGINE AI VISIBILITY SNAPSHOT",
         padX,
         134,
       );
@@ -4074,7 +4074,7 @@
       // Big headline
       ctx.font = '700 58px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
       ctx.fillStyle = ink;
-      const headPre = hitEngines > 0 ? `Recommended by ` : `Baseline measured `;
+      const headPre = hitEngines > 0 ? `Named by ` : `Baseline measured `;
       ctx.fillText(headPre, padX, 202);
       const hw = ctx.measureText(headPre).width;
       ctx.font = 'italic 62px "Instrument Serif", Georgia, serif';
@@ -4162,7 +4162,7 @@
         ctx.font = '500 12px "IBM Plex Mono", ui-monospace, monospace';
         ctx.fillStyle = lit ? green : muted;
         ctx.fillText(
-          q ? (lit ? "RECOMMENDED" : "NOT NAMED") : `${pct(e.rate)}`,
+          q ? (lit ? "MENTIONED" : "NOT NAMED") : `${pct(e.rate)}`,
           cx,
           orbY + 80,
         );
