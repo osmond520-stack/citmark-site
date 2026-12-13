@@ -35,6 +35,7 @@ jobs:
           --health-retries 10
     env:
       LANGUAGETOOL_URL: http://localhost:8010
+      VALE_BIN: /home/runner/.local/bin/vale
     steps:
       - uses: actions/checkout@v4
         with:
