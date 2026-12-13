@@ -1294,7 +1294,7 @@
       ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
@@ -2267,6 +2267,7 @@
       "Snapshots & shipped fixes,",
       "side by side.",
       "Publication and observation dates describe timing. Changes may have multiple explanations.",
+      (current ? button("Share card", "shareCard", "", "btn-outline") : "") +
       (plan.track && current ? button("Export brief", "brief") : "") +
         runButton(),
     );
@@ -3702,6 +3703,412 @@
     emit("inbox:refresh", {}, document);
     return navigate("inbox", null, true);
   }
+  let shareOpts = { mode: "engine", theme: "dark", hideTotal: false, qIdx: 0 };
+  function shareData() {
+    const m = current,
+      p = earlier();
+    if (!m) return null;
+    const brandName = str(m.run.brand_name) || str(brand?.name) || "Brand";
+    const measured = date(m.run.started_at, true);
+    const prevDate = p ? date(p.run.started_at, true) : "";
+    const gained = list(changes).filter((r) => r.flip === "gained");
+    const hasLift = !!(p && num(m.value) && num(p.value) && m.value > p.value) || gained.length > 0;
+    const engRows = engines.map(([label, key], i) => {
+      const r = m.rows[i] || { h: 0, n: 0 };
+      return {
+        label,
+        key,
+        h: r.h,
+        n: r.n,
+        rate: rate(r.h, r.n) || 0,
+        color:
+          {
+            gpt: "#74a88e",
+            pplx: "#6e97b8",
+            gem: "#9c8cc4",
+            aio: "#c89b63",
+            ds: "#c86d5b",
+          }[key] || "#e8541e",
+      };
+    });
+    const bestEng = [...engRows].sort((a, b) => b.rate - a.rate || b.h - a.h)[0];
+    const winQs = m.questions
+      .filter((q) => q.h > 0)
+      .sort((a, b) => b.h - a.h);
+    return { m, p, brandName, measured, prevDate, gained, hasLift, engRows, bestEng, winQs };
+  }
+  function shareCaption() {
+    const d = shareData();
+    if (!d) return "";
+    const { m, p, brandName, measured, prevDate, gained, bestEng, winQs } = d;
+    if (shareOpts.mode === "lift" && p && num(m.value) && num(p.value)) {
+      const diffTxt = delta(m.value, p.value);
+      return `${brandName} AI search visibility: ${diffTxt} from ${prevDate} to ${measured} across 5 AI engines (ChatGPT, Perplexity, Gemini, Google AIO, DeepSeek)${!shareOpts.hideTotal ? ` — now mentioned in ${pct(m.value)} of buyer answers` : ""}. Measured with CitMark · citmark.com`;
+    }
+    if (shareOpts.mode === "question" && winQs.length) {
+      const q = winQs[Math.min(shareOpts.qIdx, winQs.length - 1)];
+      return `When buyers ask AI "${q.text}", ${brandName} is recommended on ${q.h} of ${q.n} standard AI engines (${measured}). Measured with CitMark · citmark.com`;
+    }
+    if (bestEng && bestEng.h > 0) {
+      return `${brandName} on ${bestEng.label}: mentioned in ${pct(bestEng.rate)} of buyer answers (${bestEng.h}/${bestEng.n}) on ${measured}. Measured across 5 AI engines with CitMark · citmark.com`;
+    }
+    return `Measured ${brandName}'s baseline across 5 AI engines on ${measured} (${fmt(m.n)} valid standard answers). Tracked with CitMark · citmark.com`;
+  }
+  function wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines) {
+    const words = String(text || "").split(/\s+/);
+    let line = "",
+      lines = [];
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = w;
+        if (lines.length === maxLines - 1) break;
+      } else line = test;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) lines = lines.slice(0, maxLines);
+    lines.forEach((l, i) => {
+      let out = l;
+      if (i === maxLines - 1 && words.join(" ").length > lines.join(" ").length)
+        out = out.replace(/\s+\S*$/, "") + "…";
+      ctx.fillText(out, x, y + i * lineH);
+    });
+    return y + lines.length * lineH;
+  }
+  function drawShareCard() {
+    const canvas = $("shareCanvas");
+    const d = shareData();
+    if (!canvas || !d) return;
+    const ctx = canvas.getContext("2d");
+    const W = 1200,
+      H = 630;
+    const dark = shareOpts.theme === "dark";
+    const bg = dark ? "#101014" : "#FAF9F6";
+    const surface = dark ? "#18191F" : "#FFFFFF";
+    const ink = dark ? "#F6F6FA" : "#151516";
+    const muted = dark ? "#A7A8B7" : "#56565F";
+    const line = dark ? "#2C2E38" : "#DDDDE2";
+    const accent = "#E8541E";
+    const accentText = dark ? "#FF9069" : "#AD3710";
+    const green = dark ? "#4EBE86" : "#1D8252";
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // Top bright-orange editorial hairline
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, W, 6);
+
+    // Subtle radial ambient glow in dark mode
+    if (dark) {
+      const g = ctx.createRadialGradient(980, 120, 20, 980, 120, 420);
+      g.addColorStop(0, "rgba(232,84,30,0.14)");
+      g.addColorStop(1, "rgba(232,84,30,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 6, W, H - 6);
+    }
+
+    const padX = 72;
+    // Eyebrow
+    ctx.font = '600 15px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = accentText;
+    const modeLabel =
+      shareOpts.mode === "lift"
+        ? "AI VISIBILITY UPDATE · 5 STANDARD ENGINES"
+        : shareOpts.mode === "question"
+          ? "BUYER QUESTION SPOTLIGHT · 5 STANDARD ENGINES"
+          : "AI SEARCH VISIBILITY · 5 STANDARD ENGINES";
+    ctx.fillText(modeLabel, padX, 74);
+
+    // Date pill right
+    ctx.textAlign = "right";
+    ctx.fillStyle = muted;
+    ctx.font = '500 15px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText(
+      `Measured ${d.measured} · ${fmt(d.m.n)} valid answers`,
+      W - padX,
+      74,
+    );
+    ctx.textAlign = "left";
+
+    // Divider under header
+    ctx.fillStyle = line;
+    ctx.fillRect(padX, 94, W - padX * 2, 1);
+
+    if (shareOpts.mode === "lift" && d.p) {
+      const diffNum = (d.m.value || 0) - (d.p.value || 0);
+      const bigVal =
+        diffNum > 0
+          ? `+${diffNum.toFixed(1)} pp`
+          : d.gained.length
+            ? `+${d.gained.length} engine win${d.gained.length === 1 ? "" : "s"}`
+            : pct(d.m.value);
+      ctx.font = '700 44px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(d.brandName, padX, 162);
+
+      ctx.font = '600 92px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = diffNum > 0 || d.gained.length ? green : accent;
+      ctx.fillText(bigVal, padX, 268);
+
+      ctx.font = '400 22px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      const subLine = shareOpts.hideTotal
+        ? `Observed change from ${d.prevDate} to ${d.measured} across ChatGPT, Perplexity, Gemini, Google AIO & DeepSeek.`
+        : `From ${pct(d.p.value)} (${d.prevDate}) to ${pct(d.m.value)} (${d.measured}) across 5 standard AI engines.`;
+      wrapCanvasText(ctx, subLine, padX, 316, 620, 32, 3);
+
+      // Right card: top gained questions or engine summary
+      const rx = 740,
+        ry = 136,
+        rw = W - padX - rx,
+        rh = 370;
+      ctx.fillStyle = surface;
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, rw, rh, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '600 13px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = muted;
+      ctx.fillText(
+        d.gained.length ? "NEWLY MENTIONED ON" : "5-ENGINE BREAKDOWN",
+        rx + 26,
+        ry + 38,
+      );
+      if (d.gained.length) {
+        d.gained.slice(0, 3).forEach((g, i) => {
+          const gy = ry + 78 + i * 94;
+          ctx.font = '600 14px "IBM Plex Mono", ui-monospace, monospace';
+          ctx.fillStyle = green;
+          ctx.fillText(`● ${g.engine || "Engine"}`, rx + 26, gy);
+          ctx.font = '500 16px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+          ctx.fillStyle = ink;
+          wrapCanvasText(ctx, `"${g.text}"`, rx + 26, gy + 24, rw - 52, 22, 2);
+        });
+      } else {
+        d.engRows.forEach((e, i) => {
+          const ey = ry + 84 + i * 54;
+          ctx.font = '500 16px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+          ctx.fillStyle = ink;
+          ctx.fillText(e.label, rx + 26, ey);
+          ctx.textAlign = "right";
+          ctx.font = '600 16px "IBM Plex Mono", ui-monospace, monospace';
+          ctx.fillText(pct(e.rate), rx + rw - 26, ey);
+          ctx.textAlign = "left";
+          ctx.fillStyle = line;
+          ctx.fillRect(rx + 26, ey + 10, rw - 52, 6);
+          ctx.fillStyle = e.color;
+          ctx.fillRect(rx + 26, ey + 10, ((rw - 52) * Math.min(100, e.rate)) / 100, 6);
+        });
+      }
+    } else if (shareOpts.mode === "question" && d.winQs.length) {
+      const q = d.winQs[Math.min(shareOpts.qIdx, d.winQs.length - 1)];
+      ctx.font = '500 18px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText("When buyers ask AI:", padX, 152);
+
+      ctx.font = 'italic 46px "Instrument Serif", Georgia, serif';
+      ctx.fillStyle = ink;
+      const afterQ = wrapCanvasText(
+        ctx,
+        `“${q.text}”`,
+        padX,
+        214,
+        W - padX * 2,
+        56,
+        3,
+      );
+
+      ctx.font = '700 32px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(
+        `${d.brandName} is recommended on `,
+        padX,
+        Math.max(360, afterQ + 34),
+      );
+      const wPre = ctx.measureText(`${d.brandName} is recommended on `).width;
+      ctx.fillStyle = accent;
+      ctx.fillText(
+        `${q.h} of ${q.n} AI engines.`,
+        padX + wPre,
+        Math.max(360, afterQ + 34),
+      );
+
+      // Engine chips row
+      const cy = Math.max(418, afterQ + 86);
+      let cx = padX;
+      engines.forEach(([label, key], i) => {
+        const cell = q.cells[i];
+        const hit = cell && cell.h > 0;
+        const chipW = 196;
+        ctx.fillStyle = surface;
+        ctx.strokeStyle = hit ? accent : line;
+        ctx.lineWidth = hit ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, chipW, 64, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '600 15px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = ink;
+        ctx.fillText(label, cx + 16, cy + 28);
+        ctx.font = '500 13px "IBM Plex Mono", ui-monospace, monospace';
+        ctx.fillStyle = hit ? green : muted;
+        ctx.fillText(hit ? "● Mentioned" : "○ Not named", cx + 16, cy + 49);
+        cx += chipW + 16;
+      });
+    } else {
+      // Top engine / baseline spotlight
+      const best = d.bestEng;
+      const hasHits = best && best.h > 0;
+      ctx.font = '700 44px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(d.brandName, padX, 162);
+
+      ctx.font = '600 84px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = hasHits ? accent : ink;
+      ctx.fillText(hasHits ? pct(best.rate) : pct(d.m.value), padX, 258);
+
+      ctx.font = '500 22px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = ink;
+      ctx.fillText(
+        hasHits
+          ? `Top engine: ${best.label} (${best.h}/${best.n} buyer answers)`
+          : `Baseline measured across 5 AI engines`,
+        padX,
+        308,
+      );
+      ctx.font = '400 18px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      wrapCanvasText(
+        ctx,
+        hasHits && !shareOpts.hideTotal
+          ? `Overall 5-engine mention rate: ${pct(d.m.value)} (${d.m.h}/${d.m.n} valid answers) across ${d.m.questions.length} buyer questions.`
+          : `${d.m.questions.length} buyer questions checked across ChatGPT, Perplexity, Gemini, Google AIO & DeepSeek.`,
+        padX,
+        348,
+        540,
+        28,
+        3,
+      );
+
+      // Right 5-engine bar card
+      const rx = 680,
+        ry = 136,
+        rw = W - padX - rx,
+        rh = 370;
+      ctx.fillStyle = surface;
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, rw, rh, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '600 13px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = muted;
+      ctx.fillText("MENTION RATE BY ENGINE", rx + 28, ry + 40);
+
+      d.engRows.forEach((e, i) => {
+        const ey = ry + 86 + i * 56;
+        ctx.font = '600 16px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = ink;
+        ctx.fillText(e.label, rx + 28, ey);
+        ctx.textAlign = "right";
+        ctx.font = '600 16px "IBM Plex Mono", ui-monospace, monospace';
+        ctx.fillStyle = e.h > 0 ? ink : muted;
+        ctx.fillText(`${pct(e.rate)}  (${e.h}/${e.n})`, rx + rw - 28, ey);
+        ctx.textAlign = "left";
+        ctx.fillStyle = line;
+        ctx.fillRect(rx + 28, ey + 10, rw - 56, 7);
+        ctx.fillStyle = e.color;
+        ctx.fillRect(rx + 28, ey + 10, ((rw - 56) * Math.min(100, e.rate)) / 100, 7);
+      });
+    }
+
+    // Editorial footer
+    ctx.fillStyle = line;
+    ctx.fillRect(padX, H - 76, W - padX * 2, 1);
+    ctx.font = '700 20px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = ink;
+    ctx.fillText("CitMark", padX, H - 36);
+    const cw = ctx.measureText("CitMark").width;
+    ctx.fillStyle = accent;
+    ctx.fillText(".", padX + cw, H - 36);
+
+    ctx.font = '500 14px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText(
+      "Measured across 5 AI engines · Optional Claude excluded",
+      padX + cw + 24,
+      H - 36,
+    );
+    ctx.textAlign = "right";
+    ctx.fillStyle = accentText;
+    ctx.fillText("citmark.com", W - padX, H - 36);
+    ctx.textAlign = "left";
+  }
+  function openShareCard(trigger) {
+    const d = shareData();
+    if (!d) return;
+    shareOpts.theme = root.dataset.cmTheme === "light" ? "light" : "dark";
+    shareOpts.mode = d.hasLift ? "lift" : d.winQs.length ? "question" : "engine";
+    shareOpts.qIdx = 0;
+    const renderBody = () => {
+      const modes = [];
+      if (d.hasLift) modes.push(["lift", "Visibility lift"]);
+      modes.push(["engine", d.bestEng?.h > 0 ? "Top engine" : "Baseline"]);
+      if (d.winQs.length) modes.push(["question", "Question win"]);
+      return (
+        `<div class="sc-preview"><canvas id="shareCanvas" width="1200" height="630" aria-label="Shareable visibility card preview"></canvas></div>` +
+        `<div class="sc-controls">` +
+        `<div class="sc-row"><span class="sc-lbl">Card angle</span><div class="seg">${modes.map(([k, l]) => button(l, "scMode", k, shareOpts.mode === k ? "on" : "")).join("")}</div></div>` +
+        `<div class="sc-row"><span class="sc-lbl">Style</span><div class="seg">${[
+          ["dark", "Charcoal"],
+          ["light", "Warm paper"],
+        ]
+          .map(([k, l]) =>
+            button(l, "scTheme", k, shareOpts.theme === k ? "on" : ""),
+          )
+          .join("")}</div></div>` +
+        (shareOpts.mode === "question" && d.winQs.length > 1
+          ? `<div class="sc-row"><label class="sc-lbl" for="scQuestion">Question</label><select id="scQuestion" class="sc-select">${d.winQs.map((q, i) => `<option value="${i}"${i === shareOpts.qIdx ? " selected" : ""}>${esc(q.text.slice(0, 72))}</option>`).join("")}</select></div>`
+          : "") +
+        (shareOpts.mode === "lift" || (shareOpts.mode === "engine" && d.bestEng?.h > 0)
+          ? `<label class="sc-check"><input type="checkbox" id="scHideTotal"${shareOpts.hideTotal ? " checked" : ""} /><span>Hide overall mention rate (highlight only the ${shareOpts.mode === "lift" ? "change" : "top engine"})</span></label>`
+          : "") +
+        `</div>` +
+        (!d.hasLift && !(d.bestEng?.h > 0)
+          ? note("Tip: Run a 2nd snapshot after publishing fixes to generate Before → After lift cards.")
+          : "") +
+        `<div class="sc-actions">${button("Download PNG (1200×630)", "scDownload", "", "btn-primary")}${button("Copy image", "scCopyImg", "", "btn-outline")}${button("Copy X / LinkedIn caption", "scCopyTxt", "", "btn-outline")}</div>`
+      );
+    };
+    open("Share card", "Export a highlight card", renderBody(), trigger);
+    const bind = () => {
+      const sel = $("scQuestion");
+      if (sel)
+        sel.onchange = () => {
+          shareOpts.qIdx = Number(sel.value) || 0;
+          drawShareCard();
+        };
+      const chk = $("scHideTotal");
+      if (chk)
+        chk.onchange = () => {
+          shareOpts.hideTotal = chk.checked;
+          drawShareCard();
+        };
+      drawShareCard();
+    };
+    window.__redrawShare = () => {
+      $("drawerBody").innerHTML = renderBody();
+      bind();
+    };
+    bind();
+  }
   async function action(k, v, el) {
     if (k === "reload") {
       location.reload();
@@ -3956,6 +4363,50 @@
               : "Invite sent to " + email;
         return;
       }
+      case "shareCard":
+        return openShareCard(el);
+      case "scMode":
+        shareOpts.mode = v;
+        if (window.__redrawShare) window.__redrawShare();
+        return;
+      case "scTheme":
+        shareOpts.theme = v;
+        if (window.__redrawShare) window.__redrawShare();
+        return;
+      case "scDownload": {
+        const c = $("shareCanvas");
+        if (!c) return;
+        const slug = (brand?.name || "citmark")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        c.toBlob((blob) => {
+          if (blob) download(blob, `${slug || "citmark"}-ai-visibility-card.png`);
+        }, "image/png");
+        say("PNG downloaded.");
+        return;
+      }
+      case "scCopyImg": {
+        const c = $("shareCanvas");
+        if (!c || !navigator.clipboard || typeof ClipboardItem === "undefined") {
+          say("Image copy unavailable in this browser — use Download PNG.");
+          return;
+        }
+        c.toBlob(async (blob) => {
+          if (!blob) return;
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": blob }),
+            ]);
+            say("Image copied to clipboard.");
+          } catch {
+            say("Clipboard blocked — use Download PNG.");
+          }
+        }, "image/png");
+        return;
+      }
+      case "scCopyTxt":
+        return copy(shareCaption());
       case "brief":
         assert(current);
         return download(
