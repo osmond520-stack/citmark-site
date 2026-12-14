@@ -2919,7 +2919,7 @@
       ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku (8×)</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
     return `<div>
       <div class="pack-amount-row">
-        <span class="pack-runs mono">+${fmt(pack.units)} Runs</span>
+        <span class="pack-runs mono">+${fmt(pack.units)} runs</span>
         ${saving > 0 ? `<span class="pack-save">Save ${usdPrice(saving)}</span>` : ""}
       </div>
       <div class="pack-sub">About <b>${fmt(snapshots)} full 5-engine snapshots</b> (225 runs each)${haiku}</div>
@@ -2938,15 +2938,15 @@
   }
 
   function packBuyLabel(pack) {
-    return `Buy +${fmt(pack.units)} Runs`;
+    return `Buy +${fmt(pack.units)} runs`;
   }
 
   function packs() {
     const choices = packChoices();
     const pack = choices[selectedPack];
     const purchase = packPurchase(pack);
-    return billingSectionHead("One-Time Run Packs", "Valid for 12 months · Earliest expiry used first") +
-      `<section class="pack-card" aria-label="One-Time Run Packs">
+    return billingSectionHead("One-time run packs", "Valid for 12 months · Used after your monthly pool") +
+      `<section class="pack-card" aria-label="One-time run packs">
         <div class="pack-top" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
         <div class="pack-slider">
           <div class="pack-track" aria-hidden="true"><span style="width:${100 * selectedPack / (choices.length - 1)}%"></span></div>
