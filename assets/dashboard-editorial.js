@@ -413,7 +413,7 @@
   const optional = (p) => p.catch(() => null);
   function say(message) {
     if (stopped) return;
-    const el = $(dialog.open ? "dialogFeedback" : "feedback");
+    const el = $(dialog.matches(":modal") ? "dialogFeedback" : "feedback");
     el.textContent = message;
     if (message) el.scrollIntoView({ block: "nearest" });
   }
@@ -435,16 +435,26 @@
     if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
     lastFocus = null;
   }
-  function open(k, title, html, source) {
+  function open(k, title, html, source, modal = true) {
+    if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
     $("drawerKicker").textContent = k;
     $("drawerTitle").textContent = title;
     $("dialogFeedback").textContent = "";
     $("drawerBody").innerHTML = html;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      if (modal) dialog.showModal();
+      else dialog.show();
+    }
     dialog.scrollTop = 0;
     $("drawerClose").focus({ preventScroll: true });
   }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && dialog.open && !dialog.matches(":modal")) {
+      event.preventDefault();
+      close();
+    }
+  });
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     close();
@@ -536,7 +546,7 @@
         ? ` · ${fmt(runDoneCount)}/${fmt(runTotalCount)} answers`
         : "";
     const nextAction = !domainsSet()
-      ? goBtn("brand-edit", "While it runs: Add rival domains →", "btn-outline")
+      ? competitorButton("While it runs: Add rival domains →", "btn-outline")
       : plan.studio
         ? goBtn("facts", "While it runs: Add Brand Facts →", "btn-outline")
         : link("/sample-report/", "While it runs: Sample report →", "btn-outline");
@@ -567,7 +577,7 @@
       note(
         "Safe to close this panel or leave this tab — your snapshot keeps running on our servers and we'll notify you as soon as it finishes.",
       ) +
-      `<div class="actions">${button("Keep working in background", "close", "", "btn-primary")}${!domainsSet() ? goBtn("brand-edit", "Add rival domains", "btn-outline") : plan.studio ? goBtn("facts", "Edit Brand Facts", "btn-outline") : ""}</div>`;
+      `<div class="actions">${button("Keep working in background", "close", "", "btn-primary")}${!domainsSet() ? competitorButton("Add rival domains", "btn-outline") : plan.studio ? goBtn("facts", "Edit Brand Facts", "btn-outline") : ""}</div>`;
     open("Snapshot in progress", "Checking 5 AI engines.", body, trigger);
   }
   function chrome() {
@@ -627,7 +637,7 @@
     ["Perplexity", "pplx", "PPLX"],
     ["Gemini", "gem", "GEM"],
     ["Google AIO", "aio", "AIO"],
-    ["DeepSeek", "ds", "DSK"],
+    ["DeepSeek", "ds", "DS"],
   ];
   const seat = (k) =>
     new Map([
@@ -1197,9 +1207,9 @@
       .join("");
   }
   const domainsSet = () =>
-    list(brand?.competitors).some((k) => domain(brand.competitor_domains?.[k]));
+    Object.values(brand?.competitor_domains || {}).some(value => domain(value));
   const guideRivals = () =>
-    `<p>Add competitors and their domains, then run a snapshot.</p><div class="actions">${goBtn("brand-edit", "Add competitors")}${runButton()}</div>`;
+    `<p>Add competitors and their domains, then run a snapshot.</p><div class="actions">${competitorButton("Add competitors")}${runButton()}</div>`;
   function runButton() {
     return plan.track && editable()
       ? button("Run snapshot →", "run", "", "btn-primary")
@@ -1334,7 +1344,7 @@
       head(`${tabLabel} · ${brand.name}`, titleA, titleB, sub) +
       (order ? orderStatus() : dataError ? retry(dataError) : "") +
       `<div class="np-try">` +
-      `<div class="np-try-act">${primary}${!diag() ? goBtn("brand-edit", rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors", "btn-outline") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<div class="np-try-act">${primary}${!diag() ? competitorButton(rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
       `<p class="np-try-note">${bal}15 buyer questions × 5 AI engines × 3 rounds (225 standard runs) · usually finishes in 2–4 minutes.</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="What happens in your first snapshot">` +
@@ -1381,7 +1391,7 @@
             ? !p || !m.h
               ? `<div class="act-row"><span class="act-num">01</span><div><b>Read who AI named instead</b><p>Inspect verbatim answers across all 5 engines to see which rivals currently own your buyer questions.</p></div>${goBtn("questions", "Open AI Answers →", "btn-subtle")}</div>` +
                 `<div class="act-row"><span class="act-num">02</span><div><b>Run Site Health &amp; llms.txt check</b><p>Verify AI crawlers can read your site and generate a clean llms.txt file right away.</p></div>${goBtn("tools", "Open Site Health →", "btn-subtle")}</div>` +
-                `<div class="act-row"><span class="act-num">03</span><div><b>${!domainsSet() ? "Add 1–3 rival domains &amp; Brand Facts" : "Add verified Brand Facts"}</b><p>${!domainsSet() ? "Add competitors and key product facts so CitMark can map citation gaps and draft English fixes before your next re-test." : "Give CitMark verified product specs, pricing, and proof points before your next re-test."}</p></div>${!domainsSet() ? goBtn("brand-edit", "Add rivals →", "btn-subtle") : goBtn("facts", "Add Brand Facts →", "btn-subtle")}</div>`
+                `<div class="act-row"><span class="act-num">03</span><div><b>${!domainsSet() ? "Add 1–3 rival domains &amp; Brand Facts" : "Add verified Brand Facts"}</b><p>${!domainsSet() ? "Add competitors and key product facts so CitMark can map citation gaps and draft English fixes before your next re-test." : "Give CitMark verified product specs, pricing, and proof points before your next re-test."}</p></div>${!domainsSet() ? competitorButton("Add rivals →", "btn-subtle") : goBtn("facts", "Add Brand Facts →", "btn-subtle")}</div>`
               : note("No drafts waiting.")
             : retry("Drafts unavailable."))
         : lock("English fixes");
@@ -1457,12 +1467,9 @@
     ["all", "All questions"],
     ["gap", "Priority gaps"],
     ["wrong", "Wrong facts"],
-    ["negative", "Negative"],
-    ["strong", "Strong coverage"],
-    ["partial", "Incomplete"],
+    ["mentioned", "Mentioned"],
   ];
-  const matches = (q, k) =>
-    k === "all" || (k === "partial" && q.n < 5) || q[k] === true;
+  const matches = (q, k) => k === "all" || (k === "mentioned" ? q.h > 0 : q[k] === true);
   const goFix = (q) =>
     matchDraft(q)
       ? button(
@@ -1495,37 +1502,22 @@
                   : c.h
                     ? "Mentioned"
                     : "Not mentioned";
-            return `<span class="mx-cell" data-short="${short}" title="${name} · ${v}" aria-label="${name} · ${v}"><i class="mx-dot ${c.wrong ? "neg" : !c.n ? "na" : !c.h ? "miss" : ""}" ${c.h && !c.wrong ? `style="background:var(--e-${key})"` : ""}></i></span>`;
+            return `<span class="mx-cell" data-short="${short}" title="${name} · ${v}" aria-label="${name} · ${v}">${!c.n ? '<span class="mx-unmeasured" aria-hidden="true">—</span>' : `<i class="mx-dot ${c.wrong ? "neg" : !c.h ? "miss" : ""}" ${c.h && !c.wrong ? `style="background:var(--e-${key})"` : ""}></i>`}</span>`;
           })
           .join("");
-        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><span class="idx mono">${String(i + 1).padStart(2, "0")}</span><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? button("Fix fact →", "fix", i, "btn-subtle") : q.gap ? button("Draft fix →", "fix", i, "btn-subtle") : button("Inspect", "inspect", i)}</div></div>`;
+        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? button("Fix fact →", "fix", i, "btn-subtle") : q.gap ? button("Draft fix →", "fix", i, "btn-subtle") : ""}${button("Inspect", "inspect", i)}</div></div>`;
       })
       .join("");
-    const cols = [
-      ["gap", "Priority gaps", "Two or fewer engines mentioned the brand."],
-      [
-        "wrong",
-        "Fact checks",
-        "Only answers explicitly flagged for a wrong fact are counted.",
-      ],
-      [
-        "partial",
-        "Incomplete coverage",
-        "At least one standard engine has no valid answer.",
-      ],
-    ];
     return (
       head(
-        `AI answers · ${qs.length} × 5 coverage radar · ${date(current.run.started_at)}`,
-        "Scan every gap,",
-        "inspect word for word.",
+        `${qs.length} × 5 coverage radar · ${date(current.run.started_at)}`,
+        "AI Answers",
+        "",
         guides.questions[0],
-        tag("Claude excluded from /5"),
       ) +
       note("A filled dot means a mention. An empty circle means no mention. A dash means no valid result.") +
       `<div class="filter-bar">${filters.map(([k, l]) => button(`${l} (${qs.filter((q) => matches(q, k)).length})`, "filter", k, "chip " + (filter === k ? "on" : ""), "aria-pressed=" + (filter === k))).join("")}</div>
- <div class="mx-table"><div class="mx-head"><span>#</span><span>Buyer question</span>${engines.map(([, , s], i) => `<span class="c-eng">${swatch(i)} ${s}</span>`).join("")}<span class="c-rate">5-engine rate ${guideTip("questions")}</span><span class="c-rate">Action</span></div>${body || note("No questions match this filter.")}</div>
- <div class="editorial-3col">${cols.map(([k, l, t], i) => `<div class="ed-col"><div class="ed-col-num">0${i + 1}</div><h3>${l} · ${qs.filter((q) => matches(q, k)).length}</h3><p>${t}</p>${button("Review →", "filter", k, "btn-subtle")}</div>`).join("")}</div>`
+ <div class="mx-table"><div class="mx-head"><span>Buyer question</span>${engines.map(([, , s], i) => `<span class="c-eng">${swatch(i)} ${s}</span>`).join("")}<span class="c-rate">5-engine rate ${guideTip("questions")}</span><span class="c-rate">Action</span></div>${body || note("No questions match this filter.")}</div>`
     );
   }
   function inspect(i, source, qs = questions()) {
@@ -1698,7 +1690,7 @@
         "Outrank rivals on the sites",
         "AI trusts.",
         guides.competitors[0],
-        goBtn("brand-edit", "Manage rival domains"),
+        competitorButton("Manage rival domains"),
       ) +
       `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Citation mix ${guideTip("competitors")}</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
  <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
@@ -2621,8 +2613,8 @@
     } finally { document.body.inert=false; }
   }
   function account() {
-    const add=plan.team ? button("+ Add brand · "+brands.length+"/5 used","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
-    popup($("brandBtn"),'<small>Brands</small>'+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span>${esc(b.name)}</span>${b.id===brand?.id?" ✓":""}</button>`).join("")+add+
+    const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
+    popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+add+
       '<small>Workspace</small>'+goBtn("plan","Plan & Runs"+(num(balance())?" · "+fmt(balance())+" left":""),"")+goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
   }
@@ -2697,18 +2689,30 @@
     }
     const can = editable() && (plan !== permissions.none || !!order);
     const names = rivalNames();
-    return `<div class="settings-profile">${title("Brand profile", canCreate() && can ? goBtn("brands-new", "Add brand") : "")}${logoEditor()}
+    return `<div class="settings-profile">${title("Brand profile", canCreate() && can ? button("Add brand", "newBrand") : "")}${logoEditor()}
  <div class="settings-profile-fields">
    ${field("brandNameInput", "Brand name", brand.name)}
    ${field("brandDomainInput", "Primary domain", brand.domain)}
    ${can ? button("Save changes", "saveBrand", "", "btn-primary", "disabled") : ""}
  </div></div>
- <div class="set-block">${title(`Tracked competitors (${names.length})`, guideTip("brand-edit"))}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
+ <div class="set-block">${title("Competitor domains", `<div class="actions">${guideTip("brand-edit")}<span class="mono small">${names.length} / 5 tracked</span></div>`)}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
  <div id="rivalRows">${names.map((name,i)=>rivalRow(name,i,can)).join("")}</div><div class="actions">${can ? button("Save competitor domains","domains","","btn-primary")+button("+ Add rival","addRival"):""}</div></div>
   <div class="set-block">${title("Snapshot engine & cadence")}${note(questions().length + " tracked questions · 5 standard engines · Manual snapshots")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div>${plan.studio?note("Optional Claude Haiku uses 8× runs and is excluded from the five-engine score. Configure it in Snapshot setup."):""}</div>`;
   }
+  function competitorButton(label, cls = "btn-outline") {
+    return brand && editable() ? button(label, "editCompetitors", "", cls) : "";
+  }
+  function competitorEditor(source) {
+    assert(brand && editable());
+    const names = rivalNames();
+    return open("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
+      ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
+      <div id="rivalRows">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
+      <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
+    </div>`, source);
+  }
   function rivalRow(name,i,can){
-    return `<div class="row" data-rival="${esc(name)}">${field("rival"+i,name||"Rival domain",brand.competitor_domains?.[name]||"","text",can?"":"readonly")}${can?button("Remove","dropRival"):""}</div>`;
+    return `<div class="row" data-rival="${esc(name)}">${field("rival"+i,name||"Rival domain",brand.competitor_domains?.[name]||"","text",can?"":"readonly")}${can?button("×", "dropRival", "", "btn-outline", 'aria-label="Remove competitor"'):""}</div>`;
   }
   const providers = [
     ["search_console", "Google Search Console", "/auth/google/connect"],
@@ -2717,55 +2721,50 @@
     ["wix", "Wix"],
     ["squarespace", "Squarespace"],
   ];
+  const serviceDescriptions = {
+    search_console: "See how your pages perform in Google Search.",
+    shopify: "Connect your store to work with product content.",
+    woocommerce: "Connect your WooCommerce product catalog.",
+    wix: "Connect the site you publish on Wix.",
+    squarespace: "Connect the site you publish on Squarespace.",
+    slack: "Receive workspace alerts in Slack.",
+  };
   async function connections() {
     const data = await api("/connections");
     assert(Array.isArray(data));
     return (
       title("Connected services") +
-      providers
-        .map(([key, name, url]) => {
-          const c = data.find((v) => v.provider === key);
-          return !c && !url
-            ? ""
-            : row(
-                name,
-                c
-                  ? [c.status || "Connected", c.account]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : "Not connected",
-                !editable()
-                  ? ""
-                  : c
-                    ? button("Disconnect", "disconnect", key)
-                    : `<a class="btn-outline" href="${url}">Connect</a>`,
-              );
-        })
-        .join("")
+      [...providers, ["slack", "Slack Alerts"]].map(([key, name, url]) => {
+        const connection = data.find(item => item.provider === key);
+        if (!connection && !url && key !== "slack") return "";
+        const connected = !!connection && (!connection.status || connection.status.toLowerCase() === "connected");
+        const action = !editable() ? "" : connection && key !== "slack"
+          ? button("Disconnect", "disconnect", key)
+          : url ? `<a class="btn-outline" href="${url}">Connect</a>` : "";
+        return `<div class="settings-service">
+          <div><strong>${name}</strong>${note(serviceDescriptions[key])}</div>
+          <span class="service-status${connected ? " connected" : ""}">${connected ? "Connected" : esc(connection?.status || "Not connected")}</span>
+          <div class="settings-row-action">${action || ((!connection && !url) ? '<span class="muted">Unavailable</span>' : "")}</div>
+        </div>`;
+      }).join("")
     );
   }
   async function invoices() {
-    const d = await api("/billing/invoices");
-    assert(Array.isArray(d.invoices));
-    return (
-      title("Invoices") +
-      (d.invoices
-        .map((v) =>
-          row(
-            date(v.created_at, true),
-            money(v) + " · " + (v.status || "—"),
-            v.url
-              ? link(v.url, "View", "btn-outline") +
-                  link(
-                    v.url + (v.url.includes("?") ? "&" : "?") + "download=1",
-                    "Download",
-                    "btn-outline",
-                  )
-              : "",
-          ),
-        )
-        .join("") || note("No invoices yet."))
-    );
+    const data = await api("/billing/invoices");
+    assert(Array.isArray(data.invoices));
+    const rows = data.invoices.map(invoice => {
+      const item = invoice.description || invoice.item_name || "Subscription invoice";
+      const status = str(invoice.status);
+      const paid = status.toLowerCase() === "paid";
+      return `<tr><td>${esc(date(invoice.created_at, true))}</td><td>${esc(item)}</td>
+        <td>${esc(money(invoice))}</td><td>${paid ? tag("Paid", "green") : esc(status || "—")}</td>
+        <td>${invoice.url ? link(invoice.url, "PDF ↓", "sec-link invoice-pdf").replace('target="_blank"', 'target="_blank" title="Open invoice to print or save as PDF"') : "—"}</td></tr>`;
+    }).join("");
+    return title("Invoices", '<span class="kicker">Billing handled via Creem</span>') +
+      (rows ? `<div class="settings-table-scroll"><table class="settings-invoices" aria-label="Invoices">
+        <colgroup><col><col><col><col><col></colgroup><thead class="visually-hidden"><tr>
+        <th scope="col">Date</th><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Document</th>
+        </tr></thead><tbody>${rows}</tbody></table></div>` : note("No invoices yet."));
   }
   const offers = {
     monitoring: [
@@ -2804,7 +2803,7 @@
       </div>
       <div class="v-track" aria-hidden="true"><i style="width:${100*base/total}%"></i><i style="width:${100*extras/total}%"></i></div>
       <div class="v-stats">${[["Remaining",fmt(balance())],["Used this cycle",monthly.length?fmt(Math.max(0,allowance-base)):"—"],["Next reset",reset?date(reset):"—"]].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}</div>`+
-      (expiring.length ? `<p class="settings-expiry">Expiring batches: ${esc(expiring.join(" · "))}</p>` : "");
+      (expiring.length ? `<div class="settings-expiry"><span>Expiring batches: ${esc(expiring.join(" · "))}</span><span class="mono">${fmt(plan.runs)} / mo included</span></div>` : "");
   }
   function packOffers() {
     const catalog = credits?.packs;
@@ -2828,12 +2827,51 @@
       return heading + note("Run packs aren’t available to buy right now.") +
         button("Check again", "refreshPacks");
     }
+    const [smallest] = [...offers].sort(([, a], [, b]) => a.units - b.units);
+    const dollars = value => Number(value).toLocaleString("en-US", {
+      style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2,
+    });
     return heading + '<div class="v-packs">' + offers.map(([sku, pack]) => {
-      const price = Number(pack.price_usd).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
-      return `<section><strong>+${fmt(pack.units)} runs</strong>${note(price + " · one-time")}${editable() ? button("Buy for " + price + " →", "topup", sku) : ""}</section>`;
+      const price = dollars(pack.price_usd);
+      const multiple = pack.units / smallest[1].units;
+      const saving = Math.round((multiple * Number(smallest[1].price_usd) - Number(pack.price_usd)) * 100) / 100;
+      const savings = Number.isInteger(multiple) && multiple > 1 && saving > 0
+        ? note("Save " + dollars(saving) + " vs. smaller packs") : "";
+      return `<section class="settings-pack"><div><strong>+${fmt(pack.units)} runs</strong>${note("One-time run pack")}${savings}</div>
+        <div class="settings-pack-action"><span class="mono">${esc(price)}</span>
+        ${editable() ? button("Buy for " + price + " →", "topup", sku) : ""}</div></section>`;
     }).join("") + '</div>';
   }
+  let pricingCycle = "monthly";
+  function unpaidPlans() {
+    const quarterly = pricingCycle === "quarterly";
+    const cards = [
+      ["Monitoring", "$49", "/mo", ["3,000 runs/mo", "Five standard engines", "Scheduled snapshots and alerts", "Before/after visibility diffs"], "monitoring"],
+      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo", "Everything in Monitoring", "English rewrites and re-test", "Full source URLs and outreach"], quarterly ? "growth-90" : "growth"],
+      ["Team", "$299", "/mo", ["15,000 runs/mo", "Up to 5 brands", "Team roles and Workspace API", "By reservation"], "team"],
+    ];
+    return `<section class="settings-diagnosis">
+      <div><div class="kicker">One-time check · No subscription</div>
+      <h2>Deep Diagnosis — $29 once</h2><p>225 runs across five engines. Credit the $29 toward Growth within 30 days.</p></div>
+      <a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
+      </section>
+      <div class="settings-pricing-head"><h2>Ongoing AI visibility plans</h2>
+      <div class="seg" role="group" aria-label="Billing cycle">${["monthly","quarterly"].map(cycle =>
+        button(cycle === "monthly" ? "Monthly" : "Quarterly · Save $48", "pricingCycle", cycle,
+          cycle === pricingCycle ? "on" : "", 'aria-pressed="' + (cycle === pricingCycle) + '"'),
+      ).join("")}</div></div>
+      <div class="settings-pricing-grid">${cards.map(([name, price, unit, perks, key]) => {
+        const featured = name === "Growth";
+        return `<article class="settings-pricing-card${featured ? " featured" : ""}">
+          ${featured ? '<div class="kicker settings-popular">Most popular</div>' : ""}
+          <h3>${name}</h3><div class="settings-tier-price"><strong>${price}</strong> ${unit}</div>
+          <ul>${perks.map(perk => `<li>${perk}</li>`).join("")}</ul>
+          ${offerButton(key, featured ? "btn-primary" : "btn-outline")}
+        </article>`;
+      }).join("")}</div><p class="settings-pricing-foot">One-time run packs unlock on active subscriptions. Cancel anytime.</p>`;
+  }
   async function billing(){
+    if (plan === permissions.none && canStartSubscription()) return unpaidPlans();
     const v=!canStartSubscription()?await optional(api("/billing/view")):null;
     if(stopped) return "";
     const portal=cleanUrl(v?.portal_url||v?.customer_portal_url||"",true);
@@ -2843,7 +2881,7 @@
     const upgradeKeys = plan.team ? [] : plan.studio ? ["team"] : ["growth", "growth-90"];
     if (plan === permissions.monitoring) upgradeKeys.push("team");
     if(plan===permissions.none) upgradeKeys.unshift("monitoring");
-    if(view==="pricing-cards"&&!plan.team&&!diag())upgradeKeys.splice(0,upgradeKeys.length,...Object.keys(offers));
+
     const details=v?.source==="live" ? [
       v.last_paid?row("Last payment",date(v.last_paid.paid_at,true)+" · "+money(v.last_paid)):"",
       v.next_charge?.amount_state==="derived"&&has(v.next_charge.amount)?note("Estimated next charge · "+money(v.next_charge)+" before tax"):""
@@ -2865,7 +2903,7 @@
     ${v?.pending_change?.effective_at?note("Plan change · "+v.pending_change.tier+" · "+date(v.pending_change.effective_at,true)):""}
     ${plan.track&&editable()&&!v?.cancel_at_period_end?button("Cancel plan","cancel","","sec-link"):""}</section>
     ${upgradeKeys.map(k=>row(...offers[k], k === "team" || canStartSubscription() ? offerButton(k) : manage)).join("")}
-    ${!plan.team&&!diag()&&view!=="pricing-cards"?goBtn("pricing-cards","Compare plans","sec-link"):""}
+
     <section class="set-block">${packs()}</section>`;
   }
   function canStartSubscription() {
@@ -2926,24 +2964,42 @@
     if (member?.role) role = String(member.role).toLowerCase();
   }
   async function team() {
-    if (!plan.team) return title("Team · $299/mo")+note("Up to 5 brands, 15,000 runs per month, shared roles and API access.")+teamReservation();
-    const d = await api(teamPath() + "/members");
-    assert(Array.isArray(d.members));
-    resolveRole(d);
-    invites=list(d.pending_invites);refreshBell();
-    return (
-      title("Team · " + d.members.length + " members", guideTip("team")) +
-      d.members
-        .map((m) => row(m.name || m.email, m.name?m.email:"Active", owner()&&safeId(m.user_id)&&m.user_id!==identity.user_id?
-          `<select aria-label="Role for ${esc(m.email)}" data-member="${esc(m.user_id)}">${["owner","member","viewer"].map(r=>`<option value="${r}" ${m.role===r?"selected":""}>${r==="member"?"Editor":r}</option>`).join("")}</select>`+button("Remove","removeMember",m.user_id):tag(m.role)))
-        .join("") +
-      list(d.pending_invites)
-        .map((m) => row(m.email, "Invite pending", tag(m.role)))
-        .join("") +
-      (owner() || role === "admin"
-        ? `<div class="spaced">${title("Invite a member")}<div class="form-2col">${field("inviteEmail", "Email", "", "email")}<label>Role<select id="inviteRole"><option value="member">Member</option><option value="viewer">Read-only</option></select></label></div>${note("Members can edit. Read-only members can only view.")}${button("Send invite", "invite", "", "btn-primary")}<div id="invitation" role="status"></div></div>`
-        : "")
-    );
+    if (!plan.team) return `<section class="team-upgrade">
+      <div class="kicker">Team plan</div><h2>Work across brands with your team</h2>
+      ${note("Up to 5 brands, 15,000 runs per month, workspace roles and API access. By reservation.")}
+      ${teamReservation("Upgrade to Team ($299/mo) →")}
+    </section>`;
+    const data = await api(teamPath() + "/members");
+    assert(Array.isArray(data.members));
+    resolveRole(data);
+    invites = list(data.pending_invites);
+    refreshBell();
+    const inviteForm = owner() || role === "admin" ? `<section class="team-invite">
+      <h2>Invite a member</h2><div class="team-invite-fields">
+      ${field("inviteEmail", "Email", "", "email")}
+      <label>Role<select id="inviteRole"><option value="member">Editor</option><option value="viewer">Viewer</option></select></label>
+      ${button("Send invite", "invite", "", "btn-primary")}</div><div id="invitation" role="status"></div>
+    </section>` : "";
+    const names = {owner:"Owner", member:"Editor", viewer:"Viewer", admin:"Admin"};
+    function memberRow(member, pending = false) {
+      const name = member.name || member.email || "Workspace member";
+      const editableRole = !pending && owner() && safeId(member.user_id) && member.user_id !== identity.user_id;
+      const roleName = names[member.role] || "—";
+      const roleControl = editableRole ? `<select aria-label="Role for ${esc(name)}" data-member="${esc(member.user_id)}">
+        ${["owner","member","viewer"].map(r => `<option value="${r}" ${r === member.role ? "selected" : ""}>${names[r]}</option>`).join("")}
+      </select>` : tag(roleName);
+      const action = editableRole ? button("Remove", "removeMember", member.user_id, "sec-link") :
+        pending && owner() ? '<button type="button" class="sec-link" disabled title="Invite revocation is unavailable">Revoke</button>' : "";
+      return `<div class="settings-member">
+        <span class="member-avatar" aria-hidden="true">${esc(Array.from(name)[0].toUpperCase())}</span>
+        <div class="member-details"><strong>${esc(name)}</strong>${member.name ? note(member.email || "") : ""}</div>
+        <div>${roleControl}</div><div>${tag(pending ? "Pending" : "Active", pending ? "amber" : "green")}</div>
+        <div class="settings-row-action">${action}</div>
+      </div>`;
+    }
+    return inviteForm + title("Members · " + data.members.length, guideTip("team")) +
+      data.members.map(member => memberRow(member)).join("") +
+      invites.map(member => memberRow(member, true)).join("");
   }
   let prefs, paging;
   async function nextPage(append = false) {
@@ -2988,41 +3044,25 @@
       (paging.cursor ? button("Load more", "more") : "")
     );
   }
+  function settingsSwitch(label, act, value, checked, enabled) {
+    return button("", act, value, "settings-switch",
+      `role="switch" aria-label="${esc(label)}" aria-checked="${checked}"${enabled ? "" : " disabled"}`);
+  }
   async function notifications() {
-    if (!plan.track) return note("Email alerts are available on active subscriptions.");
-    const token = epoch,
-      [p, feed] = await Promise.all([
-        optional(api("/notifications/prefs")),
-        optional(nextPage()),
-      ]);
+    const token = epoch;
+    const data = plan.track ? await optional(api("/notifications/prefs")) : null;
     if (token !== epoch) return "";
-    prefs = p;
-    return (
-      title("Email alerts", guideTip("notifications")) +
-      (p
-        ? [
-            ["email_negative", "Negative mentions appear"],
-            ["email_changes", "A snapshot finishes"],
-          ]
-            .map(([k, name]) =>
-              row(
-                name,
-                "",
-                typeof p[k] === "boolean"
-                  ? button(
-                      p[k] ? "On" : "Off",
-                      "pref",
-                      k,
-                      p[k] ? "btn-subtle" : "btn-outline",
-                      `role="switch" aria-label="${name}" aria-checked="${p[k]}"`,
-                    )
-                  : tag("Unavailable"),
-              ),
-            )
-            .join("")
-        : retry("Preferences unavailable.")) +
-      `<div class="spaced">${title("Notifications")}<div id="feed">${feed ?? retry("Notifications unavailable.")}</div></div>`
-    );
+    prefs = data;
+    const options = [
+      ["email_negative", "Negative mention alerts", "Email me when AI responses flag negative mentions."],
+      ["email_changes", "Snapshot finished", "Email me when a snapshot finishes."],
+    ];
+    return title("Email alerts", guideTip("notifications")) +
+      options.map(([key, label, description]) => row(label, description,
+        settingsSwitch(label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
+      )).join("") +
+      (!plan.track ? note("Email alerts are available on active subscriptions.") :
+        !data ? note("Alert settings are temporarily unavailable.") : "");
   }
   async function security() {
     const back = goBtn("security", "Back to Security");
@@ -3032,68 +3072,36 @@
         note("Password logins only · Time and IP address") +
         `<div id="feed">${await nextPage()}</div>`
       );
-    if (view === "security-password")
-      return (
-        title("Change password") +
-        note(
-          "Send a reset link to " +
-            String(identity.email || "your account email").replace(
-              /^(.).*@/,
-              "$1•••@",
-            ) +
-            ". Links expire in one hour.",
-        ) +
-        `<div class="actions">${button("Email me a reset link", "reset", "", "btn-primary")}${goBtn("security", "Cancel")}</div>`
-      );
-    if (view === "security-delete")
-      return (
-        title("Delete account", back) +
-        note(
-          "Deletion is permanent. Export your data first and cancel the subscription separately. Support verifies your identity.",
-        ) +
-        support("Contact support to delete", "Delete my account")
-      );
-    if (view === "security-export")
-      return (
-        title("Export your data", back) +
-        note("Support will prepare and email your export.") +
-        support("Contact support to export", "Export my account data")
-      );
-    const connections = await optional(api("/connections"));
-    return (
-      title("Account & Security") + note(identity.email||"") +
-      [
-        ["password", "Change password"],
-        ["logins", "Login history"],
-        ["export", "Export your data"],
-        ["delete", "Delete account"],
-      ]
-        .map(([k, name]) =>
-          row(
-            name,
-            k === "delete"
-              ? "Permanent. Cancel your subscription separately."
-              : "",
-            goBtn("security-" + k, "Review →"),
-          ),
-        )
-        .join("") +
-      (list(connections).some((c) => c.provider === "shopify") && editable()
-        ? row(
-            "Shopify",
-            "",
-            button("Disconnect Shopify", "disconnect", "shopify"),
-          )
-        : goBtn("connections", "Manage connections"))
-    );
+    return title("Account & Security") +
+      row("Sign-in email", identity.email || "—", button("Change password", "passwordPrompt")) +
+      row("Export workspace data", "Download your brand profiles and available snapshot history.", button("Export JSON", "exportWorkspace")) +
+      row("Delete account", "Request permanent account deletion after identity verification.", button("Delete account", "deleteAccountPrompt", "", "btn-outline settings-danger"));
+  }
+  function helpAndSupport() {
+    return `<section class="settings-support">
+      <div><strong>Help &amp; Support</strong>${note("Read the CitMark guide or reach us at support@citmark.com.")}</div>
+      <div class="actions">${button("Copy email", "copySupport")}${link("/help/", "Open docs →", "btn-outline")}</div>
+    </section>`;
+  }
+  function developerSettings() {
+    if (!plan.team) return `<div class="settings-lock-strip">
+      <span aria-hidden="true">🔒</span><strong>API access unlocks on Team ($299/mo)</strong>${teamReservation("Upgrade →")}
+    </div>`;
+    return title("Developer API", '<div class="actions">'+guideTip("connections") +
+      '<button type="button" class="btn-outline" disabled>Create API key</button></div>') +
+      note("API key management is not available yet.");
   }
   async function bodyForChapter(id) {
     switch (id) {
       case "brand-edit":
         if(view==="brands-new"||!brand||!plan.studio||!safeId(identity.team_id))return editBrand();
         const config=await optional(api(teamPath()+"/settings"));
-        return editBrand()+(config?.can_enable?row("Claude Haiku","Optional · excluded from the standard score",
-          owner()||config.can_edit?button(config.claude_haiku_enabled?"Disable":"Enable","setClaude",config.claude_haiku_enabled?"off":"on"):tag(config.claude_haiku_enabled?"Enabled":"Disabled")):"");
+        const enabled = config?.claude_haiku_enabled === true;
+        return editBrand() + (config?.can_enable
+          ? `<div class="settings-claude"><div><strong>Optional Claude Haiku</strong>
+            ${guideTip("claude")}${note("Uses 8× run pool per Claude check; excluded from 5-engine standard score.")}</div>
+            ${settingsSwitch("Optional Claude Haiku", "setClaude", enabled ? "off" : "on", enabled, owner() || config.can_edit)}
+          </div>` : "");
       case "plan":
         return billing();
       case "billing":
@@ -3105,38 +3113,11 @@
       case "team":
         return team();
       case "developer":
-        return plan.team
-          ? title("Workspace API", guideTip("connections")) +
-              row(
-                "API keys",
-                "Key management is unavailable in this dashboard.",
-              ) +
-              row("Usage", "No usage feed connected.") +
-              support("Contact support", "Workspace API access")
-          : row("API access unlocks on Team ($299/mo)","",teamReservation());
+        return developerSettings();
       case "security":
         return security();
       case "help":
-        return (
-          title("Help & support") + link("/help/","Documentation →","sec-link")+button("Copy support email","copySupport") +
-          note(
-            "Email support from the address you used to sign up. Include the steps, what you saw and a screenshot if useful.",
-          ) +
-          support("support@citmark.com", "CitMark dashboard help") +
-          `<div class="actions">${button("My account", "account")}${button("Find a page", "search")}</div>` +
-          row(
-            "AI Answers",
-            "Inspect a question to review each engine’s wording and cited domains.",
-          ) +
-          row(
-            "Fix & Rewrite",
-            "Copy an edited draft and publish it yourself. Mark the draft as published to record its status.",
-          ) +
-          row(
-            "History",
-            "Choose comparable snapshots to inspect observed wording changes.",
-          )
-        );
+        return helpAndSupport();
     }
   }
   const chapters=[
@@ -3146,14 +3127,16 @@
   const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
   async function settingsPage(){
     const [key,label,...other]=group();
-    const sections=view.startsWith("security-")?["security"]:[key,...other];
+    const unpaidPlan = key === "plan" && plan === permissions.none && canStartSubscription();
+    const sections = view.startsWith("security-") ? ["security"] :
+      unpaidPlan && view !== "billing" ? ["plan"] : [key, ...other];
     const bodies=await Promise.all(sections.map(async id=>{
       try{return '<section id="part-'+id+'">'+await bodyForChapter(id)+'</section>'}
       catch(e){return retry(e.message)}
     }));
     const settingsBody = bodies.join("");
     return `<div class="set-layout">
-      <nav class="set-nav" aria-label="Settings">${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}</button>`).join("")}</nav>
+      <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}</nav>
       <div id="chapter">
         <header class="settings-page-head">
           <div><h1>${esc(label)}</h1><p class="page-sub">${esc(guides[key][0])}</p></div>
@@ -3169,7 +3152,7 @@
     competitors:["Find sites AI cites for rivals and prioritize your outreach.","Add rival domains|Run a snapshot|Open a source","A review citing two rivals may be worth pitching.","brand-edit","Add rivals"],
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
-    "brand-edit":["Set your official brand domain, rival sites and optional engines.","Enter a domain|Add rivals|Review questions","Use your official storefront rather than a reseller domain.","brands-new","Add brand"],
+    "brand-edit":["Set your official brand domain, rival sites and optional engines.","Keep your primary domain exact so AI citations match your brand.|Add up to five rivals to isolate the review sites citing them.|Enable optional Claude only when you want a sixth engine check (8× runs).","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     plan:["See your remaining runs, compare upgrades and download invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and check who can make changes.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     connections:["Connect your publishing services and check API access.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
@@ -3182,6 +3165,7 @@
     competitors:["Citations","One domain may appear in multiple answers."],
     inbox:["Published","This records your publication date. It does not publish to your site."],
     "tools-p6":["Comparable runs","Use the same brand, question set and engine coverage."],
+    claude:["Optional Claude Haiku","Each Claude check uses 8× runs and does not affect the five-engine standard score."],
     "brand-edit":["Rival domains","Editing domains uses zero runs and helps identify third-party citations."],
     plan:["Monthly pool","Your plan allowance is separate from purchased packs."],
     team:["Viewer","A viewer can inspect reports without changing settings."],
@@ -3371,7 +3355,7 @@
   function config() {
     if (!setup)
       setup = {
-        rivals: list(brand.competitors).map((name) => ({
+        rivals: rivalNames().map((name) => ({
           name,
           checked: true,
         })),
@@ -3821,7 +3805,7 @@
       `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Pinpoint missed answers & cited rivals</strong><p>Read every verbatim answer side by side, see which competitors get picked, and spot the third-party domains AI cites.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Ship English fixes & re-test</strong><p>Use ready-to-publish English copy, outreach pitches, and llms.txt checks, then verify changes in your next snapshot.</p></div></div>` +
       `</div>` +
-      `<div class="np-plans-head"><div><p class="eyebrow">Plans & one-time check</p><h2>Pick how you want to start</h2></div><div class="actions">${!brand && canCreate() ? goBtn("brands-new", "Add a brand", "btn-outline") : ""}</div></div>` +
+      `<div class="np-plans-head"><div><p class="eyebrow">Plans & one-time check</p><h2>Pick how you want to start</h2></div><div class="actions">${!brand && canCreate() ? button("Add a brand", "newBrand") : ""}</div></div>` +
       `<div class="np-plans">${plans
         .map(
           (p) =>
@@ -4676,12 +4660,18 @@
       }
       case "removeLogo": return saveLogo(null);
       case "newBrand":
-        assert(plan.team&&canCreate()&&editable());
+        assert(canCreate() && editable());
         return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
       case "pageHelp": {
-        const g = pageGuide();
-        if (!g) return;
-        return open("How this page works",g[0],'<div class="v-help">'+g[1].split("|").map((t,i)=>row("0"+(i+1),t)).join("")+title("Example")+note(g[2])+"</div>");
+        const guide = pageGuide();
+        if (!guide) return;
+        const key = guideKey();
+        const pageName = group()?.[1] || menu.find(([route]) => route === key)?.[1] ||
+          (key === "tools-p6" ? "History" : "Workspace");
+        if (dialog.open) close();
+        return open("How this page works", pageName, '<div class="v-help">' +
+          guide[1].split("|").map((tip, index) => row("0" + (index + 1), tip)).join("") +
+          title("Example") + note(guide[2]) + note("Press Esc to close.") + '</div>', el, false);
       }
       case "bell":return alerts();
       case "markAll":
@@ -4722,6 +4712,12 @@
           ) +
             `<div class="actions">${support("Contact support to cancel", "Cancel subscription")}${button("Keep subscription", "close")}</div>`,
         );
+      case "pricingCycle":
+        assert(v === "monthly" || v === "quarterly");
+        pricingCycle = v;
+        await render();
+        document.querySelector('[data-act="pricingCycle"][aria-pressed="true"]')?.focus();
+        return;
       case "refreshPacks":
         await quota();
         if (token === epoch && !stopped) return render();
@@ -4814,25 +4810,32 @@
         el.disabled=true;say("Brand saved.");
         return;
       }
-      case "addRival":
-        assert(all("[data-rival]").length<5,"Track up to five rival domains.");
-        $("rivalRows").insertAdjacentHTML("beforeend",rivalRow("",Date.now(),true));
-        return $("rivalRows").lastElementChild.querySelector("input").focus();
+      case "editCompetitors":
+        return competitorEditor(el);
+      case "addRival": {
+        const scope = el.closest(".competitor-editor") || main;
+        const rows = scope.querySelector("#rivalRows");
+        assert(rows && rows.children.length < 5, "Track up to five rival domains.");
+        rows.insertAdjacentHTML("beforeend", rivalRow("", Date.now(), true));
+        return rows.lastElementChild.querySelector("input").focus();
+      }
       case "dropRival":return el.closest("[data-rival]").remove();
       case "domains": {
         const domains=Object.create(null);
-        for(const item of all("[data-rival]")){
+        for(const item of all("[data-rival]", el.closest(".competitor-editor") || main)){
           const val=item.querySelector("input").value.trim();
           if(!val)continue;
           assert(validRival(val),"Enter a domain like example.com.");
+          assert(!Object.values(domains).includes(val.toLowerCase()), "Enter each domain only once.");
           const name=item.dataset.rival||val;
           assert(!Object.hasOwn(domains,name),"Duplicate rival.");
-          domains[name]=val;
+          domains[name]=val.toLowerCase();
         }
         const d = await api(brandPath() + "/competitor-domains", "PUT", {
           domains,
         });
         brand.competitor_domains = d.competitor_domains || domains;
+        if (el.closest(".competitor-editor")) await render();
         say("Competitor domains saved.");
         return;
       }
@@ -4934,14 +4937,28 @@
         if (epoch !== token) return;
         prefs[v] = r[v];
         el.setAttribute("aria-checked", r[v]);
-        el.textContent = r[v] ? "On" : "Off";
-        el.className = r[v] ? "btn-subtle" : "btn-outline";say("Alert preferences saved.");
+        say("Alert preferences saved.");
         return;
       }
       case "more": {
         const html = await nextPage(true);
         if (token === epoch) $("feed").innerHTML = html;
         return;
+      }
+      case "passwordPrompt":
+        return confirm("Change password", "Send a password reset link to your verified sign-in email?", "Send reset link", "reset");
+      case "deleteAccountPrompt":
+        return open("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
+          '<div class="actions">' + support("Request account deletion", "Delete my account") + button("Cancel", "close") + '</div>', el);
+      case "exportWorkspace": {
+        const data = await api("/brands");
+        const exportData = {
+          exported_at: new Date().toISOString(),
+          workspace: identity.team_id,
+          brands: list(data.brands),
+          selected_brand_snapshot_history: runs,
+        };
+        return download(new Blob([JSON.stringify(exportData, null, 2)], {type:"application/json"}), "citmark-workspace.json");
       }
       case "reset": {
         const me = await refreshIdentity();
