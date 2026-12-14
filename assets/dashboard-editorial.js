@@ -435,6 +435,7 @@
     lastFocus = null;
   }
   function open(k, title, html, source, modal = true) {
+    hideFieldTip();
     if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
     $("drawerKicker").textContent = k;
@@ -1488,36 +1489,45 @@
         dataError ||
           `Run your first snapshot for ${brand.name} to inspect verbatim responses from ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek side by side.`,
       );
-    const body = qs
-      .map((q, i) => {
-        if (!matches(q, filter)) return "";
-        const dots = engines
-          .map(([name, key, short], j) => {
-            const c = q.cells[j],
-              v = c.wrong
-                ? "Wrong fact"
-                : !c.n
-                  ? "Unavailable"
-                  : c.h
-                    ? "Mentioned"
-                    : "Not mentioned";
-            return `<span class="mx-cell" data-short="${short}" title="${name} · ${v}" aria-label="${name} · ${v}">${!c.n ? '<span class="mx-unmeasured" aria-hidden="true">—</span>' : `<i class="mx-dot ${c.wrong ? "neg" : !c.h ? "miss" : ""}" ${c.h && !c.wrong ? `style="background:var(--e-${key})"` : ""}></i>`}</span>`;
-          })
-          .join("");
-        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? button("Fix fact →", "fix", i, "btn-subtle") : (q.gap || (q.n < 5 && q.h === 0)) ? button("Draft fix →", "fix", i, "btn-subtle") : ""}${button("Inspect", "inspect", i)}</div></div>`;
-      })
-      .join("");
-    return (
-      head(
-        `${qs.length} × 5 coverage radar · ${date(current.run.started_at)}`,
-        "AI Answers",
-        "",
-        guides.questions[0],
-      ) +
-      note("A filled dot means a mention. An empty circle means no mention. A dash means no valid result.") +
-      `<div class="filter-bar">${filters.map(([k, l]) => button(`${l} (${qs.filter((q) => matches(q, k)).length})`, "filter", k, "chip " + (filter === k ? "on" : ""), "aria-pressed=" + (filter === k))).join("")}</div>
- <div class="mx-table"><div class="mx-head"><span>Buyer question</span>${engines.map(([, , s], i) => `<span class="c-eng">${swatch(i)} ${s}</span>`).join("")}<span class="c-rate">5-engine rate ${guideTip("questions")}</span><span class="c-rate">Action</span></div>${body || note("No questions match this filter.")}</div>`
-    );
+    const rows = qs.map((q, index) => {
+      if (!matches(q, filter)) return "";
+      const cells = engines.map(([name, , short], engineIndex) => {
+        const cell = q.cells[engineIndex];
+        const state = !cell.n ? "Unavailable" : cell.wrong ? "Wrong fact" : cell.h ? "Mentioned" : "Not mentioned";
+        const dot = !cell.n ? '<span class="dot-na">—</span>' :
+          `<span class="${cell.wrong ? "dot-wrong" : cell.h ? "dot-hit" : "dot-miss"}"></span>`;
+        return `<div class="eng-cell" data-short="${short}" title="${esc(name + " · " + state)}"
+          aria-label="${esc(name + " · " + state)}">${dot}</div>`;
+      }).join("");
+      const summary = q.n < 5 ? `${q.n}/5 read` : q.h ? `${q.h}/5 engines mentioned your brand` : "0/5 engines";
+      const score = q.n === 5 ? `<b>${20 * q.h}%</b> (${q.h}/5)` : esc(q.score);
+      const fix = q.wrong || q.gap || (q.n < 5 && q.h === 0) ?
+        button(q.wrong ? "Fix fact →" : "Draft fix →", "fix", index, "btn-sm-accent") : "";
+      return `<div class="m-row" tabindex="0" role="group" aria-label="Inspect question ${index + 1}" data-act="inspect" data-val="${index}">
+        <div class="q-cell"><div class="q-text">${esc(q.text)}</div>
+          <div class="q-meta"><span class="${q.h ? "q-mentioned" : "tag-miss"}">${esc(summary)}</span>
+          ${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>
+        </div>${cells}<div class="score-cell">${score}</div>
+        <div class="act-cell">${fix}${button("Inspect", "inspect", index, "btn-sm-ghost")}</div>
+      </div>`;
+    }).join("");
+    return `<div class="answers-spec">
+      <header class="settings-page-head page-head">
+        <div><h1 class="page-title">AI Answers</h1><p class="page-sub">${esc(guides.questions[0])}</p></div>
+        ${pageHelpButton()}
+      </header>
+      <div class="filters" role="group" aria-label="Filter questions">${filters.map(([key,label]) =>
+        button(`${label} (${qs.filter(q => matches(q,key)).length})`, "filter", key,
+          "chip " + (filter === key ? "active" : ""), "aria-pressed=" + (filter === key)),
+      ).join("")}</div>
+      <section class="matrix" aria-label="AI answer coverage">
+        <div class="m-head"><div>Buyer question</div>
+          ${engines.map(([name,,short]) => `<div class="eng" title="${esc(name)}">${short}</div>`).join("")}
+          <div class="score">Mention ${guideTip("questions")}</div><div class="act">Actions</div>
+        </div>
+        ${rows || note("No questions match this filter.")}
+      </section>
+    </div>`;
   }
   function inspect(i, source, qs = questions()) {
     const q = qs[i];
@@ -2500,8 +2510,8 @@
   ];
   const chapter = () =>
     settings.find(([k, _, ...rest]) => view === k || rest.includes(view));
-  const support = (label, subject) =>
-    `<a class="btn-outline" href="mailto:support@citmark.com?subject=${enc(subject)}">${esc(label)}</a>`;
+  const support = (label, subject, cls = "btn-outline") =>
+    `<a class="${cls}" href="mailto:support@citmark.com?subject=${enc(subject)}">${esc(label)}</a>`;
   const confirm = (heading, text, label, action, val = "") =>
     open(
       "Confirm",
@@ -2667,7 +2677,7 @@
   }
   const validRival=v=>/^(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i.test(v);
   const rivalNames=()=>[...new Set([...list(brand.competitors),...Object.keys(brand.competitor_domains||{})])];
-  function editBrand() {
+  function editBrand(config) {
     if (brandError) return retry("Could not load brands.");
     if (view === "brands-new" || !brand) {
       if (!canCreate() || !editable())
@@ -2687,15 +2697,42 @@
     }
     const can = editable() && (plan !== permissions.none || !!order);
     const names = rivalNames();
-    return `<div class="settings-profile">${title("Brand profile", canCreate() && can ? button("Add brand", "newBrand") : "")}${logoEditor()}
- <div class="settings-profile-fields">
-   ${field("brandNameInput", "Brand name", brand.name)}
-   ${field("brandDomainInput", "Primary domain", brand.domain)}
-   ${can ? button("Save changes", "saveBrand", "", "btn-primary", "disabled") : ""}
- </div></div>
- <div class="set-block">${title("Competitor domains", `<div class="actions">${guideTip("brand-edit")}<span class="mono small">${names.length} / 5 tracked</span></div>`)}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
- <div id="rivalRows">${names.map((name,i)=>rivalRow(name,i,can)).join("")}</div><div class="actions">${can ? button("Save competitor domains","domains","","btn-primary")+button("+ Add rival","addRival"):""}</div></div>
-  <div class="set-block">${title("Snapshot engine & cadence")}${note(questions().length + " tracked questions · 5 standard engines · Manual snapshots")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div></div>`;
+    const enabled = config?.claude_haiku_enabled === true;
+    const canToggle = config?.can_enable === true && (owner() || config.can_edit === true);
+    return `<section class="card">${logoEditor()}
+      <div class="form-grid">
+        ${field("brandNameInput", "Brand name", brand.name)}
+        ${field("brandDomainInput", "Primary domain", brand.domain)}
+        ${can ? button("Save changes", "saveBrand", "", "btn-ghost", "disabled") : ""}
+      </div>
+      ${canCreate() && can ? button("Add brand", "newBrand", "", "btn-ghost brand-add") : ""}
+    </section>
+    <section class="block">
+      <div class="block-head"><h2 class="block-title">Competitor domains ${guideTip("brand-edit")}</h2>
+        <span class="mono small">${names.length} / 5 tracked</span></div>
+      <p class="block-desc">Used by Rivals &amp; Sources to find sites that cite them but not you.</p>
+      <div id="rivalRows" class="rival-list">${names.map((name,i) => rivalRow(name,i,can)).join("")}</div>
+      <div class="actions">${can ? button("+ Add rival domain", "addRival", "", "btn-ghost") +
+        button("Save competitor domains", "domains", "", "btn-primary") : ""}</div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2 class="block-title">Snapshot engine &amp; cadence</h2></div>
+      <div class="toggle-row"><div><div class="t-title">Optional Claude Haiku ${guideTip("claude")}</div>
+        <div class="t-sub">Uses 8× run pool per Claude check; excluded from 5-engine standard score.</div>
+        ${!canToggle ? '<div class="t-sub">Claude cannot be changed for this workspace.</div>' : ""}</div>
+        ${settingsSwitch("Optional Claude Haiku", "setClaude", enabled ? "off" : "on", enabled, canToggle)}
+      </div>
+      <div class="toggle-row"><div><div class="t-title">Auto-snapshot schedule</div>
+        <div class="t-sub">Automatic weekly snapshots are not available here.</div></div>
+        <div class="seg-ctrl" role="group" aria-label="Auto-snapshot schedule">
+          <button type="button" class="seg-opt" disabled>Weekly</button>
+          <span class="seg-opt active">Manual</span></div>
+      </div>
+      <div class="actions">${can && plan.track ? button("Snapshot setup", "run", "", "btn-ghost") : ""}${goBtn("questions", "Open matrix", "btn-ghost")}${goBtn("facts", "Manage Brand Facts", "btn-ghost")}</div>
+    </section>
+    <div class="danger-row"><div><div class="t-title">Delete brand</div>
+      <div class="t-sub">Brand deletion is not available here.</div></div>
+      <button type="button" class="btn-danger" disabled>Delete brand</button></div>`;
   }
   function competitorButton(label, cls = "btn-outline") {
     return brand && editable() ? button(label, "editCompetitors", "", cls) : "";
@@ -2705,17 +2742,17 @@
     const names = rivalNames();
     return open("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
       ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
-      <div id="rivalRows">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
+      <div id="rivalRows" class="rival-list">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
       <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
     </div>`, source);
   }
   function rivalRow(name,i,can){
     const label = name ? "Domain for " + name : "Rival domain";
     const value = brand.competitor_domains?.[name] || "";
-    return `<div class="settings-rival" data-rival="${esc(name)}">
-      <input id="rival${i}" type="text" inputmode="url" aria-label="${esc(label)}"
+    return `<div class="rival-row" data-rival="${esc(name)}">
+      <input class="rival-dom" id="rival${i}" type="text" inputmode="url" aria-label="${esc(label)}"
         placeholder="example.com" value="${esc(value)}" ${can ? "" : "readonly"}>
-      ${can ? button("×", "dropRival", "", "settings-rival-remove", 'aria-label="Remove competitor"') : ""}
+      ${can ? button("×", "dropRival", "", "del-btn", 'aria-label="Remove competitor"') : ""}
     </div>`;
   }
   const providers = [
@@ -2726,31 +2763,31 @@
     ["squarespace", "Squarespace"],
   ];
   const serviceDescriptions = {
-    search_console: "See how your pages perform in Google Search.",
+    search_console: "Import top buyer search queries to seed your 15-question set.",
     shopify: "Connect your store to work with product content.",
     woocommerce: "Connect your WooCommerce product catalog.",
     wix: "Connect the site you publish on Wix.",
     squarespace: "Connect the site you publish on Squarespace.",
-    slack: "Receive workspace alerts in Slack.",
+    slack: "Post wrong-fact alerts and weekly 5-engine score changes to a channel.",
   };
   async function connections() {
     const data = await api("/connections");
     assert(Array.isArray(data));
     return (
-      title("Connected services") +
+      billingSectionHead("Connected services", "") + '<section class="svc-list">' +
       [...providers, ["slack", "Slack Alerts"]].map(([key, name, url]) => {
         const connection = data.find(item => item.provider === key);
         if (!connection && !url && key !== "slack") return "";
         const connected = !!connection && (!connection.status || connection.status.toLowerCase() === "connected");
         const action = !editable() ? "" : connection && key !== "slack"
-          ? button("Disconnect", "disconnect", key)
-          : url ? `<a class="btn-outline" href="${url}">Connect</a>` : "";
-        return `<div class="settings-service">
-          <div><strong>${name}</strong>${note(serviceDescriptions[key])}</div>
-          <span class="service-status${connected ? " connected" : ""}">${connected ? "Connected" : esc(connection?.status || "Not connected")}</span>
-          <div class="settings-row-action">${action || ((!connection && !url) ? '<button type="button" class="btn-outline" disabled title="Slack connection is not available yet">Connect</button>'  : "")}</div>
+          ? button("Disconnect", "disconnect", key, "btn-ghost")
+          : url ? `<a class="btn-ghost" href="${url}">Connect</a>` : "";
+        return `<div class="svc-row">
+          <div><div class="svc-name">${name}</div><div class="svc-desc">${esc(serviceDescriptions[key])}</div></div>
+          <span class="dot-status"><i class="dot ${connected ? "on" : "off"}" aria-hidden="true"></i>${connected ? "Connected" : esc(connection?.status || "Not connected")}</span>
+          <div class="settings-row-action">${action || ((!connection && !url) ? '<button type="button" class="btn-ghost" disabled title="Slack connection is not available yet">Connect</button>'  : "")}</div>
         </div>`;
-      }).join("")
+      }).join("") + '</section>'
     );
   }
   function billingSectionHead(title, caption) {
@@ -2831,10 +2868,7 @@
     ];
     return `<div class="bar-head">
       <span class="bar-label">Run balance
-        <span class="balance-help">
-          ${button("?", "balanceHelp", "", "q-icon", 'aria-label="How runs are used" aria-expanded="false" aria-describedby="run-balance-tip"')}
-          <span class="tooltip-demo" id="run-balance-tip" role="tooltip">Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.</span>
-        </span>
+        ${fieldTip("Run balance", "Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.", "q-icon")}
       </span>
       <span class="bar-legend">
         <span><i class="leg-dot" aria-hidden="true"></i>Monthly pool (${available && monthly.length ? fmt(base) : "—"})</span>
@@ -2869,10 +2903,9 @@
   }
   function packs() {
     const offers = packOffers();
-    const choices = offers.length ? offers : [
-      [null, { units: 1000, price_usd: 19 }],
-      [null, { units: 3000, price_usd: 55 }],
-    ];
+    const choices = [[1000, 19], [3000, 55]].map(([units, price_usd]) =>
+      offers.find(([, pack]) => pack.units === units) || [null, { units, price_usd }],
+    );
     const [, smallest] = choices.reduce((min, entry) => entry[1].units < min[1].units ? entry : min);
     const cards = choices.map(([sku, pack]) => {
       const price = usdPrice(pack.price_usd);
@@ -2902,9 +2935,9 @@
   function subscriptionPlans() {
     const quarterly = pricingCycle === "quarterly";
     const cards = [
-      ["Monitoring", "$49", "/mo", ["3,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring"],
+      ["Monitoring", "$49", "/mo", ["3,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
       ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "Optional Claude Haiku (8×)"], quarterly ? "growth-90" : "growth"],
-      ["Team", "$299", "/mo", ["Up to 5 brands & 15,000 runs/mo", "Team seats (Owner / Editor / Viewer)", "By reservation"], "team"],
+      ["Team", "$299", "/mo", ["Up to 5 brands & 15,000 runs/mo", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt · By reservation"], "team", "Multi-brand teams & agencies"],
     ];
     const hasCredit = diagnosisCreditActive();
     const diagnosisStrip = diag()
@@ -2925,12 +2958,12 @@
         button(cycle === "monthly" ? "Monthly" : "Quarterly · Save $48", "pricingCycle", cycle,
           cycle === pricingCycle ? "on" : "", 'aria-pressed="' + (cycle === pricingCycle) + '"'),
       ).join("")}</div></div>
-      <div class="settings-pricing-grid">${cards.map(([name, price, unit, perks, key]) => {
+      <div class="settings-pricing-grid">${cards.map(([name, price, unit, perks, key, subtitle]) => {
         const featured = name === "Growth";
         return `<article class="settings-pricing-card${featured ? " featured" : ""}">
           ${featured ? '<div class="kicker settings-popular">Most popular</div>' : ""}
           <h3>${name}</h3><div class="settings-tier-price"><strong>${price}</strong> ${unit}</div>
-          ${featured ? '<p class="settings-tier-note">or $249 / 90 days ($83/mo) · Save $48</p>' : ""}
+          ${featured ? '<p class="settings-tier-note">or $249 / 90 days ($83/mo) · Save $48</p>' : `<p class="settings-tier-note">${esc(subtitle)}</p>`}
           <ul>${perks.map(perk => `<li>${perk}</li>`).join("")}</ul>
           ${offerButton(key, featured ? "btn-primary" : "btn-outline")}
         </article>`;
@@ -2945,8 +2978,12 @@
       ? portal : "mailto:support@citmark.com?subject=Manage%20billing";
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
     const status = str(identity.subscription_status);
-    const active = plan.track && status === "active";
-    const statusLabel = active ? "Active" : status.replaceAll("_", " ") || "No subscription";
+    const cancelling = view?.cancel_at_period_end === true;
+    const end = view?.current_period_end || view?.period_end || view?.cancel_at || view?.next_charge?.date;
+    const active = plan.track && status === "active" && !cancelling;
+    const statusLabel = cancelling
+      ? (num(timestamp(end)) ? "Cancels " + date(end) : "Cancellation scheduled")
+      : active ? "Active" : status.replaceAll("_", " ") || "No subscription";
     return `<section class="plan-card">
       <div class="plan-top">
         <div class="plan-id">
@@ -2969,12 +3006,12 @@
     return "/diagnosis/" + (website ? "?domain=" + enc(website) : "") + "#buy";
   }
 
-  function teamReservation(label = "Request Team access →") {
-    return support(label, "CitMark Team access");
+  function teamReservation(label = "Request Team access →", cls = "btn-outline") {
+    return support(label, "CitMark Team access", cls);
   }
 
   function offerButton(key, cls = "btn-outline") {
-    if (key === "team") return teamReservation();
+    if (key === "team") return teamReservation(undefined, cls);
     if (!canStartSubscription()) return button("Manage billing →", "offer", key, cls);
     const labels = {
       monitoring: "Start Monitoring →",
@@ -3018,46 +3055,47 @@
     if (member?.role) role = String(member.role).toLowerCase();
   }
   async function team() {
-    if (!plan.team) return `<section class="team-upgrade">
-      <div class="kicker">Team plan</div><h2>Collaborate with your marketing team &amp; agency</h2>
-      ${note("Up to 5 brands, 15,000 runs per month, workspace roles and API access. By reservation.")}
-      ${teamReservation("Upgrade to Team ($299/mo) →")}
+    if (!plan.team) return `<section class="upgrade-card">
+      <div><h3 class="up-title">Collaborate with your marketing team &amp; agency</h3>
+      <p class="up-desc">Unlock multi-member seats with Editor/Viewer roles, up to 5 tracked brands, and 15,000 runs/mo. By reservation.</p></div>
+      ${teamReservation("Upgrade to Team ($299/mo) →", "btn-primary")}
     </section>`;
     const data = await api(teamPath() + "/members");
     assert(Array.isArray(data.members));
     resolveRole(data);
     invites = list(data.pending_invites);
     refreshBell();
-    const inviteForm = owner() || role === "admin" ? `<section class="team-invite">
-      <h2>Invite a member</h2><div class="team-invite-fields">
-      ${field("inviteEmail", "Email", "", "email")}
-      <label>Role<select id="inviteRole"><option value="member">Editor</option><option value="viewer">Viewer</option></select></label>
-      ${button("Send invite", "invite", "", "btn-primary")}</div><div id="invitation" role="status"></div>
-    </section>` : "";
+    const inviteForm = owner() || role === "admin" ? `<section class="invite-card">
+      <input class="input" id="inviteEmail" type="email" aria-label="Teammate email" placeholder="teammate@example.com">
+      <select class="select" id="inviteRole" aria-label="Role"><option value="member">Editor</option><option value="viewer">Viewer</option></select>
+      ${button("Send invite", "invite", "", "btn-primary")}
+    </section><div id="invitation" role="status"></div>` : "";
     const names = {owner:"Owner", member:"Editor", viewer:"Viewer", admin:"Admin"};
     function memberRow(member, pending = false) {
       const name = member.name || member.email || "Workspace member";
-      const editableRole = !pending && owner() && safeId(member.user_id) && member.user_id !== identity.user_id;
+      const isSelf = member.user_id === identity.user_id;
+      const editableRole = !pending && owner() && safeId(member.user_id) && !isSelf;
       const roleName = names[member.role] || "—";
-      const roleControl = editableRole ? `<select aria-label="Role for ${esc(name)}" data-member="${esc(member.user_id)}">
+      const roleControl = editableRole ? `<select class="role-pill" aria-label="Role for ${esc(name)}" data-member="${esc(member.user_id)}">
         ${["owner","member","viewer"].map(r => `<option value="${r}" ${r === member.role ? "selected" : ""}>${names[r]}</option>`).join("")}
-      </select>` : tag(roleName);
-      const action = editableRole ? button("Remove", "removeMember", member.user_id, "sec-link") :
-        pending && owner() ? '<button type="button" class="sec-link" disabled title="Invite revocation is unavailable">Revoke</button>' : "";
-      return `<div class="settings-member">
-        <span class="member-avatar" aria-hidden="true">${esc(Array.from(name)[0].toUpperCase())}</span>
-        <div class="member-details"><strong>${esc(name)}</strong>${member.name ? note(member.email || "") : ""}</div>
-        <div>${roleControl}</div><div>${tag(pending ? "Pending" : "Active", pending ? "amber" : "green")}</div>
-        <div class="settings-row-action">${action}</div>
+      </select>` : `<span class="role-pill${member.role === "owner" ? " role-owner" : ""}">${roleName}</span>`;
+      const action = editableRole ? button("Remove", "removeMember", member.user_id, "act-rm") :
+        pending && owner() ? '<button type="button" class="act-rm" disabled title="Invite revocation is unavailable">Revoke</button>' : '<span class="act-rm">—</span>';
+      const detail = pending && member.created_at ? "Invited " + date(member.created_at, true) : (member.name ? member.email : "");
+      return `<div class="m-row">
+        <span class="m-ava" aria-hidden="true">${esc(Array.from(name)[0].toUpperCase())}</span>
+        <div><div class="m-name">${esc(name)}${isSelf ? " (You)" : ""}</div>${detail ? `<div class="m-email">${esc(detail)}</div>` : ""}</div>
+        ${roleControl}<span class="${pending ? "stat-pending" : "stat-active"}">${pending ? "Pending" : "Active"}</span>${action}
       </div>`;
     }
-    return inviteForm + title("Members · " + data.members.length, guideTip("team")) +
+    return inviteForm + billingSectionHead("Members", data.members.length + " members · Owner / Editor / Viewer") +
+      '<section class="member-list" aria-label="Members">' +
       data.members.map(member => memberRow(member)).join("") +
-      invites.map(member => memberRow(member, true)).join("");
+      invites.map(member => memberRow(member, true)).join("") + '</section>';
   }
   let prefs;
   function settingsSwitch(label, act, value, checked, enabled) {
-    return button("", act, value, "settings-switch",
+    return button("", act, value, "switch",
       `role="switch" aria-label="${esc(label)}" aria-checked="${checked}"${enabled ? "" : " disabled"}`);
   }
   async function notifications() {
@@ -3069,45 +3107,46 @@
       ["email_negative", "Wrong-fact alerts", "Review wrong facts in AI Answers. This email switch currently controls negative mentions."],
       ["email_changes", "Snapshot finished", "Email me when a snapshot finishes."],
     ];
-    return title("Email alerts", guideTip("notifications")) +
-      options.map(([key, label, description]) => row(label, description,
-        settingsSwitch(key === "email_negative" ? "Negative mention emails" : label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
-      )).join("") +
-      (!plan.track ? note("Email alerts are available on active subscriptions.") :
-        !data ? note("Alert settings are temporarily unavailable.") : "");
+    return accountBlock("Email alerts", options.map(([key, label, description]) => accountRow(label, description,
+      settingsSwitch(key === "email_negative" ? "Negative mention emails" : label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
+    )).join("") + (!plan.track ? note("Email alerts are available on active subscriptions.") :
+      !data ? note("Alert settings are temporarily unavailable.") : ""));
   }
-  async function security() {
-    return title("Account & Security") +
-      row("Sign-in email", identity.email || "—", button("Change password", "passwordPrompt")) +
-      row("Export workspace data", "Download your brand profiles and available snapshot history.", button("Export JSON", "exportWorkspace")) +
-      row("Delete account", "Request permanent account deletion after identity verification.", button("Delete account", "deleteAccountPrompt", "", "btn-outline settings-danger"));
+
+  function accountBlock(label, content) {
+    return `<div class="block"><h2 class="block-title">${esc(label)}</h2>${content}</div>`;
+  }
+  function accountRow(label, description, action, mono = false) {
+    return `<div class="account-row"><div><div class="r-title">${esc(label)}</div>
+      <div class="r-sub${mono ? " mono" : ""}">${esc(description)}</div></div>${action}</div>`;
+  }
+  function security() {
+    return accountBlock("Account & Security",
+      accountRow("Login email", identity.email || "—", button("Change password", "passwordPrompt", "", "btn-ghost"), true) +
+      accountRow("Export workspace data", "Download your brand profiles and available snapshot history as JSON.", button("Export JSON", "exportWorkspace", "", "btn-ghost")) +
+      accountRow("Delete account", "Request permanent removal of your login after identity verification.", button("Delete account", "deleteAccountPrompt", "", "btn-danger")));
   }
   function helpAndSupport() {
-    return `<section class="settings-support">
-      <div><strong>Help &amp; Support</strong>${note("Need help? Read the CitMark guide or reach us at support@citmark.com.")}</div>
-      <div class="actions">${button("Copy email", "copySupport")}${link("/help/", "Open docs →", "btn-outline")}</div>
+    return `<section class="help-strip" aria-label="Help & Support">
+      <span>Need help? Read the CitMark guide or reach us at <span class="mono">support@citmark.com</span></span>
+      <div class="help-actions">${button("Copy email", "copySupport", "", "btn-ghost")}${link("/help/", "Open docs →", "btn-ghost")}</div>
     </section>`;
   }
   function developerSettings() {
-    if (!plan.team) return `<div class="settings-lock-strip">
-      <span aria-hidden="true">🔒</span><strong>API access unlocks on Team ($299/mo)</strong>${teamReservation("Upgrade →")}
-    </div>`;
-    return title("Developer API", '<div class="actions">'+guideTip("connections") +
-      '<button type="button" class="btn-primary" disabled>Create API key</button></div>') +
-      '<div class="settings-api-list">' + note("API key management is not available yet.") + '</div>';
+    if (!plan.team) return `<section class="lock-strip">
+      <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>${teamReservation("Upgrade →", "btn-ghost")}
+    </section>`;
+    return `<div class="sec-head"><h2 class="sec-title">Developer API ${guideTip("connections")}</h2>
+      <button type="button" class="btn-primary" disabled>Create API key</button></div>
+      <section class="api-list">${note("API key management is not available yet.")}</section>`;
   }
   async function bodyForChapter(id) {
     switch (id) {
-      case "brand-edit":
-        if (view === "brands-new" || !brand || !plan.studio) return editBrand();
-        const config = safeId(identity.team_id) ? await optional(api(teamPath()+"/settings")) : null;
-        const enabled = config?.claude_haiku_enabled === true;
-        const canToggle = config?.can_enable === true && (owner() || config.can_edit === true);
-        return editBrand() + `<div class="settings-claude"><div><strong>Optional Claude Haiku</strong>
-            ${guideTip("claude")}${note("Uses 8× run pool per Claude check; excluded from 5-engine standard score.")}
-            ${!config?.can_enable ? note("Claude settings are unavailable for this workspace.") : ""}
-          </div>${settingsSwitch("Optional Claude Haiku", "setClaude", enabled ? "off" : "on", enabled, canToggle)}
-        </div>`;
+      case "brand-edit": {
+        const config = brand && plan.studio && safeId(identity.team_id)
+          ? await optional(api(teamPath() + "/settings")) : null;
+        return editBrand(config);
+      }
       case "plan":
         return billing();
       case "billing":
@@ -3141,11 +3180,12 @@
       catch(e){return retry(e.message)}
     }));
     const settingsBody = bodies.join("");
+    const subtitle = unpaidPlan ? "Start with a one-time diagnosis or pick a monthly plan to track and fix AI visibility." : guides[key][0];
     return `<div class="set-layout">
       <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}</nav>
-      <div id="chapter">
+      <div id="chapter" data-settings-chapter="${key}">
         <header class="settings-page-head${key === "plan" && !unpaidPlan ? " page-head" : ""}">
-          <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(guides[key][0])}</p></div>
+          <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(subtitle)}</p></div>
           ${pageHelpButton()}
         </header>
         ${settingsBody}
@@ -3154,15 +3194,15 @@
   }
   const guides={
     overview:["See whether AI recommends you more this week, and pick your next fix.","Confirm your domain|Run a baseline|Review your first gap","A move from 2 to 3 mentions in 5 answers is a 20 percentage point gain.","brand-edit","Review brand"],
-    questions:["Read each AI answer and find missing or incorrect claims.","Run a snapshot|Filter priority gaps|Inspect the original answer","A 2/5 row means two standard engines mentioned your brand.","brand-edit","Set up snapshot"],
+    questions:["Read every AI answer word for word, then fix missing or wrong claims on the spot.","Run a snapshot|Filter priority gaps|Inspect the original answer","A 2/5 row means two standard engines mentioned your brand.","brand-edit","Set up snapshot"],
     competitors:["Find sites AI cites for rivals and prioritize your outreach.","Add rival domains|Run a snapshot|Open a source","A review citing two rivals may be worth pitching.","brand-edit","Add rivals"],
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
-    "brand-edit":["Set your official brand domain, rival sites and optional engines.","Keep your primary domain exact so AI citations match your brand.|Add up to five rivals to isolate the review sites citing them.|Enable optional Claude only when you want a sixth engine check (8× runs).","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
+    "brand-edit":["Set your official brand domain, rival sites to track, and optional engines.","Keep your primary domain exact so AI citations match your brand.|Add up to five rivals to isolate the review sites citing them.|Enable optional Claude only when you want a sixth engine check (8× runs).","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
-    team:["Invite teammates and check who can make changes.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
-    connections:["Connect your publishing services and check API access.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
-    notifications:["Choose which updates reach you and manage sign-in security.","Review your email|Choose alerts|Check account security","Review wrong facts in AI Answers and choose whether to receive negative-mention emails.","notifications","Review alerts"]
+    team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
+    connections:["Connect external tools or create API keys to pull snapshot data.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
+    notifications:["Choose which email alerts you get and manage your login security.","Review your email|Choose alerts|Check account security","Review wrong facts in AI Answers and choose whether to receive negative-mention emails.","notifications","Review alerts"]
   };
   const guideKey=()=>group()?.[0]|| (workspaces.includes(view)?"inbox":view);
   const tips={
@@ -3179,9 +3219,134 @@
     notifications:["Email alerts","Email preferences are separate from the notification bell."]
   };
   function guideTip(key) {
-    const tip = tips[key][1] + " Reading this uses 0 runs.";
-    return `<button class="v-tip" aria-label="${esc(tip)}" data-tip="${esc(tip)}">?</button>`;
+    const [label, description] = tips[key];
+    return fieldTip(label, description + " Reading this uses 0 runs.", "q-icon");
   }
+  function fieldTip(label, description, style = "") {
+    return `<button type="button" class="v-tip ${style}" aria-label="${esc("About " + label)}" data-tip="${esc(description)}">?</button>`;
+  }
+  const fieldTooltip = document.createElement("div");
+  fieldTooltip.id = "dashboard-field-tooltip";
+  fieldTooltip.className = "field-tooltip";
+  fieldTooltip.setAttribute("popover", "manual");
+  fieldTooltip.setAttribute("role", "tooltip");
+  document.body.append(fieldTooltip);
+  let tooltipAnchor, tooltipPinned = false, tooltipFrame, tooltipCloseTimer;
+
+  function positionFieldTip() {
+    tooltipFrame = undefined;
+    if (!tooltipAnchor?.isConnected) return hideFieldTip();
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft || 0;
+    const top = viewport?.offsetTop || 0;
+    const right = left + (viewport?.width || document.documentElement.clientWidth);
+    const bottom = top + (viewport?.height || document.documentElement.clientHeight);
+    const anchor = tooltipAnchor.getBoundingClientRect();
+    const scroller = tooltipAnchor.closest(".main")?.getBoundingClientRect();
+    if (anchor.bottom <= Math.max(top, scroller?.top ?? top) ||
+        anchor.top >= Math.min(bottom, scroller?.bottom ?? bottom) ||
+        anchor.right <= left || anchor.left >= right) return hideFieldTip();
+
+    const margin = 8;
+    const gap = 6;
+    const below = bottom - margin - anchor.bottom - gap;
+    const above = anchor.top - gap - top - margin;
+    fieldTooltip.style.maxWidth = Math.min(264, Math.max(0, right - left - 2 * margin)) + "px";
+    fieldTooltip.style.maxHeight = "";
+    const preferBelow = fieldTooltip.offsetHeight <= below || below >= above;
+    const space = preferBelow ? below : above;
+    if (space < 24) return hideFieldTip();
+    fieldTooltip.style.maxHeight = space + "px";
+    const width = fieldTooltip.offsetWidth;
+    const height = fieldTooltip.offsetHeight;
+    const center = (anchor.left + anchor.right - width) / 2;
+    const x = Math.max(left + margin, Math.min(center, right - margin - width));
+    const anchorY = preferBelow ? anchor.bottom + gap : anchor.top - gap - height;
+    const y = Math.max(top + margin, Math.min(anchorY, bottom - margin - height));
+    fieldTooltip.style.left = x + "px";
+    fieldTooltip.style.top = y + "px";
+  }
+
+  function scheduleFieldTip() {
+    if (tooltipAnchor && tooltipFrame === undefined) {
+      tooltipFrame = requestAnimationFrame(positionFieldTip);
+    }
+  }
+
+  const tooltipObserver = new ResizeObserver(scheduleFieldTip);
+  function showFieldTip(anchor, pinned = false) {
+    clearTimeout(tooltipCloseTimer);
+    if (tooltipAnchor === anchor) {
+      tooltipPinned ||= pinned;
+      return;
+    }
+    hideFieldTip();
+    tooltipAnchor = anchor;
+    tooltipPinned = pinned;
+    fieldTooltip.textContent = anchor.dataset.tip;
+    anchor.setAttribute("aria-describedby", fieldTooltip.id);
+    fieldTooltip.showPopover();
+    positionFieldTip();
+    if (tooltipAnchor) {
+      tooltipObserver.observe(anchor);
+      if (main) tooltipObserver.observe(main);
+    }
+  }
+
+  function hideFieldTip() {
+    clearTimeout(tooltipCloseTimer);
+    if (!tooltipAnchor) return;
+    if (tooltipFrame !== undefined) cancelAnimationFrame(tooltipFrame);
+    tooltipFrame = undefined;
+    tooltipObserver.disconnect();
+    tooltipAnchor.removeAttribute("aria-describedby");
+    tooltipAnchor = undefined;
+    tooltipPinned = false;
+    fieldTooltip.hidePopover();
+  }
+
+  function deferFieldTipClose() {
+    clearTimeout(tooltipCloseTimer);
+    if (!tooltipPinned) tooltipCloseTimer = setTimeout(hideFieldTip, 160);
+  }
+
+  document.addEventListener("pointerover", event => {
+    const anchor = event.target.closest(".v-tip[data-tip]");
+    if (anchor && event.pointerType !== "touch") showFieldTip(anchor);
+  });
+  document.addEventListener("pointerout", event => {
+    if (event.target === tooltipAnchor && !tooltipAnchor.contains(event.relatedTarget)) {
+      deferFieldTipClose();
+    }
+  });
+  fieldTooltip.addEventListener("pointerenter", () => clearTimeout(tooltipCloseTimer));
+  fieldTooltip.addEventListener("pointerleave", deferFieldTipClose);
+  document.addEventListener("focusin", event => {
+    if (event.target.matches(".v-tip[data-tip]")) showFieldTip(event.target);
+    else if (!fieldTooltip.contains(event.target)) hideFieldTip();
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target === tooltipAnchor && !fieldTooltip.contains(event.relatedTarget)) hideFieldTip();
+  });
+  document.addEventListener("click", event => {
+    const anchor = event.target.closest(".v-tip[data-tip]");
+    if (anchor) {
+      if (tooltipAnchor === anchor && tooltipPinned) hideFieldTip();
+      else showFieldTip(anchor, true);
+    } else if (!fieldTooltip.contains(event.target)) hideFieldTip();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && tooltipAnchor) {
+      event.preventDefault();
+      event.stopPropagation();
+      hideFieldTip();
+    }
+  }, true);
+  document.addEventListener("scroll", scheduleFieldTip, {capture: true, passive: true});
+  window.addEventListener("resize", scheduleFieldTip, {passive: true});
+  window.visualViewport?.addEventListener("resize", scheduleFieldTip, {passive: true});
+  window.visualViewport?.addEventListener("scroll", scheduleFieldTip, {passive: true});
+
   function pageGuide() {
     return guides[guideKey()];
   }
@@ -3823,6 +3988,7 @@
   async function render(focus = false) {
     if (stopped) return;
     const token = ++epoch;
+    hideFieldTip();
     clearTimeout(llmTimer);
     if (dialog.open) close();
     if(pop.matches(":popover-open"))pop.hidePopover();
@@ -4676,11 +4842,12 @@
           (key === "tools-p6" ? "History" : "Workspace");
         if (dialog.open) close();
         return open("How this page works", pageName, `<div class="v-help">
-          <ol class="help-steps">${guide[1].split("|").map((tip, index) =>
-            `<li><span aria-hidden="true">${index + 1}</span>${esc(tip)}</li>`,
+          <ol class="step-list">${guide[1].split("|").map((tip, index) =>
+            `<li class="step-item"><span class="step-num" aria-hidden="true">${index + 1}</span><span class="step-text">${esc(tip)}</span></li>`,
           ).join("")}</ol>
-          <div class="help-example"><h3>Typical example</h3><p>${esc(guide[2])}</p></div>
-          ${note("Press Esc to close.")}</div>`, el, false);
+          <div class="ex-box"><h3 class="ex-lbl">Typical example</h3><p class="ex-quote">${esc(guide[2])}</p></div>
+          <div class="hd-foot">${key === "brand-edit" ? "Editing domains uses 0 runs · " : ""}Press Esc to close</div>
+          </div>`, el, false);
       }
       case "bell":return alerts();
       case "markAll":
@@ -4717,9 +4884,6 @@
         pricingCycle = v;
         await render();
         document.querySelector('[data-act="pricingCycle"][aria-pressed="true"]')?.focus();
-        return;
-      case "balanceHelp":
-        el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true"));
         return;
       case "topup": {
         assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
@@ -5094,7 +5258,7 @@
       case "filter":
         filter = v;
         await render();
-        document.querySelector(".chip.on")?.focus();
+        document.querySelector(".filters .chip.active")?.focus();
         return;
       case "inspect":
         return inspect(idx, el);
@@ -5370,7 +5534,7 @@
   document.addEventListener("keydown", (e) => {
     if (stopped) return;
     if (
-      e.target.matches(".mx-row,.kb-card,.q-rail-item") &&
+      e.target.matches(".answers-spec .m-row,.kb-card,.q-rail-item") &&
       ["Enter", " "].includes(e.key)
     ) {
       e.preventDefault();
