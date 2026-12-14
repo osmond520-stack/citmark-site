@@ -510,8 +510,8 @@
     );
   }
   function balance() {
-    return credits?.source === "live" && num(credits.balance)
-      ? credits.balance
+    return credits?.source === "live" && num(credits.standard_runs_remaining)
+      ? credits.standard_runs_remaining
       : null;
   }
   const runsPerPoint = 5; // /billing/view points.balance is a ledger point count.
@@ -3033,14 +3033,14 @@
     const available = num(balance());
     const lots = list(credits?.lots);
     const monthly = lots.filter(lot => lot.source === "tier_monthly");
-    const sum = items => items.reduce((total, lot) => total + (Number(lot.units_remaining) || 0), 0);
+    const sum = items => items.reduce((total, lot) => total + (Number(lot.standard_runs_remaining) || 0), 0);
     const base = sum(monthly);
     const extras = sum(lots.filter(lot => lot.source?.startsWith("pack_")));
-    const allowance = credits?.monthly_points || plan.runs;
+    const allowance = plan.runs ?? credits?.monthly_points;
     const scale = Math.max(allowance + extras || 0, balance() || 0, base + extras, 1);
     const reset = credits?.reset_at || monthly[0]?.expires_at;
     const batches = lots.filter(lot => lot.expires_at).map(lot =>
-      `<span><span class="mono">${fmt(lot.units_remaining)} runs</span> · ${esc(date(lot.expires_at))}</span>`,
+      `<span><span class="mono">${fmt(lot.standard_runs_remaining)} runs</span> · ${esc(date(lot.expires_at))}</span>`,
     );
     const stats = [
       ["Remaining", available ? fmt(balance()) : "—", true],
