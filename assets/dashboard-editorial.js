@@ -3907,26 +3907,21 @@
     return [...new Set([...rivalNames(), ...list(draft?.extraRivals)])];
   }
 
-  function snapshotBrandSuggestions() {
-    const name = str(brand?.name) || "this brand";
-    const domain = str(brand?.domain);
-    const rivals = snapshotRivalNames().map(r => brand?.competitor_domains?.[r] || r).filter(Boolean);
-    const items = [
-      domain ? `Is ${name} (${domain}) worth buying in 2026?` : `Is ${name} worth buying in 2026?`,
-      ...(rivals[0] ? [`${name} vs ${rivals[0]} — which is better?`] : []),
-      ...(rivals[1] ? [`${name} vs ${rivals[1]} — which should buyers choose?`] : []),
-      `What are the best alternatives to ${name}?`,
-      `What do customers say about ${name}?`,
-      `What are the main pros and cons of ${name}?`,
-      `Who is ${name} best for?`,
-      `How much does ${name} cost and where can I buy it?`,
-    ];
-    return items.map((text, i) => ({ id: "suggest-" + (i + 1), text }));
+  function snapshotCategorySelect(disabled = false) {
+    return `<select id="snapshotCategory" class="rs-cat-select" aria-label="Industry category" ${disabled ? "disabled" : ""}>
+      <option value="">Category…</option>
+      ${Object.entries(__CFG_CATEGORIES).map(([id, item]) => `<option value="${id}">${esc(item.label)}</option>`).join("")}
+    </select>`;
   }
 
-  function suggestSnapshotQuestions() {
+  function suggestSnapshotQuestions(category) {
+    const template = __CFG_CATEGORIES[category];
+    const configuredRivals = snapshotRivalNames();
+    const generated = __cfgTemplateQuestions({
+      ...template, key: category, competitors: configuredRivals.length ? configuredRivals : template.competitors,
+    }, brand.name);
     const existing = new Set(setup.questions.map(q => q.text.toLowerCase()));
-    const additions = snapshotBrandSuggestions().filter(q => !existing.has(q.text.toLowerCase()));
+    const additions = generated.filter(q => !existing.has(q.text.toLowerCase()));
     setup.questions.push(...additions.map(q => ({ ...q, checked: false })));
     snapshotQuestionList();
     if (additions.length) {
@@ -4022,7 +4017,10 @@
         <section aria-labelledby="snapshotQuestionsTitle">
           <div class="rs-section-head">
             <h3 id="snapshotQuestionsTitle">Buyer Questions <span class="rs-count" id="snapshotQuestionCount"></span></h3>
-            <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" ${draft.loadingQuestions ? "disabled" : ""}>Suggest questions</button>
+            <div class="rs-suggest-bar">
+              ${snapshotCategorySelect(draft.loadingQuestions)}
+              <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" ${draft.loadingQuestions ? "disabled" : ""}>Suggest questions</button>
+            </div>
           </div>
           <div class="rs-questions" id="snapshotQuestions"></div>
           <form class="rs-add" id="snapshotQuestionForm">
@@ -4072,6 +4070,7 @@
         if (!stillOpen()) return;
         draft.questions = savedSnapshotQuestions();
         draft.loadingQuestions = false;
+        $("snapshotCategory").disabled = false;
         $("snapshotSuggest").disabled = false;
         all("#snapshotQuestionForm :disabled", dialog).forEach(el => { el.disabled = false; });
         snapshotQuestionList();
@@ -5606,9 +5605,16 @@
       case "run":
         if (diag()) return offer("growth");
         return wizard(el);
-      case "snapshotSuggest":
+      case "snapshotSuggest": {
         say("");
-        return suggestSnapshotQuestions();
+        const category = $("snapshotCategory").value;
+        if (!Object.hasOwn(__CFG_CATEGORIES, category)) {
+          say("Choose a category first.");
+          $("snapshotCategory").focus();
+          return;
+        }
+        return suggestSnapshotQuestions(category);
+      }
       case "snapshotToggleRival":
         say("");
         setup.showRivalInput = !setup.showRivalInput;
