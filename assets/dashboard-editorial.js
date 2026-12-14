@@ -2755,7 +2755,7 @@
     </div>
     <div class="br-rivals">${rows || note("No rival domains yet. Add one to see which sites cite rivals instead of you.")}</div>
     ${editable() && rivals.length < 5 ? `<div class="br-add">
-      <input id="brandRivalInput" class="mono" aria-label="Rival domain" inputmode="url" placeholder="Add rival domain (e.g. segway.com)">
+      <input id="brandRivalInput" class="mono" aria-label="Rival domain" inputmode="url" placeholder="e.g. mammotion.com">
       ${button("Add Rival", "brandAddRival", "", "br-btn", "disabled")}
     </div>` : rivals.length >= 5 ? note("5 of 5 rival domains added.") : ""}`;
   }
@@ -2792,7 +2792,7 @@
     const addons = brandCanUseAddons(config) ? brandAddons.filter(([id]) => config.extended_engines.includes(id)) : [];
     const total = addons.reduce((cost, [, , multiplier]) => cost + 45 * multiplier, base);
     const formula = `${base} standard (${standard}/5)` + addons.map(([, , mult, , name]) => ` + ${45 * mult} ${name}`).join("");
-    return { formula: formula + " = " + fmt(total) + " runs", total };
+    return { formula: formula + " = " + fmt(total) + "\u00a0runs", total };
   }
 
   function brandEngineSection(config) {
