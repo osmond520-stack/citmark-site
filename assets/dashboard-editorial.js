@@ -2903,9 +2903,9 @@
   }
   function packs() {
     const offers = packOffers();
-    const choices = [[1000, 19], [3000, 55]].map(([units, price_usd]) =>
-      offers.find(([, pack]) => pack.units === units) || [null, { units, price_usd }],
-    );
+    const choices = offers.length
+      ? offers.slice().sort((a, b) => a[1].units - b[1].units)
+      : [[1000, 19], [3000, 55], [5000, 89], [10000, 175]].map(([units, price_usd]) => [null, { units, price_usd }]);
     const [, smallest] = choices.reduce((min, entry) => entry[1].units < min[1].units ? entry : min);
     const cards = choices.map(([sku, pack]) => {
       const price = usdPrice(pack.price_usd);
