@@ -732,6 +732,7 @@
             slot: a.slot,
             text: a.question_text || "Question wording unavailable",
             cells: cells(),
+            rivalMentions: new Map(),
           });
         q = byQ.get(key);
         q.cells[i].answers.push(a);
@@ -746,6 +747,15 @@
         c.n++;
         c.negative ||= a.summary.sentiment === "negative";
         c.wrong ||= a.summary.wrong_fact === true;
+        if (i < 5) {
+          const structured = a.summary.competitor_mentions || {};
+          const mentioned = new Set([
+            ...Object.keys(structured).filter(name => structured[name] === true),
+            ...list(a.summary.competitors_mentioned).filter(name => structured[name] !== false),
+          ]);
+          for (const name of mentioned)
+            if (str(name)) q.rivalMentions.set(name, (q.rivalMentions.get(name) || 0) + 1);
+        }
       }
       if (i === 5) continue;
       coverage.push(JSON.stringify([key, a.question_text, a.engine]));
@@ -1499,13 +1509,27 @@
         return `<div class="eng-cell" data-short="${short}" title="${esc(name + " · " + state)}"
           aria-label="${esc(name + " · " + state)}">${dot}</div>`;
       }).join("");
-      const summary = q.n < 5 ? `${q.n}/5 read` : q.h ? `${q.h}/5 engines mentioned your brand` : "0/5 engines";
+      const brandName = current?.run.brand_name || brand.name;
+      const primaryDomain = domain(brand.domain);
+      const citations = q.cells.slice(0, 5).filter(cell => cell.answers.some(answer =>
+        valid(answer) && answer.summary.brand_mentioned && cited(answer).some(source => within(source, primaryDomain))
+      )).length;
+      const summary = q.n < 5 ? `${q.n}/5 read` : q.h ? `${q.h}/5 engines` : "0/5 engines";
+      const mention = q.h ? (citations === q.h ? ` cited ${brandName}` : ` named ${brandName}`) : "";
+      const topRival = [...(q.rivalMentions || [])].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+      const aio = q.cells[seat("aio")];
+      const noOverview = !aio.n && aio.answers.some(answer =>
+        answer.engine === "aio" && answer.error_code === "aio overview not triggered"
+      );
+      const context = noOverview ? "AIO returned no overview" : !q.h && topRival ? "Top rival: " + topRival : "";
       const score = q.n === 5 ? `<b>${20 * q.h}%</b> (${q.h}/5)` : esc(q.score);
       const fix = q.wrong || q.gap || (q.n < 5 && q.h === 0) ?
         button(q.wrong ? "Fix fact →" : "Draft fix →", "fix", index, "btn-sm-accent") : "";
       return `<div class="m-row" tabindex="0" role="group" aria-label="Inspect question ${index + 1}" data-act="inspect" data-val="${index}">
         <div class="q-cell"><div class="q-text">${esc(q.text)}</div>
-          <div class="q-meta"><span class="${q.h ? "q-mentioned" : "tag-miss"}">${esc(summary)}</span>
+          <div class="q-meta"><span class="${q.h ? "q-mentioned" : "tag-miss"}">${esc(summary)}${mention && q.n === 5 ? esc(mention) : ""}</span>
+          ${context ? " · " + esc(context) : ""}
+          ${q.h && q.n < 5 ? " · " + esc(q.h + (q.h === 1 ? " engine" : " engines") + mention) : ""}
           ${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>
         </div>${cells}<div class="score-cell">${score}</div>
         <div class="act-cell">${fix}${button("Inspect", "inspect", index, "btn-sm-ghost")}</div>
@@ -1523,7 +1547,7 @@
       <section class="matrix" aria-label="AI answer coverage">
         <div class="m-head"><div>Buyer question</div>
           ${engines.map(([name,,short]) => `<div class="eng" title="${esc(name)}">${short}</div>`).join("")}
-          <div class="score">Mention ${guideTip("questions")}</div><div class="act">Actions</div>
+          <div class="score">Mention</div><div class="act">Actions</div>
         </div>
         ${rows || note("No questions match this filter.")}
       </section>
@@ -2536,44 +2560,13 @@
     if(t.dataset.fallback && t.src!==t.dataset.fallback) t.src=t.dataset.fallback;
     else t.remove();
   },true);
-  async function saveLogo(file) {
-    const b=brand, status=$("logoStatus");
-    if(!status || !b || !editable()) return;
-    try {
-      if(file) {
-        if(file.size>256*1024) return status.textContent="Choose an image no larger than 256 KB.";
-        if(!["image/png","image/svg+xml","image/jpeg"].includes(file.type)) return status.textContent="Choose a PNG, SVG or JPG.";
-        const img=new Image(), canvas=document.createElement("canvas");
-        img.src=URL.createObjectURL(file);
-        try {
-          await img.decode();
-          if(!status.isConnected) return;
-          canvas.width=canvas.height=128;
-          const scale=128/Math.max(img.width,img.height), w=scale*img.width,h=scale*img.height;
-          canvas.getContext("2d").drawImage(img,(128-w)/2,(128-h)/2,w,h);
-          localStorage.setItem(logoKey(b),canvas.toDataURL("image/png"));
-        } finally { URL.revokeObjectURL(img.src) }
-      } else localStorage.removeItem(logoKey(b));
-      $("logoPreview").innerHTML=avatar(b,48);
-      chrome();
-      const removeButton = document.querySelector('[data-act="removeLogo"]');
-      if (removeButton) removeButton.hidden = !file;
-      status.textContent = file ? logoSavedMessage : "Logo removed.";
-    } catch { status.textContent="Could not save this image. Check the file and browser storage." }
-  }
   document.addEventListener("change",({target:t})=>{
     if(t.dataset.member){
       const value=t.value;
       t.value=Array.from(t.options).find(o=>o.defaultSelected)?.value||"";
       return confirm("Change role?",t.getAttribute("aria-label")+" → "+value,"Change role","changeRole",t.dataset.member+":"+value);
     }
-    if(t.id==="logoFile" && t.files.length) { saveLogo(t.files[0]); t.value="" }
   });
-  const logoSavedMessage = "Saved in this browser. Cloud sync coming soon.";
-  function logoEditor(){
-    const custom = stored(logoKey(brand))?.startsWith("data:image/png;base64,");
-    return `<div class="settings-logo"><span id="logoPreview">${avatar(brand,48)}</span><div class="settings-logo-details"><div class="settings-logo-actions">${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove", "removeLogo", "", "btn-outline", custom ? "" : "hidden"):""}</div>${note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")}</div></div><p id="logoStatus" role="status">${custom ? logoSavedMessage : ""}</p>`;
-  }
   const pop=document.createElement("div");
   pop.popover="auto";
   pop.className="v-pop";
@@ -2696,10 +2689,10 @@
       );
     }
     const can = editable() && (plan !== permissions.none || !!order);
-    const names = rivalNames();
+    const tracked = Object.keys(brand.competitor_domains || {}).length;
     const enabled = config?.claude_haiku_enabled === true;
     const canToggle = config?.can_enable === true && (owner() || config.can_edit === true);
-    return `<section class="card">${logoEditor()}
+    return `<section class="card">
       <div class="form-grid">
         ${field("brandNameInput", "Brand name", brand.name)}
         ${field("brandDomainInput", "Primary domain", brand.domain)}
@@ -2709,11 +2702,13 @@
     </section>
     <section class="block">
       <div class="block-head"><h2 class="block-title">Competitor domains ${guideTip("brand-edit")}</h2>
-        <span class="mono small">${names.length} / 5 tracked</span></div>
+        <span class="mono small">${tracked} / 5 tracked</span></div>
       <p class="block-desc">Used by Rivals &amp; Sources to find sites that cite them but not you.</p>
-      <div id="rivalRows" class="rival-list">${names.map((name,i) => rivalRow(name,i,can)).join("")}</div>
-      <div class="actions">${can ? button("+ Add rival domain", "addRival", "", "btn-ghost") +
-        button("Save competitor domains", "domains", "", "btn-primary") : ""}</div>
+      <div class="rival-list">${Object.entries(brand.competitor_domains || {}).map(([name, value]) =>
+        `<div class="rival-row"><span class="rival-dom">${esc(value)}</span>
+          ${can ? button("×", "removeRivalDomain", name, "del-btn", `aria-label="Remove ${esc(value)}"`) : ""}</div>`
+      ).join("")}</div>
+      ${can ? button("+ Add rival domain", "editCompetitors", "add", "btn-ghost") : ""}
     </section>
     <section class="block">
       <div class="block-head"><h2 class="block-title">Snapshot engine &amp; cadence</h2></div>
@@ -2728,7 +2723,6 @@
           <button type="button" class="seg-opt" disabled>Weekly</button>
           <span class="seg-opt active">Manual</span></div>
       </div>
-      <div class="actions">${can && plan.track ? button("Snapshot setup", "run", "", "btn-ghost") : ""}${goBtn("questions", "Open matrix", "btn-ghost")}${goBtn("facts", "Manage Brand Facts", "btn-ghost")}</div>
     </section>
     <div class="danger-row"><div><div class="t-title">Delete brand</div>
       <div class="t-sub">Brand deletion is not available here.</div></div>
@@ -2737,14 +2731,23 @@
   function competitorButton(label, cls = "btn-outline") {
     return brand && editable() ? button(label, "editCompetitors", "", cls) : "";
   }
-  function competitorEditor(source) {
+  function competitorEditor(source, add = false) {
     assert(brand && editable());
     const names = rivalNames();
+    if (!names.length || (add && names.length < 5)) names.push("");
     return open("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
       ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
-      <div id="rivalRows" class="rival-list">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
+      <div id="rivalRows" class="rival-list">${names.map((name,i) => rivalRow(name,i,true)).join("")}</div>
       <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
     </div>`, source);
+  }
+  async function storeRivalDomains(domains) {
+    const selectedBrand = brand;
+    const result = await api(brandPath() + "/competitor-domains", "PUT", { domains });
+    selectedBrand.competitor_domains = result.competitor_domains || domains;
+    if (brand !== selectedBrand) return;
+    await render();
+    say("Competitor domains saved.");
   }
   function rivalRow(name,i,can){
     const label = name ? "Domain for " + name : "Rival domain";
@@ -2757,14 +2760,12 @@
   }
   const providers = [
     ["search_console", "Google Search Console", "/auth/google/connect"],
-    ["shopify", "Shopify", "/auth/shopify/login"],
     ["woocommerce", "WooCommerce"],
     ["wix", "Wix"],
     ["squarespace", "Squarespace"],
   ];
   const serviceDescriptions = {
     search_console: "Import top buyer search queries to seed your 15-question set.",
-    shopify: "Connect your store to work with product content.",
     woocommerce: "Connect your WooCommerce product catalog.",
     wix: "Connect the site you publish on Wix.",
     squarespace: "Connect the site you publish on Squarespace.",
@@ -3104,11 +3105,11 @@
     if (token !== epoch) return "";
     prefs = data;
     const options = [
-      ["email_negative", "Wrong-fact alerts", "Review wrong facts in AI Answers. This email switch currently controls negative mentions."],
-      ["email_changes", "Snapshot finished", "Email me when a snapshot finishes."],
+      ["email_negative", "Wrong-fact alerts", "Email me immediately when an AI engine mentions my brand negatively. Review factual errors in AI Answers."],
+      ["email_changes", "Snapshot finished", "Email me a daily digest of changes found in completed snapshots."],
     ];
     return accountBlock("Email alerts", options.map(([key, label, description]) => accountRow(label, description,
-      settingsSwitch(key === "email_negative" ? "Negative mention emails" : label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
+      settingsSwitch(key === "email_negative" ? "Negative mention emails" : "Snapshot change digest emails", "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
     )).join("") + (!plan.track ? note("Email alerts are available on active subscriptions.") :
       !data ? note("Alert settings are temporarily unavailable.") : ""));
   }
@@ -3123,8 +3124,8 @@
   function security() {
     return accountBlock("Account & Security",
       accountRow("Login email", identity.email || "—", button("Change password", "passwordPrompt", "", "btn-ghost"), true) +
-      accountRow("Export workspace data", "Download your brand profiles and available snapshot history as JSON.", button("Export JSON", "exportWorkspace", "", "btn-ghost")) +
-      accountRow("Delete account", "Request permanent removal of your login after identity verification.", button("Delete account", "deleteAccountPrompt", "", "btn-danger")));
+      accountRow("Export workspace data", "Download your brand profiles and the selected brand’s snapshot history as JSON.", button("Export JSON", "exportWorkspace", "", "btn-ghost")) +
+      accountRow("Delete account", "Request permanent account deletion and ask support about removing associated brands.", button("Delete account", "deleteAccountPrompt", "", "btn-danger")));
   }
   function helpAndSupport() {
     return `<section class="help-strip" aria-label="Help & Support">
@@ -3133,12 +3134,11 @@
     </section>`;
   }
   function developerSettings() {
-    if (!plan.team) return `<section class="lock-strip">
-      <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>${teamReservation("Upgrade →", "btn-ghost")}
-    </section>`;
-    return `<div class="sec-head"><h2 class="sec-title">Developer API ${guideTip("connections")}</h2>
-      <button type="button" class="btn-primary" disabled>Create API key</button></div>
-      <section class="api-list">${note("API key management is not available yet.")}</section>`;
+    const heading = `<div class="sec-head"><h2 class="sec-title">Developer API ${guideTip("connections")}</h2>
+      ${plan.team ? '<button type="button" class="btn-primary" disabled>Create API key</button>' : ""}</div>`;
+    return heading + (plan.team
+      ? `<section class="api-list">${note("API key management is not available yet.")}</section>`
+      : `<section class="lock-strip"><span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>${teamReservation("Upgrade →", "btn-ghost")}</section>`);
   }
   async function bodyForChapter(id) {
     switch (id) {
@@ -3207,7 +3207,6 @@
   const guideKey=()=>group()?.[0]|| (workspaces.includes(view)?"inbox":view);
   const tips={
     overview:["Mention rate","The share of valid standard answers naming your brand. Optional Claude is excluded."],
-    questions:["5-engine rate","An engine counts once if it names your brand in any measured round."],
     competitors:["Citations","One domain may appear in multiple answers."],
     inbox:["Published","This records your publication date. It does not publish to your site."],
     "tools-p6":["Comparable runs","Use the same brand, question set and engine coverage."],
@@ -4830,7 +4829,6 @@
         await api(teamPath()+"/members/"+enc(id),remove?"DELETE":"PATCH",remove?undefined:{role:level});
         return render();
       }
-      case "removeLogo": return saveLogo(null);
       case "newBrand":
         assert(canCreate() && editable());
         return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
@@ -4974,7 +4972,18 @@
         return;
       }
       case "editCompetitors":
-        return competitorEditor(el);
+        return competitorEditor(el, v === "add");
+      case "removeRivalDomain": {
+        const value = brand?.competitor_domains?.[v];
+        assert(value && editable());
+        return confirm("Remove competitor domain", "Stop tracking " + value + "?", "Remove", "confirmRivalRemoval", v);
+      }
+      case "confirmRivalRemoval": {
+        const domains = { ...brand.competitor_domains };
+        assert(Object.hasOwn(domains, v) && editable());
+        delete domains[v];
+        return storeRivalDomains(domains);
+      }
       case "addRival": {
         const scope = el.closest(".competitor-editor") || main;
         const rows = scope.querySelector("#rivalRows");
@@ -4994,13 +5003,7 @@
           assert(!Object.hasOwn(domains,name),"Duplicate rival.");
           domains[name]=val.toLowerCase();
         }
-        const d = await api(brandPath() + "/competitor-domains", "PUT", {
-          domains,
-        });
-        brand.competitor_domains = d.competitor_domains || domains;
-        if (el.closest(".competitor-editor")) await render();
-        say("Competitor domains saved.");
-        return;
+        return storeRivalDomains(domains);
       }
       case "run":
         if (diag()) return offer("growth");

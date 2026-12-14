@@ -1463,10 +1463,6 @@ audio{max-width:100%}
   color: var(--cm-ink); font-size: 13.5px; border-radius: 8px;
 }
 #part-brand-edit #brandDomainInput { font-family: var(--cm-font-data); }
-#part-brand-edit .settings-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; }
-#part-brand-edit .settings-logo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-#part-brand-edit .settings-logo-details p, #part-brand-edit #logoStatus { font-size: 12px; margin: 4px 0; color: var(--cm-muted); }
-#part-brand-edit #logoStatus:not(:empty) { margin: 0 0 8px 60px; }
 #part-brand-edit .form-grid button { height: 38px; }
 #part-brand-edit .brand-add { margin-top: 10px; }
 #part-brand-edit .rival-dom, .competitor-editor .rival-dom { background: transparent; border: 0; padding: 0; min-width: 0; }
@@ -1489,6 +1485,9 @@ audio{max-width:100%}
 #part-team .m-row > div, #part-team .role-pill, #part-connections .svc-row > div { min-width: 0; }
 #part-team .invite-card .btn-primary { height: 38px; }
 #part-connections .settings-row-action { justify-self: end; }
+#part-connections .settings-row-action a.btn-ghost, #part-help .help-actions a.btn-ghost {
+  color: var(--cm-ink);
+}
 #part-connections .dot-status { color: var(--cm-muted); }
 #part-developer .api-list { padding: 8px 0; }
 #part-developer .lock-strip .btn-ghost { color: var(--cm-accent-text); border-color: var(--cm-accent-line); }
