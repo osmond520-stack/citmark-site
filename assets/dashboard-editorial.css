@@ -1055,6 +1055,22 @@ audio{max-width:100%}
 
 
 }
+.set-nav .billing-nav-link, .v-pop .billing-nav-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap;
+}
+.billing-nav-badge {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--cm-surface-pressed);
+  color: var(--cm-muted);
+  font: 600 10.5px/1.35 var(--cm-font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.billing-nav-badge.is-low { background: var(--cm-accent-tint); color: var(--cm-accent-text); }
+
 .settings-nav-badge { color: var(--cm-accent-text); font: 10px var(--cm-font-data); }
 @media(max-width:960px) { .settings-nav-badge { display: none; } }
 
