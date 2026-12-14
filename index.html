@@ -30,7 +30,7 @@
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/citmark-design.css?v=20261213">
   <link rel="stylesheet" href="/assets/citmark-components.css">
-  <link rel="stylesheet" href="/assets/homepage/homepage.css?v=20261213b">
+  <link rel="stylesheet" href="/assets/homepage/homepage.css?v=20261214a">
   <link rel="stylesheet" href="/assets/citmark-public.css?v=20261213r11c">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js?v=20261213r11c"></script>
@@ -431,8 +431,18 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
         </section>
       </div>
       <div class="engine-strip">
-        <p>Five standard engines in every paid plan — plus optional Claude on subscriptions</p>
-        <ul aria-label="Standard engines"><li>ChatGPT</li><li>Gemini</li><li>Google AI Overviews &amp; AI Mode</li><li>Perplexity</li><li>DeepSeek</li></ul>
+        <p class="engine-strip-lead">5 standard engines included in every paid plan ($0 engine surcharges) · Optional add-on pool on Growth &amp; Team</p>
+        <div class="engine-strip-groups">
+          <div class="engine-group engine-group-standard">
+            <span class="engine-group-label">Standard (1×)</span>
+            <ul aria-label="Standard engines"><li>ChatGPT</li><li>Gemini</li><li>Google AIO / AI Mode</li><li>Perplexity</li><li>DeepSeek</li></ul>
+          </div>
+          <span class="engine-strip-divider" aria-hidden="true"></span>
+          <div class="engine-group engine-group-addon">
+            <span class="engine-group-label">Optional add-on</span>
+            <ul aria-label="Optional add-on engines"><li>Claude Haiku <span class="engine-rate">(8× runs)</span></li></ul>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -605,7 +615,7 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
             <legend>Growth billing</legend>
             <div class="billing-options">
               <label><input type="radio" name="growth-billing" value="monthly" checked><span>Monthly</span></label>
-              <label><input type="radio" name="growth-billing" value="quarterly"><span>Quarterly ($249 / 90 days)</span></label>
+              <label><input type="radio" name="growth-billing" value="quarterly"><span>Quarterly ($249 / 90 days · $83/mo)</span></label>
             </div>
           </fieldset>
           <article class="snapshot-card cm-card" data-reveal>
@@ -619,15 +629,15 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
               <p class="plan-description">Track visibility over time.</p>
               <p class="plan-price"><span class="price-digits"><span>$49</span></span><small>/mo</small></p>
               <p class="plan-alternative" aria-hidden="true"></p>
-              <ul><li>3,000 runs/mo</li><li>All 5 standard engines + optional Claude</li><li>Track the same questions over time</li><li>Top 3 cited domains</li></ul>
+              <ul><li>3,000 runs/mo</li><li>All 5 standard engines (1×)</li><li>Track the same questions over time</li><li>Top 3 cited domains</li></ul>
               <a class="button button-outline" href="/signup/?tier=monitoring">Start Monitoring <span aria-hidden="true">↗</span></a>
             </article>
             <article class="plan plan-featured cm-card" data-reveal>
               <div class="plan-title"><h3>Growth</h3><span class="plan-badge">Rewrite + re-test</span></div>
               <p class="plan-description"><span class="home-pricing-step">Step 2 · Continue with Growth</span></p>
               <p class="plan-price" id="growth-price" aria-live="polite" aria-atomic="true"><span class="price-digits"><span>$99</span></span><small>/mo</small></p>
-              <p class="plan-alternative"><a href="/signup/?tier=growth-90">Quarterly ($249 / 90 days)</a></p>
-              <ul><li>6,000 runs/mo</li><li>All 5 standard engines + optional Claude</li><li>Ready-to-publish English rewrites</li><li>Post-publish re-tests</li><li>Full source URLs</li></ul>
+              <p class="plan-alternative"><a href="/signup/?tier=growth-90">Quarterly: $249 / 90 days ($83/mo · Save $48)</a></p>
+              <ul><li>6,000 runs/mo</li><li>All 5 standard engines + optional Claude Haiku (8× from your run pool)</li><li>Ready-to-publish English rewrites</li><li>Post-publish re-tests</li><li>Full source URLs</li></ul>
               <a class="button button-ink" id="growth-cta" href="/signup/?tier=growth">Start Growth <span aria-hidden="true">↗</span></a>
             </article>
             <article class="plan cm-card" data-reveal>
@@ -635,7 +645,7 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
               <p class="plan-description">More than one brand. Available by request.</p>
               <p class="plan-price"><span class="price-digits"><span>$299</span></span><small>/mo</small></p>
               <p class="plan-alternative" aria-hidden="true"></p>
-              <ul><li>15,000 runs/mo</li><li>Up to 5 brands</li><li>All 5 standard engines + optional Claude</li><li>English rewrites and re-tests</li><li>Full source URLs</li></ul>
+              <ul><li>15,000 runs/mo</li><li>3–5 brands</li><li>All 5 standard engines + optional Claude Haiku (8× from your run pool)</li><li>Team member roles (Owner / Editor / Viewer)</li><li>Full source URLs &amp; English rewrites</li></ul>
               <a class="button button-outline" href="/contact/">Request Team access <span aria-hidden="true">↗</span></a>
             </article>
           </div>
@@ -648,7 +658,7 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
                   <thead><tr><th scope="col">Included</th><th scope="col">Diagnosis</th><th scope="col">Monitoring</th><th scope="col">Growth</th><th scope="col">Team</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Runs</th><td>225 once</td><td>3,000/mo</td><td>6,000/mo</td><td>15,000/mo</td></tr>
-                    <tr><th scope="row">AI engines</th><td>5 standard</td><td>5 + optional Claude</td><td>5 + optional Claude</td><td>5 + optional Claude</td></tr>
+                    <tr><th scope="row">AI engines</th><td>5 standard</td><td>5 standard</td><td>5 standard + optional pool</td><td>5 standard + optional pool</td></tr>
                     <tr><th scope="row">Ongoing monitoring</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
                     <tr><th scope="row">English rewrites and re-tests</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
                     <tr><th scope="row">Full source URLs</th><td>Top 3 source domains</td><td>No</td><td>Yes</td><td>Yes</td></tr>
@@ -669,7 +679,7 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
         <div>
           <details class="cm-disclosure" data-disclosure><summary>What counts as a run?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>One question answered by one engine in one round. The $29 diagnosis tests 15 questions across five engines and three rounds for 225 runs.</p></div></details>
           <details class="cm-disclosure" data-disclosure><summary>What do I get with the $29 diagnosis?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>A baseline report, a voice briefing, the Top 3 source domains, and three recommended next steps. Every claim links to the exact AI answer. We deliver within three business days.</p></div></details>
-          <details class="cm-disclosure" data-disclosure><summary>How does the $29 credit work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Use the full $29 once within 30 days toward Growth monthly ($99/mo) or Quarterly ($249 / 90 days). The credit applies only to Growth.</p></div></details>
+          <details class="cm-disclosure" data-disclosure><summary>How does the $29 credit work?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Use the full $29 once within 30 days toward Growth monthly ($99/mo) or Quarterly ($249 / 90 days, $83/mo · Save $48). The credit applies only to Growth, not Monitoring ($49).</p></div></details>
           <details class="cm-disclosure" data-disclosure><summary>Will publishing a rewrite guarantee mentions?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>AI engines decide what to cite. A re-test lets you measure whether mentions and citations changed on the same buyer questions after you publish.</p></div></details>
         </div>
       </div>

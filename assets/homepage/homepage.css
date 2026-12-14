@@ -138,9 +138,21 @@ button { color: inherit; }
 .domain-list li span { margin-inline-start: .85rem; font: 500 .75rem/1.5 var(--cm-font-data); white-space: nowrap; }
 .fine-print { margin-top: .85rem; color: var(--cm-muted); font-size: .8rem; }
 .engine-strip { padding: 2.1rem 0 2.8rem; text-align: center; }
-.engine-strip p { margin-bottom: .75rem; color: var(--cm-muted); font-size: .8rem; }
-.engine-strip ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem clamp(.8rem, 3.5vw, 2.75rem); list-style: none; padding: 0; }
-.engine-strip li { font: 650 clamp(.88rem, 1.6vw, 1.18rem)/1.4 var(--cm-font-head); white-space: nowrap; }
+.engine-strip-lead { margin: 0 auto 1.05rem; max-width: 56rem; color: var(--cm-muted); font-size: .82rem; line-height: 1.5; }
+.engine-strip-groups { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .85rem 1.75rem; }
+.engine-group { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem .85rem; }
+.engine-group-label { font: 600 .7rem/1.2 var(--cm-font-data); letter-spacing: .06em; text-transform: uppercase; color: var(--cm-muted); white-space: nowrap; }
+.engine-group-addon .engine-group-label { color: var(--cm-accent-text); }
+.engine-strip-divider { width: 1px; height: 1.45rem; background: var(--cm-line); flex: 0 0 auto; }
+.engine-strip ul { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .35rem clamp(.75rem, 2.2vw, 1.55rem); list-style: none; padding: 0; margin: 0; }
+.engine-strip li { font: 650 clamp(.88rem, 1.45vw, 1.08rem)/1.4 var(--cm-font-head); white-space: nowrap; }
+.engine-group-addon li { font-weight: 600; color: var(--cm-muted); }
+.engine-rate { font: 500 .8em/1 var(--cm-font-data); color: var(--cm-accent-text); }
+@media (max-width: 780px) {
+  .engine-strip-divider { display: none; }
+  .engine-strip-groups { flex-direction: column; gap: .75rem; }
+  .engine-group-addon { padding-top: .65rem; border-top: 1px solid var(--cm-line); }
+}
 
 .section { padding-block: clamp(3.75rem, 8.2vw, 7.25rem); }
 .section-band { background: var(--cm-surface-soft); border-block: 1px solid var(--cm-line); }
