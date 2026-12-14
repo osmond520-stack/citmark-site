@@ -2753,22 +2753,45 @@
       }).join("")
     );
   }
+  function billingSectionHead(title, caption) {
+    return `<div class="sec-head"><h2 class="sec-title">${esc(title)}</h2>
+      <span class="sec-note">${esc(caption)}</span></div>`;
+  }
+
+  const usdPrice = value => Number(value).toLocaleString("en-US", {
+    style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2,
+  });
+
+  function invoiceAmount(invoice) {
+    if (!has(invoice.amount) || !num(Number(invoice.amount))) return "—";
+    const amount = Number(invoice.amount).toLocaleString("en-US", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2,
+    });
+    return (invoice.currency === "USD" ? "$" : (str(invoice.currency) ? invoice.currency + " " : "")) + amount;
+  }
+
   async function invoices() {
     const data = await api("/billing/invoices");
     assert(Array.isArray(data.invoices));
+    const headers = ["Date", "Item", "Amount", "Status", "Document"];
     const rows = data.invoices.map(invoice => {
       const item = invoice.description || invoice.item_name || "Subscription invoice";
       const status = str(invoice.status);
       const paid = status.toLowerCase() === "paid";
-      return `<tr><td>${esc(date(invoice.created_at, true))}</td><td>${esc(item)}</td>
-        <td>${esc(money(invoice))}</td><td>${paid ? tag("Paid", "green") : esc(status || "—")}</td>
-        <td>${invoice.url ? link(invoice.url, "PDF ↓", "sec-link invoice-pdf").replace('target="_blank"', 'target="_blank" title="Open invoice to print or save as PDF"') : "—"}</td></tr>`;
+      const documentUrl = cleanUrl(invoice.url, true);
+      return `<div class="inv-row" role="row">
+        <span role="cell" class="inv-date">${esc(date(invoice.created_at, true))}</span>
+        <span role="cell">${esc(item)}</span>
+        <span role="cell" class="inv-amt">${esc(invoiceAmount(invoice))}</span>
+        <span role="cell" class="inv-stat${paid ? " is-paid" : ""}">${esc(paid ? "Paid" : (status || "—"))}</span>
+        <span role="cell" class="inv-pdf">${documentUrl ? `<a href="${esc(documentUrl)}" target="_blank" rel="noopener noreferrer"
+          title="Open invoice to print or save as PDF">PDF ↓</a>` : "—"}</span>
+      </div>`;
     }).join("");
-    return title("Invoices", '<span class="kicker">Billing handled via Creem</span>') +
-      (rows ? `<div class="settings-table-scroll"><table class="settings-invoices" aria-label="Invoices">
-        <colgroup><col><col><col><col><col></colgroup><thead class="visually-hidden"><tr>
-        <th scope="col">Date</th><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Document</th>
-        </tr></thead><tbody>${rows}</tbody></table></div>` : note("No invoices yet."));
+    return billingSectionHead("Invoices", "Billing handled via Creem") +
+      (rows ? `<section class="inv-table" role="table" aria-label="Invoices">
+        <div class="inv-headers" role="row">${headers.map(label => `<span role="columnheader">${label}</span>`).join("")}</div>
+        ${rows}</section>` : note("No invoices yet."));
   }
   const offers = {
     monitoring: [
@@ -2788,26 +2811,47 @@
       "$299/mo · 15,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API · By reservation",
     ],
   };
-  function meter(){
-    if(!num(balance())) return retry("Balance unavailable.");
-    const lots=list(credits.lots), monthly=lots.filter(l=>l.source==="tier_monthly");
-    const sum=ls=>ls.reduce((a,b)=>a+Number(b.units_remaining||0),0);
-    const base=sum(monthly), extras=sum(lots.filter(l=>l.source?.startsWith("pack_")));
-    const allowance=credits.monthly_points||plan.runs;
-    const total=Math.max(allowance+extras,balance(),base+extras,1);
-    const reset=credits.reset_at||monthly[0]?.expires_at;
-    const expiring = lots.filter(l => l.expires_at)
-      .map(l => fmt(l.units_remaining) + " runs · " + date(l.expires_at));
-    return `<div class="settings-meter-head">
-        <span>Run balance ${guideTip("plan")}</span>
-        <div class="settings-meter-legend">
-          <span>Monthly pool (${monthly.length ? fmt(base) : "—"})</span>
-          <span>Rollover packs (${fmt(extras)})</span>
-        </div>
+  function planBalance() {
+    const available = num(balance());
+    const lots = list(credits?.lots);
+    const monthly = lots.filter(lot => lot.source === "tier_monthly");
+    const sum = items => items.reduce((total, lot) => total + (Number(lot.units_remaining) || 0), 0);
+    const base = sum(monthly);
+    const extras = sum(lots.filter(lot => lot.source?.startsWith("pack_")));
+    const allowance = credits?.monthly_points || plan.runs;
+    const scale = Math.max(allowance + extras || 0, balance() || 0, base + extras, 1);
+    const reset = credits?.reset_at || monthly[0]?.expires_at;
+    const batches = lots.filter(lot => lot.expires_at).map(lot =>
+      `<span><span class="mono">${fmt(lot.units_remaining)} runs</span> · ${esc(date(lot.expires_at))}</span>`,
+    );
+    const stats = [
+      ["Remaining", available ? fmt(balance()) : "—", true],
+      ["Used this cycle", available && monthly.length ? fmt(Math.max(0, allowance - base)) : "—", true],
+      ["Next reset", reset ? date(reset) : "—", false],
+    ];
+    return `<div class="bar-head">
+      <span class="bar-label">Run balance
+        <span class="balance-help">
+          ${button("?", "balanceHelp", "", "q-icon", 'aria-label="How runs are used" aria-expanded="false" aria-describedby="run-balance-tip"')}
+          <span class="tooltip-demo" id="run-balance-tip" role="tooltip">Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.</span>
+        </span>
+      </span>
+      <span class="bar-legend">
+        <span><i class="leg-dot" aria-hidden="true"></i>Monthly pool (${available && monthly.length ? fmt(base) : "—"})</span>
+        <span><i class="leg-dot is-rollover" aria-hidden="true"></i>Rollover packs (${available ? fmt(extras) : "—"})</span>
+      </span>
       </div>
-      <div class="v-track" aria-hidden="true"><i style="width:${100*base/total}%"></i><i style="width:${100*extras/total}%"></i></div>
-      <div class="v-stats">${[["Remaining",fmt(balance())],["Used this cycle",monthly.length?fmt(Math.max(0,allowance-base)):"—"],["Next reset",reset?date(reset):"—"]].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}</div>`+
-      (expiring.length ? `<div class="settings-expiry"><span>Expiring batches: ${esc(expiring.join(" · "))}</span><span class="mono">${fmt(plan.runs)} / mo included</span></div>` : "");
+      <div class="seg-track" aria-hidden="true">
+        <div class="seg-monthly" style="width:${100 * base / scale}%"></div>
+        <div class="seg-rollover" style="width:${100 * extras / scale}%"></div>
+      </div>
+      <div class="kpi-row">${stats.map(([label, value, mono]) => `<div>
+        <div class="kpi-lbl">${label}</div><div class="kpi-val${mono ? " mono-num" : ""}">${esc(value)}</div>
+      </div>`).join("")}</div>
+      <div class="expiry-strip">
+        <span>Expiring batches: ${batches.length ? batches.join(" · ") : available ? "None scheduled" : "Unavailable"}</span>
+        ${plan.runs ? `<span class="mono">${fmt(plan.runs)} / mo included</span>` : ""}
+      </div>`;
   }
   function packOffers() {
     const catalog = credits?.packs;
@@ -2824,27 +2868,30 @@
     );
   }
   function packs() {
-    const heading = title("One-time run packs");
-    if (!plan.track) return heading + note("Available on active subscriptions.");
     const offers = packOffers();
-    if (!offers.length) {
-      return heading + note("Run packs aren’t available to buy right now.") +
-        button("Check again", "refreshPacks");
-    }
-    const [smallest] = [...offers].sort(([, a], [, b]) => a.units - b.units);
-    const dollars = value => Number(value).toLocaleString("en-US", {
-      style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2,
-    });
-    return heading + '<div class="v-packs">' + offers.map(([sku, pack]) => {
-      const price = dollars(pack.price_usd);
-      const multiple = pack.units / smallest[1].units;
-      const saving = Math.round((multiple * Number(smallest[1].price_usd) - Number(pack.price_usd)) * 100) / 100;
-      const savings = Number.isInteger(multiple) && multiple > 1 && saving > 0
-        ? note("Save " + dollars(saving) + " vs. smaller packs") : "";
-      return `<section class="settings-pack"><div><strong>+${fmt(pack.units)} runs</strong>${note("One-time run pack")}${savings}</div>
-        <div class="settings-pack-action"><span class="mono">${esc(price)}</span>
-        ${editable() ? button("Buy for " + price + " →", "topup", sku) : ""}</div></section>`;
-    }).join("") + '</div>';
+    const choices = offers.length ? offers : [
+      [null, { units: 1000, price_usd: 19 }],
+      [null, { units: 3000, price_usd: 55 }],
+    ];
+    const [, smallest] = choices.reduce((min, entry) => entry[1].units < min[1].units ? entry : min);
+    const cards = choices.map(([sku, pack]) => {
+      const price = usdPrice(pack.price_usd);
+      const multiple = pack.units / smallest.units;
+      const saving = Math.round((multiple * Number(smallest.price_usd) - Number(pack.price_usd)) * 100) / 100;
+      const details = Number.isInteger(multiple) && multiple > 1 && saving > 0
+        ? `<span class="save">Save ${usdPrice(saving)}</span> · One-time` : "One-time · Rolls over until expiry";
+      const canBuy = !!sku && plan.track && editable();
+      const disabledReason = sku ? "Only a workspace editor can buy run packs." : "This run pack is not available to purchase for your plan yet.";
+      return `<div class="pack-card">
+        <div><div class="pack-runs">+${fmt(pack.units)} runs</div><div class="pack-sub">${details}</div></div>
+        <div class="pack-right"><span class="pack-price">${price}</span>
+          ${canBuy ? button("Buy for " + price + " →", "topup", sku, "btn-ghost") :
+            `<button type="button" class="btn-ghost" disabled title="${esc(disabledReason)}">Buy for ${price} →</button>`}
+        </div>
+      </div>`;
+    }).join("");
+    return billingSectionHead("One-time run packs", "Roll over until expiry · Earliest expiry used first") +
+      `<section class="packs-grid" aria-label="One-time run packs">${cards}</section>`;
   }
   let pricingCycle = "monthly";
   function diagnosisCreditActive() {
@@ -2889,39 +2936,28 @@
         </article>`;
       }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($19 / 1,000 runs · $55 / 3,000 runs) unlock on active subscriptions. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p>`;
   }
-  async function billing(){
+  async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const v = await optional(api("/billing/view"));
-    if(stopped) return "";
-    const portal=cleanUrl(v?.portal_url||v?.customer_portal_url||"",true);
-    const manage=portal && /^https:\/\/([\w-]+\.)*creem\.io\//.test(portal)?link(portal,"Manage billing","btn-outline"):support("Manage billing by email","Manage billing");
-    const upgradeKeys = plan.team ? [] : plan.studio ? ["team"] : ["growth", "growth-90"];
-    if (plan === permissions.monitoring) upgradeKeys.push("team");
-    if(plan===permissions.none) upgradeKeys.unshift("monitoring");
-
-    const details=v?.source==="live" ? [
-      v.last_paid?row("Last payment",date(v.last_paid.paid_at,true)+" · "+money(v.last_paid)):"",
-      v.next_charge?.amount_state==="derived"&&has(v.next_charge.amount)?note("Estimated next charge · "+money(v.next_charge)+" before tax"):""
-    ].join("") : "";
+    const view = await optional(api("/billing/view"));
+    if (stopped) return "";
+    const portal = cleanUrl(view?.portal_url || view?.customer_portal_url || "");
+    const manageUrl = /^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(portal)
+      ? portal : "mailto:support@citmark.com?subject=Manage%20billing";
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
-    const status = plan.track ? identity.subscription_status : diag() ? "One-time" : "No subscription";
-    return `<section class="v-plan">
-    <div class="settings-plan-top">
-      <div class="settings-plan-id">
-        <h2>${esc(plan.name)}</h2>
-        ${price ? `<span class="mono settings-plan-price">${esc(price)}</span>` : ""}
-        ${tag(status === "active" ? "Active" : status, status === "active" ? "green" : "muted")}
+    const status = str(identity.subscription_status);
+    const active = plan.track && status === "active";
+    const statusLabel = active ? "Active" : status.replaceAll("_", " ") || "No subscription";
+    return `<section class="plan-card">
+      <div class="plan-top">
+        <div class="plan-id">
+          <span class="plan-name">${esc(plan.name)}</span>
+          ${price ? `<span class="plan-price">${esc(price)}</span>` : ""}
+          <span class="status-pill${active ? " is-active" : ""}">${esc(statusLabel)}</span>
+        </div>
+        <a class="btn-ghost" href="${esc(manageUrl)}">Manage billing →</a>
       </div>
-      ${manage}
-    </div>
-    ${plan.track ? meter() : note("Manage your billing before starting a new subscription.")}
-    ${details}${v?.next_charge?.date&&!v.cancel_at_period_end?note("Next charge · "+date(v.next_charge.date,true)):""}
-    ${v?.cancel_at_period_end?note("Cancellation scheduled"):""}
-    ${v?.pending_change?.effective_at?note("Plan change · "+v.pending_change.tier+" · "+date(v.pending_change.effective_at,true)):""}
-    ${plan.track&&editable()&&!v?.cancel_at_period_end?button("Cancel plan","cancel","","sec-link"):""}</section>
-    ${upgradeKeys.map(k=>row(...offers[k], k === "team" ? teamReservation() : manage)).join("")}
-
-    <section class="set-block">${packs()}</section>`;
+      ${plan.track ? planBalance() : note("Manage your billing before starting a new subscription.")}
+    </section>${plan.track ? packs() : ""}`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
@@ -3108,8 +3144,8 @@
     return `<div class="set-layout">
       <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}</nav>
       <div id="chapter">
-        <header class="settings-page-head">
-          <div><h1>${esc(label)}</h1><p class="page-sub">${esc(guides[key][0])}</p></div>
+        <header class="settings-page-head${key === "plan" && !unpaidPlan ? " page-head" : ""}">
+          <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(guides[key][0])}</p></div>
           ${pageHelpButton()}
         </header>
         ${settingsBody}
@@ -3123,7 +3159,7 @@
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
     "brand-edit":["Set your official brand domain, rival sites and optional engines.","Keep your primary domain exact so AI citations match your brand.|Add up to five rivals to isolate the review sites citing them.|Enable optional Claude only when you want a sixth engine check (8× runs).","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
-    plan:["See your remaining runs, compare upgrades and download invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
+    plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and check who can make changes.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     connections:["Connect your publishing services and check API access.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
     notifications:["Choose which updates reach you and manage sign-in security.","Review your email|Choose alerts|Check account security","Review wrong facts in AI Answers and choose whether to receive negative-mention emails.","notifications","Review alerts"]
@@ -4676,24 +4712,14 @@
         return offer("growth");
       case "offer":
         return offer(v);
-      case "cancel":
-        return open(
-          "Plan & Runs",
-          "Before you cancel",
-          note(
-            "Support confirms cancellation and the effective date by email.",
-          ) +
-            `<div class="actions">${support("Contact support to cancel", "Cancel subscription")}${button("Keep subscription", "close")}</div>`,
-        );
       case "pricingCycle":
         assert(v === "monthly" || v === "quarterly");
         pricingCycle = v;
         await render();
         document.querySelector('[data-act="pricingCycle"][aria-pressed="true"]')?.focus();
         return;
-      case "refreshPacks":
-        await quota();
-        if (token === epoch && !stopped) return render();
+      case "balanceHelp":
+        el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true"));
         return;
       case "topup": {
         assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
