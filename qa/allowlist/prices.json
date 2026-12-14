@@ -4,6 +4,26 @@
     {
       "amount": 0,
       "reason": "The free email test is $0. It is not a paid plan price in facts.plans."
+    },
+    {
+      "amount": 48,
+      "reason": "Growth 90-day prepaid savings vs three monthly periods ($297 - $249 = $48)."
+    },
+    {
+      "amount": 70,
+      "reason": "Growth first month on /diagnosis/ after applying the $29 diagnosis credit ($99 - $29 = $70)."
+    },
+    {
+      "amount": 73,
+      "reason": "Growth 90-day effective monthly rate on /diagnosis/ after applying the $29 diagnosis credit ($220 / 3 ≈ $73/mo)."
+    },
+    {
+      "amount": 83,
+      "reason": "Growth 90-day effective monthly rate ($249 / 3 = $83/mo)."
+    },
+    {
+      "amount": 220,
+      "reason": "Growth 90-day first period on /diagnosis/ after applying the $29 diagnosis credit ($249 - $29 = $220)."
     }
   ]
 }

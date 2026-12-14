@@ -411,7 +411,6 @@
 {"check":"F-02","page":"/docs/design/report-v2/design-ref.html","key":"F-02|/docs/design/report-v2/design-ref.html|$220|price $220","width":null,"issue":"TBD:unknown-price","reason":"$220 is not a price in data/facts.json","added":"2026-12-05"},
 {"check":"F-02","page":"/docs/design/report-v2/design-ref.html","key":"F-02|/docs/design/report-v2/design-ref.html|$297|price $297","width":null,"issue":"TBD:unknown-price","reason":"$297 is not a price in data/facts.json","added":"2026-12-05"},
 {"check":"F-02","page":"/docs/design/report-v2/design-ref.html","key":"F-02|/docs/design/report-v2/design-ref.html|$70|price $70","width":null,"issue":"TBD:unknown-price","reason":"$70 is not a price in data/facts.json","added":"2026-12-05"},
-{"check":"F-02","page":"/llms.txt","key":"F-02|/llms.txt|$83|price $83","width":null,"issue":"TBD:unknown-price","reason":"$83 is not a price in data/facts.json","added":"2026-12-05"},
 {"check":"F-02","page":"/partners/","key":"F-02|/partners/|$14.50|price $14.50","width":null,"issue":"TBD:unknown-price","reason":"$14.50 is not a price in data/facts.json","added":"2026-12-05"},
 {"check":"F-02","page":"/partners/","key":"F-02|/partners/|$14|price $14","width":null,"issue":"TBD:unknown-price","reason":"$14 is not a price in data/facts.json","added":"2026-12-05"},
 {"check":"F-02","page":"/partners/","key":"F-02|/partners/|$19.80|price $19.80","width":null,"issue":"TBD:unknown-price","reason":"$19.80 is not a price in data/facts.json","added":"2026-12-05"},

@@ -549,6 +549,21 @@
       "topic": "signup_methods",
       "text": "You can sign in to CitMark three ways: with Google, with email and password, or with Shopify.",
       "added": "2026-12-05"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Not valid on Monitoring ($49), and no balance is refunded or carried over.",
+      "added": "2026-12-14"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Pack runs remain valid for 12 months while your subscription is active, are used only after your monthly pool, and are refundable before any pack run is used.",
+      "added": "2026-12-14"
+    },
+    {
+      "topic": "refund_policy",
+      "text": "Valid for 12 months while your subscription is active, used only after your monthly pool, and refundable before any pack run is used.",
+      "added": "2026-12-14"
     }
   ]
 }
