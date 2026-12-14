@@ -264,11 +264,9 @@
         "/auth/forgot-password",
         "/billing/view",
         "/billing/invoices",
-        "/connections",
       ].includes(p)
     )
       return true;
-    if (p.startsWith("/connections/")) return editable() && method === "DELETE";
     if (p === "/brands" && read) return true;
     if (p === "/brands" || p === "/brands/suggest-name")
       return editable() && canCreate();
@@ -285,6 +283,10 @@
         return plan.team && owner() && ["PATCH","DELETE"].includes(method) && safeId(p.split("/").pop());
       if (p === teamPath() + "/settings")
         return plan.studio && (read || owner() || claudePermission === true);
+      if (p === teamPath() + "/api-keys")
+        return plan.team && (read || editable());
+      if (p.startsWith(teamPath() + "/api-keys/"))
+        return plan.team && editable() && method === "DELETE" && safeId(p.split("/").pop());
       return (
         plan.team &&
         (p === teamPath() + "/members" ||
@@ -432,6 +434,7 @@
     }, 6000);
   }
   function close() {
+    pendingCreatedApiKey = "";
     if (dialog.open) dialog.close();
     delete dialog.dataset.presentation;
     $("drawerBody").replaceChildren();
@@ -2577,10 +2580,9 @@
   const settings = [
     ["brand-edit", "Brand & Rivals", "brands-new"],
     ["plan", "Plan & Runs", "pricing-cards"],
-    ["connections", "Connections"],
     ["billing", "Invoices"],
     ["team", "Team"],
-    ["developer", "Workspace API"],
+    ["developer", "API", "connections"],
     ["notifications", "Notifications"],
     [
       "security",
@@ -2967,41 +2969,6 @@
         placeholder="example.com" value="${esc(value)}" ${can ? "" : "readonly"}>
       ${can ? button("×", "dropRival", "", "del-btn", 'aria-label="Remove competitor"') : ""}
     </div>`;
-  }
-  const providers = [
-    ["search_console", "Google Search Console", "/auth/google/connect"],
-    ["shopify", "Shopify", "/auth/shopify/login"],
-    ["woocommerce", "WooCommerce"],
-    ["wix", "Wix"],
-    ["squarespace", "Squarespace"],
-  ];
-  const serviceDescriptions = {
-    search_console: "Import top buyer search queries to seed your 15-question set.",
-    shopify: "Connect your store to work with product content.",
-    woocommerce: "Connect your WooCommerce product catalog.",
-    wix: "Connect the site you publish on Wix.",
-    squarespace: "Connect the site you publish on Squarespace.",
-    slack: "Post wrong-fact alerts and weekly 5-engine score changes to a channel.",
-  };
-  async function connections() {
-    const data = await api("/connections");
-    assert(Array.isArray(data));
-    return (
-      billingSectionHead("Connected services", "") + '<section class="svc-list">' +
-      [...providers, ["slack", "Slack Alerts"]].map(([key, name, url]) => {
-        const connection = data.find(item => item.provider === key);
-        if (!connection && !url && key !== "slack") return "";
-        const connected = !!connection && (!connection.status || connection.status.toLowerCase() === "connected");
-        const action = !editable() ? "" : connection && key !== "slack"
-          ? button("Disconnect", "disconnect", key, "btn-ghost")
-          : url ? `<a class="btn-ghost" href="${url}">Connect</a>` : "";
-        return `<div class="svc-row">
-          <div><div class="svc-name">${name}</div><div class="svc-desc">${esc(serviceDescriptions[key])}</div></div>
-          <span class="dot-status"><i class="dot ${connected ? "on" : "off"}" aria-hidden="true"></i>${connected ? "Connected" : esc(connection?.status || "Not connected")}</span>
-          <div class="settings-row-action">${action || ((!connection && !url) ? '<button type="button" class="btn-ghost" disabled title="Slack connection is not available yet">Connect</button>'  : "")}</div>
-        </div>`;
-      }).join("") + '</section>'
-    );
   }
   function billingSectionHead(title, caption) {
     return `<div class="sec-head"><h2 class="sec-title">${esc(title)}</h2>
@@ -3408,13 +3375,213 @@
       <div class="help-actions">${button("Copy email", "copySupport", "", "btn-ghost")}${link("/help/", "Open docs →", "btn-ghost")}</div>
     </section>`;
   }
-  function developerSettings() {
-    if (!plan.team) return `<section class="lock-strip">
-      <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>${teamReservation("Upgrade →", "btn-ghost")}
-    </section>`;
-    return `<div class="sec-head"><h2 class="sec-title">Developer API ${guideTip("connections")}</h2>
-      <button type="button" class="btn-primary" disabled>Create API key</button></div>
-      <section class="api-list">${note("API key management is not available yet.")}</section>`;
+  const API_KEY_SHOW_ONCE_NOTE =
+    "This key is shown only once. Copy and store it securely now—you won't be able to view it again.";
+  const API_KEY_LEAK_WARNING =
+    "Use API keys only on your server or private scripts—never expose them in browser code or public repos. Revoke immediately if leaked.";
+  const API_KEY_REVOKE_WARNING =
+    "Revoking this key immediately breaks any scripts or BI tools using it and cannot be undone.";
+  let apiKeysState = { status: "idle", keys: [], error: "" };
+  let pendingCreatedApiKey = "";
+
+  function maskApiKey(item) {
+    const direct = str(item?.masked_key || item?.key_mask || item?.masked);
+    if (direct) return direct;
+    const prefix = str(item?.prefix || item?.key_prefix || "cm_live_");
+    const last4 = str(item?.last4 || item?.key_last4 || item?.suffix);
+    if (last4) return `${prefix}${prefix.endsWith("_") ? "" : "_"}••••••••••••••••${last4.slice(-4)}`;
+    const raw = str(item?.key || item?.api_key || item?.secret || item?.token);
+    if (raw.length > 8) return `${raw.slice(0, Math.min(8, raw.length - 4))}••••••••••••••••${raw.slice(-4)}`;
+    return "cm_live_••••••••••••••••";
+  }
+
+  function normalizeApiKey(item) {
+    return {
+      id: str(item?.id || item?.key_id),
+      name: str(item?.name || item?.label) || "API key",
+      masked: maskApiKey(item),
+      created_at: item?.created_at || item?.createdAt || "",
+    };
+  }
+
+  function renderDeveloperSection() {
+    if (!plan.team) {
+      return `<section class="lock-strip">
+        <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>
+        ${teamReservation("Upgrade →", "btn-ghost nowrap")}
+      </section>
+      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>`;
+    }
+    const ready = apiKeysState.status === "ready";
+    const canCreateKey = ready && editable();
+    const disabledTitle = !editable()
+      ? "Only workspace editors or owners can manage API keys."
+      : apiKeysState.status === "unavailable"
+        ? "API key management is not enabled on this server yet."
+        : "API keys are unavailable right now.";
+    let body;
+    if (apiKeysState.status === "unavailable") {
+      body = `<div class="api-empty"><span>API key endpoints are not enabled on this server yet. Once enabled, keys you create will appear here.</span></div>`;
+    } else if (apiKeysState.status === "error") {
+      body = `<div class="api-empty"><span>${esc(apiKeysState.error || "Could not load API keys.")}</span>${button("Retry", "reloadApiKeys", "", "btn-ghost nowrap")}</div>`;
+    } else if (!apiKeysState.keys.length) {
+      body = `<div class="api-empty"><span>No API keys yet. Create one to pull snapshot JSON into your scripts or BI tools.</span></div>`;
+    } else {
+      body = apiKeysState.keys.map(k => `<div class="api-row">
+        <span class="api-name">${esc(k.name)}</span>
+        <span class="api-key-cell"><code class="key-mask">${esc(k.masked)}</code></span>
+        <span class="mono api-date">${k.created_at ? esc(date(k.created_at, true)) : "—"}</span>
+        ${editable() && safeId(k.id) ? `<button type="button" class="revoke-link" data-act="revokeApiKeyPrompt" data-val="${esc(k.id)}">Revoke</button>` : "<span></span>"}
+      </div>`).join("");
+    }
+    return `<div class="sec-head">
+        <h2 class="sec-title">API Keys ${guideTip("developer")}</h2>
+        <button type="button" class="btn-primary nowrap" data-act="createApiKeyPrompt" ${canCreateKey ? "" : `disabled title="${esc(disabledTitle)}"`}>Create API key</button>
+      </div>
+      <section class="api-list">${body}</section>
+      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>`;
+  }
+
+  function refreshDeveloperPart() {
+    const part = $("part-developer");
+    if (part) part.innerHTML = renderDeveloperSection();
+  }
+
+  async function developerSettings() {
+    if (!plan.team) {
+      apiKeysState = { status: "locked", keys: [], error: "" };
+      return renderDeveloperSection();
+    }
+    if (!safeId(identity?.team_id)) {
+      apiKeysState = { status: "unavailable", keys: [], error: "" };
+      return renderDeveloperSection();
+    }
+    try {
+      const data = await api(teamPath() + "/api-keys");
+      const raw = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.keys)
+          ? data.keys
+          : Array.isArray(data?.api_keys)
+            ? data.api_keys
+            : null;
+      if (!raw) {
+        apiKeysState = { status: "unavailable", keys: [], error: "" };
+      } else {
+        apiKeysState = {
+          status: "ready",
+          keys: raw.map(normalizeApiKey).filter(k => k.id || k.masked),
+          error: "",
+        };
+      }
+    } catch (error) {
+      if (!error?.status || [404, 405, 501, 503].includes(error.status)) {
+        apiKeysState = { status: "unavailable", keys: [], error: "" };
+      } else {
+        apiKeysState = {
+          status: "error",
+          keys: [],
+          error: error.message || "Could not load API keys.",
+        };
+      }
+    }
+    return renderDeveloperSection();
+  }
+
+  function openApiKeyCreateModal(source) {
+    openCompact(
+      "API Keys",
+      "Create API key",
+      `<form id="apiKeyCreateForm" novalidate>
+        ${field("apiKeyName", "Key name", "", "e.g. BI Looker Sync")}
+        <p class="api-security-note api-modal-note">${esc(API_KEY_LEAK_WARNING)}</p>
+        <div class="actions">
+          <button type="submit" class="btn-primary nowrap" id="apiKeySubmitBtn">Create key</button>
+          ${button("Cancel", "close", "", "btn-ghost nowrap")}
+        </div>
+      </form>`,
+      source,
+    );
+    const input = $("apiKeyName");
+    if (input) input.maxLength = 64;
+  }
+
+  function openApiKeyCreatedModal(name, fullKey, source) {
+    pendingCreatedApiKey = fullKey;
+    openCompact(
+      "API Keys",
+      "API key created",
+      `<div class="api-once-alert" role="alert">${esc(API_KEY_SHOW_ONCE_NOTE)}</div>
+      <div class="api-secret-box">
+        <code class="api-secret-value">${esc(fullKey)}</code>
+        ${button("Copy Key", "copyCreatedApiKey", "", "btn-primary nowrap")}
+      </div>
+      <p class="api-security-note api-modal-note">${esc(API_KEY_LEAK_WARNING)}</p>
+      <div class="actions">
+        ${button("Done", "close", "", "btn-ghost nowrap")}
+      </div>`,
+      source,
+    );
+  }
+
+  async function submitApiKeyCreate(form) {
+    const name = textValue("apiKeyName");
+    if (!name) {
+      $("dialogFeedback").textContent = "Enter a name for this API key.";
+      $("apiKeyName")?.focus();
+      return;
+    }
+    const submitBtn = $("apiKeySubmitBtn");
+    if (submitBtn) submitBtn.disabled = true;
+    $("dialogFeedback").textContent = "";
+    try {
+      const res = await api(teamPath() + "/api-keys", "POST", { name });
+      const secret = str(res?.key || res?.api_key || res?.secret || res?.token);
+      const record = normalizeApiKey({
+        ...(res?.api_key && typeof res.api_key === "object" ? res.api_key : res),
+        name: str(res?.name || res?.label) || name,
+        key: secret,
+        created_at: res?.created_at || res?.createdAt || new Date().toISOString(),
+      });
+      apiKeysState = {
+        status: "ready",
+        keys: [record, ...apiKeysState.keys.filter(k => !record.id || k.id !== record.id)],
+        error: "",
+      };
+      refreshDeveloperPart();
+      if (secret) {
+        openApiKeyCreatedModal(record.name, secret);
+      } else {
+        close();
+        say("API key created.");
+      }
+    } catch (error) {
+      if (!error?.status || [404, 405, 501, 503].includes(error.status)) {
+        $("dialogFeedback").textContent = "API key creation is not enabled on this server yet.";
+      } else {
+        $("dialogFeedback").textContent = error.message || "Could not create API key. Please retry.";
+      }
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  function openApiKeyRevokeModal(keyId, source) {
+    const target = apiKeysState.keys.find(k => k.id === keyId);
+    assert(target && safeId(target.id), "API key not found.");
+    openCompact(
+      "API Keys",
+      "Revoke API key",
+      `<div class="api-revoke-target">
+        <strong>${esc(target.name)}</strong>
+        <code class="key-mask">${esc(target.masked)}</code>
+      </div>
+      <p class="api-modal-note">${esc(API_KEY_REVOKE_WARNING)}</p>
+      <div class="actions">
+        ${button("Revoke key", "revokeApiKey", target.id, "btn-danger nowrap")}
+        ${button("Cancel", "close", "", "btn-ghost nowrap")}
+      </div>`,
+      source,
+    );
   }
   async function bodyForChapter(id) {
     switch (id) {
@@ -3439,10 +3606,9 @@
         return invoices();
       case "notifications":
         return notifications();
-      case "connections":
-        return connections();
       case "team":
         return team();
+      case "connections":
       case "developer":
         return developerSettings();
       case "security":
@@ -3453,7 +3619,7 @@
   }
   const chapters=[
     ["brand-edit","Brand & Rivals"],["plan","Plan & Runs","billing"],["team","Team"],
-    ["connections","Integrations & API","developer"],["notifications","Account & Alerts","security","help"]
+    ["developer","API"],["notifications","Account & Alerts","security","help"]
   ];
   const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
   function pageSkeleton(message = "Loading this page…", heading = "") {
@@ -3512,7 +3678,8 @@
     "brand-edit":["Manage your tracked brand, rival domains, and AI engines for each snapshot.","Use your official domain so AI citations match your brand.|Add up to five rivals to find the sites citing them.|Choose the engines for your snapshots and review the estimated runs before saving.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
-    connections:["Connect external tools or create API keys to pull snapshot data.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
+    developer:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
+    connections:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
     notifications:["Choose which email alerts you get and manage your login security.","Review your email|Choose alerts|Check account security","Review wrong facts in AI Answers and choose whether to receive negative-mention emails.","notifications","Review alerts"]
   };
   const guideKey=()=>group()?.[0]|| (workspaces.includes(view)?"inbox":view);
@@ -3526,7 +3693,8 @@
     "brand-edit":["Rival domains","Editing domains uses zero runs and helps identify third-party citations."],
     plan:["Monthly pool","Your plan allowance is separate from purchased packs."],
     team:["Viewer","A viewer can inspect reports without changing settings."],
-    connections:["API","Workspace API access requires Team."],
+    developer:["API Keys","API keys unlock on Team ($299/mo). Keys are shown only once at creation."],
+    connections:["API Keys","API keys unlock on Team ($299/mo). Keys are shown only once at creation."],
     notifications:["Email alerts","Email preferences are separate from the notification bell."]
   };
   function guideTip(key) {
@@ -5626,20 +5794,38 @@
         return;
       case "startRun":
         return run();
-      case "disconnect":
-        assert(providers.some(([key]) => key === v));
-        return confirm(
-          "Disconnect service",
-          "Disconnect " + providers.find(([key]) => key === v)[1] + "?",
-          "Disconnect",
-          "disconnectNow",
-          v,
-        );
-      case "disconnectNow":
-        assert(providers.some(([key]) => key === v));
-        await api("/connections/" + enc(v), "DELETE");
-        if (epoch === token) await render();
+      case "createApiKeyPrompt":
+        assert(plan.team && editable() && apiKeysState.status === "ready");
+        return openApiKeyCreateModal(el);
+      case "copyCreatedApiKey":
+        return copy(pendingCreatedApiKey);
+      case "revokeApiKeyPrompt":
+        assert(plan.team && editable());
+        return openApiKeyRevokeModal(v, el);
+      case "revokeApiKey":
+        assert(plan.team && editable() && safeId(v));
+        try {
+          await api(teamPath() + "/api-keys/" + enc(v), "DELETE");
+        } catch (error) {
+          $("dialogFeedback").textContent =
+            !error?.status || [404, 405, 501, 503].includes(error.status)
+              ? "API key revocation is not enabled on this server yet."
+              : error.message || "Could not revoke API key. Please retry.";
+          return;
+        }
+        apiKeysState = {
+          ...apiKeysState,
+          keys: apiKeysState.keys.filter(k => k.id !== v),
+        };
+        close();
+        refreshDeveloperPart();
+        say("API key revoked.");
         return;
+      case "reloadApiKeys": {
+        const html = await developerSettings();
+        if (epoch === token && $("part-developer")) $("part-developer").innerHTML = html;
+        return;
+      }
       case "pref": {
         assert(
           ["email_negative", "email_changes"].includes(v) &&
@@ -6048,6 +6234,11 @@
     }
   });
   dialog.addEventListener("submit", async event => {
+    if (event.target.id === "apiKeyCreateForm") {
+      event.preventDefault();
+      await submitApiKeyCreate(event.target);
+      return;
+    }
     if (event.target.id === "snapshotRivalForm") {
       event.preventDefault();
       try {
