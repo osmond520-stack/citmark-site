@@ -630,7 +630,7 @@ audio{max-width:100%}
 @media(max-width:1100px){
 .eng-row{grid-template-columns:140px minmax(12px,1fr) 54px 64px}
 .eng-row .delta{grid-column:2/-1}
-.b-name,.quota-bar{display:none}
+.b-name{display:none}
 }
 @media(max-height:630px){.set-nav{position:static}}
 @media(max-width:960px){
@@ -1720,4 +1720,22 @@ audio{max-width:100%}
     --crisp-customization-button-vertical: 96px;
     --crisp-customization-mobile-button-vertical: 96px;
   }
+}
+
+.page-skeleton { color: var(--cm-muted); padding-block: 8px 20px; }
+.page-skeleton h1 { margin: 0 0 8px; color: var(--cm-ink); font: 750 28px/1.15 var(--cm-font-head); }
+.page-skeleton p { margin: 0 0 16px; font-size: 13px; }
+.skeleton-block {
+  display: grid; gap: 12px; padding: 22px; border: 1px solid var(--cm-line);
+  border-radius: 12px; background: var(--cm-surface);
+}
+.skeleton-block span { display: block; height: 12px; border-radius: 999px; background: var(--cm-surface-pressed); }
+.skeleton-block span:nth-child(1) { width: min(160px, 44%); }
+.skeleton-block span:nth-child(2) { width: 84%; }
+.skeleton-block span:nth-child(3) { width: 60%; }
+
+@media (max-width: 359px) {
+  .topbar-in { padding-inline: 10px; gap: 4px; }
+  .wordmark .cm-logo { height: 16px; }
+  .topbar .btn-primary { padding-inline: 8px; }
 }
