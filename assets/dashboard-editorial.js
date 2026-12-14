@@ -3493,7 +3493,7 @@
       "API Keys",
       "Create API key",
       `<form id="apiKeyCreateForm" novalidate>
-        ${field("apiKeyName", "Key name", "", "e.g. BI Looker Sync")}
+        ${field("apiKeyName", "Key name", "", "text", 'placeholder="e.g. BI Looker Sync" autocomplete="off"')}
         <p class="api-security-note api-modal-note">${esc(API_KEY_LEAK_WARNING)}</p>
         <div class="actions">
           <button type="submit" class="btn-primary nowrap" id="apiKeySubmitBtn">Create key</button>
