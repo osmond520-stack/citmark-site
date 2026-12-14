@@ -2901,30 +2901,86 @@
       pack.available !== false && (!pack.currency || pack.currency === "USD"),
     );
   }
-  function packs() {
-    const offers = packOffers();
-    const choices = offers.length
-      ? offers.slice().sort((a, b) => a[1].units - b[1].units)
-      : [[1000, 19], [3000, 55], [5000, 89], [10000, 175]].map(([units, price_usd]) => [null, { units, price_usd }]);
-    const [, smallest] = choices.reduce((min, entry) => entry[1].units < min[1].units ? entry : min);
-    const cards = choices.map(([sku, pack]) => {
-      const price = usdPrice(pack.price_usd);
-      const multiple = pack.units / smallest.units;
-      const saving = Math.round((multiple * Number(smallest.price_usd) - Number(pack.price_usd)) * 100) / 100;
-      const details = Number.isInteger(multiple) && multiple > 1 && saving > 0
-        ? `<span class="save">Save ${usdPrice(saving)}</span> · One-time` : "One-time · Rolls over until expiry";
-      const canBuy = !!sku && plan.track && editable();
-      const disabledReason = sku ? "Only a workspace editor can buy run packs." : "This run pack is not available to purchase for your plan yet.";
-      return `<div class="pack-card">
-        <div><div class="pack-runs">+${fmt(pack.units)} runs</div><div class="pack-sub">${details}</div></div>
-        <div class="pack-right"><span class="pack-price">${price}</span>
-          ${canBuy ? button("Buy for " + price + " →", "topup", sku, "btn-ghost") :
-            `<button type="button" class="btn-ghost" disabled title="${esc(disabledReason)}">Buy for ${price} →</button>`}
-        </div>
+  const packTiers = [[1000, 19], [3000, 55], [5000, 89], [10000, 175]];
+  let selectedPack = 2;
+
+  function packChoices() {
+    const catalog = new Map(packOffers().map(([sku, pack]) => [
+      pack.units, { sku, units: pack.units, price: Number(pack.price_usd) },
+    ]));
+    return packTiers.map(([units, price]) => catalog.get(units) || { units, price });
+  }
+
+  function packDetails(pack, smallest) {
+    const saving = Math.round((pack.units / smallest.units * smallest.price - pack.price) * 100) / 100;
+    const snapshots = Math.floor(pack.units / 225);
+    const haikuChecks = Math.floor(pack.units / (225 + 15 * 3 * 8));
+    const haiku = plan.studio && haikuChecks
+      ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku (8×)</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
+    return `<div>
+      <div class="pack-amount-row">
+        <span class="pack-runs mono">+${fmt(pack.units)} runs</span>
+        ${saving > 0 ? `<span class="pack-save">Save ${usdPrice(saving)}</span>` : ""}
+      </div>
+      <div class="pack-sub">About <b>${fmt(snapshots)} full 5-engine snapshots</b> (225 runs each)${haiku}</div>
+      </div>
+      <div class="pack-price-box">
+        <span class="pack-price mono">${usdPrice(pack.price)}</span>
+        <span class="pack-unit">$${(pack.price / pack.units).toFixed(4)} / run · one-time</span>
       </div>`;
-    }).join("");
-    return billingSectionHead("One-time run packs", "Roll over until expiry · Earliest expiry used first") +
-      `<section class="packs-grid" aria-label="One-time run packs">${cards}</section>`;
+  }
+
+  function packPurchase(pack) {
+    const canBuy = !!pack.sku && plan.track && editable();
+    const reason = pack.sku ? "Only a workspace editor can buy run packs."
+      : "This run pack is not available to purchase for your plan yet.";
+    return { disabled: !canBuy, title: canBuy ? "" : reason };
+  }
+
+  function packBuyLabel(pack) {
+    return `Buy +${fmt(pack.units)} runs`;
+  }
+
+  function packs() {
+    const choices = packChoices();
+    const pack = choices[selectedPack];
+    const purchase = packPurchase(pack);
+    return billingSectionHead("One-time run packs", "Valid for 12 months · Used after your monthly pool") +
+      `<section class="pack-card" aria-label="One-time run packs">
+        <div class="pack-top" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
+        <div class="pack-slider">
+          <div class="pack-track" aria-hidden="true"><span style="width:${100 * selectedPack / (choices.length - 1)}%"></span></div>
+          <div class="pack-stops" role="group" aria-label="Run Pack Size">
+            ${choices.map((choice, index) => `<label class="pack-stop">
+              <input type="radio" name="run-pack" value="${index}" ${index === selectedPack ? "checked" : ""}>
+              <span class="pack-dot" aria-hidden="true"></span>
+              <span class="pack-tier-size"><span class="pack-sr-only">Run Pack: </span>${fmt(choice.units)}<span class="pack-sr-only"> Runs for</span></span>
+              <span class="pack-tier-price">${usdPrice(choice.price)}</span>
+            </label>`).join("")}
+          </div>
+        </div>
+        <div class="pack-foot">
+          <div class="pack-terms">One-time charge via Creem · 12-month expiry · Refundable before any run is used</div>
+          <button type="button" class="pack-buy" data-act="topup" data-val="${esc(pack.sku || "")}" ${purchase.disabled ? "disabled" : ""} title="${esc(purchase.title)}">
+            <span class="pack-buy-label">${packBuyLabel(pack)}</span> <span class="pack-buy-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>`;
+  }
+
+  function selectPack(input) {
+    const choices = packChoices();
+    selectedPack = Number(input.value);
+    const pack = choices[selectedPack];
+    const card = input.closest(".pack-card");
+    card.querySelector("[data-pack-details]").innerHTML = packDetails(pack, choices[0]);
+    card.querySelector(".pack-track span").style.width = 100 * selectedPack / (choices.length - 1) + "%";
+    const button = card.querySelector(".pack-buy");
+    const purchase = packPurchase(pack);
+    button.dataset.val = pack.sku || "";
+    button.disabled = purchase.disabled;
+    button.title = purchase.title;
+    button.querySelector(".pack-buy-label").textContent = packBuyLabel(pack);
   }
   let pricingCycle = "monthly";
   function diagnosisCreditActive() {
@@ -5511,6 +5567,10 @@
     if (t.id === "draftArea") draftsEdited.set(selected, t.value);
   });
   document.addEventListener("change", async (e) => {
+    if (e.target.matches('.pack-stop input[name="run-pack"]')) {
+      selectPack(e.target);
+      return;
+    }
     if (
       (e.target.id !== "bnDomain" && e.target.id !== "obDomain") ||
       !canCreate()
