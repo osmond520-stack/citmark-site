@@ -291,8 +291,10 @@
       );
     }
     if (!brand || !safeId(brand.id)) return false;
-    if (p === brandPath() || p === brandPath() + "/competitor-domains")
-      return editable();
+    if (p === brandPath()) return method === "DELETE" ? canDeleteBrand() : editable();
+    if (p === brandPath() + "/competitor-domains") return editable();
+    if (["/engines", "/cadence"].some(suffix => p === brandPath() + suffix))
+      return read || (method === "PUT" && editable());
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
     if (
       p.startsWith("/snapshots") ||
@@ -2541,7 +2543,7 @@
     if(!status || !b || !editable()) return;
     try {
       if(file) {
-        if(file.size>256*1024) return status.textContent="Choose an image no larger than 256 KB.";
+        if(file.size>2*1024*1024) return status.textContent="Choose an image no larger than 2 MB.";
         if(!["image/png","image/svg+xml","image/jpeg"].includes(file.type)) return status.textContent="Choose a PNG, SVG or JPG.";
         const img=new Image(), canvas=document.createElement("canvas");
         img.src=URL.createObjectURL(file);
@@ -2558,7 +2560,8 @@
       chrome();
       const removeButton = document.querySelector('[data-act="removeLogo"]');
       if (removeButton) removeButton.hidden = !file;
-      status.textContent = file ? logoSavedMessage : "Logo removed.";
+      status.textContent = file ? logoSavedMessage : "";
+      if (!file) say("Logo removed.");
     } catch { status.textContent="Could not save this image. Check the file and browser storage." }
   }
   document.addEventListener("change",({target:t})=>{
@@ -2569,10 +2572,10 @@
     }
     if(t.id==="logoFile" && t.files.length) { saveLogo(t.files[0]); t.value="" }
   });
-  const logoSavedMessage = "Saved in this browser. Cloud sync coming soon.";
-  function logoEditor(){
+  const logoSavedMessage = "Saved in this browser.";
+  function logoEditor(can){
     const custom = stored(logoKey(brand))?.startsWith("data:image/png;base64,");
-    return `<div class="settings-logo"><span id="logoPreview">${avatar(brand,48)}</span><div class="settings-logo-details"><div class="settings-logo-actions">${editable()?'<label class="btn-outline">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></label>'+button("Remove", "removeLogo", "", "btn-outline", custom ? "" : "hidden"):""}</div>${note("PNG, SVG, or JPG. Recommended 256×256px (max 256 KB).")}</div></div><p id="logoStatus" role="status">${custom ? logoSavedMessage : ""}</p>`;
+    return `<div class="settings-logo"><span id="logoPreview">${avatar(brand,48)}</span><div class="settings-logo-details"><div class="settings-logo-actions">${can?'<label class="br-btn br-upload">Upload / replace<input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml"></label>'+button("Remove", "removeLogo", "", "br-btn", custom ? "" : "hidden"):""}</div>${note("PNG, SVG, or JPG. Up to 2 MB.")}</div></div><p id="logoStatus" role="status">${custom ? logoSavedMessage : ""}</p>`;
   }
   const pop=document.createElement("div");
   pop.popover="auto";
@@ -2677,7 +2680,7 @@
   }
   const validRival=v=>/^(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i.test(v);
   const rivalNames=()=>[...new Set([...list(brand.competitors),...Object.keys(brand.competitor_domains||{})])];
-  function editBrand(config) {
+  function editBrand() {
     if (brandError) return retry("Could not load brands.");
     if (view === "brands-new" || !brand) {
       if (!canCreate() || !editable())
@@ -2696,43 +2699,172 @@
       );
     }
     const can = editable() && (plan !== permissions.none || !!order);
-    const names = rivalNames();
-    const enabled = config?.claude_haiku_enabled === true;
-    const canToggle = config?.can_enable === true && (owner() || config.can_edit === true);
-    return `<section class="card">${logoEditor()}
-      <div class="form-grid">
-        ${field("brandNameInput", "Brand name", brand.name)}
-        ${field("brandDomainInput", "Primary domain", brand.domain)}
-        ${can ? button("Save changes", "saveBrand", "", "btn-ghost", "disabled") : ""}
+    const readOnly = can ? "" : "readonly";
+    return `<section class="br-section">
+      ${brandSectionHead("Brand Profile", "Used in buyer questions")}
+      ${logoEditor(can)}
+      <div class="br-fields">
+        ${field("brandNameInput", "Brand name", brand.name, "text", readOnly)}
+        ${field("brandDomainInput", "Official domain", brand.domain, "text", readOnly + ' inputmode="url"')}
+        ${can ? button("Save Changes", "saveBrand", "", "br-btn br-save", "disabled") : ""}
       </div>
-      ${canCreate() && can ? button("Add brand", "newBrand", "", "btn-ghost brand-add") : ""}
     </section>
-    <section class="block">
-      <div class="block-head"><h2 class="block-title">Competitor domains ${guideTip("brand-edit")}</h2>
-        <span class="mono small">${names.length} / 5 tracked</span></div>
-      <p class="block-desc">Used by Rivals &amp; Sources to find sites that cite them but not you.</p>
-      <div id="rivalRows" class="rival-list">${names.map((name,i) => rivalRow(name,i,can)).join("")}</div>
-      <div class="actions">${can ? button("+ Add rival domain", "addRival", "", "btn-ghost") +
-        button("Save competitor domains", "domains", "", "btn-primary") : ""}</div>
-    </section>
-    <section class="block">
-      <div class="block-head"><h2 class="block-title">Snapshot engine &amp; cadence</h2></div>
-      <div class="toggle-row"><div><div class="t-title">Optional Claude Haiku ${guideTip("claude")}</div>
-        <div class="t-sub">Uses 8× run pool per Claude check; excluded from 5-engine standard score.</div>
-        ${!canToggle ? '<div class="t-sub">Claude cannot be changed for this workspace.</div>' : ""}</div>
-        ${settingsSwitch("Optional Claude Haiku", "setClaude", enabled ? "off" : "on", enabled, canToggle)}
+    <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
+    <section class="br-section" id="brandEngines">${brandEngineSection(brandSettings.engines)}</section>
+    <section class="br-section" id="brandCadence">${brandScheduleSection(brandSettings.cadence)}</section>
+    ${canDeleteBrand() ? `<section class="br-section br-danger">
+      <div><h2>Delete Brand</h2><p>Removes this brand and its snapshots from your dashboard.</p></div>
+      ${button("Delete Brand", "confirmDeleteBrand", brand.id, "br-btn br-delete")}
+    </section>` : ""}`;
+  }
+
+  const brandStandardEngines = [
+    ["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["aio", "Google AIO / AI Mode"],
+    ["perplexity", "Perplexity"], ["deepseek", "DeepSeek"],
+  ];
+  const brandAddons = [
+    ["grok_web", "Grok (Web)", 5, "Live web and X coverage for fast-moving product discussions.", "Grok"],
+    ["claude", "Claude Haiku (Web)", 8, "Fast Claude web answers, shown separately from your standard score.", "Claude"],
+    ["claude_sonnet", "Claude Sonnet (Web)", 12, "Claude reasoning with web search for more complex buyer questions.", "Claude Sonnet"],
+  ];
+  const brandRunDays = [
+    ["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"],
+    ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"],
+  ];
+  const validScheduleTime = value => /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
+  let brandSettings, brandScheduleMode;
+
+  function canDeleteBrand() {
+    return ["owner", "admin"].includes(role) && brandSettings?.id === brand?.id &&
+      !!brandSettings?.engines && !!brandSettings.cadence;
+  }
+
+  function brandSectionHead(label, caption) {
+    return `<div class="br-head"><h2>${esc(label)}</h2><span>${esc(caption)}</span></div>`;
+  }
+
+  function brandCompetitors() {
+    const rivals = Object.entries(brand.competitor_domains || {});
+    const rows = rivals.map(([name, rivalDomain]) => `<div class="br-rival">
+      <span class="mono">${esc(rivalDomain)}</span>
+      ${editable() ? button("Remove", "brandRemoveRival", name, "br-remove", `aria-label="Remove ${esc(rivalDomain)}"`) : ""}
+    </div>`).join("");
+    return `<div class="br-head">
+      <h2>Competitors <span class="br-count">${rivals.length} / 5</span>${guideTip("brand-edit")}</h2>
+      <span>Editing this list uses 0 runs</span>
+    </div>
+    <div class="br-rivals">${rows || note("No rival domains yet. Add one to see which sites cite rivals instead of you.")}</div>
+    ${editable() && rivals.length < 5 ? `<div class="br-add">
+      <input id="brandRivalInput" class="mono" aria-label="Rival domain" inputmode="url" placeholder="e.g. mammotion.com">
+      ${button("Add Rival", "brandAddRival", "", "br-btn", "disabled")}
+    </div>` : rivals.length >= 5 ? note("5 of 5 rival domains added.") : ""}`;
+  }
+
+  function normalizedRival(value) {
+    if (!value) return "";
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
+      const hostname = url.hostname.replace(/^www\./i, "");
+      return !url.username && !url.password && validRival(hostname) ? hostname : "";
+    } catch { return ""; }
+  }
+
+  function validBrandEngines(data, brandId) {
+    return data?.brand_id === brandId &&
+      Array.isArray(data.standard_engines) && data.standard_engines.length > 0 &&
+      data.standard_engines.every(id => brandStandardEngines.some(([key]) => key === id)) &&
+      Array.isArray(data.extended_engines) && Array.isArray(data.available_extended_engines) &&
+      typeof data.can_enable_extended === "boolean";
+  }
+
+  function validBrandCadence(data, brandId) {
+    return data?.brand_id === brandId && ["manual", "weekly"].includes(data.mode) &&
+      brandRunDays.some(([key]) => key === data.day_of_week) && validScheduleTime(data.time_utc);
+  }
+
+  function brandCanUseAddons(config) {
+    return plan.studio && config.can_enable_extended === true;
+  }
+
+  function brandEstimate(config) {
+    const standard = config.standard_engines.length;
+    const base = standard * 45;
+    const addons = brandCanUseAddons(config) ? brandAddons.filter(([id]) => config.extended_engines.includes(id)) : [];
+    const total = addons.reduce((cost, [, , multiplier]) => cost + 45 * multiplier, base);
+    const formula = `${base} standard (${standard}/5)` + addons.map(([, , mult, , name]) => ` + ${45 * mult} ${name}`).join("");
+    return { formula: formula + " = " + fmt(total) + "\u00a0runs", total };
+  }
+
+  function brandEngineSection(config) {
+    const heading = brandSectionHead("AI Engines", "Overview baseline stays /5 standard engines");
+    if (!config) return heading + note("Engine settings are temporarily unavailable. You can still run snapshots from the top bar.");
+    const available = config.available_standard_engines || brandStandardEngines.map(([id]) => id);
+    const addons = brandAddons.filter(([id]) => config.available_extended_engines.some(item =>
+      item?.engine === id && (item.configured === true || config.extended_engines.includes(id))));
+    return heading + `<div class="br-engine-card">
+      <div class="br-eng-head"><span>Standard 5 Engines · 1×${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
+      <div class="br-std" role="group" aria-label="Standard engines">
+        ${brandStandardEngines.filter(([id]) => available.includes(id)).map(([id, label]) => {
+          const enabled = config.standard_engines.includes(id);
+          return `<button type="button" data-act="brandToggleStandard" data-val="${id}" class="br-pill"
+            aria-pressed="${enabled}" ${editable() ? "" : "disabled"}>
+            <span class="br-check" aria-hidden="true">${enabled ? "✓" : ""}</span>${esc(label)}
+          </button>`;
+        }).join("")}
       </div>
-      <div class="toggle-row"><div><div class="t-title">Auto-snapshot schedule</div>
-        <div class="t-sub">Automatic weekly snapshots are not available here.</div></div>
-        <div class="seg-ctrl" role="group" aria-label="Auto-snapshot schedule">
-          <button type="button" class="seg-opt" disabled>Weekly</button>
-          <span class="seg-opt active">Manual</span></div>
+      <div class="br-eng-head br-addon-head"><span>Optional Add-On Pool · Growth &amp; Team</span></div>
+      ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
+        ${addons.map(([id, label, mult, description]) => {
+          const enabled = config.extended_engines.includes(id);
+          const configured = config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
+          return `<div class="br-addon"><div class="br-addon-copy">
+            <strong>${esc(label)}</strong><span class="br-mult">${mult}× runs</span>
+            <p>${esc(configured ? description : "Temporarily unavailable. Turn it off to run without it.")}</p></div>
+            ${settingsSwitch(label, "brandToggleAddon", id, enabled, editable() && (configured || enabled))}
+          </div>`;
+        }).join("")}
+      </div>` : !plan.studio ? `<div class="br-upgrade">
+        <span>Optional engines are available on Growth and Team.</span>${goBtn("plan", "View Growth →", "br-btn")}
+      </div>` : note("Optional engines are temporarily unavailable.")}
+      <div class="br-estimate" aria-live="polite">
+        <span>Estimated cost per full snapshot (15 questions × 3 rounds)</span>
+        <span class="mono">${esc(brandEstimate(config).formula)}</span>
       </div>
-      <div class="actions">${can && plan.track ? button("Snapshot setup", "run", "", "btn-ghost") : ""}${goBtn("questions", "Open matrix", "btn-ghost")}${goBtn("facts", "Manage Brand Facts", "btn-ghost")}</div>
-    </section>
-    <div class="danger-row"><div><div class="t-title">Delete brand</div>
-      <div class="t-sub">Brand deletion is not available here.</div></div>
-      <button type="button" class="btn-danger" disabled>Delete brand</button></div>`;
+    </div>`;
+  }
+
+  function brandScheduleSection(config) {
+    const heading = brandSectionHead("Snapshot Schedule", "You can still run manually anytime");
+    if (!config) return heading + note("Weekly scheduling is temporarily unavailable. Run snapshots from the top bar.");
+    const mode = brandScheduleMode || config.mode;
+    const next = config.mode === "weekly" && num(timestamp(config.next_run_at))
+      ? new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date(config.next_run_at)) + " UTC" : "";
+    return heading + `<div class="br-sched-top">
+      <div class="br-seg" role="group" aria-label="Snapshot frequency">${["weekly", "manual"].map((key) =>
+        button(key === "weekly" ? "Weekly" : "Manual", "brandScheduleMode", key, "", `aria-pressed="${key === mode}" ${editable() ? "" : "disabled"}`)).join("")}</div>
+      <span>Saving a schedule uses 0 runs</span>
+    </div>
+    ${mode === "weekly" ? `<div class="br-fields br-sched-fields">
+      <label>Run Day <select id="brandScheduleDay" ${editable() ? "" : "disabled"}>
+        ${brandRunDays.map(([key, day]) => `<option value="${key}" ${key === config.day_of_week ? "selected" : ""}>Every ${day}</option>`).join("")}
+      </select></label>
+      ${field("brandScheduleTime", "Run Time (UTC)", config.time_utc, "text",
+        'placeholder="09:00" maxlength="5" autocomplete="off" ' + (editable() ? "required" : "readonly"))}
+      ${editable() ? button("Save Schedule", "brandSaveCadence", "", "br-btn") : ""}
+    </div>` : `<div class="br-sched-meta"><span>Snapshots run on demand from the top bar.</span>
+      ${editable() && config.mode !== mode ? button("Save Schedule", "brandSaveCadence", "", "br-btn") : ""}</div>`}
+    ${mode === "weekly" ? `<p class="br-sched-meta">
+      <span>${next ? `Next scheduled slot: <b class="mono">${esc(next)}</b>` : "Save to set a weekly run time."}</span>
+      ${brandSettings.engines ? `<span class="mono" id="brandWeeklyEstimate">Est. ${fmt(brandEstimate(brandSettings.engines).total)} runs / week</span>` : ""}
+    </p>` : ""}`;
+  }
+
+  function updateBrandSection(id, html, action, value) {
+    const section = $(id);
+    if (!section) return;
+    section.innerHTML = html;
+    if (action) all('[data-act="' + action + '"]', section)
+      .find(el => (el.dataset.val || "") === value)?.focus({ preventScroll: true });
   }
   function competitorButton(label, cls = "btn-outline") {
     return brand && editable() ? button(label, "editCompetitors", "", cls) : "";
@@ -3199,9 +3331,19 @@
   async function bodyForChapter(id) {
     switch (id) {
       case "brand-edit": {
-        const config = brand && plan.studio && safeId(identity.team_id)
-          ? await optional(api(teamPath() + "/settings")) : null;
-        return editBrand(config);
+        if (brandError || !brand || view === "brands-new") return editBrand();
+        const id = brand.id, token = epoch;
+        const [engineConfig, cadenceConfig] = await Promise.all([
+          optional(api(brandPath() + "/engines")), optional(api(brandPath() + "/cadence")),
+        ]);
+        if (stopped || token !== epoch || brand?.id !== id) return "";
+        brandSettings = {
+          id,
+          engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
+          cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
+        };
+        brandScheduleMode = brandSettings.cadence?.mode;
+        return editBrand();
       }
       case "plan":
         return billing();
@@ -3254,7 +3396,7 @@
     competitors:["Find sites AI cites for rivals and prioritize your outreach.","Add rival domains|Run a snapshot|Open a source","A review citing two rivals may be worth pitching.","brand-edit","Add rivals"],
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
-    "brand-edit":["Set your official brand domain, rival sites to track, and optional engines.","Keep your primary domain exact so AI citations match your brand.|Add up to five rivals to isolate the review sites citing them.|Enable optional Claude only when you want a sixth engine check (8× runs).","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
+    "brand-edit":["Manage your tracked brand, rival domains, and AI engines for each snapshot.","Use your official domain so AI citations match your brand.|Add up to five rivals to find the sites citing them.|Choose the engines for your snapshots and review the estimated runs before saving.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     connections:["Connect external tools or create API keys to pull snapshot data.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
@@ -5029,6 +5171,102 @@
         el.disabled=true;say("Brand saved.");
         return;
       }
+      case "brandAddRival":
+      case "brandRemoveRival": {
+        assert(editable() && brand);
+        const selectedBrand = brand;
+        const domains = { ...selectedBrand.competitor_domains };
+        if (k === "brandAddRival") {
+          const value = normalizedRival(textValue("brandRivalInput"));
+          assert(value, "Enter a domain like example.com.");
+          assert(value !== normalizedRival(selectedBrand.domain), "Enter a domain other than your own.");
+          assert(Object.keys(domains).length < 5, "Track up to five rival domains.");
+          assert(!Object.hasOwn(domains, value) && !Object.values(domains).some(domain => normalizedRival(domain) === value),
+            "That rival domain is already listed.");
+          domains[value] = value;
+        } else {
+          assert(Object.hasOwn(domains, v), "That rival domain is no longer listed.");
+          delete domains[v];
+        }
+        const result = await api(brandPath() + "/competitor-domains", "PUT", { domains });
+        selectedBrand.competitor_domains = result.competitor_domains || domains;
+        if (brand !== selectedBrand || !el.isConnected) return;
+        updateBrandSection("brandCompetitors", brandCompetitors());
+        $("brandRivalInput")?.focus({ preventScroll: true });
+        say(k === "brandAddRival" ? "Rival added." : "Rival removed.");
+        return;
+      }
+      case "brandToggleStandard":
+      case "brandToggleAddon": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.engines);
+        const settings = brandSettings, config = settings.engines;
+        const standard = k === "brandToggleStandard";
+        const key = standard ? "standard_engines" : "extended_engines";
+        const current = config[key];
+        const enabled = current.includes(v);
+        if (standard) {
+          assert(brandStandardEngines.some(([id]) => id === v) &&
+            (!Array.isArray(config.available_standard_engines) || config.available_standard_engines.includes(v)));
+          assert(!enabled || current.length > 1, "Keep at least one standard engine selected.");
+        } else {
+          assert(brandCanUseAddons(config) && brandAddons.some(([id]) => id === v) &&
+            config.available_extended_engines.some(item => item?.engine === v && (item.configured === true || enabled)),
+            "This optional engine is unavailable.");
+        }
+        const next = enabled ? current.filter(id => id !== v) : [...current, v];
+        const result = await api(brandPath() + "/engines", "PUT", { [key]: next });
+        assert(validBrandEngines(result, settings.id));
+        if (brandSettings !== settings || !el.isConnected) return;
+        settings.engines = result;
+        updateBrandSection("brandEngines", brandEngineSection(result), k, v);
+        const estimate = $("brandWeeklyEstimate");
+        if (estimate) estimate.textContent = `Est. ${fmt(brandEstimate(result).total)} runs / week`;
+        say("Engine settings saved.");
+        return;
+      }
+      case "brandScheduleMode":
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence && ["weekly", "manual"].includes(v));
+        if (brandScheduleMode !== v) {
+          brandScheduleMode = v;
+          updateBrandSection("brandCadence", brandScheduleSection(brandSettings.cadence), k, v);
+        }
+        return;
+      case "brandSaveCadence": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence);
+        const settings = brandSettings;
+        const payload = { mode: brandScheduleMode };
+        if (payload.mode === "weekly") {
+          payload.day_of_week = textValue("brandScheduleDay");
+          payload.time_utc = textValue("brandScheduleTime");
+          assert(brandRunDays.some(([key]) => key === payload.day_of_week) && validScheduleTime(payload.time_utc), "Choose a run day and UTC time.");
+        }
+        const result = await api(brandPath() + "/cadence", "PUT", payload);
+        assert(validBrandCadence(result, settings.id));
+        if (brandSettings !== settings || !el.isConnected) return;
+        settings.cadence = result;
+        brandScheduleMode = result.mode;
+        updateBrandSection("brandCadence", brandScheduleSection(result), "brandScheduleMode", result.mode);
+        say("Schedule saved.");
+        return;
+      }
+      case "confirmDeleteBrand":
+        assert(canDeleteBrand() && brand.id === v);
+        return open("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
+          ${note(`Type ${brand.name} to confirm removal of this brand and its snapshots from your dashboard.`)}
+          ${field("brandDeleteName", "Brand name", "", "text", 'autocomplete="off"')}
+          <div class="actions">
+            ${button("Cancel", "close", "", "br-btn")}
+            ${button("Delete Brand", "deleteBrand", v, "br-btn br-delete", "disabled")}
+          </div>
+        </div>`, el);
+      case "deleteBrand": {
+        assert(canDeleteBrand() && brand.id === v && $("brandDeleteName")?.value === brand.name,
+          "Enter the exact brand name to confirm.");
+        const result = await api(brandPath(), "DELETE");
+        assert(result.brand_id === v && result.deleted === true);
+        location.assign("/dashboard/brand-edit");
+        return;
+      }
       case "editCompetitors":
         return competitorEditor(el);
       case "addRival": {
@@ -5111,13 +5349,6 @@
         if (idx >= 0 && idx < setup.questions.length)
           setup.questions.splice(idx, 1);
         return renderSetup("newQuestion");
-      }
-      case "setClaude":{
-        const currentSettings=await api(teamPath()+"/settings");
-        assert(currentSettings.can_enable&&(owner()||currentSettings.can_edit));
-        claudePermission=true;
-        await api(teamPath()+"/settings","PATCH",{claude_haiku_enabled:v==="on"});
-        return render();
       }
       case "toggleClaude": {
         saveSetup();
@@ -5556,6 +5787,14 @@
   document.addEventListener("input", (e) => {
     const t = e.target;
     if(t.closest("[data-rival]"))t.setAttribute("aria-invalid",!!t.value&&!validRival(t.value.trim()));
+    if (t.id === "brandRivalInput") {
+      const valid = !!normalizedRival(t.value.trim());
+      t.setAttribute("aria-invalid", t.value.trim() && !valid ? "true" : "false");
+      document.querySelector('[data-act="brandAddRival"]').disabled = !valid;
+    }
+    if (t.id === "brandDeleteName") {
+      dialog.querySelector('[data-act="deleteBrand"]').disabled = t.value !== brand?.name;
+    }
     if(["brandNameInput","brandDomainInput"].includes(t.id)){
       const save=document.querySelector('[data-act="saveBrand"]');
       if(save)save.disabled=textValue("brandNameInput")===brand.name&&textValue("brandDomainInput")===brand.domain;
@@ -5593,6 +5832,12 @@
   });
   document.addEventListener("keydown", (e) => {
     if (stopped) return;
+    if (e.key === "Enter" && e.target.id === "brandRivalInput") {
+      e.preventDefault();
+      document.querySelector('[data-act="brandAddRival"]')?.click();
+      return;
+    }
+
     if (
       e.target.matches(".answers-spec .m-row,.kb-card,.q-rail-item") &&
       ["Enter", " "].includes(e.key)
