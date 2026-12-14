@@ -435,6 +435,7 @@
     lastFocus = null;
   }
   function open(k, title, html, source, modal = true) {
+    hideFieldTip();
     if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
     $("drawerKicker").textContent = k;
@@ -2831,10 +2832,7 @@
     ];
     return `<div class="bar-head">
       <span class="bar-label">Run balance
-        <span class="balance-help">
-          ${button("?", "balanceHelp", "", "q-icon", 'aria-label="How runs are used" aria-expanded="false" aria-describedby="run-balance-tip"')}
-          <span class="tooltip-demo" id="run-balance-tip" role="tooltip">Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.</span>
-        </span>
+        ${fieldTip("Run balance", "Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.", "q-icon")}
       </span>
       <span class="bar-legend">
         <span><i class="leg-dot" aria-hidden="true"></i>Monthly pool (${available && monthly.length ? fmt(base) : "—"})</span>
@@ -3179,9 +3177,134 @@
     notifications:["Email alerts","Email preferences are separate from the notification bell."]
   };
   function guideTip(key) {
-    const tip = tips[key][1] + " Reading this uses 0 runs.";
-    return `<button class="v-tip" aria-label="${esc(tip)}" data-tip="${esc(tip)}">?</button>`;
+    const [label, description] = tips[key];
+    return fieldTip(label, description + " Reading this uses 0 runs.");
   }
+  function fieldTip(label, description, style = "") {
+    return `<button type="button" class="v-tip ${style}" aria-label="${esc("About " + label)}" data-tip="${esc(description)}">?</button>`;
+  }
+  const fieldTooltip = document.createElement("div");
+  fieldTooltip.id = "dashboard-field-tooltip";
+  fieldTooltip.className = "field-tooltip";
+  fieldTooltip.setAttribute("popover", "manual");
+  fieldTooltip.setAttribute("role", "tooltip");
+  document.body.append(fieldTooltip);
+  let tooltipAnchor, tooltipPinned = false, tooltipFrame, tooltipCloseTimer;
+
+  function positionFieldTip() {
+    tooltipFrame = undefined;
+    if (!tooltipAnchor?.isConnected) return hideFieldTip();
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft || 0;
+    const top = viewport?.offsetTop || 0;
+    const right = left + (viewport?.width || document.documentElement.clientWidth);
+    const bottom = top + (viewport?.height || document.documentElement.clientHeight);
+    const anchor = tooltipAnchor.getBoundingClientRect();
+    const scroller = tooltipAnchor.closest(".main")?.getBoundingClientRect();
+    if (anchor.bottom <= Math.max(top, scroller?.top ?? top) ||
+        anchor.top >= Math.min(bottom, scroller?.bottom ?? bottom) ||
+        anchor.right <= left || anchor.left >= right) return hideFieldTip();
+
+    const margin = 8;
+    const gap = 6;
+    const below = bottom - margin - anchor.bottom - gap;
+    const above = anchor.top - gap - top - margin;
+    fieldTooltip.style.maxWidth = Math.min(264, Math.max(0, right - left - 2 * margin)) + "px";
+    fieldTooltip.style.maxHeight = "";
+    const preferBelow = fieldTooltip.offsetHeight <= below || below >= above;
+    const space = preferBelow ? below : above;
+    if (space < 24) return hideFieldTip();
+    fieldTooltip.style.maxHeight = space + "px";
+    const width = fieldTooltip.offsetWidth;
+    const height = fieldTooltip.offsetHeight;
+    const center = (anchor.left + anchor.right - width) / 2;
+    const x = Math.max(left + margin, Math.min(center, right - margin - width));
+    const anchorY = preferBelow ? anchor.bottom + gap : anchor.top - gap - height;
+    const y = Math.max(top + margin, Math.min(anchorY, bottom - margin - height));
+    fieldTooltip.style.left = x + "px";
+    fieldTooltip.style.top = y + "px";
+  }
+
+  function scheduleFieldTip() {
+    if (tooltipAnchor && tooltipFrame === undefined) {
+      tooltipFrame = requestAnimationFrame(positionFieldTip);
+    }
+  }
+
+  const tooltipObserver = new ResizeObserver(scheduleFieldTip);
+  function showFieldTip(anchor, pinned = false) {
+    clearTimeout(tooltipCloseTimer);
+    if (tooltipAnchor === anchor) {
+      tooltipPinned ||= pinned;
+      return;
+    }
+    hideFieldTip();
+    tooltipAnchor = anchor;
+    tooltipPinned = pinned;
+    fieldTooltip.textContent = anchor.dataset.tip;
+    anchor.setAttribute("aria-describedby", fieldTooltip.id);
+    fieldTooltip.showPopover();
+    positionFieldTip();
+    if (tooltipAnchor) {
+      tooltipObserver.observe(anchor);
+      if (main) tooltipObserver.observe(main);
+    }
+  }
+
+  function hideFieldTip() {
+    clearTimeout(tooltipCloseTimer);
+    if (!tooltipAnchor) return;
+    if (tooltipFrame !== undefined) cancelAnimationFrame(tooltipFrame);
+    tooltipFrame = undefined;
+    tooltipObserver.disconnect();
+    tooltipAnchor.removeAttribute("aria-describedby");
+    tooltipAnchor = undefined;
+    tooltipPinned = false;
+    fieldTooltip.hidePopover();
+  }
+
+  function deferFieldTipClose() {
+    clearTimeout(tooltipCloseTimer);
+    if (!tooltipPinned) tooltipCloseTimer = setTimeout(hideFieldTip, 160);
+  }
+
+  document.addEventListener("pointerover", event => {
+    const anchor = event.target.closest(".v-tip[data-tip]");
+    if (anchor && event.pointerType !== "touch") showFieldTip(anchor);
+  });
+  document.addEventListener("pointerout", event => {
+    if (event.target === tooltipAnchor && !tooltipAnchor.contains(event.relatedTarget)) {
+      deferFieldTipClose();
+    }
+  });
+  fieldTooltip.addEventListener("pointerenter", () => clearTimeout(tooltipCloseTimer));
+  fieldTooltip.addEventListener("pointerleave", deferFieldTipClose);
+  document.addEventListener("focusin", event => {
+    if (event.target.matches(".v-tip[data-tip]")) showFieldTip(event.target);
+    else if (!fieldTooltip.contains(event.target)) hideFieldTip();
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target === tooltipAnchor && !fieldTooltip.contains(event.relatedTarget)) hideFieldTip();
+  });
+  document.addEventListener("click", event => {
+    const anchor = event.target.closest(".v-tip[data-tip]");
+    if (anchor) {
+      if (tooltipAnchor === anchor && tooltipPinned) hideFieldTip();
+      else showFieldTip(anchor, true);
+    } else if (!fieldTooltip.contains(event.target)) hideFieldTip();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && tooltipAnchor) {
+      event.preventDefault();
+      event.stopPropagation();
+      hideFieldTip();
+    }
+  }, true);
+  document.addEventListener("scroll", scheduleFieldTip, {capture: true, passive: true});
+  window.addEventListener("resize", scheduleFieldTip, {passive: true});
+  window.visualViewport?.addEventListener("resize", scheduleFieldTip, {passive: true});
+  window.visualViewport?.addEventListener("scroll", scheduleFieldTip, {passive: true});
+
   function pageGuide() {
     return guides[guideKey()];
   }
@@ -3823,6 +3946,7 @@
   async function render(focus = false) {
     if (stopped) return;
     const token = ++epoch;
+    hideFieldTip();
     clearTimeout(llmTimer);
     if (dialog.open) close();
     if(pop.matches(":popover-open"))pop.hidePopover();
@@ -4717,9 +4841,6 @@
         pricingCycle = v;
         await render();
         document.querySelector('[data-act="pricingCycle"][aria-pressed="true"]')?.focus();
-        return;
-      case "balanceHelp":
-        el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true"));
         return;
       case "topup": {
         assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
