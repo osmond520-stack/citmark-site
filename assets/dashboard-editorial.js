@@ -3036,7 +3036,7 @@
     const sum = items => items.reduce((total, lot) => total + (Number(lot.standard_runs_remaining) || 0), 0);
     const base = sum(monthly);
     const extras = sum(lots.filter(lot => lot.source?.startsWith("pack_")));
-    const allowance = plan.runs ?? credits?.monthly_points;
+    const allowance = plan.runs || 0;
     const scale = Math.max(allowance + extras || 0, balance() || 0, base + extras, 1);
     const reset = credits?.reset_at || monthly[0]?.expires_at;
     const batches = lots.filter(lot => lot.expires_at).map(lot =>
