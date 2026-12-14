@@ -782,8 +782,7 @@
     const run = {
         ...meta,
         ...doc.run,
-        points_charged: doc.points_charged ?? doc.run.points_charged,
-        points_multiplier: doc.points_multiplier ?? doc.run.points_multiplier,
+        runs_charged: doc.runs_charged ?? doc.run.runs_charged,
       },
       byQ = new Map(),
       rows = cells(),
@@ -1489,7 +1488,7 @@
       ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${esc(guides.overview[0])}</p>
@@ -3997,17 +3996,12 @@
             const doc = {
               ...d,
               answers,
-              points_charged:
-                d.points_charged ??
-                d.run.points_charged ??
-                result.points_charged ??
-                result.run?.points_charged,
-              points_multiplier:
-                d.points_multiplier ??
-                d.run.points_multiplier ??
-                result.points_multiplier ??
-                result.run?.points_multiplier ??
-                created.points_multiplier,
+              runs_charged:
+                d.runs_charged ??
+                d.run.runs_charged ??
+                result.runs_charged ??
+                result.run?.runs_charged ??
+                created.runs_charged,
             };
             details.set(id, measure(doc, { run_id: id }));
           } else if (
