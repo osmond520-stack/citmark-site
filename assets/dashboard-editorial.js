@@ -4315,7 +4315,7 @@
           ? optional(api("/tools/win-citations?brand_id=" + enc(brand.id))) : null;
         await Promise.allSettled([
           ...(needsSnapshot ? [snapshotLoad] : []),
-          ...(view === "inbox" ? [draftLoad] : []),
+          ...(["overview", "questions", ...workspaces].includes(view) ? [draftLoad] : []),
           ...(diag() || (plan === permissions.none && brand?.audit_only) ? [diagnosisLoad] : []),
         ]);
         if (token !== epoch || stopped) return;
@@ -4342,7 +4342,7 @@
         $("desk").scrollIntoView({ block: "start" });
       } else if (chapter() && innerWidth < 960 && focus && group()[0] === view) {
         $("chapter").scrollIntoView({ block: "start" });
-      } else if (!dialog.open && !panel.contains(document.activeElement)) {
+      } else if (!dialog.open && !pop.matches(":popover-open") && !panel.contains(document.activeElement)) {
         main.focus({ preventScroll: true });
       }
     } catch (e) {
