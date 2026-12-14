@@ -261,7 +261,6 @@
       [
         "/auth/logout",
         "/auth/forgot-password",
-        "/auth/login-history",
         "/billing/view",
         "/billing/invoices",
         "/connections",
@@ -1505,7 +1504,7 @@
             return `<span class="mx-cell" data-short="${short}" title="${name} · ${v}" aria-label="${name} · ${v}">${!c.n ? '<span class="mx-unmeasured" aria-hidden="true">—</span>' : `<i class="mx-dot ${c.wrong ? "neg" : !c.h ? "miss" : ""}" ${c.h && !c.wrong ? `style="background:var(--e-${key})"` : ""}></i>`}</span>`;
           })
           .join("");
-        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? button("Fix fact →", "fix", i, "btn-subtle") : q.gap ? button("Draft fix →", "fix", i, "btn-subtle") : ""}${button("Inspect", "inspect", i)}</div></div>`;
+        return `<div class="mx-row" tabindex="0" role="group" aria-label="Inspect question ${i + 1}" data-act="inspect" data-val="${i}"><div class="question">${esc(q.text)}${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>${dots}<span class="mx-rate mono">${q.score}</span><div class="mx-act">${q.wrong ? button("Fix fact →", "fix", i, "btn-subtle") : (q.gap || (q.n < 5 && q.h === 0)) ? button("Draft fix →", "fix", i, "btn-subtle") : ""}${button("Inspect", "inspect", i)}</div></div>`;
       })
       .join("");
     return (
@@ -2494,7 +2493,6 @@
       "security",
       "Security",
       "security-password",
-      "security-logins",
       "security-delete",
       "security-export",
     ],
@@ -2697,7 +2695,7 @@
  </div></div>
  <div class="set-block">${title("Competitor domains", `<div class="actions">${guideTip("brand-edit")}<span class="mono small">${names.length} / 5 tracked</span></div>`)}${note("Used by Rivals & Sources to find sites that cite them but not you.")}
  <div id="rivalRows">${names.map((name,i)=>rivalRow(name,i,can)).join("")}</div><div class="actions">${can ? button("Save competitor domains","domains","","btn-primary")+button("+ Add rival","addRival"):""}</div></div>
-  <div class="set-block">${title("Snapshot engine & cadence")}${note(questions().length + " tracked questions · 5 standard engines · Manual snapshots")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div>${plan.studio?note("Optional Claude Haiku uses 8× runs and is excluded from the five-engine score. Configure it in Snapshot setup."):""}</div>`;
+  <div class="set-block">${title("Snapshot engine & cadence")}${note(questions().length + " tracked questions · 5 standard engines · Manual snapshots")}<div class="actions">${can && plan.track ? button("Snapshot setup", "run") : ""}${goBtn("questions", "Open matrix")}${goBtn("facts", "Manage Brand Facts")}</div></div>`;
   }
   function competitorButton(label, cls = "btn-outline") {
     return brand && editable() ? button(label, "editCompetitors", "", cls) : "";
@@ -2712,7 +2710,13 @@
     </div>`, source);
   }
   function rivalRow(name,i,can){
-    return `<div class="row" data-rival="${esc(name)}">${field("rival"+i,name||"Rival domain",brand.competitor_domains?.[name]||"","text",can?"":"readonly")}${can?button("×", "dropRival", "", "btn-outline", 'aria-label="Remove competitor"'):""}</div>`;
+    const label = name ? "Domain for " + name : "Rival domain";
+    const value = brand.competitor_domains?.[name] || "";
+    return `<div class="settings-rival" data-rival="${esc(name)}">
+      <input id="rival${i}" type="text" inputmode="url" aria-label="${esc(label)}"
+        placeholder="example.com" value="${esc(value)}" ${can ? "" : "readonly"}>
+      ${can ? button("×", "dropRival", "", "settings-rival-remove", 'aria-label="Remove competitor"') : ""}
+    </div>`;
   }
   const providers = [
     ["search_console", "Google Search Console", "/auth/google/connect"],
@@ -2744,7 +2748,7 @@
         return `<div class="settings-service">
           <div><strong>${name}</strong>${note(serviceDescriptions[key])}</div>
           <span class="service-status${connected ? " connected" : ""}">${connected ? "Connected" : esc(connection?.status || "Not connected")}</span>
-          <div class="settings-row-action">${action || ((!connection && !url) ? '<span class="muted">Unavailable</span>' : "")}</div>
+          <div class="settings-row-action">${action || ((!connection && !url) ? '<button type="button" class="btn-outline" disabled title="Slack connection is not available yet">Connect</button>'  : "")}</div>
         </div>`;
       }).join("")
     );
@@ -2843,18 +2847,32 @@
     }).join("") + '</div>';
   }
   let pricingCycle = "monthly";
-  function unpaidPlans() {
+  function diagnosisCreditActive() {
+    return diag() && voucher?.status === "active" &&
+      voucher.amountOff === 29 && (!voucher.currency || voucher.currency === "USD");
+  }
+
+  function subscriptionPlans() {
     const quarterly = pricingCycle === "quarterly";
     const cards = [
-      ["Monitoring", "$49", "/mo", ["3,000 runs/mo", "Five standard engines", "Scheduled snapshots and alerts", "Before/after visibility diffs"], "monitoring"],
-      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo", "Everything in Monitoring", "English rewrites and re-test", "Full source URLs and outreach"], quarterly ? "growth-90" : "growth"],
-      ["Team", "$299", "/mo", ["15,000 runs/mo", "Up to 5 brands", "Team roles and Workspace API", "By reservation"], "team"],
+      ["Monitoring", "$49", "/mo", ["3,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring"],
+      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "Optional Claude Haiku (8×)"], quarterly ? "growth-90" : "growth"],
+      ["Team", "$299", "/mo", ["Up to 5 brands & 15,000 runs/mo", "Team seats (Owner / Editor / Viewer)", "By reservation"], "team"],
     ];
-    return `<section class="settings-diagnosis">
-      <div><div class="kicker">One-time check · No subscription</div>
-      <h2>Deep Diagnosis — $29 once</h2><p>225 runs across five engines. Credit the $29 toward Growth within 30 days.</p></div>
-      <a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
-      </section>
+    const hasCredit = diagnosisCreditActive();
+    const diagnosisStrip = diag()
+      ? `<section class="settings-diagnosis">
+          <div><div class="kicker">Deep Diagnosis · Paid</div>
+          <h2>${hasCredit ? "$29 Credit Active" : "Deep Diagnosis"}</h2>
+          <p>15 questions × 5 engines × 3 rounds (225 runs).</p>
+          ${note(hasCredit ? "$29 applies to Growth only" + (count(voucher.daysLeft) ? " · " + voucher.daysLeft + " days left." : ".") : "Eligible diagnosis credits apply to Growth within 30 days.")}</div>
+        </section>`
+      : `<section class="settings-diagnosis">
+          <div><div class="kicker">One-time check · No subscription</div>
+          <h2>Deep Diagnosis — $29 once</h2><p>15 questions × 5 engines × 3 rounds (225 runs). Credit the $29 toward Growth within 30 days.</p></div>
+          <a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
+        </section>`;
+    return `${diagnosisStrip}
       <div class="settings-pricing-head"><h2>Ongoing AI visibility plans</h2>
       <div class="seg" role="group" aria-label="Billing cycle">${["monthly","quarterly"].map(cycle =>
         button(cycle === "monthly" ? "Monthly" : "Quarterly · Save $48", "pricingCycle", cycle,
@@ -2865,19 +2883,18 @@
         return `<article class="settings-pricing-card${featured ? " featured" : ""}">
           ${featured ? '<div class="kicker settings-popular">Most popular</div>' : ""}
           <h3>${name}</h3><div class="settings-tier-price"><strong>${price}</strong> ${unit}</div>
+          ${featured ? '<p class="settings-tier-note">or $249 / 90 days ($83/mo) · Save $48</p>' : ""}
           <ul>${perks.map(perk => `<li>${perk}</li>`).join("")}</ul>
           ${offerButton(key, featured ? "btn-primary" : "btn-outline")}
         </article>`;
-      }).join("")}</div><p class="settings-pricing-foot">One-time run packs unlock on active subscriptions. Cancel anytime.</p>`;
+      }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($19 / 1,000 runs · $55 / 3,000 runs) unlock on active subscriptions. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p>`;
   }
   async function billing(){
-    if (plan === permissions.none && canStartSubscription()) return unpaidPlans();
-    const v=!canStartSubscription()?await optional(api("/billing/view")):null;
+    if (canStartSubscription()) return subscriptionPlans();
+    const v = await optional(api("/billing/view"));
     if(stopped) return "";
     const portal=cleanUrl(v?.portal_url||v?.customer_portal_url||"",true);
     const manage=portal && /^https:\/\/([\w-]+\.)*creem\.io\//.test(portal)?link(portal,"Manage billing","btn-outline"):support("Manage billing by email","Manage billing");
-    const active=diag()&&voucher?.status==="active"&&voucher.amountOff===29&&(!voucher.currency||voucher.currency==="USD");
-    const action=!canStartSubscription()?manage:diag()?button(active?"Apply $29 credit →":"View Growth","upgrade"):link(diagnosisHref(),"Get $29 Diagnosis →","btn-primary");
     const upgradeKeys = plan.team ? [] : plan.studio ? ["team"] : ["growth", "growth-90"];
     if (plan === permissions.monitoring) upgradeKeys.push("team");
     if(plan===permissions.none) upgradeKeys.unshift("monitoring");
@@ -2895,14 +2912,14 @@
         ${price ? `<span class="mono settings-plan-price">${esc(price)}</span>` : ""}
         ${tag(status === "active" ? "Active" : status, status === "active" ? "green" : "muted")}
       </div>
-      ${action}
+      ${manage}
     </div>
-    ${plan.track?meter():diag()?note(active?"$29 credit active"+(count(voucher.daysLeft)?" · "+voucher.daysLeft+" days left":"")+". $70 first month or $220 first quarter on Growth only. Not valid on Monitoring.":"One-time diagnosis. Only eligible Growth upgrades receive credit."):note("Start with one diagnosis or subscribe for ongoing snapshots.")}
+    ${plan.track ? meter() : note("Manage your billing before starting a new subscription.")}
     ${details}${v?.next_charge?.date&&!v.cancel_at_period_end?note("Next charge · "+date(v.next_charge.date,true)):""}
     ${v?.cancel_at_period_end?note("Cancellation scheduled"):""}
     ${v?.pending_change?.effective_at?note("Plan change · "+v.pending_change.tier+" · "+date(v.pending_change.effective_at,true)):""}
     ${plan.track&&editable()&&!v?.cancel_at_period_end?button("Cancel plan","cancel","","sec-link"):""}</section>
-    ${upgradeKeys.map(k=>row(...offers[k], k === "team" || canStartSubscription() ? offerButton(k) : manage)).join("")}
+    ${upgradeKeys.map(k=>row(...offers[k], k === "team" ? teamReservation() : manage)).join("")}
 
     <section class="set-block">${packs()}</section>`;
   }
@@ -2933,11 +2950,12 @@
 
   async function offer(key) {
     assert(
-      Object.hasOwn(offers, key) &&
-        (!diag() || ["growth", "growth-90"].includes(key)),
+      Object.hasOwn(offers, key),
     );
     if (!canStartSubscription()) return navigate("plan");
-    if (diag() && voucher?.status === "active" && !voucher.code && safeId(order?.order_id)) {
+    const useCredit = diagnosisCreditActive() && ["growth", "growth-90"].includes(key);
+    if (useCredit && !voucher.code) {
+      assert(safeId(order?.order_id), "The diagnosis credit could not be loaded. Refresh before starting checkout.");
       return location.assign("/report/?order_id=" + enc(order.order_id));
     }
     if (key === "team") return location.assign("mailto:support@citmark.com?subject=CitMark%20Team%20access");
@@ -2947,7 +2965,7 @@
       intent: "start",
       success_url: location.origin + "/success",
       cancel_url: location.origin + urlFor(view),
-      ...(diag() && voucher?.status === "active" && voucher.code ? { voucher_code: voucher.code } : {}),
+      ...(useCredit ? { voucher_code: voucher.code } : {}),
     });
     const url = cleanUrl(checkout.checkout_url);
     assert(/^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(url), "Could not open checkout. Please try again.");
@@ -2965,7 +2983,7 @@
   }
   async function team() {
     if (!plan.team) return `<section class="team-upgrade">
-      <div class="kicker">Team plan</div><h2>Work across brands with your team</h2>
+      <div class="kicker">Team plan</div><h2>Collaborate with your marketing team &amp; agency</h2>
       ${note("Up to 5 brands, 15,000 runs per month, workspace roles and API access. By reservation.")}
       ${teamReservation("Upgrade to Team ($299/mo) →")}
     </section>`;
@@ -3001,49 +3019,7 @@
       data.members.map(member => memberRow(member)).join("") +
       invites.map(member => memberRow(member, true)).join("");
   }
-  let prefs, paging;
-  async function nextPage(append = false) {
-    const logins = view === "security-logins",
-      token = epoch;
-    if (!append) paging = { rows: [], cursor: null };
-    const d = await api(
-      (logins ? "/auth/login-history" : "/notifications") +
-        "?limit=50" +
-        (append && paging.cursor ? "&cursor=" + enc(paging.cursor) : ""),
-    );
-    if (token !== epoch) return "";
-    const rows = logins ? d.rows : d.notifications;
-    assert(Array.isArray(rows));
-    paging.rows.push(...rows);
-    paging.cursor = d.next_cursor;
-    return (
-      (!logins && count(d.unread_count)
-        ? note(d.unread_count + " unread")
-        : "") +
-      (paging.rows
-        .map((r) =>
-          logins
-            ? row(
-                r.success ? "Signed in" : "Failed attempt",
-                [
-                  stamp(r.at),
-                  String(r.ip || "").startsWith("169.254.") ? "" : r.ip,
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
-              )
-            : row(
-                r.title,
-                [r.kind || r.event_type, stamp(r.created_at), r.body]
-                  .filter(Boolean)
-                  .join(" · "),
-                r.read_at ? "" : tag("Unread", "accent"),
-              ),
-        )
-        .join("") || note("No entries recorded.")) +
-      (paging.cursor ? button("Load more", "more") : "")
-    );
-  }
+  let prefs;
   function settingsSwitch(label, act, value, checked, enabled) {
     return button("", act, value, "settings-switch",
       `role="switch" aria-label="${esc(label)}" aria-checked="${checked}"${enabled ? "" : " disabled"}`);
@@ -3054,24 +3030,17 @@
     if (token !== epoch) return "";
     prefs = data;
     const options = [
-      ["email_negative", "Negative mention alerts", "Email me when AI responses flag negative mentions."],
+      ["email_negative", "Wrong-fact alerts", "Review wrong facts in AI Answers. This email switch currently controls negative mentions."],
       ["email_changes", "Snapshot finished", "Email me when a snapshot finishes."],
     ];
     return title("Email alerts", guideTip("notifications")) +
       options.map(([key, label, description]) => row(label, description,
-        settingsSwitch(label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
+        settingsSwitch(key === "email_negative" ? "Negative mention emails" : label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
       )).join("") +
       (!plan.track ? note("Email alerts are available on active subscriptions.") :
         !data ? note("Alert settings are temporarily unavailable.") : "");
   }
   async function security() {
-    const back = goBtn("security", "Back to Security");
-    if (view === "security-logins")
-      return (
-        title("Login history", back) +
-        note("Password logins only · Time and IP address") +
-        `<div id="feed">${await nextPage()}</div>`
-      );
     return title("Account & Security") +
       row("Sign-in email", identity.email || "—", button("Change password", "passwordPrompt")) +
       row("Export workspace data", "Download your brand profiles and available snapshot history.", button("Export JSON", "exportWorkspace")) +
@@ -3079,7 +3048,7 @@
   }
   function helpAndSupport() {
     return `<section class="settings-support">
-      <div><strong>Help &amp; Support</strong>${note("Read the CitMark guide or reach us at support@citmark.com.")}</div>
+      <div><strong>Help &amp; Support</strong>${note("Need help? Read the CitMark guide or reach us at support@citmark.com.")}</div>
       <div class="actions">${button("Copy email", "copySupport")}${link("/help/", "Open docs →", "btn-outline")}</div>
     </section>`;
   }
@@ -3088,20 +3057,21 @@
       <span aria-hidden="true">🔒</span><strong>API access unlocks on Team ($299/mo)</strong>${teamReservation("Upgrade →")}
     </div>`;
     return title("Developer API", '<div class="actions">'+guideTip("connections") +
-      '<button type="button" class="btn-outline" disabled>Create API key</button></div>') +
-      note("API key management is not available yet.");
+      '<button type="button" class="btn-primary" disabled>Create API key</button></div>') +
+      '<div class="settings-api-list">' + note("API key management is not available yet.") + '</div>';
   }
   async function bodyForChapter(id) {
     switch (id) {
       case "brand-edit":
-        if(view==="brands-new"||!brand||!plan.studio||!safeId(identity.team_id))return editBrand();
-        const config=await optional(api(teamPath()+"/settings"));
+        if (view === "brands-new" || !brand || !plan.studio) return editBrand();
+        const config = safeId(identity.team_id) ? await optional(api(teamPath()+"/settings")) : null;
         const enabled = config?.claude_haiku_enabled === true;
-        return editBrand() + (config?.can_enable
-          ? `<div class="settings-claude"><div><strong>Optional Claude Haiku</strong>
-            ${guideTip("claude")}${note("Uses 8× run pool per Claude check; excluded from 5-engine standard score.")}</div>
-            ${settingsSwitch("Optional Claude Haiku", "setClaude", enabled ? "off" : "on", enabled, owner() || config.can_edit)}
-          </div>` : "");
+        const canToggle = config?.can_enable === true && (owner() || config.can_edit === true);
+        return editBrand() + `<div class="settings-claude"><div><strong>Optional Claude Haiku</strong>
+            ${guideTip("claude")}${note("Uses 8× run pool per Claude check; excluded from 5-engine standard score.")}
+            ${!config?.can_enable ? note("Claude settings are unavailable for this workspace.") : ""}
+          </div>${settingsSwitch("Optional Claude Haiku", "setClaude", enabled ? "off" : "on", enabled, canToggle)}
+        </div>`;
       case "plan":
         return billing();
       case "billing":
@@ -3127,7 +3097,7 @@
   const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
   async function settingsPage(){
     const [key,label,...other]=group();
-    const unpaidPlan = key === "plan" && plan === permissions.none && canStartSubscription();
+    const unpaidPlan = key === "plan" && canStartSubscription();
     const sections = view.startsWith("security-") ? ["security"] :
       unpaidPlan && view !== "billing" ? ["plan"] : [key, ...other];
     const bodies=await Promise.all(sections.map(async id=>{
@@ -3156,7 +3126,7 @@
     plan:["See your remaining runs, compare upgrades and download invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and check who can make changes.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     connections:["Connect your publishing services and check API access.","Choose a service|Authorize access|Confirm status","Connect a store to work with its product content.","brand-edit","Review domain"],
-    notifications:["Choose which updates reach you and manage sign-in security.","Review email|Choose alerts|Check login history","Enable negative mention alerts to catch criticism early.","security-logins","Check logins"]
+    notifications:["Choose which updates reach you and manage sign-in security.","Review your email|Choose alerts|Check account security","Review wrong facts in AI Answers and choose whether to receive negative-mention emails.","notifications","Review alerts"]
   };
   const guideKey=()=>group()?.[0]|| (workspaces.includes(view)?"inbox":view);
   const tips={
@@ -4669,9 +4639,12 @@
         const pageName = group()?.[1] || menu.find(([route]) => route === key)?.[1] ||
           (key === "tools-p6" ? "History" : "Workspace");
         if (dialog.open) close();
-        return open("How this page works", pageName, '<div class="v-help">' +
-          guide[1].split("|").map((tip, index) => row("0" + (index + 1), tip)).join("") +
-          title("Example") + note(guide[2]) + note("Press Esc to close.") + '</div>', el, false);
+        return open("How this page works", pageName, `<div class="v-help">
+          <ol class="help-steps">${guide[1].split("|").map((tip, index) =>
+            `<li><span aria-hidden="true">${index + 1}</span>${esc(tip)}</li>`,
+          ).join("")}</ol>
+          <div class="help-example"><h3>Typical example</h3><p>${esc(guide[2])}</p></div>
+          ${note("Press Esc to close.")}</div>`, el, false);
       }
       case "bell":return alerts();
       case "markAll":
@@ -4938,11 +4911,6 @@
         prefs[v] = r[v];
         el.setAttribute("aria-checked", r[v]);
         say("Alert preferences saved.");
-        return;
-      }
-      case "more": {
-        const html = await nextPage(true);
-        if (token === epoch) $("feed").innerHTML = html;
         return;
       }
       case "passwordPrompt":
