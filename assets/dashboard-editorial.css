@@ -1545,3 +1545,16 @@ audio{max-width:100%}
   #part-connections .svc-row .settings-row-action { grid-column: 2; }
   #part-developer .lock-strip, [data-settings-chapter="notifications"] .help-strip { flex-wrap: wrap; gap: 10px; }
 }
+
+/* Crisp bubble clears the bottom dock on narrow screens (QA served verdict
+   2026-12-14: bubble 54x54 at right 24 / bottom 20 overlapped the dock pill's
+   right end by 12-40px at 320/360/390/412). Crisp's bubble is position:fixed
+   with margin-bottom: var(--crisp-customization-button-vertical); setting the
+   variable on the stable #crisp-chatbox id lifts bubble + panel + notice
+   together. Dock wrap is ~88px tall; bottom edge lands at 20+96=116px. */
+@media (max-width: 720px) {
+  #crisp-chatbox {
+    --crisp-customization-button-vertical: 96px;
+    --crisp-customization-mobile-button-vertical: 96px;
+  }
+}
