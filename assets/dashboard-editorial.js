@@ -433,15 +433,18 @@
   }
   function close() {
     if (dialog.open) dialog.close();
+    delete dialog.dataset.presentation;
     $("drawerBody").replaceChildren();
     $("dialogFeedback").textContent = "";
     if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
     lastFocus = null;
   }
-  function open(k, title, html, source, modal = true) {
+  function open(k, title, html, source, modal = true, compact = false) {
     hideFieldTip();
     if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
+    if (compact) dialog.dataset.presentation = "compact";
+    else delete dialog.dataset.presentation;
     $("drawerKicker").textContent = k;
     $("drawerTitle").textContent = title;
     $("dialogFeedback").textContent = "";
@@ -451,8 +454,10 @@
       else dialog.show();
     }
     dialog.scrollTop = 0;
-    $("drawerClose").focus({ preventScroll: true });
+    const firstField = compact && dialog.querySelector("#drawerBody :is(input, textarea, select):not([disabled])");
+    (firstField || $("drawerClose")).focus({ preventScroll: true });
   }
+  const openCompact = (k, title, html, source) => open(k, title, html, source, true, true);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && dialog.open && !dialog.matches(":modal")) {
       event.preventDefault();
@@ -463,9 +468,19 @@
     e.preventDefault();
     close();
   });
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
-      close();
+  function onDialogBackdrop(event) {
+    if (event.target !== dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom;
+  }
+  let backdropPressed = false;
+  dialog.addEventListener("pointerdown", event => { backdropPressed = onDialogBackdrop(event); });
+  dialog.addEventListener("click", event => {
+    if (dialog.dataset.presentation === "compact") {
+      if (backdropPressed && onDialogBackdrop(event)) close();
+    } else if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) close();
+    backdropPressed = false;
   });
   $("drawerClose").onclick = close;
   function download(blob, name) {
@@ -2009,7 +2024,7 @@
   }
   function editFact(i) {
     const f = i === "" ? {} : facts[i];
-    open(
+    openCompact(
       "Brand Facts",
       f.statement ? "Edit fact" : "Add official fact",
       `<label>Statement<textarea rows="4" id="statement">${esc(f.statement)}</textarea></label>${field("factLink", "Source URL", f.source_link, "url")}<div class="actions">${button("Save fact", "saveFact", i, "btn-primary")}${button("Cancel", "close")}</div>`,
@@ -2352,7 +2367,7 @@
           (x) => x.status === "confirmed" && x.statement === correct,
         )?.source_link,
     };
-    open(
+    openCompact(
       "Bad mention",
       "Draft details",
       templates[key]
@@ -2564,7 +2579,7 @@
   const support = (label, subject, cls = "btn-outline") =>
     `<a class="${cls}" href="mailto:support@citmark.com?subject=${enc(subject)}">${esc(label)}</a>`;
   const confirm = (heading, text, label, action, val = "") =>
-    open(
+    openCompact(
       "Confirm",
       heading,
       note(text) +
@@ -2712,7 +2727,7 @@
     ...settings,
   ];
   function findPage() {
-    open(
+    openCompact(
       "Navigate",
       "Find a page",
       field("pageQuery", "Search pages") +
@@ -2921,7 +2936,7 @@
   function competitorEditor(source) {
     assert(brand && editable());
     const names = rivalNames();
-    return open("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
+    return openCompact("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
       ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
       <div id="rivalRows" class="rival-list">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
       <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
@@ -5125,7 +5140,7 @@
       case "removeLogo": return saveLogo(null);
       case "newBrand":
         assert(canCreate() && editable());
-        return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
+        return openCompact("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
       case "pageHelp": {
         const guide = pageGuide();
         if (!guide) return;
@@ -5345,7 +5360,7 @@
       }
       case "confirmDeleteBrand":
         assert(canDeleteBrand() && brand.id === v);
-        return open("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
+        return openCompact("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
           ${note(`Type ${brand.name} to confirm removal of this brand and its snapshots from your dashboard.`)}
           ${field("brandDeleteName", "Brand name", "", "text", 'autocomplete="off"')}
           <div class="actions">
@@ -5487,7 +5502,7 @@
       case "passwordPrompt":
         return confirm("Change password", "Send a password reset link to your verified sign-in email?", "Send reset link", "reset");
       case "deleteAccountPrompt":
-        return open("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
+        return openCompact("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
           '<div class="actions">' + support("Request account deletion", "Delete my account") + button("Cancel", "close") + '</div>', el);
       case "exportWorkspace": {
         const data = await api("/brands");
