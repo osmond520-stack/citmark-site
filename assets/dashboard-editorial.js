@@ -549,6 +549,16 @@
     return Object.hasOwn(names, key) ? names[key] : tier;
   }
 
+  const billingBadgeLabel = remaining => remaining === null
+    ? "Run balance unavailable" : fmt(remaining) + " runs available";
+  const lowRunBalance = remaining => remaining !== null && remaining < 500;
+
+  function billingNavContent() {
+    const remaining = billingRuns();
+    return `<span>Plan &amp; Runs</span><span class="billing-nav-badge${lowRunBalance(remaining) ? " is-low" : ""}"
+      aria-label="${billingBadgeLabel(remaining)}">${fmt(remaining)}</span>`;
+  }
+
   function updateBillingChrome() {
     const tier = billingTierName();
     $("headTier").textContent = tier || "—";
@@ -557,6 +567,11 @@
     $("quota").innerHTML = remaining !== null
       ? `<span>${fmt(remaining)} runs available</span><strong>+ Add</strong>`
       : '<span aria-label="Run balance unavailable">—</span><strong>Plan &amp; Runs</strong>';
+    all(".billing-nav-badge").forEach(badge => {
+      badge.textContent = fmt(remaining);
+      badge.setAttribute("aria-label", billingBadgeLabel(remaining));
+      badge.classList.toggle("is-low", lowRunBalance(remaining));
+    });
   }
 
   function readBillingView() {
@@ -2690,7 +2705,7 @@
   function account() {
     const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
     popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+add+
-      '<small>Workspace</small>'+goBtn("plan","Plan & Runs"+(num(balance())?" · "+fmt(balance())+" left":""),"")+goBtn("brand-edit","Workspace Settings","")+
+      '<small>Workspace</small>'+`<button type="button" class="billing-nav-link" data-go="plan">${billingNavContent()}</button>`+goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
   }
   let invites=[];
@@ -3452,7 +3467,12 @@
     const unpaidPlan = key === "plan" && canStartSubscription();
     const subtitle = unpaidPlan ? "Start with a one-time diagnosis or pick a monthly plan to track and fix AI visibility." : guides[key][0];
     return `<div class="set-layout">
-      <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}</nav>
+      <nav class="set-nav" aria-label="Settings">
+        <span class="kicker settings-nav-label">Settings</span>
+        ${chapters.map(([k, name]) => `<button class="set-link${key === k ? " on" : ""}${k === "plan" ? " billing-nav-link" : ""}"
+          data-go="${k}" ${key === k ? 'aria-current="page"' : ""}>${k === "plan" ? billingNavContent() : esc(name)}
+          ${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}
+      </nav>
       <div id="chapter" data-settings-chapter="${key}">
         <header class="settings-page-head${key === "plan" && !unpaidPlan ? " page-head" : ""}">
           <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(subtitle)}</p></div>
