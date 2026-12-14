@@ -433,17 +433,15 @@
   }
   function close() {
     if (dialog.open) dialog.close();
-    delete dialog.dataset.presentation;
     $("drawerBody").replaceChildren();
     $("dialogFeedback").textContent = "";
     if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
     lastFocus = null;
   }
-  function open(k, title, html, source, modal = true, compact = false) {
+  function open(k, title, html, source, modal = true) {
     hideFieldTip();
     if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
-    dialog.dataset.presentation = compact ? "compact" : "drawer";
     $("drawerKicker").textContent = k;
     $("drawerTitle").textContent = title;
     $("dialogFeedback").textContent = "";
@@ -453,10 +451,8 @@
       else dialog.show();
     }
     dialog.scrollTop = 0;
-    const firstField = compact && dialog.querySelector("#drawerBody :is(input, textarea, select):not([disabled])");
-    (firstField || $("drawerClose")).focus({ preventScroll: true });
+    $("drawerClose").focus({ preventScroll: true });
   }
-  const openCompact = (k, title, html, source) => open(k, title, html, source, true, true);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && dialog.open && !dialog.matches(":modal")) {
       event.preventDefault();
@@ -467,19 +463,9 @@
     e.preventDefault();
     close();
   });
-  function onDialogBackdrop(event) {
-    if (event.target !== dialog) return false;
-    const rect = dialog.getBoundingClientRect();
-    return event.clientX < rect.left || event.clientX > rect.right ||
-      event.clientY < rect.top || event.clientY > rect.bottom;
-  }
-  let backdropPressed = false;
-  dialog.addEventListener("pointerdown", event => { backdropPressed = onDialogBackdrop(event); });
-  dialog.addEventListener("click", event => {
-    if (dialog.dataset.presentation === "compact") {
-      if (backdropPressed && onDialogBackdrop(event)) close();
-    } else if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) close();
-    backdropPressed = false;
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
+      close();
   });
   $("drawerClose").onclick = close;
   function download(blob, name) {
@@ -548,12 +534,6 @@
     return Object.hasOwn(names, key) ? names[key] : tier;
   }
 
-  function billingBadge() {
-    const remaining = billingRuns();
-    return `<span class="billing-nav-badge mono${remaining !== null && remaining < 500 ? " is-low" : ""}" data-billing-badge
-      aria-label="${remaining === null ? "Run balance unavailable" : fmt(remaining) + " runs available"}">${fmt(remaining)}</span>`;
-  }
-
   function updateBillingChrome() {
     const tier = billingTierName();
     $("headTier").textContent = tier || "—";
@@ -562,7 +542,6 @@
     $("quota").innerHTML = remaining !== null
       ? `<span>${fmt(remaining)} runs available</span><strong>+ Add</strong>`
       : '<span aria-label="Run balance unavailable">—</span><strong>Plan &amp; Runs</strong>';
-    all("[data-billing-badge]").forEach(el => { el.outerHTML = billingBadge(); });
   }
 
   function readBillingView() {
@@ -2030,7 +2009,7 @@
   }
   function editFact(i) {
     const f = i === "" ? {} : facts[i];
-    openCompact(
+    open(
       "Brand Facts",
       f.statement ? "Edit fact" : "Add official fact",
       `<label>Statement<textarea rows="4" id="statement">${esc(f.statement)}</textarea></label>${field("factLink", "Source URL", f.source_link, "url")}<div class="actions">${button("Save fact", "saveFact", i, "btn-primary")}${button("Cancel", "close")}</div>`,
@@ -2373,7 +2352,7 @@
           (x) => x.status === "confirmed" && x.statement === correct,
         )?.source_link,
     };
-    openCompact(
+    open(
       "Bad mention",
       "Draft details",
       templates[key]
@@ -2585,7 +2564,7 @@
   const support = (label, subject, cls = "btn-outline") =>
     `<a class="${cls}" href="mailto:support@citmark.com?subject=${enc(subject)}">${esc(label)}</a>`;
   const confirm = (heading, text, label, action, val = "") =>
-    openCompact(
+    open(
       "Confirm",
       heading,
       note(text) +
@@ -2696,7 +2675,7 @@
   function account() {
     const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
     popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+add+
-      '<small>Workspace</small><button class="billing-nav-link" data-go="plan"><span>Plan &amp; Runs</span>' + billingBadge() + '</button>' + goBtn("brand-edit","Workspace Settings","")+
+      '<small>Workspace</small>'+goBtn("plan","Plan & Runs"+(num(balance())?" · "+fmt(balance())+" left":""),"")+goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
   }
   let invites=[];
@@ -2733,7 +2712,7 @@
     ...settings,
   ];
   function findPage() {
-    openCompact(
+    open(
       "Navigate",
       "Find a page",
       field("pageQuery", "Search pages") +
@@ -2942,7 +2921,7 @@
   function competitorEditor(source) {
     assert(brand && editable());
     const names = rivalNames();
-    return openCompact("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
+    return open("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
       ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
       <div id="rivalRows" class="rival-list">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
       <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
@@ -3229,7 +3208,7 @@
   }
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const [view] = await Promise.all([billingRead || liveBilling, quotaRead]);
+    const [view] = await Promise.all([billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()), quotaRead]);
     if (stopped) return "";
     const portal = cleanUrl(view?.portal_url || view?.customer_portal_url || "");
     const manageUrl = /^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(portal)
@@ -3458,11 +3437,7 @@
     const unpaidPlan = key === "plan" && canStartSubscription();
     const subtitle = unpaidPlan ? "Start with a one-time diagnosis or pick a monthly plan to track and fix AI visibility." : guides[key][0];
     return `<div class="set-layout">
-      <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>
-        ${chapters.map(([k, name]) => `<button class="set-link ${key === k ? "on" : ""}${k === "plan" ? " billing-nav-link" : ""}" data-go="${k}" ${key === k ? 'aria-current="page"' : ""}>
-          <span>${esc(name)}</span>${k === "plan" ? billingBadge() : k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}
-        </button>`).join("")}
-      </nav>
+      <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}</nav>
       <div id="chapter" data-settings-chapter="${key}">
         <header class="settings-page-head${key === "plan" && !unpaidPlan ? " page-head" : ""}">
           <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(subtitle)}</p></div>
@@ -5150,7 +5125,7 @@
       case "removeLogo": return saveLogo(null);
       case "newBrand":
         assert(canCreate() && editable());
-        return openCompact("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
+        return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
       case "pageHelp": {
         const guide = pageGuide();
         if (!guide) return;
@@ -5370,7 +5345,7 @@
       }
       case "confirmDeleteBrand":
         assert(canDeleteBrand() && brand.id === v);
-        return openCompact("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
+        return open("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
           ${note(`Type ${brand.name} to confirm removal of this brand and its snapshots from your dashboard.`)}
           ${field("brandDeleteName", "Brand name", "", "text", 'autocomplete="off"')}
           <div class="actions">
@@ -5512,7 +5487,7 @@
       case "passwordPrompt":
         return confirm("Change password", "Send a password reset link to your verified sign-in email?", "Send reset link", "reset");
       case "deleteAccountPrompt":
-        return openCompact("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
+        return open("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
           '<div class="actions">' + support("Request account deletion", "Delete my account") + button("Cancel", "close") + '</div>', el);
       case "exportWorkspace": {
         const data = await api("/brands");
