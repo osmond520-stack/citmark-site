@@ -6,7 +6,7 @@ import { hit } from "../../lib/result.mjs";
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
 const RUN_RE = /(\d+)\s+(?:buyer\s+)?questions?\s*[×x]\s*(\d+)\s+(?:AI\s+)?engines?(?:\s*[×x]\s*(\d+)\s+rounds?)?(?:\s*(?:=|—|–|-)\s*(\d+)(?:\s+runs?)?)?/gi;
-const ENGINE_COUNT_RE = /\b(\d+|one|two|three|four|five|six|seven)\s+(?:AI\s+)?engines?\b/gi;
+const ENGINE_COUNT_RE = /(?<!\$)\b(\d+|one|two|three|four|five|six|seven)\s+(?:AI\s+)?engines?\b/gi;
 const SNAP_RE = /snap-[a-f0-9]{8}/gi;
 const PRICE_RE = /\$(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)/g;
 const KNOWN_ENGINES = ["chatgpt", "gemini", "google aio / ai mode", "perplexity", "deepseek"];

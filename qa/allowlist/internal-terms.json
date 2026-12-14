@@ -14,6 +14,16 @@
       "term": "pool",
       "phrase": "run pool",
       "reason": "Published wording for the shared run pool."
+    },
+    {
+      "term": "pool",
+      "phrase": "add-on pool",
+      "reason": "Approved Hero engine strip wording: Optional add-on pool on Growth & Team."
+    },
+    {
+      "term": "pool",
+      "phrase": "monthly pool",
+      "reason": "Approved run-pack wording: used only after your monthly pool."
     }
   ]
 }

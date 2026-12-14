@@ -41,7 +41,9 @@
   },
   "addons": [
     { "runs": 1000, "price_usd": 19 },
-    { "runs": 3000, "price_usd": 55 }
+    { "runs": 3000, "price_usd": 55 },
+    { "runs": 5000, "price_usd": 89 },
+    { "runs": 10000, "price_usd": 175 }
   ],
   "retired_strings": ["Starter", "Teams", "$25", "$35", "$129/mo", "$169", "three engines", "Founding offer", "50% off", "optional daily watch"],
   "pending_owner": {

@@ -1,9 +1,17 @@
 {
-  "paths": ["compare/", "guides/best-ai-visibility-tools/"],
+  "paths": ["compare/", "guides/best-ai-visibility-tools/", "diagnosis/"],
   "allowed_amounts": [
     {
       "amount": 0,
       "reason": "The free email test is $0. It is not a paid plan price in facts.plans."
+    },
+    {
+      "amount": 48,
+      "reason": "Growth 90-day prepaid savings vs three monthly periods ($297 - $249 = $48)."
+    },
+    {
+      "amount": 83,
+      "reason": "Growth 90-day effective monthly rate ($249 / 3 = $83/mo)."
     }
   ]
 }
