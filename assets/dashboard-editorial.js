@@ -436,14 +436,16 @@
     delete dialog.dataset.presentation;
     $("drawerBody").replaceChildren();
     $("dialogFeedback").textContent = "";
+    $("snapshotBalance").hidden = true;
+    dialog.setAttribute("aria-labelledby", "drawerTitle");
     if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
     lastFocus = null;
   }
-  function open(k, title, html, source, modal = true, compact = false) {
+  function open(k, title, html, source, modal = true, presentation = "") {
     hideFieldTip();
     if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
-    if (compact) dialog.dataset.presentation = "compact";
+    if (presentation) dialog.dataset.presentation = presentation;
     else delete dialog.dataset.presentation;
     $("drawerKicker").textContent = k;
     $("drawerTitle").textContent = title;
@@ -454,10 +456,10 @@
       else dialog.show();
     }
     dialog.scrollTop = 0;
-    const firstField = compact && dialog.querySelector("#drawerBody :is(input, textarea, select):not([disabled])");
+    const firstField = presentation === "compact" && dialog.querySelector("#drawerBody :is(input, textarea, select):not([disabled])");
     (firstField || $("drawerClose")).focus({ preventScroll: true });
   }
-  const openCompact = (k, title, html, source) => open(k, title, html, source, true, true);
+  const openCompact = (k, title, html, source) => open(k, title, html, source, true, "compact");
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && dialog.open && !dialog.matches(":modal")) {
       event.preventDefault();
@@ -477,7 +479,7 @@
   let backdropPressed = false;
   dialog.addEventListener("pointerdown", event => { backdropPressed = onDialogBackdrop(event); });
   dialog.addEventListener("click", event => {
-    if (dialog.dataset.presentation === "compact") {
+    if (dialog.dataset.presentation) {
       if (backdropPressed && onDialogBackdrop(event)) close();
     } else if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) close();
     backdropPressed = false;
@@ -572,6 +574,7 @@
       badge.setAttribute("aria-label", billingBadgeLabel(remaining));
       badge.classList.toggle("is-low", lowRunBalance(remaining));
     });
+    if (dialog.dataset.presentation === "snapshot") updateSnapshotControls();
   }
 
   function readBillingView() {
@@ -3812,102 +3815,217 @@
     });
     return out;
   }
-  let setup, claude, claudePermission;
-  // Bleed-stop (defect order 2026-12-14): the setup dialog may seed only from
-  // this brand's own formal snapshot runs — a measured point whose run carries
-  // its run_id and this brand's id (measure() asserts the brand match).
-  // Diagnosis-derived or foreign question sets never prefill; the dialog then
-  // opens on the empty state below.
-  const seedEligible = () =>
-    !!(current?.run?.run_id && current.run.brand_id === brand.id);
-  function emptyQuestions(s) {
-    const covered = Object.hasOwn(__CFG_CATEGORIES, s.category);
-    return (
-      title("No saved questions for this brand yet.") +
-      note(
-        covered
-          ? "Start from the suggested buyer questions for your category, or write your own above."
-          : "Your category's question bank is on the way. For now, write your own questions above.",
-      )
-    );
+  const snapshotQuestionLimit = 3; // The paid snapshot API persists slots Q1–Q3.
+  const snapshotRounds = 3;
+  let setup;
+
+  function savedSnapshotQuestions() {
+    // Seed only from a formal snapshot for this exact brand, never a diagnosis.
+    if (!current?.run?.run_id || current.run.brand_id !== brand.id) return [];
+    return questions().filter(q => str(q.text) && q.text !== "Question wording unavailable")
+      .map((q, i) => ({
+        id: q.id || q.slot || "q" + i,
+        text: q.text,
+        checked: i < snapshotQuestionLimit,
+      }));
   }
-  function config() {
-    if (!setup)
-      setup = {
-        rivals: rivalNames().map((name) => ({
-          name,
-          checked: true,
-        })),
-        questions: (seedEligible() ? questions() : [])
-          .filter((q) => q.text !== "Question wording unavailable")
-          .map((q, i) => ({
-            id: q.id || q.slot || "q" + i,
-            text: q.text,
-            checked: true,
-          })),
-        category: "",
-        other: "",
-      };
-    return setup;
+
+  function snapshotQuestionList() {
+    $("snapshotQuestions").innerHTML = setup.questions.map((q, i) => `<label class="rs-question">
+      <input type="checkbox" data-snapshot-question="${i}" ${q.checked ? "checked" : ""}>
+      <span>${esc(q.text)}</span>
+    </label>`).join("") || '<p class="rs-empty">No saved questions yet. Add a buyer question or choose Suggest questions.</p>';
+    updateSnapshotControls();
   }
-  function saveSetup() {
-    if (!$("category")) return;
-    setup.category = $("category").value;
-    setup.other = textValue("other");
-    setup.rivals.forEach((r, i) => (r.checked = $("comp" + i).checked));
-    setup.questions.forEach((q, i) => {
-      q.checked = $("pick" + i).checked;
-      q.text = textValue("q" + i);
-    });
-    setup.include = !!$("includeClaude")?.checked;
+
+  function snapshotEngineList(config) {
+    const eligible = plan.studio && config?.can_enable_extended === true;
+    const standard = brandStandardEngines.map(([id, name]) => `<label class="rs-engine-chip">
+      <input type="checkbox" data-snapshot-standard="${id}" ${setup.standard.has(id) ? "checked" : ""}>
+      <span class="rs-engine-name">${id === "aio" ? "Google AIO" : name}</span>
+    </label>`).join("");
+    const addons = brandAddons.map(([id, name, multiplier]) => {
+      const configured = eligible && config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
+      if (!configured) setup.extended.delete(id);
+      return `<label class="rs-addon" ${eligible && !configured ? 'title="Unavailable for this workspace"' : ""}>
+        <input type="checkbox" data-snapshot-addon="${id}" ${setup.extended.has(id) ? "checked" : ""} ${configured ? "" : "disabled"}>
+        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span><span class="rs-mult">${multiplier}×</span>
+      </label>`;
+    }).join("");
+    $("snapshotEngines").innerHTML = `<div class="rs-chip-group">${standard}</div>
+      <div class="rs-addon-list">${addons}</div>
+      ${!plan.studio ? '<p class="rs-meta">Add-ons require Growth &amp; Team plans. <button type="button" data-go="plan" class="rs-link">View plans →</button></p>'
+        : !eligible ? '<p class="rs-meta">Add-ons are unavailable for this workspace.</p>' : ""}
+      ${!config && plan.track ? '<p class="rs-meta">Brand defaults unavailable. Review the engines selected for this run.</p>' : ""}`;
+    updateSnapshotControls();
   }
-  function renderSetup(focus) {
-    const s = config();
-    open(
-      "Run snapshot",
-      brand.name + " · " + brand.domain,
-      note(
-        (num(balance()) ? fmt(balance()) + " runs available. " : "") +
-          "Manual runs submit the first 3 checked questions at most. Review them before starting.",
-      ) +
-        `<div class="actions">${goBtn("brand-edit", "Edit brand")}${goBtn("plan", "Plan & Runs")}</div>
- ${num(balance()) && balance() <= 0 ? packs() : ""}<label>Category<select id="category"><option value="">Choose for suggestions</option>${Object.entries(
-   __CFG_CATEGORIES,
- )
-   .map(
-     ([k, v]) =>
-       `<option value="${k}" ${k === s.category ? "selected" : ""}>${esc(v.label)}</option>`,
-   )
-   .join("")}</select></label>
- ${field("other", "Other category (optional)", s.other)}${button("Suggest questions & rivals", "suggest")}
- <section class="spaced">${title("Competitors")}${s.rivals.map((r, i) => `<div class="check check-row"><label class="check-main"><input type="checkbox" id="comp${i}" ${r.checked ? "checked" : ""}><span>${esc(r.name)}</span></label><button type="button" class="check-del" data-act="delComp" data-val="${i}" aria-label="Remove ${esc(r.name)}" title="Remove">×</button></div>`).join("")}${field("competitor", "Competitor name")}${button("+ Add competitor", "addComp")}</section>
- <section class="spaced">${title("Buyer questions")}${s.questions.length ? s.questions.map((q, i) => `<div class="check check-row"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea><button type="button" class="check-del" data-act="delQ" data-val="${i}" aria-label="Remove question ${i + 1}" title="Remove">×</button></div>`).join("") : emptyQuestions(s)}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
- ${claude?.can_enable === true ? `<div class="set-block">${title("Claude (Haiku) · optional")}${note((num(claude.claude_haiku_multiplier) ? claude.claude_haiku_multiplier + "× run allowance. " : "") + "Excluded from standard metrics.")}${claudePermission ? button(claude.claude_haiku_enabled ? "Disable Claude" : "Enable Claude", "toggleClaude") : note("Only the owner can change this setting.")}${claude.claude_haiku_enabled ? `<label class="check"><input type="checkbox" id="includeClaude" ${s.include ? "checked" : ""}>Include Claude this time</label>` : ""}</div>` : claude === null ? note("Claude settings unavailable.") : ""}
- <div class="actions">${button("Start snapshot", "startRun", "", "btn-primary")}${button("Cancel", "close")}</div>`,
-    );
-    function countSelected() {
-      const n = all('[id^="pick"]:checked', dialog).length;
-      $("runCount").textContent =
-        `${n} checked · ${Math.min(n, 3)} will run${num(balance()) && balance() < Math.min(n, 3) ? " · Check your run balance." : ""}`;
+
+  function snapshotCost(draft) {
+    const questions = draft.questions.filter(q => q.checked).length;
+    const rounds = questions * snapshotRounds;
+    const standard = rounds * draft.standard.size;
+    const addons = brandAddons.filter(([id]) => draft.extended.has(id))
+      .map(([, , multiplier, , label]) => ({ label, runs: rounds * multiplier }));
+    return { questions, standard, addons, runs: standard + addons.reduce((total, addon) => total + addon.runs, 0) };
+  }
+
+  function updateSnapshotControls() {
+    const start = $("snapshotStart");
+    if (!start) return;
+    const cost = snapshotCost(setup);
+    const remaining = billingRuns();
+    const low = remaining !== null && cost.runs > remaining;
+    const balanceLabel = $("snapshotBalance");
+    balanceLabel.textContent = remaining === null ? "Run balance unavailable" : fmt(remaining) + " runs left";
+    balanceLabel.classList.toggle("is-low", low);
+    $("snapshotQuestionCount").textContent = cost.questions + " selected";
+    $("snapshotEngineCount").textContent = setup.loadingEngines ? "Loading…" :
+      `${setup.standard.size}/${brandStandardEngines.length} standard` +
+      (setup.extended.size ? ` + ${setup.extended.size} add-on${setup.extended.size === 1 ? "" : "s"}` : "");
+    for (const pick of all("[data-snapshot-question]", dialog)) {
+      pick.disabled = !pick.checked && cost.questions >= snapshotQuestionLimit;
     }
-    countSelected();
-    all('[id^="pick"]', dialog).forEach((e) => (e.onchange = countSelected));
-    if (focus && $(focus)) $(focus).focus();
-  }
-  async function wizard(focus) {
-    assert(plan.track && editable() && !pendingRun);
-    if (!brand) return navigate("brands-new");
-    const token = epoch;
-    claude = undefined;
-    claudePermission = false;
-    if (plan.studio && safeId(identity.team_id)) {
-      const data = await optional(api(teamPath() + "/settings"));
-      if (token !== epoch) return;
-      claude = data;
-      claudePermission = owner() || (!role && data?.can_edit === true);
+    for (const engine of all("[data-snapshot-standard]", dialog)) {
+      engine.disabled = engine.checked && setup.standard.size === 1;
     }
-    renderSetup(focus);
+    const estimate = $("snapshotEstimate");
+    estimate.textContent = "Est. " + fmt(cost.runs) + " runs";
+    estimate.classList.toggle("is-low", low);
+    $("snapshotDetails").textContent = diag() ? "Choose an active plan to start a new snapshot."
+      : low ? "Insufficient run balance."
+      : remaining === null ? "Check your run balance before starting."
+      : !cost.questions ? "Select up to 3 buyer questions."
+      : `${cost.questions} question${cost.questions === 1 ? "" : "s"} × ${snapshotRounds} rounds · ${fmt(cost.standard)} standard` +
+        cost.addons.map(addon => " + " + fmt(addon.runs) + " " + addon.label).join("");
+    $("snapshotBuyRuns").hidden = !low || !plan.track;
+    $("snapshotRetryBalance").hidden = remaining !== null || !plan.track;
+    start.disabled = !plan.track || setup.loadingQuestions || setup.loadingEngines || setup.launching ||
+      !cost.questions || !setup.standard.size || remaining === null || low;
   }
+
+  function snapshotSuggestionFields() {
+    return `<div id="snapshotCategoryFields" class="rs-category" hidden>
+      <label>Industry <select id="snapshotCategory"><option value="">Choose an industry</option>
+        ${Object.entries(__CFG_CATEGORIES).map(([id, item]) => `<option value="${id}">${esc(item.label)}</option>`).join("")}
+      </select></label>
+      ${button("Generate suggestions", "snapshotSuggestions", "", "rs-quiet")}
+    </div>`;
+  }
+
+  function suggestSnapshotQuestions(category) {
+    const template = __CFG_CATEGORIES[category];
+    const configuredRivals = rivalNames();
+    const questions = __cfgTemplateQuestions({
+      ...template, key: category, competitors: configuredRivals.length ? configuredRivals : template.competitors,
+    }, brand.name);
+    const existing = new Set(setup.questions.map(q => q.text.toLowerCase()));
+    const additions = questions.filter(q => !existing.has(q.text.toLowerCase()));
+    setup.questions.push(...additions.map(q => ({ ...q, checked: false })));
+    $("snapshotCategoryFields").hidden = true;
+    $("snapshotSuggest").setAttribute("aria-expanded", "false");
+    snapshotQuestionList();
+    if (additions.length) {
+      const first = setup.questions.length - additions.length;
+      const pick = dialog.querySelector(`[data-snapshot-question="${first}"]:enabled`);
+      if (pick) pick.focus();
+      else {
+        $("snapshotQuestions").lastElementChild?.scrollIntoView({ block: "nearest" });
+        say("Questions added. Uncheck a selected question to choose a suggestion.");
+      }
+    } else say("These suggestions are already listed.");
+    if (document.activeElement.id === "drawerClose" || !dialog.contains(document.activeElement)) $("snapshotSuggest").focus();
+  }
+
+  async function wizard(source) {
+    assert((plan.track && editable() || diag()) && !pendingRun);
+    if (!brand) return navigate(diag() ? "plan" : "brands-new");
+    const draft = {
+      questions: [],
+      standard: new Set(brandStandardEngines.map(([id]) => id)),
+      extended: new Set(),
+      loadingQuestions: plan.track,
+      loadingEngines: plan.track,
+      launching: false,
+    };
+    setup = draft;
+    const brandId = brand.id;
+    const rivals = rivalNames().map(name => brand.competitor_domains?.[name] || name);
+    open("Run Snapshot", brand.name, `
+      <div class="rs-body">
+        <section aria-labelledby="snapshotQuestionsTitle">
+          <div class="rs-section-head">
+            <h3 id="snapshotQuestionsTitle">Buyer Questions <span class="rs-count" id="snapshotQuestionCount"></span></h3>
+            <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" aria-expanded="false" aria-controls="snapshotCategoryFields" ${draft.loadingQuestions ? "disabled" : ""}>Suggest questions</button>
+          </div>
+          ${snapshotSuggestionFields()}
+          <div class="rs-questions" id="snapshotQuestions"></div>
+          <form class="rs-add" id="snapshotQuestionForm">
+            <input id="newQuestion" type="text" aria-label="Add a buyer question" placeholder="Add a buyer question…" ${draft.loadingQuestions ? "disabled" : ""}>
+            <button type="submit" class="rs-quiet" ${draft.loadingQuestions ? "disabled" : ""}>Add</button>
+          </form>
+          <p class="rs-meta rs-question-limit">Up to 3 questions per snapshot.</p>
+        </section>
+        <section aria-labelledby="snapshotEnginesTitle">
+          <div class="rs-section-head">
+            <h3 id="snapshotEnginesTitle">Engines for This Run <span class="rs-count" id="snapshotEngineCount"></span></h3>
+            ${goBtn("brand-edit", "Edit defaults", "rs-link")}
+          </div>
+          <div class="rs-engines" id="snapshotEngines"><p class="rs-meta">Loading brand engines…</p></div>
+          <div class="rs-rivals">
+            <span>Rivals: <span class="rs-rivals-domains">${rivals.map(esc).join(" · ") || "None added"}</span></span>
+            ${goBtn("brand-edit", "Edit", "rs-link")}
+          </div>
+        </section>
+      </div>
+      <footer class="rs-footer">
+        <div class="rs-cost" role="status">
+          <strong id="snapshotEstimate"></strong>
+          <span class="rs-meta" id="snapshotDetails"></span>
+          <button type="button" class="rs-link" id="snapshotBuyRuns" data-go="plan" hidden>+ Buy runs</button>
+          <button type="button" class="rs-link" id="snapshotRetryBalance" data-act="snapshotRetryBalance" hidden>Retry balance</button>
+        </div>
+        <div class="rs-footer-actions">
+          ${button("Cancel", "close", "", "rs-cancel")}
+          <button type="button" id="snapshotStart" class="btn-primary" data-act="startRun" disabled>Start Snapshot →</button>
+        </div>
+      </footer>`, source, true, "snapshot");
+    const domainLabel = document.createElement("span");
+    domainLabel.className = "rs-domain";
+    domainLabel.textContent = brand.domain;
+    $("drawerTitle").append(" ", domainLabel);
+    dialog.setAttribute("aria-labelledby", "drawerKicker drawerTitle");
+    $("snapshotBalance").hidden = false;
+    if (!plan.track) {
+      snapshotQuestionList();
+      snapshotEngineList(null);
+      return;
+    }
+    $("snapshotQuestions").innerHTML = '<p class="rs-empty" role="status">Loading saved questions…</p>';
+    updateSnapshotControls();
+    void readBillingView();
+    const stillOpen = () => setup === draft && dialog.dataset.presentation === "snapshot";
+    await Promise.allSettled([
+      Promise.resolve(snapshotLoad).then(() => {
+        if (!stillOpen()) return;
+        draft.questions = savedSnapshotQuestions();
+        draft.loadingQuestions = false;
+        $("snapshotSuggest").disabled = false;
+        all("#snapshotQuestionForm :disabled", dialog).forEach(el => { el.disabled = false; });
+        snapshotQuestionList();
+      }),
+      optional(api(brandPath() + "/engines")).then(data => {
+        if (!stillOpen()) return;
+        const config = validBrandEngines(data, brandId) ? data : null;
+        if (config) {
+          draft.standard = new Set(config.standard_engines);
+          draft.extended = new Set(config.extended_engines);
+        }
+        draft.loadingEngines = false;
+        snapshotEngineList(config);
+      }),
+    ]);
+  }
+
   async function refreshIdentity() {
     const me = await api("/auth/me");
     const newRole = String(
@@ -3926,28 +4044,31 @@
     return me;
   }
   async function run() {
-    saveSetup();
-    assert(plan.track && editable() && !pendingRun);
-    const questions = setup.questions
-      .filter((q) => q.checked && q.text)
-      .slice(0, 3)
-      .map(({ id, text }) => ({ id, text }));
-    assert(questions.length, "Select at least one question.");
-    const me = await refreshIdentity(),
+    assert(plan.track && editable() && !pendingRun && !$("snapshotStart")?.disabled);
+    const draft = setup;
+    draft.launching = true;
+    updateSnapshotControls();
+    let payload;
+    try {
+      const me = await refreshIdentity();
+      if (draft !== setup || dialog.dataset.presentation !== "snapshot") return;
+      const questions = draft.questions.filter(q => q.checked).map(({ id, text }) => ({ id, text }));
+      assert(questions.length && questions.length <= snapshotQuestionLimit, "Select up to 3 buyer questions.");
+      assert(draft.standard.size, "Select at least one standard engine.");
+      const remaining = billingRuns();
+      assert(remaining !== null && snapshotCost(draft).runs <= remaining, "Insufficient run balance.");
       payload = {
         tier: me.tier,
+        brand_id: brand.id,
         brand: { name: brand.name, domain: brand.domain },
-        competitors: setup.rivals.filter((r) => r.checked).map((r) => r.name),
+        competitors: rivalNames(),
         questions,
+        standard_engines: [...draft.standard],
+        extended_engines: [...draft.extended],
       };
-    if (setup.include) {
-      assert(
-        claude?.claude_haiku_enabled === true &&
-          me.claude_haiku_enabled === true &&
-          plan.studio,
-        "Reload Claude settings.",
-      );
-      payload.include_claude = true;
+    } finally {
+      draft.launching = false;
+      if (setup === draft && dialog.dataset.presentation === "snapshot") updateSnapshotControls();
     }
     pendingRun = true;
     runReady = false;
@@ -5421,69 +5542,22 @@
       }
       case "run":
         if (diag()) return offer("growth");
-        return wizard(v);
-      case "suggest": {
-        saveSetup();
-        assert(
-          Object.hasOwn(__CFG_CATEGORIES, setup.category),
-          "Select a category.",
-        );
-        const cat = {
-          ...__CFG_CATEGORIES[setup.category],
-          key: setup.category,
-        };
-        if (cat.key === "other" && setup.other) cat.noun = setup.other;
-        for (const name of cat.competitors)
-          if (name !== brand.name && !setup.rivals.some((r) => r.name === name))
-            setup.rivals.push({ name, checked: false });
-        for (const q of __cfgTemplateQuestions(cat, brand.name))
-          if (!setup.questions.some((r) => r.id === q.id || r.text === q.text))
-            setup.questions.push({ ...q, checked: false });
-        return renderSetup("competitor");
+        return wizard(el);
+      case "snapshotSuggest":
+        say("");
+        if (setup.questions.length) return suggestSnapshotQuestions($("snapshotCategory").value || "other");
+        $("snapshotCategoryFields").hidden = !$("snapshotCategoryFields").hidden;
+        el.setAttribute("aria-expanded", String(!$("snapshotCategoryFields").hidden));
+        if (!$("snapshotCategoryFields").hidden) $("snapshotCategory").focus();
+        return;
+      case "snapshotSuggestions": {
+        const category = $("snapshotCategory").value;
+        assert(Object.hasOwn(__CFG_CATEGORIES, category), "Choose an industry first.");
+        return suggestSnapshotQuestions(category);
       }
-      case "addComp":
-      case "addQ": {
-        saveSetup();
-        const comp = k === "addComp",
-          t = textValue(comp ? "competitor" : "newQuestion");
-        assert(t, "Enter a value first.");
-        if (comp) {
-          assert(
-            !setup.rivals.some((r) => r.name.toLowerCase() === t.toLowerCase()),
-            "Competitor already listed.",
-          );
-          setup.rivals.push({ name: t, checked: true });
-        } else
-          setup.questions.push({
-            id: "custom-" + Date.now(),
-            text: t,
-            checked: true,
-          });
-        return renderSetup(comp ? "competitor" : "newQuestion");
-      }
-      case "delComp":
-      case "delQ": {
-        saveSetup();
-        const idx = Number(v);
-        if (k === "delComp") {
-          if (idx >= 0 && idx < setup.rivals.length) setup.rivals.splice(idx, 1);
-          return renderSetup("competitor");
-        }
-        if (idx >= 0 && idx < setup.questions.length)
-          setup.questions.splice(idx, 1);
-        return renderSetup("newQuestion");
-      }
-      case "toggleClaude": {
-        saveSetup();
-        assert(claudePermission && claude.can_enable);
-        const r = await api(teamPath() + "/settings", "PATCH", {
-          claude_haiku_enabled: !claude.claude_haiku_enabled,
-        });
-        claude =
-          r.can_enable !== undefined ? r : await api(teamPath() + "/settings");
-        setup.include = false;
-        return renderSetup();
-      }
+      case "snapshotRetryBalance":
+        await readBillingView();
+        return;
       case "startRun":
         return run();
       case "disconnect":
@@ -5907,6 +5981,36 @@
       delete el.dataset.busy;
     }
   });
+  dialog.addEventListener("submit", event => {
+    if (event.target.id !== "snapshotQuestionForm") return;
+    event.preventDefault();
+    const input = $("newQuestion");
+    const text = input.value.trim();
+    if (!text) return input.focus();
+    if (setup.questions.some(q => q.text.toLowerCase() === text.toLowerCase())) {
+      say("That question is already listed.");
+      return input.focus();
+    }
+    const checked = snapshotCost(setup).questions < snapshotQuestionLimit;
+    setup.questions.push({ id: "custom-" + Date.now(), text, checked });
+    input.value = "";
+    snapshotQuestionList();
+    say(checked ? "" : "Question added. Uncheck a selected question to use it.");
+    input.focus();
+  });
+
+  dialog.addEventListener("change", event => {
+    const { snapshotQuestion, snapshotStandard, snapshotAddon } = event.target.dataset;
+    if (snapshotQuestion !== undefined) setup.questions[Number(snapshotQuestion)].checked = event.target.checked;
+    else if (snapshotStandard || snapshotAddon) {
+      const engines = snapshotStandard ? setup.standard : setup.extended;
+      const engine = snapshotStandard || snapshotAddon;
+      if (event.target.checked) engines.add(engine);
+      else engines.delete(engine);
+    } else return;
+    updateSnapshotControls();
+  });
+
   document.addEventListener("input", (e) => {
     const t = e.target;
     if(t.closest("[data-rival]"))t.setAttribute("aria-invalid",!!t.value&&!validRival(t.value.trim()));
