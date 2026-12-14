@@ -91,6 +91,7 @@
   const show = (html) => {
     $("view").innerHTML = html;
     $("view").dataset.ready = "true";
+    $("view").removeAttribute("aria-busy");
     positionDock();
   };
   let view,
@@ -236,7 +237,7 @@
     details.clear();
     standardCounts.clear();
     draftsEdited.clear();
-    current = identity = brand = plan = draftList = report = undefined;
+    current = identity = brand = plan = draftList = report = liveBilling = undefined;
     brands = [];
     show(
       head("CitMark · Dashboard", message, "", "", "", false) +
@@ -412,6 +413,7 @@
   }
   const post = (path, d) => api(path, "POST", d);
   const optional = (p) => p.catch(() => null);
+  const settledValue = result => result.status === "fulfilled" ? result.value : null;
   function say(message) {
     if (stopped) return;
     const el = $(dialog.matches(":modal") ? "dialogFeedback" : "feedback");
@@ -431,15 +433,17 @@
   }
   function close() {
     if (dialog.open) dialog.close();
+    delete dialog.dataset.presentation;
     $("drawerBody").replaceChildren();
     $("dialogFeedback").textContent = "";
     if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
     lastFocus = null;
   }
-  function open(k, title, html, source, modal = true) {
+  function open(k, title, html, source, modal = true, compact = false) {
     hideFieldTip();
     if (dialog.open && modal && !dialog.matches(":modal")) close();
     if (!dialog.open) lastFocus = source || document.activeElement;
+    dialog.dataset.presentation = compact ? "compact" : "drawer";
     $("drawerKicker").textContent = k;
     $("drawerTitle").textContent = title;
     $("dialogFeedback").textContent = "";
@@ -449,8 +453,10 @@
       else dialog.show();
     }
     dialog.scrollTop = 0;
-    $("drawerClose").focus({ preventScroll: true });
+    const firstField = compact && dialog.querySelector("#drawerBody :is(input, textarea, select):not([disabled])");
+    (firstField || $("drawerClose")).focus({ preventScroll: true });
   }
+  const openCompact = (k, title, html, source) => open(k, title, html, source, true, true);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && dialog.open && !dialog.matches(":modal")) {
       event.preventDefault();
@@ -461,9 +467,19 @@
     e.preventDefault();
     close();
   });
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
-      close();
+  function onDialogBackdrop(event) {
+    if (event.target !== dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom;
+  }
+  let backdropPressed = false;
+  dialog.addEventListener("pointerdown", event => { backdropPressed = onDialogBackdrop(event); });
+  dialog.addEventListener("click", event => {
+    if (dialog.dataset.presentation === "compact") {
+      if (backdropPressed && onDialogBackdrop(event)) close();
+    } else if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) close();
+    backdropPressed = false;
   });
   $("drawerClose").onclick = close;
   function download(blob, name) {
@@ -512,6 +528,56 @@
       ? credits.balance
       : null;
   }
+  const runsPerPoint = 5; // /billing/view points.balance is a ledger point count.
+  let liveBilling, billingRead, quotaRead, snapshotLoad, draftLoad, diagnosisLoad;
+
+  function billingRuns() {
+    const points = liveBilling?.points;
+    if (count(points?.standard_runs_remaining)) return points.standard_runs_remaining;
+    return count(points?.balance) && count(points.balance * runsPerPoint)
+      ? points.balance * runsPerPoint : null;
+  }
+
+  function billingTierName() {
+    if (!liveBilling) return "";
+    if (liveBilling.current_tier === null) return "No active plan";
+    const tier = str(liveBilling.current_tier).trim();
+    const names = { starter: "Monitoring", monitoring: "Monitoring", growth: "Growth",
+      "growth-90": "Growth", team: "Team", teams: "Team" };
+    const key = tier.toLowerCase();
+    return Object.hasOwn(names, key) ? names[key] : tier;
+  }
+
+  function billingBadge() {
+    const remaining = billingRuns();
+    return `<span class="billing-nav-badge mono${remaining !== null && remaining < 500 ? " is-low" : ""}" data-billing-badge
+      aria-label="${remaining === null ? "Run balance unavailable" : fmt(remaining) + " runs available"}">${fmt(remaining)}</span>`;
+  }
+
+  function updateBillingChrome() {
+    const tier = billingTierName();
+    $("headTier").textContent = tier || "—";
+    $("headTier").setAttribute("aria-label", tier || "Plan unavailable");
+    const remaining = billingRuns();
+    $("quota").innerHTML = remaining !== null
+      ? `<span>${fmt(remaining)} runs available</span><strong>+ Add</strong>`
+      : '<span aria-label="Run balance unavailable">—</span><strong>Plan &amp; Runs</strong>';
+    all("[data-billing-badge]").forEach(el => { el.outerHTML = billingBadge(); });
+  }
+
+  function readBillingView() {
+    if (!billingRead) {
+      billingRead = optional(api("/billing/view")).then(data => {
+        if (!stopped) {
+          liveBilling = data?.source === "live" && Object.hasOwn(data, "current_tier") ? data : null;
+          updateBillingChrome();
+        }
+        return liveBilling;
+      }).finally(() => { billingRead = null; });
+    }
+    return billingRead;
+  }
+
   function upgrade() {
     const active =
       voucher?.status === "active" &&
@@ -591,10 +657,7 @@
     $("identity").innerHTML =
       `<button class="brand-sel" id="brandBtn" data-act="account" aria-label="${esc(name)} · Switch brand">${avatar(brand,20)}${name.length <= 23 ? `<span class="b-name">${esc(name)}</span>` : ""}<span>▾</span></button>`;
     refreshBell();
-    $("headTier").textContent = plan.name.toUpperCase();
-    $("quota").innerHTML = num(balance())
-      ? `<span>${fmt(balance())} available</span>${plan.runs ? `<span class="quota-bar"><i style="width:${Math.min(100, Math.max(0, (balance() * 100) / plan.runs))}%"></i></span>` : ""}<strong>+ Add</strong>`
-      : "Plan & Runs";
+    updateBillingChrome();
     const rb = $("runBtn");
     rb.hidden = !diag() && (!plan.track || !editable());
     rb.classList.toggle("is-running", pendingRun && !runReady);
@@ -619,9 +682,7 @@
     $("banner").innerHTML =
       (pendingRun || runReady ? runBanner() : "") +
       (diag() || plan === permissions.monitoring ? upgrade() : "");
-    $("dockBadge").hidden = !plan.studio || !waiting().length;
-    $("dockBadge").textContent =
-      waiting().length > 99 ? "99+" : String(waiting().length);
+    refreshDraftBadge();
     const group = workspaces.includes(view) ? "inbox" : view;
     all(".dock-item").forEach((el) => {
       const match = el.dataset.go === group;
@@ -631,6 +692,12 @@
     });
     $("settingsBtn").classList.toggle("on", !!chapter());
     positionDock();
+  }
+
+  function refreshDraftBadge() {
+    const total = waiting().length;
+    $("dockBadge").hidden = !plan.studio || !total;
+    $("dockBadge").textContent = total > 99 ? "99+" : String(total);
   }
 
   // Aggregate only observed, scoreable rows. AIO and AI Mode occupy the same Google seat.
@@ -962,10 +1029,9 @@
   const matchDraft = (q) => waiting().find((d) => corresponds(d, q));
   async function readDrafts() {
     if (!plan.studio || !brand) return;
-    const [data, badge] = await Promise.all([
-      optional(api("/agent/drafts")),
-      optional(api("/agent/inbox/count")),
-    ]);
+    const [data, badge] = (await Promise.allSettled([
+      api("/agent/drafts"), api("/agent/inbox/count"),
+    ])).map(settledValue);
     if (stopped) return;
     draftList = Array.isArray(data?.drafts)
       ? data.drafts
@@ -1077,6 +1143,7 @@
     );
   }
   async function readSnapshots() {
+    const route = parseRoute();
     const data = await api(
       historyPath + "?brand=" + enc(brand.id) + "&limit=50",
     );
@@ -1100,8 +1167,7 @@
       if (data.runs.length) dataError = "No completed snapshot available.";
       return;
     }
-    const route = parseRoute(),
-      requested = route.route === "tools-p6" ? null : route.object;
+    const requested = route.route === "tools-p6" ? null : route.object;
     const idx = requested ? runs.findIndex((r) => r.run_id === requested) : 0;
     if (idx < 0) {
       dataError = "This snapshot is unavailable for the current brand.";
@@ -1151,13 +1217,13 @@
         );
       if (withheld.has(current.run.run_id)) return;
       for (let i = 0; i < candidates.length && !stopped; i += 4) {
-        const batch = await Promise.all(
-          candidates.slice(i, i + 4).map(fetchDetail),
-        );
+        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map(fetchDetail));
         if (stopped) return;
-        for (const m of batch)
+        if (batch.some(result => result.status === "rejected"))
+          timelineError = "Some history is unavailable. Refresh to retry.";
+        for (const m of batch.map(settledValue))
           if (
-            validPair(m, current) &&
+            m && validPair(m, current) &&
             (!earlier() || byTime(m) < byTime(past[0]))
           )
             past.unshift(m);
@@ -1174,10 +1240,16 @@
       }
     }
   }
-  async function quota() {
-    credits = await optional(api("/billing/points"));
-    if (!stopped)
-      emit(credits ? "dashboard:quota" : "dashboard:quota-error", credits);
+  function quota() {
+    if (!quotaRead) {
+      quotaRead = optional(api("/billing/points")).then(data => {
+        if (!stopped) {
+          credits = data;
+          emit(credits ? "dashboard:quota" : "dashboard:quota-error", credits);
+        }
+      }).finally(() => { quotaRead = null; });
+    }
+    return quotaRead;
   }
 
   const comparePrompt = () =>
@@ -1634,10 +1706,8 @@
       )
     );
   }
-  async function rivals(token) {
-    const data = plan.studio
-      ? await optional(api("/tools/win-citations?brand_id=" + enc(brand.id)))
-      : null;
+  async function rivals(token, sourcesRead) {
+    const data = await sourcesRead;
     if (token !== epoch) return "";
     const ok =
       data &&
@@ -1960,7 +2030,7 @@
   }
   function editFact(i) {
     const f = i === "" ? {} : facts[i];
-    open(
+    openCompact(
       "Brand Facts",
       f.statement ? "Edit fact" : "Add official fact",
       `<label>Statement<textarea rows="4" id="statement">${esc(f.statement)}</textarea></label>${field("factLink", "Source URL", f.source_link, "url")}<div class="actions">${button("Save fact", "saveFact", i, "btn-primary")}${button("Cancel", "close")}</div>`,
@@ -2303,7 +2373,7 @@
           (x) => x.status === "confirmed" && x.statement === correct,
         )?.source_link,
     };
-    open(
+    openCompact(
       "Bad mention",
       "Draft details",
       templates[key]
@@ -2515,7 +2585,7 @@
   const support = (label, subject, cls = "btn-outline") =>
     `<a class="${cls}" href="mailto:support@citmark.com?subject=${enc(subject)}">${esc(label)}</a>`;
   const confirm = (heading, text, label, action, val = "") =>
-    open(
+    openCompact(
       "Confirm",
       heading,
       note(text) +
@@ -2626,7 +2696,7 @@
   function account() {
     const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
     popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+add+
-      '<small>Workspace</small>'+goBtn("plan","Plan & Runs"+(num(balance())?" · "+fmt(balance())+" left":""),"")+goBtn("brand-edit","Workspace Settings","")+
+      '<small>Workspace</small><button class="billing-nav-link" data-go="plan"><span>Plan &amp; Runs</span>' + billingBadge() + '</button>' + goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
   }
   let invites=[];
@@ -2663,7 +2733,7 @@
     ...settings,
   ];
   function findPage() {
-    open(
+    openCompact(
       "Navigate",
       "Find a page",
       field("pageQuery", "Search pages") +
@@ -2872,7 +2942,7 @@
   function competitorEditor(source) {
     assert(brand && editable());
     const names = rivalNames();
-    return open("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
+    return openCompact("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
       ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
       <div id="rivalRows" class="rival-list">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
       <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
@@ -3159,7 +3229,7 @@
   }
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const view = await optional(api("/billing/view"));
+    const [view] = await Promise.all([billingRead || liveBilling, quotaRead]);
     if (stopped) return "";
     const portal = cleanUrl(view?.portal_url || view?.customer_portal_url || "");
     const manageUrl = /^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(portal)
@@ -3242,13 +3312,20 @@
     );
     if (member?.role) role = String(member.role).toLowerCase();
   }
+  let membersRead;
+  function readMembers() {
+    if (!membersRead) membersRead = api(teamPath() + "/members").finally(() => { membersRead = null; });
+    return membersRead;
+  }
   async function team() {
+    const token = epoch;
     if (!plan.team) return `<section class="upgrade-card">
       <div><h3 class="up-title">Collaborate with your marketing team &amp; agency</h3>
       <p class="up-desc">Unlock multi-member seats with Editor/Viewer roles, up to 5 tracked brands, and 15,000 runs/mo. By reservation.</p></div>
       ${teamReservation("Upgrade to Team ($299/mo) →", "btn-primary")}
     </section>`;
-    const data = await api(teamPath() + "/members");
+    const data = await readMembers();
+    if (stopped || token !== epoch) return "";
     assert(Array.isArray(data.members));
     resolveRole(data);
     invites = list(data.pending_invites);
@@ -3368,27 +3445,51 @@
     ["connections","Integrations & API","developer"],["notifications","Account & Alerts","security","help"]
   ];
   const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
-  async function settingsPage(){
-    const [key,label,...other]=group();
+  function pageSkeleton(message = "Loading this page…", heading = "") {
+    return `<div class="page-skeleton" role="status">
+      ${heading ? `<h1>${esc(heading)}</h1>` : ""}
+      <p>${esc(message)}</p>
+      <div class="skeleton-block" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>`;
+  }
+
+  function settingsShell(sections) {
+    const [key, label] = group();
     const unpaidPlan = key === "plan" && canStartSubscription();
-    const sections = view.startsWith("security-") ? ["security"] :
-      unpaidPlan && view !== "billing" ? ["plan"] : [key, ...other];
-    const bodies=await Promise.all(sections.map(async id=>{
-      try{return '<section id="part-'+id+'">'+await bodyForChapter(id)+'</section>'}
-      catch(e){return retry(e.message)}
-    }));
-    const settingsBody = bodies.join("");
     const subtitle = unpaidPlan ? "Start with a one-time diagnosis or pick a monthly plan to track and fix AI visibility." : guides[key][0];
     return `<div class="set-layout">
-      <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>${chapters.map(([k,name])=>`<button class="set-link ${key===k?"on":""}" data-go="${k}" ${key===k?'aria-current="page"':""}>${name}${k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}</button>`).join("")}</nav>
+      <nav class="set-nav" aria-label="Settings"><span class="kicker settings-nav-label">Settings</span>
+        ${chapters.map(([k, name]) => `<button class="set-link ${key === k ? "on" : ""}${k === "plan" ? " billing-nav-link" : ""}" data-go="${k}" ${key === k ? 'aria-current="page"' : ""}>
+          <span>${esc(name)}</span>${k === "plan" ? billingBadge() : k === "team" && !plan.team ? '<span class="settings-nav-badge">Team $299</span>' : ""}
+        </button>`).join("")}
+      </nav>
       <div id="chapter" data-settings-chapter="${key}">
         <header class="settings-page-head${key === "plan" && !unpaidPlan ? " page-head" : ""}">
           <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(subtitle)}</p></div>
           ${pageHelpButton()}
         </header>
-        ${settingsBody}
+        ${sections.map((id, i) => `<section id="part-${id}" aria-busy="true">${i === 0 ? pageSkeleton("Loading settings…") : ""}</section>`).join("")}
       </div>
     </div>`;
+  }
+
+  async function loadSettings(token) {
+    const [key, , ...other] = group();
+    const sections = view.startsWith("security-") ? ["security"] :
+      key === "plan" && canStartSubscription() && view !== "billing" ? ["plan"] : [key, ...other];
+    $("view").innerHTML = `<section class="view active" id="view-${view}">${settingsShell(sections)}</section>`;
+    await Promise.allSettled(sections.map(async id => {
+      let content;
+      try {
+        if (id === "plan" && diagnosisLoad) await diagnosisLoad;
+        if (stopped || token !== epoch) return;
+        content = await bodyForChapter(id);
+      } catch (error) { content = retry(error.message); }
+      if (stopped || token !== epoch) return;
+      const section = $("part-" + id);
+      section.innerHTML = content || "";
+      section.removeAttribute("aria-busy");
+    }));
   }
   const guides={
     overview:["See whether AI recommends you more this week, and pick your next fix.","Confirm your domain|Run a baseline|Review your first gap","A move from 2 to 3 mentions in 5 answers is a 20 percentage point gain.","brand-edit","Review brand"],
@@ -4189,41 +4290,51 @@
     hideFieldTip();
     clearTimeout(llmTimer);
     if (dialog.open) close();
-    if(pop.matches(":popover-open"))pop.hidePopover();
+    if (pop.matches(":popover-open")) pop.hidePopover();
     chrome();
     clearTimeout(toastTimer);
     $("feedback").classList.remove("dashboard-toast");
     $("feedback").textContent = "";
-    $("view").dataset.ready = "false";
-    $("view").innerHTML = '<p role="status">Loading…</p>';
+    const panel = $("view");
+    panel.dataset.ready = "false";
+    panel.setAttribute("aria-busy", "true");
     main.scrollTop = 0;
-    document.title =
-      (chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard") +
-      " · CitMark";
+    const label = chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard";
+    document.title = label + " · CitMark";
     try {
-      let body;
-      if (chapter()) body = await settingsPage();
-      else if (brandError)
-        body = retry("Could not load your workspace brands.");
-      else if (view === "onboarding" || !brand) body = onboardingWizard();
-      else if (plan === permissions.none && !current) body = noPlanStarter();
-      else {
-        const archiveBar = plan === permissions.none ? noPlanBanner() : "";
-        if (view === "overview") body = archiveBar + dashboard();
-        else if (view === "questions") body = archiveBar + matrix();
-        else if (view === "competitors") body = archiveBar + (await rivals(token));
-        else if (workspaces.includes(view)) body = archiveBar + (await studio(token));
-        else if (view === "tools-p6") body = archiveBar + (await historyView(token));
-        else
-          body =
-            head("404", "Page", "unavailable.", "", "", false) +
-            goBtn("overview", "Back to Overview");
+      if (chapter()) {
+        await loadSettings(token);
+        if (token !== epoch || stopped) return;
+        panel.dataset.ready = "true";
+        panel.removeAttribute("aria-busy");
+        if (group()[0] !== view) $("part-" + view)?.scrollIntoView({ block: "start" });
+      } else {
+        panel.innerHTML = pageSkeleton("Loading this page…", label);
+        const needsSnapshot = ["overview", "questions", "competitors", "tools-p6"].includes(view) || plan === permissions.none;
+        const sourcesRead = view === "competitors" && plan.studio && brand
+          ? optional(api("/tools/win-citations?brand_id=" + enc(brand.id))) : null;
+        await Promise.allSettled([
+          ...(needsSnapshot ? [snapshotLoad] : []),
+          ...(view === "inbox" ? [draftLoad] : []),
+          ...(diag() || (plan === permissions.none && brand?.audit_only) ? [diagnosisLoad] : []),
+        ]);
+        if (token !== epoch || stopped) return;
+        let body;
+        if (brandError) body = retry("Could not load your workspace brands.");
+        else if (view === "onboarding" || !brand) body = onboardingWizard();
+        else if (plan === permissions.none && !current) body = noPlanStarter();
+        else {
+          const archiveBar = plan === permissions.none ? noPlanBanner() : "";
+          if (view === "overview") body = archiveBar + dashboard();
+          else if (view === "questions") body = archiveBar + matrix();
+          else if (view === "competitors") body = archiveBar + await rivals(token, sourcesRead);
+          else if (workspaces.includes(view)) body = archiveBar + await studio(token);
+          else if (view === "tools-p6") body = archiveBar + await historyView(token);
+          else body = head("404", "Page", "unavailable.", "", "", false) + goBtn("overview", "Back to Overview");
+        }
+        if (token !== epoch || stopped) return;
+        show(`<section class="view active" id="view-${menu.some(([key]) => key === view) ? view : "notfound"}">${body}</section>`);
       }
-      if (token !== epoch || stopped) return;
-      show(
-        `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
-      );
-      if(chapter()&&group()[0]!==view) $("part-"+view)?.scrollIntoView({block:"start"});
       chart();
       positionDock();
       if (focus && $("desk")) {
@@ -4231,11 +4342,19 @@
         $("desk").scrollIntoView({ block: "start" });
       } else if (chapter() && innerWidth < 960 && focus && group()[0] === view) {
         $("chapter").scrollIntoView({ block: "start" });
-      } else main.focus({ preventScroll: true });
+      } else if (!dialog.open && !panel.contains(document.activeElement)) {
+        main.focus({ preventScroll: true });
+      }
     } catch (e) {
       if (token === epoch && !stopped) show(retry(e.message));
     }
   }
+
+  function refreshNavigationBilling() {
+    void readBillingView();
+    if ((view === "plan" || view === "billing") && plan.track) void quota();
+  }
+
   async function navigate(route, pair, focus = false) {
     if (stopped) return;
     const target = Object.hasOwn(alias, route) ? alias[route] : route;
@@ -4248,6 +4367,7 @@
       history.pushState({}, "", url);
     view = target;
     llmPoll = 0;
+    refreshNavigationBilling();
     return render(focus);
   }
   async function postGuide() {
@@ -4337,51 +4457,50 @@
       identity = await api("/auth/me");
       assert(safeId(identity.user_id), "Session identity unavailable.");
       initCrisp();
-      role = String(
-        identity.role || identity.team_role || identity.membership_role || "",
-      ).toLowerCase();
+      role = String(identity.role || identity.team_role || identity.membership_role || "").toLowerCase();
       plan = permissions[tierOf(identity)];
-      const data = await optional(api("/brands"));
+      view = parseRoute().route;
+
+      // Only identity is a prerequisite for workspace-level reads.
+      const brandRead = optional(api("/brands"));
+      void readBillingView();
+      if (plan.track) void quota();
+      const memberLoad = plan.team && safeId(identity.team_id)
+        ? optional(readMembers()).then(data => {
+            if (data && !stopped) {
+              invites = list(data.pending_invites);
+              resolveRole(data);
+              refreshBell();
+            }
+          }) : null;
+      const data = await brandRead;
+      if (!role && memberLoad) await memberLoad;
       if (stopped) return;
       brandError = !Array.isArray(data?.brands);
-      brands = list(data?.brands).filter((b) => safeId(b?.id) && str(b.name));
+      brands = list(data?.brands).filter(b => safeId(b?.id) && str(b.name));
       const requested = new URLSearchParams(location.search).get("brand");
-      brand =
-        (plan.team && brands.find((b) => b.id === requested)) ||
-        brands.find((b) => b.id === identity.brand_id) ||
-        brands.find((b) => !b.audit_only) ||
-        brands[0];
+      brand = (plan.team && brands.find(b => b.id === requested)) ||
+        brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
-      const jobs = [];
-      if (plan.track) jobs.push(quota());
-      if (plan.team && safeId(identity.team_id))
-        jobs.push(
-          optional(api(teamPath() + "/members")).then((d) => {
-            if (d && !stopped) { invites=list(d.pending_invites);resolveRole(d); }
-          }),
-        );
+
       if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
-        jobs.push(diagnosisReport());
+        diagnosisLoad = diagnosisReport().catch(error => { dataError = error.message; });
       if (brand && (plan.track || plan === permissions.none)) {
-        jobs.push(
-          readSnapshots().catch((e) => {
-            if (plan.track) dataError = e.message;
-          }),
-        );
-        if (plan.studio) jobs.push(readDrafts());
+        snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
+          .then(() => { if (!stopped) refreshBell(); });
+        if (plan.studio) draftLoad = optional(readDrafts()).then(() => {
+          if (!stopped) { refreshDraftBadge(); refreshBell(); }
+        });
       }
-      await Promise.all(jobs);
-      if (stopped) return;
-      const route = parseRoute();
-      view = route.route;
       await render();
       if (stopped) return;
+      const route = parseRoute();
       if (plan.studio && brand) {
         if (route.raw === "tools-p4") await showCases();
         if (route.raw === "tools-p0") await activity();
         if (route.raw === "tools-p1") await checkup();
       }
-      postGuide();
+      void postGuide();
     } catch (e) {
       if (!stopped) stop(e.message || "Unable to load your workspace.");
     }
@@ -5031,7 +5150,7 @@
       case "removeLogo": return saveLogo(null);
       case "newBrand":
         assert(canCreate() && editable());
-        return open("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
+        return openCompact("Workspace","Add brand",field("bnName","Brand name")+field("bnDomain","Website")+button("Add brand","createBrand","","btn-primary"));
       case "pageHelp": {
         const guide = pageGuide();
         if (!guide) return;
@@ -5251,7 +5370,7 @@
       }
       case "confirmDeleteBrand":
         assert(canDeleteBrand() && brand.id === v);
-        return open("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
+        return openCompact("Brand & Rivals", "Delete Brand", `<div class="br-confirm">
           ${note(`Type ${brand.name} to confirm removal of this brand and its snapshots from your dashboard.`)}
           ${field("brandDeleteName", "Brand name", "", "text", 'autocomplete="off"')}
           <div class="actions">
@@ -5393,7 +5512,7 @@
       case "passwordPrompt":
         return confirm("Change password", "Send a password reset link to your verified sign-in email?", "Send reset link", "reset");
       case "deleteAccountPrompt":
-        return open("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
+        return openCompact("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
           '<div class="actions">' + support("Request account deletion", "Delete my account") + button("Cancel", "close") + '</div>', el);
       case "exportWorkspace": {
         const data = await api("/brands");
@@ -5863,6 +5982,7 @@
         return;
       }
       view = r.route;
+      refreshNavigationBilling();
       render();
     }
   });

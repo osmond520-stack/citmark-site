@@ -10,14 +10,14 @@
     <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink" />
     <link rel="manifest" href="/site.webmanifest?v=20261214ink" />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.8" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.9" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
           document.documentElement.dataset.cmTheme = "light";
       } catch {}
     </script>
-    <script defer src="/assets/dashboard-editorial.js?v=5.8"></script>
+    <script defer src="/assets/dashboard-editorial.js?v=5.9"></script>
   </head>
   <body class="app">
     <header class="topbar" hidden>
@@ -85,7 +85,13 @@
         <div id="banner"></div>
         <div id="guide"></div>
         <div id="feedback" role="status" aria-live="polite"></div>
-        <div id="view"><p role="status">Loading your workspace…</p></div>
+        <div id="view" aria-busy="true">
+          <div class="page-skeleton" role="status">
+            <h1>Dashboard</h1>
+            <p>Loading your workspace…</p>
+            <div class="skeleton-block" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+        </div>
         <noscript>Enable JavaScript to open your dashboard.</noscript>
       </div>
     </main>
