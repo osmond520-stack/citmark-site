@@ -3903,26 +3903,31 @@
       !cost.questions || !setup.standard.size || remaining === null || low;
   }
 
-  function snapshotSuggestionFields() {
-    return `<div id="snapshotCategoryFields" class="rs-category" hidden>
-      <label>Industry <select id="snapshotCategory"><option value="">Choose an industry</option>
-        ${Object.entries(__CFG_CATEGORIES).map(([id, item]) => `<option value="${id}">${esc(item.label)}</option>`).join("")}
-      </select></label>
-      ${button("Generate suggestions", "snapshotSuggestions", "", "rs-quiet")}
-    </div>`;
+  function snapshotRivalNames(draft = setup) {
+    return [...new Set([...rivalNames(), ...list(draft?.extraRivals)])];
   }
 
-  function suggestSnapshotQuestions(category) {
-    const template = __CFG_CATEGORIES[category];
-    const configuredRivals = rivalNames();
-    const questions = __cfgTemplateQuestions({
-      ...template, key: category, competitors: configuredRivals.length ? configuredRivals : template.competitors,
-    }, brand.name);
+  function snapshotBrandSuggestions() {
+    const name = str(brand?.name) || "this brand";
+    const domain = str(brand?.domain);
+    const rivals = snapshotRivalNames().map(r => brand?.competitor_domains?.[r] || r).filter(Boolean);
+    const items = [
+      domain ? `Is ${name} (${domain}) worth buying in 2026?` : `Is ${name} worth buying in 2026?`,
+      ...(rivals[0] ? [`${name} vs ${rivals[0]} — which is better?`] : []),
+      ...(rivals[1] ? [`${name} vs ${rivals[1]} — which should buyers choose?`] : []),
+      `What are the best alternatives to ${name}?`,
+      `What do customers say about ${name}?`,
+      `What are the main pros and cons of ${name}?`,
+      `Who is ${name} best for?`,
+      `How much does ${name} cost and where can I buy it?`,
+    ];
+    return items.map((text, i) => ({ id: "suggest-" + (i + 1), text }));
+  }
+
+  function suggestSnapshotQuestions() {
     const existing = new Set(setup.questions.map(q => q.text.toLowerCase()));
-    const additions = questions.filter(q => !existing.has(q.text.toLowerCase()));
+    const additions = snapshotBrandSuggestions().filter(q => !existing.has(q.text.toLowerCase()));
     setup.questions.push(...additions.map(q => ({ ...q, checked: false })));
-    $("snapshotCategoryFields").hidden = true;
-    $("snapshotSuggest").setAttribute("aria-expanded", "false");
     snapshotQuestionList();
     if (additions.length) {
       const first = setup.questions.length - additions.length;
@@ -3936,6 +3941,67 @@
     if (document.activeElement.id === "drawerClose" || !dialog.contains(document.activeElement)) $("snapshotSuggest").focus();
   }
 
+  function snapshotRivalsHtml() {
+    const names = snapshotRivalNames();
+    const rivals = names.map(name => brand.competitor_domains?.[name] || name);
+    const canAdd = editable() && names.length < 5;
+    const expanded = canAdd && (!rivals.length || !!setup.showRivalInput);
+    return `<div class="rs-rivals">
+      <span>Rivals: <span class="rs-rivals-domains">${rivals.map(esc).join(" · ") || "None added"}</span></span>
+      <span class="rs-rivals-actions">
+        ${canAdd && rivals.length ? `<button type="button" id="snapshotAddRivalToggle" class="rs-link" data-act="snapshotToggleRival" aria-expanded="${expanded}" aria-controls="snapshotRivalForm">${expanded ? "Hide" : "+ Add"}</button>` : ""}
+        ${goBtn("brand-edit", "Edit", "rs-link")}
+      </span>
+    </div>
+    ${canAdd ? `<form class="rs-add rs-rival-form" id="snapshotRivalForm" ${expanded ? "" : "hidden"}>
+      <input id="snapshotRivalInput" type="text" aria-label="Add a rival name or domain" placeholder="Add a rival name or domain (e.g. Mammotion or mammotion.com)…">
+      <button type="submit" class="rs-quiet">Add</button>
+    </form>` : ""}`;
+  }
+
+  function renderSnapshotRivals() {
+    const host = $("snapshotRivals");
+    if (host) host.innerHTML = snapshotRivalsHtml();
+  }
+
+  async function addSnapshotRival(form) {
+    assert(editable() && brand);
+    const input = $("snapshotRivalInput");
+    const submit = form.querySelector('button[type="submit"]');
+    const selectedBrand = brand;
+    const raw = input.value.trim();
+    assert(raw, "Enter a rival name or domain.");
+    assert(snapshotRivalNames().length < 5, "Track up to five rivals.");
+    const domain = normalizedRival(raw);
+    const ownDomain = normalizedRival(selectedBrand.domain);
+    const existing = snapshotRivalNames();
+    const existingDomains = Object.values(selectedBrand.competitor_domains || {}).map(d => normalizedRival(d)).filter(Boolean);
+    if (domain) {
+      assert(domain !== ownDomain, "Enter a rival other than your own brand.");
+      assert(!existing.some(r => r.toLowerCase() === domain.toLowerCase()) && !existingDomains.includes(domain),
+        "That rival is already listed.");
+      const domains = { ...selectedBrand.competitor_domains, [domain]: domain };
+      input.disabled = submit.disabled = true;
+      try {
+        const result = await api(brandPath() + "/competitor-domains", "PUT", { domains });
+        selectedBrand.competitor_domains = result.competitor_domains || domains;
+      } finally {
+        if (input.isConnected) input.disabled = false;
+        if (submit.isConnected) submit.disabled = false;
+      }
+    } else {
+      assert(raw.length <= 80, "Keep rival names under 80 characters.");
+      assert(raw.toLowerCase() !== str(selectedBrand.name).toLowerCase(), "Enter a rival other than your own brand.");
+      assert(!existing.some(r => r.toLowerCase() === raw.toLowerCase()), "That rival is already listed.");
+      setup.extraRivals.push(raw);
+    }
+    if (brand !== selectedBrand || dialog.dataset.presentation !== "snapshot") return;
+    if (snapshotRivalNames().length >= 5) setup.showRivalInput = false;
+    renderSnapshotRivals();
+    say("Rival added.");
+    $("snapshotRivalInput")?.focus({ preventScroll: true });
+  }
+
   async function wizard(source) {
     assert((plan.track && editable() || diag()) && !pendingRun);
     if (!brand) return navigate(diag() ? "plan" : "brands-new");
@@ -3946,18 +4012,18 @@
       loadingQuestions: plan.track,
       loadingEngines: plan.track,
       launching: false,
+      showRivalInput: false,
+      extraRivals: [],
     };
     setup = draft;
     const brandId = brand.id;
-    const rivals = rivalNames().map(name => brand.competitor_domains?.[name] || name);
     open("Run Snapshot", brand.name, `
       <div class="rs-body">
         <section aria-labelledby="snapshotQuestionsTitle">
           <div class="rs-section-head">
             <h3 id="snapshotQuestionsTitle">Buyer Questions <span class="rs-count" id="snapshotQuestionCount"></span></h3>
-            <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" aria-expanded="false" aria-controls="snapshotCategoryFields" ${draft.loadingQuestions ? "disabled" : ""}>Suggest questions</button>
+            <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" ${draft.loadingQuestions ? "disabled" : ""}>Suggest questions</button>
           </div>
-          ${snapshotSuggestionFields()}
           <div class="rs-questions" id="snapshotQuestions"></div>
           <form class="rs-add" id="snapshotQuestionForm">
             <input id="newQuestion" type="text" aria-label="Add a buyer question" placeholder="Add a buyer question…" ${draft.loadingQuestions ? "disabled" : ""}>
@@ -3971,10 +4037,7 @@
             ${goBtn("brand-edit", "Edit defaults", "rs-link")}
           </div>
           <div class="rs-engines" id="snapshotEngines"><p class="rs-meta">Loading brand engines…</p></div>
-          <div class="rs-rivals">
-            <span>Rivals: <span class="rs-rivals-domains">${rivals.map(esc).join(" · ") || "None added"}</span></span>
-            ${goBtn("brand-edit", "Edit", "rs-link")}
-          </div>
+          <div id="snapshotRivals">${snapshotRivalsHtml()}</div>
         </section>
       </div>
       <footer class="rs-footer">
@@ -4061,7 +4124,7 @@
         tier: me.tier,
         brand_id: brand.id,
         brand: { name: brand.name, domain: brand.domain },
-        competitors: rivalNames(),
+        competitors: snapshotRivalNames(draft),
         questions,
         standard_engines: [...draft.standard],
         extended_engines: [...draft.extended],
@@ -5545,16 +5608,13 @@
         return wizard(el);
       case "snapshotSuggest":
         say("");
-        if (setup.questions.length) return suggestSnapshotQuestions($("snapshotCategory").value || "other");
-        $("snapshotCategoryFields").hidden = !$("snapshotCategoryFields").hidden;
-        el.setAttribute("aria-expanded", String(!$("snapshotCategoryFields").hidden));
-        if (!$("snapshotCategoryFields").hidden) $("snapshotCategory").focus();
+        return suggestSnapshotQuestions();
+      case "snapshotToggleRival":
+        say("");
+        setup.showRivalInput = !setup.showRivalInput;
+        renderSnapshotRivals();
+        if (setup.showRivalInput) $("snapshotRivalInput")?.focus();
         return;
-      case "snapshotSuggestions": {
-        const category = $("snapshotCategory").value;
-        assert(Object.hasOwn(__CFG_CATEGORIES, category), "Choose an industry first.");
-        return suggestSnapshotQuestions(category);
-      }
       case "snapshotRetryBalance":
         await readBillingView();
         return;
@@ -5981,7 +6041,17 @@
       delete el.dataset.busy;
     }
   });
-  dialog.addEventListener("submit", event => {
+  dialog.addEventListener("submit", async event => {
+    if (event.target.id === "snapshotRivalForm") {
+      event.preventDefault();
+      try {
+        await addSnapshotRival(event.target);
+      } catch (e) {
+        say(e.message || "Could not add rival.");
+        $("snapshotRivalInput")?.focus();
+      }
+      return;
+    }
     if (event.target.id !== "snapshotQuestionForm") return;
     event.preventDefault();
     const input = $("newQuestion");
