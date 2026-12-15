@@ -76,3 +76,22 @@ document.querySelectorAll("[data-intro]").forEach((element, index) => {
   springIn(element, {delay: index * motionTime("stagger")});
 });
 revealOnScroll(document.querySelectorAll("[data-reveal]"));
+
+/* Motion layer driver — arms reveal states only when motion is welcome;
+   reduced-motion or no IntersectionObserver leaves the page fully static. */
+(function () {
+  if (!window.matchMedia || !window.IntersectionObserver) return;
+  if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  document.documentElement.classList.add('mv');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('mv-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  ['#workflow', '.proof-why', '#diagnosis-preview [data-reveal]'].forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) { io.observe(el); });
+  });
+})();
