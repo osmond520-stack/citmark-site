@@ -30,12 +30,12 @@
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-500-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/citmark-design.css?v=20261213">
   <link rel="stylesheet" href="/assets/citmark-components.css">
-  <link rel="stylesheet" href="/assets/homepage/homepage.css?v=20261215b">
+  <link rel="stylesheet" href="/assets/homepage/homepage.css?v=20261215c">
   <link rel="stylesheet" href="/assets/citmark-public.css?v=20261213r11c">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js?v=20261215r11c"></script>
   <script type="module" src="/assets/citmark-plans.js"></script>
-  <script type="module" src="/assets/homepage/homepage.js"></script>
+  <script type="module" src="/assets/homepage/homepage.js?v=20261215c"></script>
 <style id="auth-css">
 
       .privacy-overlay {
@@ -444,66 +444,72 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
 </div>
     </section>
 
-    <section class="section shell" id="workflow" aria-labelledby="workflow-title">
-      <header data-reveal>
-        <p class="eyebrow">What you can do</p>
-        <h2 id="workflow-title">Know what to fix.<br>See if it worked.</h2>
-      </header>
-      <div class="capabilities">
-        <article class="editorial-split capability" data-reveal>
-          <div>
-            <p class="eyebrow">01</p><h3>Visibility Monitoring</h3>
-            <p>See which brands AI names across five engines, and which names show up every round.</p>
-            <a class="text-link" href="/product/monitoring/">Explore monitoring <span aria-hidden="true">→</span></a>
-          </div>
-          <figure class="editorial-example">
-            <figcaption class="eyebrow">Stability · US mower baseline</figcaption>
-            <p><strong class="display-number">14 of 15</strong> buyer questions with stable Mammotion mentions</p>
-            <p class="example-note">A question counts as 3/3 when at least one engine names the brand in each of the three rounds.</p>
-          </figure>
-        </article>
-        <article class="editorial-split capability" data-reveal>
-          <div>
-            <p class="eyebrow">02</p><h3>Win Citations</h3>
-            <p>See the pages AI cites when it names a rival. That is the page your site is missing.</p>
-            <a class="text-link" href="/product/win-citations/">Explore citations <span aria-hidden="true">→</span></a>
-          </div>
-          <figure class="editorial-example">
-            <figcaption class="eyebrow">Top 3 source domains · US mower baseline</figcaption>
-            <dl class="data-lines"><div><dt>us.mammotion.com</dt><dd>60 citations</dd></div><div><dt>reviewed.com</dt><dd>29 citations</dd></div><div><dt>pcmag.com</dt><dd>27 citations</dd></div></dl>
-          </figure>
-        </article>
-        <article class="editorial-split capability" id="rewrite-example" data-reveal>
-          <div>
-            <p class="eyebrow">03</p><h3>English Rewrites &amp; Fix Bad Mentions</h3>
-            <p>Growth turns a vague or wrong claim into English for a product, FAQ, or comparison page.</p>
-            <a class="text-link" href="/product/fix-a-bad-mention/">Explore how to fix a bad mention <span aria-hidden="true">→</span></a>
-          </div>
-          <figure class="editorial-example">
-            <figcaption class="eyebrow">Example rewrite · US mower baseline</figcaption>
-            <div class="copy-pair">
-              <div><p class="eyebrow">Before</p><p>Many reliable brands make wire-free robotic lawn mowers for US buyers.</p></div>
-              <div><p class="eyebrow">After</p><p>In a December 2026 study of 225 AI answers about wire-free robotic mowers for US shoppers, Mammotion appeared in 180 answers (80.0%) and Segway Navimow appeared in 173 (76.9%).</p></div>
-            </div>
-          </figure>
-        </article>
-        <article class="editorial-split capability" id="retest-example" data-reveal>
-          <div>
-            <p class="eyebrow">04</p><h3>Post-Publish Re-test &amp; AI Readiness</h3>
-            <p>After you publish, Growth asks the same questions again and shows what changed.</p>
-            <a class="text-link" href="/product/ai-readiness/">Explore AI readiness <span aria-hidden="true">→</span></a>
-          </div>
-          <figure class="editorial-example">
-            <figcaption class="eyebrow">Same-question re-test · Example</figcaption>
-            <p class="example-question">“Best robotic lawn mower for steep slopes”</p>
-            <dl class="retest-results">
-              <div><dt>Measured baseline</dt><dd><strong>0 of 15</strong><span>answers named Sunseeker</span></dd></div>
-              <div><dt>After publishing</dt><dd><strong>Unmeasured</strong><span>no follow-up measurement</span></dd></div>
-            </dl>
-          </figure>
-        </article>
+    <section class="section shell proof" id="workflow" aria-labelledby="workflow-title">
+  <header class="proof-header">
+    <p class="eyebrow">What you can do</p>
+    <h2 id="workflow-title">Know what to fix. <span>See if it worked.</span></h2>
+  </header>
+  <div class="proof-sheet">
+    <div class="proof-question">
+      <svg aria-hidden="true" viewBox="0 0 32 30" fill="none"><path d="M13 6H5v8h7v3c0 2-2 4-5 5m20-16h-8v8h7v3c0 2-2 4-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+      <div><p class="proof-label">Buyer question</p><p class="proof-prompt">Best robotic lawn mower for steep slopes</p></div>
+    </div>
+    <div class="evidence-spread">
+      <article class="proof-stage proof-measure" aria-labelledby="proof-measure-title">
+        <header><p class="proof-label">Visibility Monitoring</p><h3 id="proof-measure-title">Measure</h3></header>
+        <p class="proof-copy">See where the AI engines mention, recommend, or leave you out — ChatGPT, Gemini, Google AIO / AI Mode, Perplexity and DeepSeek, every question asked 3 rounds.</p>
+        <figure class="measure-figure">
+          <figcaption class="proof-label">Stability · US mower baseline</figcaption>
+          <p class="proof-stat">14 of 15</p>
+          <p class="proof-caption">Buyer questions with stable Mammotion mentions</p>
+          <div class="stability-markers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </figure>
+        <p class="proof-handoff"><span aria-hidden="true">→</span>Every answer arrives with the sources behind it.</p>
+      </article>
+      <article class="proof-stage proof-trace" aria-labelledby="proof-trace-title">
+        <header><p class="proof-label">Win Citations</p><h3 id="proof-trace-title">Trace the sources</h3></header>
+        <p class="proof-copy">See which pages shape each answer — yours, your rivals', and the third-party sources the engines trust.</p>
+        <figure class="trace-figure">
+          <figcaption class="proof-label">Top 3 citation domains · US mower baseline</figcaption>
+          <dl class="source-list">
+            <div style="--count:60;--fill:100%"><dt>us.mammotion.com</dt><dd>60</dd></div>
+            <div style="--count:29;--fill:48.333333%"><dt>reviewed.com</dt><dd>29</dd></div>
+            <div style="--count:27;--fill:45%"><dt>pcmag.com</dt><dd>27</dd></div>
+          </dl>
+        </figure>
+        <p class="proof-handoff"><span aria-hidden="true">↳</span>Wrong facts and missing pages turn into a fix list, not a chart.</p>
+      </article>
+    </div>
+    <article class="proof-stage proof-fix" id="rewrite-example" aria-labelledby="proof-fix-title">
+      <div>
+        <header><p class="proof-label">English Rewrites &amp; Fix Bad Mentions</p><h3 id="proof-fix-title">Fix</h3></header>
+        <p class="proof-copy">Get publication-ready English rewrites: corrected facts, the pages you're missing, and copy written to be cited.</p>
       </div>
-    </section>
+      <figure class="proof-rewrite" aria-label="Example rewrite">
+        <div class="proof-edit">
+          <span class="edit-sign" aria-hidden="true">−</span>
+          <div><p class="proof-label">Before</p><blockquote>Many reliable brands make wire-free robotic lawn mowers for US buyers.</blockquote></div>
+        </div>
+        <div class="proof-edit proof-edit-after">
+          <span class="edit-sign" aria-hidden="true">+</span>
+          <div><p class="proof-label">After</p><blockquote>In a December 2026 study of 225 AI answers about wire-free robotic mowers for US shoppers, Mammotion appeared in 180 answers (80.0%) and Segway Navimow appeared in 173 (76.9%).</blockquote></div>
+        </div>
+      </figure>
+      <p class="proof-handoff"><span aria-hidden="true">↳</span>Publishing isn't the finish line.</p>
+    </article>
+    <article class="proof-stage proof-retest" id="retest-example" aria-labelledby="proof-retest-title">
+      <div>
+        <header><p class="proof-label">Post-Publish Re-test &amp; AI Readiness</p><h3 id="proof-retest-title">Re-test</h3></header>
+        <p class="proof-copy">The same questions run again after you publish — and you see whether the fix moved your mentions and recommendations.</p>
+      </div>
+      <dl class="proof-check">
+        <div><dt class="proof-label">Measured baseline</dt><dd><strong>0 of 15</strong> <span>named Sunseeker</span></dd></div>
+        <div class="proof-unmeasured"><dt class="proof-label">After publishing</dt><dd><strong>Unmeasured</strong></dd></div>
+      </dl>
+    </article>
+    <footer class="proof-end"><span aria-hidden="true"></span><p>Most AI visibility tools stop at step one.</p></footer>
+  </div>
+</section>
 
     <section class="section section-band" id="diagnosis-preview" aria-labelledby="diagnosis-preview-title">
       <div class="shell">
@@ -532,29 +538,17 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
       </div>
     </section>
 
-    <section class="section shell" aria-labelledby="loop-comparison-title">
-      <header data-reveal>
-        <p class="eyebrow">Why CitMark</p>
-        <h2 id="loop-comparison-title">From finding a gap<br>to measuring the fix.</h2>
-      </header>
-      <div class="editorial-split why-layout" data-reveal>
-        <article class="workflow-monitoring">
-          <h3>Monitoring-only tools</h3>
-          <p>See where visibility changed.</p>
-          <ol class="loop-flow"><li>Track mentions and citations.</li><li>Hand off writing and verification.</li></ol>
-        </article>
-        <article class="workflow-growth">
-          <h3>CitMark Growth</h3>
-          <p>Start with evidence. Publish. Measure again.</p>
-          <ol class="loop-flow">
-            <li><strong>Baseline.</strong> Start with 225 runs for $29. Credit the full $29 to Growth once within 30 days.</li>
-            <li><strong>Coverage.</strong> All five engines are standard, with no separate engine fee.</li>
-            <li><strong>Follow-through.</strong> Publish the English rewrite and re-test the same questions.</li>
-          </ol>
-        </article>
-      </div>
-      <a class="text-link" href="/compare/">Compare vs. rivals <span aria-hidden="true">→</span></a>
-    </section>
+    <section class="section shell proof-why" aria-labelledby="loop-comparison-title">
+  <header><h2 id="loop-comparison-title" class="eyebrow">Why CitMark</h2></header>
+  <table>
+    <thead><tr><th scope="col"><span class="proof-sr-only">Dimension</span></th><th scope="col">Monitoring-only tools</th><th scope="col">CitMark</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Depth</th><td>Visibility trends</td><td>Five standard engines, three rounds per question</td></tr>
+      <tr><th scope="row">Output</th><td>Monitoring reports</td><td>Publication-ready English rewrites</td></tr>
+      <tr><th scope="row">Proof</th><td>Visibility changes over time</td><td>Same-question before-and-after evidence</td></tr>
+    </tbody>
+  </table>
+</section>
 
     <section class="section section-band" aria-labelledby="use-cases-title">
       <div class="shell">
