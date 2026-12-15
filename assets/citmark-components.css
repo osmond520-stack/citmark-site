@@ -14,8 +14,8 @@
   letter-spacing: -.043em; text-wrap: balance;
 }
 .cm-hero h1 em {
-  color: var(--cm-heading-secondary); font-family: "Instrument Serif", Georgia, serif;
-  font-style: italic; font-weight: 400; letter-spacing: -.02em;
+  color: var(--cm-heading-secondary); font-family: inherit;
+  font-style: normal; font-weight: inherit; letter-spacing: -.02em;
 }
 .cm-hero-deck {
   max-width: 43rem; margin: 0; color: var(--cm-muted);
