@@ -459,6 +459,7 @@
       else dialog.show();
     }
     dialog.scrollTop = 0;
+    $("drawerBody").scrollTop = 0;
     const firstField = presentation === "compact" && dialog.querySelector("#drawerBody :is(input, textarea, select):not([disabled])");
     (firstField || $("drawerClose")).focus({ preventScroll: true });
   }
@@ -480,6 +481,40 @@
       event.clientY < rect.top || event.clientY > rect.bottom;
   }
   let backdropPressed = false;
+  let helpOutsidePointer = null;
+  let suppressHelpOutsideClick = false;
+  document.addEventListener("pointerdown", event => {
+    suppressHelpOutsideClick = false;
+    if (!dialog.open || dialog.matches(":modal") || !dialog.querySelector(".v-help")) {
+      helpOutsidePointer = null;
+      return;
+    }
+    const rect = dialog.getBoundingClientRect();
+    const outside = event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom;
+    helpOutsidePointer = outside ? event.pointerId : null;
+    if (outside) event.preventDefault();
+  }, true);
+  document.addEventListener("pointerup", event => {
+    if (helpOutsidePointer === event.pointerId && dialog.open &&
+        !dialog.matches(":modal") && dialog.querySelector(".v-help")) {
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) {
+        event.preventDefault();
+        suppressHelpOutsideClick = true;
+        close();
+      }
+    }
+    helpOutsidePointer = null;
+  }, true);
+  document.addEventListener("pointercancel", () => { helpOutsidePointer = null; }, true);
+  document.addEventListener("click", event => {
+    if (!suppressHelpOutsideClick) return;
+    suppressHelpOutsideClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
   dialog.addEventListener("pointerdown", event => { backdropPressed = onDialogBackdrop(event); });
   dialog.addEventListener("click", event => {
     if (dialog.dataset.presentation) {
