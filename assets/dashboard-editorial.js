@@ -258,6 +258,7 @@
     const p = path.split("?")[0],
       read = method === "GET";
     if (p === "/auth/me") return read;
+    if (p === "/auth/login-history") return read && !!identity;
     if (!identity || stopped) return false;
     if (
       [
@@ -273,6 +274,7 @@
       return editable() && canCreate();
     if (p.startsWith("/diagnosis/")) return read && !!brand;
     if (p === "/auth/post-purchase-guide/seen") return plan.track;
+    if (p === "/notifications" && read) return true;
     if (p.startsWith("/notifications")) return plan.track;
     if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
@@ -3458,33 +3460,34 @@
     const data = plan.track ? await optional(api("/notifications/prefs")) : null;
     if (token !== epoch) return "";
     prefs = data;
-    const options = [
-      ["email_negative", "Wrong-fact alerts", "Review wrong facts in AI Answers. This email switch currently controls negative mentions."],
-      ["email_changes", "Snapshot finished", "Email me when a snapshot finishes."],
-    ];
-    return accountBlock("Email alerts", options.map(([key, label, description]) => accountRow(label, description,
-      settingsSwitch(key === "email_negative" ? "Negative mention emails" : label, "pref", key, data?.[key] === true, typeof data?.[key] === "boolean"),
-    )).join("") + (!plan.track ? note("Email alerts are available on active subscriptions.") :
-      !data ? note("Alert settings are temporarily unavailable.") : ""));
+    if (!plan.track) return accountBlock("Email Alerts", `<p class="account-alert-note">Email alerts come with Monitoring. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>`);
+    const options = [["email_negative", "Negative Mentions", "Email me when a new snapshot finds AI answers saying something negative about this brand."]];
+    if (plan.studio) options.push(["email_changes", plan.team ? "Daily Change Digest" : "Daily Visibility Digest", plan.team ? "One email a day across your brands when your score drops, a tracked question stops naming you, or a rival moves ahead." : "One email a day when your visibility score drops in a new snapshot."]);
+    const rows = options.map(([key, label, description]) => accountRow(label, description,
+      button("", "pref", key, "switch", `role="switch" aria-label="${esc(label)}" aria-describedby="account-pref-${key}" aria-checked="${data?.[key] === true}" ${typeof data?.[key] === "boolean" ? "" : "disabled"}`), false, "account-pref-" + key)).join("");
+    const message = options.some(([key]) => typeof data?.[key] !== "boolean") ? `<p class="account-alert-note">Email settings didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>` : "";
+    const upgrade = !plan.studio ? `<p class="account-alert-note">Daily digests come with Growth and above. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>` : "";
+    return accountBlock("Email Alerts", `${rows}${upgrade}${message}`);
   }
-
-  function accountBlock(label, content) {
-    return `<div class="block"><h2 class="block-title">${esc(label)}</h2>${content}</div>`;
+  function accountBlock(label, content) { return `<div class="block"><h2 class="block-title">${esc(label)}</h2>${content}</div>`; }
+  function accountRow(label, description, action, mono = false, descriptionId = "") {
+    return `<div class="account-row"><div><div class="r-title">${esc(label)}</div><div class="r-sub${mono ? " mono" : ""}"${descriptionId ? ` id="${esc(descriptionId)}"` : ""}>${esc(description)}</div></div>${action}</div>`;
   }
-  function accountRow(label, description, action, mono = false) {
-    return `<div class="account-row"><div><div class="r-title">${esc(label)}</div>
-      <div class="r-sub${mono ? " mono" : ""}">${esc(description)}</div></div>${action}</div>`;
-  }
-  function security() {
-    return accountBlock("Account & Security",
-      accountRow("Login email", identity.email || "—", button("Change password", "passwordPrompt", "", "btn-ghost"), true) +
-      accountRow("Export workspace data", "Download your brand profiles and available snapshot history as JSON.", button("Export JSON", "exportWorkspace", "", "btn-ghost")) +
-      accountRow("Delete account", "Request permanent removal of your login after identity verification.", button("Delete account", "deleteAccountPrompt", "", "btn-danger")));
+  async function security() {
+    const token = epoch;
+    const [logins, alerts] = await Promise.allSettled([api("/auth/login-history?limit=3"), api("/notifications?limit=3")]);
+    if (token !== epoch) return "";
+    const when = value => { const d = new Date(value); return value && !isNaN(d) ? esc(d.toLocaleString(undefined, {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})) : "—"; };
+    const loginRows = logins.status === "fulfilled" && Array.isArray(logins.value?.rows) ? logins.value.rows.slice(0,3) : null;
+    const alertRows = alerts.status === "fulfilled" && Array.isArray(alerts.value?.notifications) ? alerts.value.notifications.slice(0,3) : null;
+    const loginHtml = loginRows ? (loginRows.map(r => `<div class="rec"><span>${r.success ? "Signed in" : "Failed attempt"}${r.ip ? " · " + esc(r.ip) : ""}</span><time>${when(r.at)}</time></div>`).join("") || '<p class="rec-note">No sign-ins recorded yet.</p>') : '<p class="rec-note">Sign-in history unavailable right now.</p>';
+    const alertHtml = alertRows ? (alertRows.map(r => `<div class="rec"><span>${r.read_at ? "" : '<i class="dot"></i>'}${plan.team && r.brand_name ? esc(r.brand_name) + " · " : ""}${esc(r.title || "Alert")}</span><time>${when(r.created_at)}</time></div>`).join("") || '<p class="rec-note">No alerts yet.</p>') : `<p class="rec-note">Recent alerts didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>`;
+    return `<div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Login &amp; Security</h2><p class="r-sub mono" style="font-size:13.5px;color:var(--cm-ink)">${esc(identity.email || "—")}</p>${button("Send Reset Link", "passwordPrompt", "", "btn-ghost act-btn")}</div><div class="block"><h2 class="block-title">Brand Data</h2><p class="r-sub" style="margin-top:0">Download this brand's profile, rivals, and up to 50 recent snapshots as JSON.${brands.length > 1 ? ' Switch brands at the top to export another one.' : ''}</p>${button("Export JSON", "exportWorkspace", "", "btn-ghost act-btn", brand ? "" : "disabled")}</div></div></div><div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Recent Sign-Ins</h2>${loginHtml}<p class="rec-note">Password sign-ins and failed attempts only.</p></div><div class="block"><h2 class="block-title">Recent Alerts</h2>${alertHtml}</div></div></div><div class="block"><div class="del-band"><div><h2 class="block-title" style="margin-bottom:6px">Account Deletion</h2><p class="r-sub" style="margin-top:0">Cancel your plan first so billing stops. Then email us from your login address. We verify it's you, then remove the login.</p></div>${button("Request Deletion", "deleteAccountPrompt", "", "btn-danger")}</div></div>`;
   }
   function helpAndSupport() {
     return `<section class="help-strip" aria-label="Help & Support">
       <span>Need help? Read the CitMark guide or reach us at <span class="mono">support@citmark.com</span></span>
-      <div class="help-actions">${button("Copy email", "copySupport", "", "btn-ghost")}${link("/help/", "Open docs →", "btn-ghost")}</div>
+      <div class="help-actions">${button("Copy Email", "copySupport", "", "btn-ghost")}${link("/help/", "Open Docs →", "btn-ghost")}</div>
     </section>`;
   }
   const API_KEY_SHOW_ONCE_NOTE =
@@ -3771,7 +3774,7 @@
       <div id="chapter" data-settings-chapter="${key}">
         <header class="settings-page-head${key === "plan" && !unpaidPlan ? " page-head" : ""}">
           <div><h1 class="page-title">${esc(label)}</h1><p class="page-sub">${esc(subtitle)}</p></div>
-          ${pageHelpButton()}
+          ${pageHelpButton(key === "notifications")}
         </header>
         ${sections.map((id, i) => `<section id="part-${id}" aria-busy="true">${i === 0 ? pageSkeleton("Loading settings…") : ""}</section>`).join("")}
       </div>
@@ -3808,7 +3811,7 @@
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     developer:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
     connections:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
-    notifications:["Choose which email alerts you get and manage your login security.","Review your email|Choose alerts|Check account security","Review wrong facts in AI Answers and choose whether to receive negative-mention emails.","notifications","Review alerts"]
+    notifications:["Choose which email alerts you get, see recent activity, and manage your login.","Choose which alert emails you want.|Send a reset link to your login email.|Export the current brand’s data as JSON.","Review recent sign-ins and alerts from your account."]
   };
   const guideKey=()=>group()?.[0]|| (workspaces.includes(view)?"inbox":view);
   const tips={
@@ -3957,8 +3960,9 @@
   function pageGuide() {
     return guides[guideKey()];
   }
-  function pageHelpButton() {
-    return button("?", "pageHelp", "", "settings-help", 'aria-label="How this page works"');
+  function pageHelpButton(showTitle = false) {
+    return button("?", "pageHelp", "", "settings-help",
+      'aria-label="How this page works"' + (showTitle ? ' title="How this page works"' : ""));
   }
   const __CFG_CATEGORIES = {
     skincare: {
@@ -4782,7 +4786,8 @@
     panel.dataset.ready = "false";
     panel.setAttribute("aria-busy", "true");
     main.scrollTop = 0;
-    const label = chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard";
+    const label = view === "notifications" ? "Account & Alerts" :
+      chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard";
     document.title = label + " · CitMark";
     try {
       if (chapter()) {
@@ -5984,38 +5989,61 @@
         return;
       }
       case "pref": {
+        if (el.disabled || el.getAttribute("aria-disabled") === "true") return;
         assert(
           ["email_negative", "email_changes"].includes(v) &&
-            typeof prefs[v] === "boolean",
+            typeof prefs?.[v] === "boolean",
         );
-        const r = await api("/notifications/prefs", "PUT", { [v]: !prefs[v] });
-        assert(typeof r[v] === "boolean");
-        if (epoch !== token) return;
-        prefs[v] = r[v];
-        el.setAttribute("aria-checked", r[v]);
-        say("Alert preferences saved.");
+        const switches = all('button[data-act="pref"]:enabled', $("part-notifications"));
+        switches.forEach(control => control.setAttribute("aria-disabled", "true"));
+        el.setAttribute("aria-busy", "true");
+        try {
+          const result = await api("/notifications/prefs", "PUT", { [v]: !prefs[v] });
+          if (epoch !== token) return;
+          assert(typeof result?.[v] === "boolean");
+          prefs[v] = result[v];
+          el.setAttribute("aria-checked", prefs[v]);
+          toast("Email preference saved.");
+        } catch {
+          if (epoch === token && !stopped) toast("Couldn’t save your email preference. Try again.");
+        } finally {
+          switches.forEach(control => control.removeAttribute("aria-disabled"));
+          el.removeAttribute("aria-busy");
+        }
         return;
       }
+      case "retryAccount":
+        return render();
+      case "goPlan":
+        return navigate("plan");
       case "passwordPrompt":
-        return confirm("Change password", "Send a password reset link to your verified sign-in email?", "Send reset link", "reset");
+        return confirm("Change Password", "Send a password reset link to your verified sign-in email?", "Send Reset Link", "reset");
       case "deleteAccountPrompt":
-        return openCompact("Account & Security", "Delete account", note("Account deletion is permanent. Support verifies your identity. Cancel any active subscription separately.") +
-          '<div class="actions">' + support("Request account deletion", "Delete my account") + button("Cancel", "close") + '</div>', el);
+        return openCompact("Account & Security", "Request Account Deletion",
+          note("Cancel your plan first so billing stops. Email support from your login address; support will verify your identity before removing your login.") +
+          '<div class="actions">' + support("Email Support", "Account deletion request", "btn-danger nowrap") + button("Cancel", "close") + '</div>', el);
       case "exportWorkspace": {
-        const data = await api("/brands");
+        const exportBrandId = brand?.id;
+        assert(safeId(exportBrandId), "Select a brand to export.");
+        el.disabled = true;
+        el.textContent = "Preparing…";
+        try {
+        const [data, history] = await Promise.all([api("/brands"), api(historyPath + "?brand=" + enc(exportBrandId) + "&limit=50")]);
+        assert(Array.isArray(history?.runs), "Snapshot history unavailable. Try again.");
+        if (epoch !== token || stopped || brand?.id !== exportBrandId) return;
         const exportData = {
           exported_at: new Date().toISOString(),
-          workspace: identity.team_id,
-          brands: list(data.brands),
-          selected_brand_snapshot_history: runs,
+          brand: list(data.brands).find(item => item.id === brand?.id) || brand,
+          snapshot_history: history.runs.filter(r => r.brand_id === exportBrandId),
         };
-        return download(new Blob([JSON.stringify(exportData, null, 2)], {type:"application/json"}), "citmark-workspace.json");
+        return download(new Blob([JSON.stringify(exportData, null, 2)], {type:"application/json"}), "citmark-brand.json");
+        } finally { el.disabled = false; el.textContent = "Export JSON"; }
       }
       case "reset": {
         const me = await refreshIdentity();
         assert(me.email);
         await post("/auth/forgot-password", { email: me.email });
-        say("Check your email for a reset link.");
+        say("Reset link sent. Check your inbox.");
         return;
       }
       case "invite": {
