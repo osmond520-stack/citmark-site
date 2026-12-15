@@ -19,186 +19,63 @@
   <link rel="stylesheet" href="/assets/citmark-design.css">
   <link rel="stylesheet" href="/assets/citmark-components.css">
   <link rel="stylesheet" href="/assets/citmark-public.css?v=20261213r11c">
-  <link rel="stylesheet" href="/assets/citmark-p1.css?v=044e432e9a">
+  <link rel="stylesheet" href="/assets/citmark-p1.css?v=0c38841bd0">
   <link rel="stylesheet" href="/assets/citmark-product-story.css">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js?v=20261215r11c"></script>
   <script type="module" src="/assets/citmark-p1.js"></script>
-<style>main.cm-p1 a.button.cm-diagnosis-hook{background:var(--cm-accent);border-color:var(--cm-accent);color:var(--cm-ink)}main.cm-p1 a.button.cm-diagnosis-hook:focus-visible{outline:2px solid var(--cm-accent-text);outline-offset:3px}</style>
-<style>
-.cm-v04-editorial {padding-bottom:clamp(2.75rem,7vw,6rem)}
-.cm-v04-editorial .trace-hero {
-  padding:clamp(1.8rem,5vw,4.35rem) 0 clamp(2rem,5vw,4.25rem);
-  text-align:left;display:block;
-}
-.trace-kicker {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding-bottom:.78rem;border-bottom:1px solid var(--cm-line-strong);}
-.cm-v04-editorial .trace-kicker .cm-loop-position {margin:0;justify-content:flex-start;text-align:left;display:flex;border:0;padding:0}
-.cm-v04-editorial .trace-kicker .cm-loop-page-name {margin:0;color:var(--cm-muted);}
-.trace-grid {display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(1.55rem,5.8vw,5.25rem);align-items:start;padding-top:clamp(1.55rem,4vw,3.5rem);}
-.cm-v04-editorial .trace-hero h1 {margin:0;max-width:none;font-family:var(--cm-font-head);font-size:clamp(2.55rem,4.95vw,4rem);line-height:.99;letter-spacing:-.047em;font-weight:750;text-wrap:initial;}
-.cm-v04-editorial .trace-hero h1 .trace-head-cont {display:block;}
-.cm-v04-editorial .trace-hero .cm-hero-deck {margin:1.3rem 0 0;font-size:clamp(.93rem,1.42vw,1.08rem);line-height:1.66;max-width:37rem;text-wrap:pretty;}
-.trace-ledger {margin:0;min-width:0;border-top:2px solid var(--cm-accent);padding-top:.88rem;}
-.trace-ledger figcaption {margin:0 0 .66rem;display:flex;align-items:baseline;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap;}
-.trace-ledger .trace-specimen {color:var(--cm-accent-text);}
-.trace-ledger .trace-study {color:var(--cm-muted);font:500 .7rem/1.35 var(--cm-font-data);}
-.trace-table {margin:0;width:100%;border-collapse:collapse;text-align:left;}
-.trace-table :is(th,td) {padding:.59rem 0; border-bottom:1px solid var(--cm-line);background:none;color:var(--cm-ink);}
-.trace-table thead th {font:600 .69rem/1.3 var(--cm-font-data);text-transform:uppercase;letter-spacing:.055em;color:var(--cm-muted);border-top:1px solid var(--cm-line);padding-block:.53rem}
-.trace-table .trace-rank {width:2.7rem;color:var(--cm-muted);font:500 .75rem/1.3 var(--cm-font-data);}
-.trace-table .trace-domain {font:730 clamp(.99rem,2vw,1.48rem)/1.2 var(--cm-font-head);letter-spacing:-.024em;overflow-wrap:anywhere;}
-.trace-table .trace-count-label,.trace-table .trace-count {text-align:right;}
-.trace-table .trace-count {font:500 clamp(1.5rem,2.6vw,2.25rem)/1.14 var(--cm-font-data);letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums;}
-.trace-table tbody tr:first-child .trace-count {color:var(--cm-accent-text);}
-.trace-ledger .trace-caption {margin:.75rem 0 0;font-size:.8rem;line-height:1.5;}
-.trace-hero-tail {margin-top:clamp(1.2rem,3vw,2.15rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.85rem 1rem;padding-top:.85rem;border-top:1px solid var(--cm-line);}
-.cm-v04-editorial .trace-hero-tail .cm-loop-previous {justify-content:flex-start;text-align:left;margin:0;}
-.cm-v04-editorial .trace-hero-tail .cm-p1-actions {justify-content:flex-start;margin:0;}
-.cm-v04-editorial .trace-notes {margin-top:0;border-top:1px solid var(--cm-line-strong);padding-top:1.3rem;}
-.cm-v04-editorial .trace-notes .cm-section-title {margin:.36rem 0 .5rem;}
-.trace-notes .trace-intro {max-width:42rem;margin-bottom:1.1rem;}
-.trace-notes .cm-story-rows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;}
-.trace-notes .cm-story-rows li {display:block;padding:1.05rem 1.2rem 1rem 0;border-top:1px solid var(--cm-line);border-bottom:1px solid var(--cm-line);}
-.trace-notes .cm-story-rows li + li {padding-left:1.2rem;border-left:1px solid var(--cm-line);}
-.trace-notes .cm-story-rows li h3 {margin:.38rem 0;font-size:1.1rem;}
-@media (max-width:47rem) {
- .cm-v04-editorial .trace-hero{padding:1.38rem 0 2.3rem}
- .trace-kicker{padding-bottom:.63rem;row-gap:.3rem}
- .cm-v04-editorial .trace-kicker .cm-loop-page-name{font-size:.64rem}
- .trace-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding-top:1.25rem}
- .cm-v04-editorial .trace-hero h1{font-size:clamp(2rem,9.9vw,3.4rem)}
- .cm-v04-editorial .trace-hero .cm-hero-deck{margin:.81rem 0 0;font-size:.91rem;line-height:1.6}
- .trace-ledger{padding-top:.65rem}
- .trace-table :is(th,td){padding-block:.38rem}
- .trace-table .trace-rank{width:2rem}
- .trace-table .trace-count{font-size:1.55rem}
- .trace-hero-tail{margin-top:1.05rem}
- .trace-notes .cm-story-rows{grid-template-columns:minmax(0,1fr)}
- .trace-notes .cm-story-rows li,.trace-notes .cm-story-rows li + li{border-left:0;border-bottom:0;padding:.95rem 0}
- .trace-notes .cm-story-rows li:last-child{border-bottom:1px solid var(--cm-line)}
-}
-</style><style>
-/* Shared product-page rhythm. Each specimen uses the same rules and data type, not the same structure. */
-.cm-v04-editorial .trace-hero .trace-grid {width:100%;justify-self:stretch;}
-.cm-v04-editorial .trace-spread {width:100%;padding-top:clamp(1.55rem,4vw,3.5rem);display:grid;gap:clamp(1.45rem,3.2vw,2.65rem);}
-.cm-v04-editorial .trace-spread .trace-summary {display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(1.55rem,5.8vw,5.25rem);align-items:end;}
-.cm-v04-editorial .trace-spread .trace-summary .cm-hero-deck {margin:0;}
-.cm-v04-editorial .trace-hero .trace-span {display:block;}
-.cm-v04-editorial .v04-specimen {margin:0;min-width:0;border-top:2px solid var(--cm-accent);padding-top:.87rem;}
-.v04-specimen .v04-cap {display:flex;justify-content:space-between;align-items:baseline;gap:.3rem .9rem;flex-wrap:wrap;padding-bottom:.62rem;margin:0;border-bottom:1px solid var(--cm-line);}
-.v04-specimen .v04-cap .cm-eyebrow {margin:0;color:var(--cm-accent-text);}
-.v04-specimen .v04-cap small {font:500 .7rem/1.4 var(--cm-font-data);color:var(--cm-muted);}
-.v04-specimen .v04-foot {margin:.68rem 0 0;font-size:.8rem;line-height:1.5;color:var(--cm-muted);}
-.v04-specimen .v04-prompt {font:720 clamp(1.15rem,2.05vw,1.68rem)/1.18 var(--cm-font-head);letter-spacing:-.027em;margin:.38rem 0 0;}
-.v04-measure-body {margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.1rem;padding:1.2rem 0;border-bottom:1px solid var(--cm-line);}
-.v04-measure-body dd {margin:0;text-align:right;}
-.v04-measure-body .v04-n {font:500 clamp(1.02rem,2.65vw,2.1rem)/1.13 var(--cm-font-data);letter-spacing:-.037em;white-space:nowrap;}
-.v04-measure-body .v04-meta {display:block;font-size:.72rem;margin-top:.38rem;color:var(--cm-muted);}
-.v04-rewrite-body {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-bottom:1px solid var(--cm-line);}
-.v04-rewrite-body article {padding:1rem clamp(.87rem,2.8vw,1.9rem) 1.05rem 0;}
-.v04-rewrite-body article + article {border-left:1px solid var(--cm-line);padding-left:clamp(.87rem,2.8vw,1.9rem);padding-right:0;}
-.v04-rewrite-body .cm-eyebrow {color:var(--cm-muted);margin-bottom:.48rem;}
-.v04-rewrite-body .is-after .cm-eyebrow {color:var(--cm-accent-text);}
-.v04-rewrite-body blockquote {margin:0;font-size:clamp(.98rem,1.65vw,1.21rem);line-height:1.52;}
-.v04-rewrite-body .is-after blockquote {font-weight:650;}
-.v04-retest-body {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.78fr) minmax(0,.8fr);margin:0;border-bottom:1px solid var(--cm-line);}
-.v04-retest-body > div {padding:.9rem .9rem 1rem 0;min-width:0;}
-.v04-retest-body > div + div {padding-left:clamp(.7rem,2vw,1.35rem);border-left:1px solid var(--cm-line);}
-.v04-retest-body dt {color:var(--cm-muted);margin-bottom:.45rem;}
-.v04-retest-body dd {margin:0;}
-.v04-retest-body .v04-prompt {margin:0;}
-.v04-retest-body .v04-status {font:500 clamp(.9rem,1.35vw,1.16rem)/1.35 var(--cm-font-data);}
-.v04-retest-body .v04-unmeasured {color:var(--cm-muted);}
-.cm-v04-editorial .v04-directory.cm-loop-directory {margin:0;padding:0;border:0;}
-.v04-directory ol {display:block;margin:0;}
-.cm-v04-editorial .v04-directory li a {grid-template-columns:auto minmax(0,1fr) auto;gap:.72rem;align-items:start;padding:.73rem 0;}
-.v04-directory .directory-step {grid-row:auto;grid-column:auto;white-space:nowrap;min-width:2.4rem;padding-top:.2rem;}
-.v04-directory .v04-dir-text {min-width:0;}
-.v04-directory .directory-stage {grid-row:auto;grid-column:auto;display:block;font-size:clamp(1.1rem,2.1vw,1.55rem);margin-bottom:.19rem;}
-.v04-directory .directory-name {grid-row:auto;grid-column:auto;display:block;font-size:.83rem;}
-.v04-directory .cm-workspace-stage-note {color:var(--cm-muted);font-size:.78rem;margin:.12rem 0 0;}
-.v04-directory .directory-arrow {grid-column:auto;grid-row:auto;padding-top:.19rem;}
-.cm-v04-editorial .v04-example {margin-top:0;}
-.cm-v04-editorial .v04-free-entry .cm-loop-free-entry {border:0;margin:0;padding:0;}
-.v04-free-entry .cm-loop-dot {font-size:.68rem;color:var(--cm-accent-text);margin:0 0 .55rem;}
-.v04-free-entry .cm-section-title {margin:0 0 .32rem;font-size:clamp(1.45rem,2.5vw,2.3rem);}
-.v04-free-entry .cm-loop-free-grid {display:block;margin:.85rem 0 0;border-bottom:1px solid var(--cm-line);}
-.v04-free-entry .cm-loop-free-grid article {display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;border:0;border-top:1px solid var(--cm-line);border-radius:0;padding:.76rem 0 .54rem;background:none;box-shadow:none;}
-.v04-free-entry .cm-loop-free-grid article p.cm-note {font-size:.84rem;}
-.v04-free-entry .cm-loop-free-grid h3 {font-size:clamp(1.1rem,2.1vw,1.55rem);}
-.v04-free-entry .cm-loop-free-grid article > a {font-size:.84rem;min-height:1.8rem;margin:0;align-self:start;}
-.cm-v04-editorial .cm-doc-tool {scroll-margin-top:6rem;}
-@media (max-width:47rem) {
- .cm-v04-editorial .trace-spread{padding-top:1.25rem;gap:1.2rem}
- .cm-v04-editorial .trace-spread .trace-summary{grid-template-columns:minmax(0,1fr);gap:0}
- .cm-v04-editorial .trace-spread .trace-summary .cm-hero-deck{margin-top:.81rem}
- .v04-measure-body {padding:.85rem 0;gap:.75rem}
- .v04-rewrite-body {grid-template-columns:minmax(0,1fr)}
- .v04-rewrite-body article,.v04-rewrite-body article + article {padding:.62rem 0 .74rem;border-left:0}
- .v04-rewrite-body article + article{border-top:1px solid var(--cm-line)}
- .v04-retest-body{grid-template-columns:repeat(2,minmax(0,1fr))}
- .v04-retest-body > div:first-child{grid-column:1/-1;border-bottom:1px solid var(--cm-line)}
- .v04-retest-body > div:nth-child(2){border-left:0;padding-left:0}
- .cm-v04-editorial .v04-directory li a {grid-template-columns:2.55rem minmax(0,1fr) auto;gap:.45rem}
-}
-</style>
 </head>
 <body>
-  <main class="cm-shell cm-p1 cm-v04-editorial" id="main">
-    <section class="cm-hero cm-loop-hero trace-hero" aria-labelledby="page-title">
-          <div class="trace-kicker"><p class="cm-loop-position"><b>Step 1 of the loop</b><span class="cm-loop-step-name">Measure</span></p><p class="cm-eyebrow cm-loop-page-name">Visibility monitoring</p></div>
-          <div class="trace-grid"><div class="trace-lead"><h1 id="page-title">The answers <span class="trace-span">behind the scores.</span></h1><p class="cm-hero-deck">In your workspace, CitMark runs each buyer question three times on each of five standard engines: ChatGPT, Gemini, Google AIO / AI Mode (counted together as one), Perplexity, and DeepSeek. It stores the full answers, scores mentions and recommendations separately, and shows your brand and rivals side by side on the same questions.</p></div>
-        <figure class="v04-specimen v04-measure">
-          <figcaption class="v04-cap"><span class="cm-eyebrow">Measured baseline</span><small>US mower study</small></figcaption>
-          <dl class="v04-measure-body">
-            <div><dt class="cm-eyebrow">Buyer question</dt><dd class="v04-prompt" style="text-align:left">Best robotic lawn mower for steep slopes</dd></div>
-            <div><dt class="cm-eyebrow">Sunseeker</dt><dd class="v04-n">0 of 15</dd><dd class="v04-meta">answers</dd></div>
-          </dl>
-          <p class="v04-foot">Mentions on this question. Recommendations are scored separately in the same run.</p>
-        </figure></div><div class="trace-hero-tail"><div class="cm-p1-actions"><a class="button button-ink cm-diagnosis-hook" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div></div>
-        </section>
+  <main class="cm-shell cm-p1" id="main">
+    <section class="cm-hero cm-loop-hero" aria-labelledby="page-title">
+      <p class="cm-loop-position"><b>Step 1 of the loop</b><span class="cm-loop-step-name">Measure</span></p>
+      <p class="cm-eyebrow cm-loop-page-name">Visibility monitoring</p>
+      <h1 id="page-title">Watch who AI recommends <em>as answers change.</em></h1>
+      <p class="cm-hero-deck">Track brand mentions, citations, and the rivals that show up for questions your buyers actually ask.</p>
+      <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
+    </section>
     <section class="cm-p1-section cm-story-split">
       <div>
         <p class="cm-eyebrow">Five engines</p>
-        <h2 class="cm-section-title">What the measurement gives you</h2>
-        <p class="cm-note">Read the full answer next to the scores and see who was named, who was recommended, and how your brand compared with rivals on that question.</p>
+        <h2 class="cm-section-title">The same questions, run three times</h2>
+        <p class="cm-note">One mention and a repeat appearance call for different decisions. A question counts as stable when at least one engine names the brand in each of the three rounds.</p>
       </div>
       <div class="cm-story-fig" aria-label="Five engines included in every monitoring run">
         <p class="cm-eyebrow">Included in every run</p>
-        <div class="cm-story-bar"><span>ChatGPT</span></div>
-        <div class="cm-story-bar"><span>Gemini</span></div>
-        <div class="cm-story-bar"><span>Google AIO / AI Mode</span></div>
-        <div class="cm-story-bar"><span>Perplexity</span></div>
-        <div class="cm-story-bar"><span>DeepSeek</span></div>
-        <p class="cm-note">Deep Diagnosis: 15 questions × 5 engines × 3 rounds = 225. Google AI Overviews and AI Mode share one seat.</p>
+        <div class="cm-story-bar"><span>ChatGPT</span><span class="cm-story-track"><i style="width:100%"></i></span></div>
+        <div class="cm-story-bar"><span>Gemini</span><span class="cm-story-track"><i style="width:100%"></i></span></div>
+        <div class="cm-story-bar"><span>Google AI</span><span class="cm-story-track"><i style="width:100%"></i></span></div>
+        <div class="cm-story-bar"><span>Perplexity</span><span class="cm-story-track"><i style="width:100%"></i></span></div>
+        <div class="cm-story-bar"><span>DeepSeek</span><span class="cm-story-track"><i style="width:100%"></i></span></div>
+        <p class="cm-note">15 questions × 5 engines × 3 rounds = 225. Google AI Overviews and AI Mode share one seat.</p>
       </div>
     </section>
     <section class="cm-p1-section">
-      <h2 class="cm-section-title">What to look at first</h2>
+      <h2 class="cm-section-title">How a check is run</h2>
       <ol class="cm-story-rows">
-        <li><span>01</span><div><h3>Full answers</h3><p class="cm-note">Read the exact wording when the score alone doesn't tell you what the engine said.</p></div></li>
-        <li><span>02</span><div><h3>Mentions and recommendations</h3><p class="cm-note">Check whether the engine merely named your brand or actually recommended it.</p></div></li>
-        <li><span>03</span><div><h3>Same-question rival comparison</h3><p class="cm-note">See which rival appears in your place on the questions you care about.</p></div></li>
+        <li><span>01</span><div><h3>Keep the questions fixed</h3><p class="cm-note">Use the same buyer questions and repeated runs so a later check can be compared with the first.</p></div></li>
+        <li><span>02</span><div><h3>Read the answer, not a score</h3><p class="cm-note">See which engine wrote the answer, which brands it named, and the sources it cited. A mention is not a citation.</p></div></li>
+        <li><span>03</span><div><h3>Decide what to do next</h3><p class="cm-note">Monitoring tracks visibility. Growth adds English drafts you can publish, then re-tests the same questions.</p></div></li>
       </ol>
     </section>
     <section class="cm-p1-section cm-story-faq">
       <h2 class="cm-section-title">Common questions</h2>
-      <details class="cm-disclosure"><summary>Which plans include monitoring?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Monitoring is $49 per month for one brand and 3,000 runs. Growth is $99 per month or $249 for 90 days for one brand, with 6,000 runs per month. Team is $299 per month for up to 5 brands and 15,000 runs.</p></div></details>
-      <details class="cm-disclosure"><summary>Is a mention the same as a recommendation?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>No. Being named in an answer and being recommended are scored separately.</p></div></details>
+      <details class="cm-disclosure"><summary>Which plans include monitoring?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Monitoring is 3,000 runs a month at $49. Growth is 6,000 runs a month at $99, or $249 for 90 days. Team is $299 a month, up to 5 brands and 15,000 runs.</p></div></details>
+      <details class="cm-disclosure"><summary>Does a mention guarantee a citation?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>No. A mention names the brand in the answer. A citation is a source the engine points to. The two are counted separately. Failed or timed-out runs are left out of the score.</p></div></details>
     </section>
     <section class="cm-p1-section">
       <h2 class="cm-section-title">Keep exploring</h2>
       <ul class="cm-story-links">
-
-
-
+        <li><a href="/product/win-citations/">Win citations</a></li>
+        <li><a href="/product/fix-a-bad-mention/">Fix a bad mention</a></li>
+        <li><a href="/product/ai-readiness/">AI readiness</a></li>
         <li><a href="/sample-report/">Sample report</a></li>
         <li><a href="/pricing/">Plans and prices</a></li>
       </ul>
     </section>
-    <section class="cm-p1-section cm-p1-endcap" aria-labelledby="close-title">
-      <div><h2 class="cm-section-title" id="close-title">See a measured baseline.</h2><p>A $29 Deep Diagnosis runs all five engines. The full $29 applies once toward Growth within 30 days, not toward Monitoring.</p></div>
-      <a class="button cm-diagnosis-hook" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+    <section class="cm-story-close" aria-labelledby="close-title">
+      <div><h2 class="cm-section-title" id="close-title">See the next 225 runs.</h2><p>A $29 Deep Diagnosis runs all five engines. The full $29 applies once toward Growth within 30 days, not toward Monitoring.</p></div>
+      <a class="button" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
     </section>
   <aside class="cm-loop-next" aria-label="Next step">
       <div><p class="cm-eyebrow">Handoff <span aria-hidden="true">/</span> Trace the sources</p><p>Take the buyer answers and the sources behind them into the next step.</p></div>

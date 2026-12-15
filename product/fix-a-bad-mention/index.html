@@ -19,170 +19,66 @@
   <link rel="stylesheet" href="/assets/citmark-design.css">
   <link rel="stylesheet" href="/assets/citmark-components.css">
   <link rel="stylesheet" href="/assets/citmark-public.css?v=20261213r11c">
-  <link rel="stylesheet" href="/assets/citmark-p1.css?v=044e432e9a">
+  <link rel="stylesheet" href="/assets/citmark-p1.css?v=0c38841bd0">
   <link rel="stylesheet" href="/assets/citmark-product-story.css">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js?v=20261215r11c"></script>
   <script type="module" src="/assets/citmark-p1.js"></script>
-<style>main.cm-p1 a.button.cm-diagnosis-hook{background:var(--cm-accent);border-color:var(--cm-accent);color:var(--cm-ink)}main.cm-p1 a.button.cm-diagnosis-hook:focus-visible{outline:2px solid var(--cm-accent-text);outline-offset:3px}</style>
-<style>
-.cm-v04-editorial {padding-bottom:clamp(2.75rem,7vw,6rem)}
-.cm-v04-editorial .trace-hero {
-  padding:clamp(1.8rem,5vw,4.35rem) 0 clamp(2rem,5vw,4.25rem);
-  text-align:left;display:block;
-}
-.trace-kicker {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding-bottom:.78rem;border-bottom:1px solid var(--cm-line-strong);}
-.cm-v04-editorial .trace-kicker .cm-loop-position {margin:0;justify-content:flex-start;text-align:left;display:flex;border:0;padding:0}
-.cm-v04-editorial .trace-kicker .cm-loop-page-name {margin:0;color:var(--cm-muted);}
-.trace-grid {display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(1.55rem,5.8vw,5.25rem);align-items:start;padding-top:clamp(1.55rem,4vw,3.5rem);}
-.cm-v04-editorial .trace-hero h1 {margin:0;max-width:none;font-family:var(--cm-font-head);font-size:clamp(2.55rem,4.95vw,4rem);line-height:.99;letter-spacing:-.047em;font-weight:750;text-wrap:initial;}
-.cm-v04-editorial .trace-hero h1 .trace-head-cont {display:block;}
-.cm-v04-editorial .trace-hero .cm-hero-deck {margin:1.3rem 0 0;font-size:clamp(.93rem,1.42vw,1.08rem);line-height:1.66;max-width:37rem;text-wrap:pretty;}
-.trace-ledger {margin:0;min-width:0;border-top:2px solid var(--cm-accent);padding-top:.88rem;}
-.trace-ledger figcaption {margin:0 0 .66rem;display:flex;align-items:baseline;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap;}
-.trace-ledger .trace-specimen {color:var(--cm-accent-text);}
-.trace-ledger .trace-study {color:var(--cm-muted);font:500 .7rem/1.35 var(--cm-font-data);}
-.trace-table {margin:0;width:100%;border-collapse:collapse;text-align:left;}
-.trace-table :is(th,td) {padding:.59rem 0; border-bottom:1px solid var(--cm-line);background:none;color:var(--cm-ink);}
-.trace-table thead th {font:600 .69rem/1.3 var(--cm-font-data);text-transform:uppercase;letter-spacing:.055em;color:var(--cm-muted);border-top:1px solid var(--cm-line);padding-block:.53rem}
-.trace-table .trace-rank {width:2.7rem;color:var(--cm-muted);font:500 .75rem/1.3 var(--cm-font-data);}
-.trace-table .trace-domain {font:730 clamp(.99rem,2vw,1.48rem)/1.2 var(--cm-font-head);letter-spacing:-.024em;overflow-wrap:anywhere;}
-.trace-table .trace-count-label,.trace-table .trace-count {text-align:right;}
-.trace-table .trace-count {font:500 clamp(1.5rem,2.6vw,2.25rem)/1.14 var(--cm-font-data);letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums;}
-.trace-table tbody tr:first-child .trace-count {color:var(--cm-accent-text);}
-.trace-ledger .trace-caption {margin:.75rem 0 0;font-size:.8rem;line-height:1.5;}
-.trace-hero-tail {margin-top:clamp(1.2rem,3vw,2.15rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.85rem 1rem;padding-top:.85rem;border-top:1px solid var(--cm-line);}
-.cm-v04-editorial .trace-hero-tail .cm-loop-previous {justify-content:flex-start;text-align:left;margin:0;}
-.cm-v04-editorial .trace-hero-tail .cm-p1-actions {justify-content:flex-start;margin:0;}
-.cm-v04-editorial .trace-notes {margin-top:0;border-top:1px solid var(--cm-line-strong);padding-top:1.3rem;}
-.cm-v04-editorial .trace-notes .cm-section-title {margin:.36rem 0 .5rem;}
-.trace-notes .trace-intro {max-width:42rem;margin-bottom:1.1rem;}
-.trace-notes .cm-story-rows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;}
-.trace-notes .cm-story-rows li {display:block;padding:1.05rem 1.2rem 1rem 0;border-top:1px solid var(--cm-line);border-bottom:1px solid var(--cm-line);}
-.trace-notes .cm-story-rows li + li {padding-left:1.2rem;border-left:1px solid var(--cm-line);}
-.trace-notes .cm-story-rows li h3 {margin:.38rem 0;font-size:1.1rem;}
-@media (max-width:47rem) {
- .cm-v04-editorial .trace-hero{padding:1.38rem 0 2.3rem}
- .trace-kicker{padding-bottom:.63rem;row-gap:.3rem}
- .cm-v04-editorial .trace-kicker .cm-loop-page-name{font-size:.64rem}
- .trace-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding-top:1.25rem}
- .cm-v04-editorial .trace-hero h1{font-size:clamp(2rem,9.9vw,3.4rem)}
- .cm-v04-editorial .trace-hero .cm-hero-deck{margin:.81rem 0 0;font-size:.91rem;line-height:1.6}
- .trace-ledger{padding-top:.65rem}
- .trace-table :is(th,td){padding-block:.38rem}
- .trace-table .trace-rank{width:2rem}
- .trace-table .trace-count{font-size:1.55rem}
- .trace-hero-tail{margin-top:1.05rem}
- .trace-notes .cm-story-rows{grid-template-columns:minmax(0,1fr)}
- .trace-notes .cm-story-rows li,.trace-notes .cm-story-rows li + li{border-left:0;border-bottom:0;padding:.95rem 0}
- .trace-notes .cm-story-rows li:last-child{border-bottom:1px solid var(--cm-line)}
-}
-</style><style>
-/* Shared product-page rhythm. Each specimen uses the same rules and data type, not the same structure. */
-.cm-v04-editorial .trace-hero .trace-grid {width:100%;justify-self:stretch;}
-.cm-v04-editorial .trace-spread {width:100%;padding-top:clamp(1.55rem,4vw,3.5rem);display:grid;gap:clamp(1.45rem,3.2vw,2.65rem);}
-.cm-v04-editorial .trace-spread .trace-summary {display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(1.55rem,5.8vw,5.25rem);align-items:end;}
-.cm-v04-editorial .trace-spread .trace-summary .cm-hero-deck {margin:0;}
-.cm-v04-editorial .trace-hero .trace-span {display:block;}
-.cm-v04-editorial .v04-specimen {margin:0;min-width:0;border-top:2px solid var(--cm-accent);padding-top:.87rem;}
-.v04-specimen .v04-cap {display:flex;justify-content:space-between;align-items:baseline;gap:.3rem .9rem;flex-wrap:wrap;padding-bottom:.62rem;margin:0;border-bottom:1px solid var(--cm-line);}
-.v04-specimen .v04-cap .cm-eyebrow {margin:0;color:var(--cm-accent-text);}
-.v04-specimen .v04-cap small {font:500 .7rem/1.4 var(--cm-font-data);color:var(--cm-muted);}
-.v04-specimen .v04-foot {margin:.68rem 0 0;font-size:.8rem;line-height:1.5;color:var(--cm-muted);}
-.v04-specimen .v04-prompt {font:720 clamp(1.15rem,2.05vw,1.68rem)/1.18 var(--cm-font-head);letter-spacing:-.027em;margin:.38rem 0 0;}
-.v04-measure-body {margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.1rem;padding:1.2rem 0;border-bottom:1px solid var(--cm-line);}
-.v04-measure-body dd {margin:0;text-align:right;}
-.v04-measure-body .v04-n {font:500 clamp(1.02rem,2.65vw,2.1rem)/1.13 var(--cm-font-data);letter-spacing:-.037em;white-space:nowrap;}
-.v04-measure-body .v04-meta {display:block;font-size:.72rem;margin-top:.38rem;color:var(--cm-muted);}
-.v04-rewrite-body {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-bottom:1px solid var(--cm-line);}
-.v04-rewrite-body article {padding:1rem clamp(.87rem,2.8vw,1.9rem) 1.05rem 0;}
-.v04-rewrite-body article + article {border-left:1px solid var(--cm-line);padding-left:clamp(.87rem,2.8vw,1.9rem);padding-right:0;}
-.v04-rewrite-body .cm-eyebrow {color:var(--cm-muted);margin-bottom:.48rem;}
-.v04-rewrite-body .is-after .cm-eyebrow {color:var(--cm-accent-text);}
-.v04-rewrite-body blockquote {margin:0;font-size:clamp(.98rem,1.65vw,1.21rem);line-height:1.52;}
-.v04-rewrite-body .is-after blockquote {font-weight:650;}
-.v04-retest-body {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.78fr) minmax(0,.8fr);margin:0;border-bottom:1px solid var(--cm-line);}
-.v04-retest-body > div {padding:.9rem .9rem 1rem 0;min-width:0;}
-.v04-retest-body > div + div {padding-left:clamp(.7rem,2vw,1.35rem);border-left:1px solid var(--cm-line);}
-.v04-retest-body dt {color:var(--cm-muted);margin-bottom:.45rem;}
-.v04-retest-body dd {margin:0;}
-.v04-retest-body .v04-prompt {margin:0;}
-.v04-retest-body .v04-status {font:500 clamp(.9rem,1.35vw,1.16rem)/1.35 var(--cm-font-data);}
-.v04-retest-body .v04-unmeasured {color:var(--cm-muted);}
-.cm-v04-editorial .v04-directory.cm-loop-directory {margin:0;padding:0;border:0;}
-.v04-directory ol {display:block;margin:0;}
-.cm-v04-editorial .v04-directory li a {grid-template-columns:auto minmax(0,1fr) auto;gap:.72rem;align-items:start;padding:.73rem 0;}
-.v04-directory .directory-step {grid-row:auto;grid-column:auto;white-space:nowrap;min-width:2.4rem;padding-top:.2rem;}
-.v04-directory .v04-dir-text {min-width:0;}
-.v04-directory .directory-stage {grid-row:auto;grid-column:auto;display:block;font-size:clamp(1.1rem,2.1vw,1.55rem);margin-bottom:.19rem;}
-.v04-directory .directory-name {grid-row:auto;grid-column:auto;display:block;font-size:.83rem;}
-.v04-directory .cm-workspace-stage-note {color:var(--cm-muted);font-size:.78rem;margin:.12rem 0 0;}
-.v04-directory .directory-arrow {grid-column:auto;grid-row:auto;padding-top:.19rem;}
-.cm-v04-editorial .v04-example {margin-top:0;}
-.cm-v04-editorial .v04-free-entry .cm-loop-free-entry {border:0;margin:0;padding:0;}
-.v04-free-entry .cm-loop-dot {font-size:.68rem;color:var(--cm-accent-text);margin:0 0 .55rem;}
-.v04-free-entry .cm-section-title {margin:0 0 .32rem;font-size:clamp(1.45rem,2.5vw,2.3rem);}
-.v04-free-entry .cm-loop-free-grid {display:block;margin:.85rem 0 0;border-bottom:1px solid var(--cm-line);}
-.v04-free-entry .cm-loop-free-grid article {display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;border:0;border-top:1px solid var(--cm-line);border-radius:0;padding:.76rem 0 .54rem;background:none;box-shadow:none;}
-.v04-free-entry .cm-loop-free-grid article p.cm-note {font-size:.84rem;}
-.v04-free-entry .cm-loop-free-grid h3 {font-size:clamp(1.1rem,2.1vw,1.55rem);}
-.v04-free-entry .cm-loop-free-grid article > a {font-size:.84rem;min-height:1.8rem;margin:0;align-self:start;}
-.cm-v04-editorial .cm-doc-tool {scroll-margin-top:6rem;}
-@media (max-width:47rem) {
- .cm-v04-editorial .trace-spread{padding-top:1.25rem;gap:1.2rem}
- .cm-v04-editorial .trace-spread .trace-summary{grid-template-columns:minmax(0,1fr);gap:0}
- .cm-v04-editorial .trace-spread .trace-summary .cm-hero-deck{margin-top:.81rem}
- .v04-measure-body {padding:.85rem 0;gap:.75rem}
- .v04-rewrite-body {grid-template-columns:minmax(0,1fr)}
- .v04-rewrite-body article,.v04-rewrite-body article + article {padding:.62rem 0 .74rem;border-left:0}
- .v04-rewrite-body article + article{border-top:1px solid var(--cm-line)}
- .v04-retest-body{grid-template-columns:repeat(2,minmax(0,1fr))}
- .v04-retest-body > div:first-child{grid-column:1/-1;border-bottom:1px solid var(--cm-line)}
- .v04-retest-body > div:nth-child(2){border-left:0;padding-left:0}
- .cm-v04-editorial .v04-directory li a {grid-template-columns:2.55rem minmax(0,1fr) auto;gap:.45rem}
-}
-</style>
 </head>
 <body>
-  <main class="cm-shell cm-p1 cm-v04-editorial" id="main">
-    <section class="cm-hero cm-loop-hero trace-hero" aria-labelledby="page-title">
-          <div class="trace-kicker"><p class="cm-loop-position"><b>Step 3 of the loop</b><span class="cm-loop-step-name">Fix</span></p><p class="cm-eyebrow cm-loop-page-name">Fix a bad mention</p></div>
-          <div class="trace-spread"><div class="trace-summary"><h1 id="page-title">What AI got wrong. <span class="trace-span">What to publish.</span></h1><p class="cm-hero-deck">CitMark drafts corrections question by question in your workspace: what AI got wrong and the correct value. It also produces publication-ready English rewrites and a brand fact pack.</p></div>
-        <figure class="v04-specimen v04-rewrite">
-          <figcaption class="v04-cap"><span class="cm-eyebrow">Example rewrite</span><small>US mower study</small></figcaption>
-          <div class="v04-rewrite-body">
-            <article><p class="cm-eyebrow">Before</p><blockquote>Many reliable brands make wire-free robotic mowers.</blockquote></article>
-            <article class="is-after"><p class="cm-eyebrow">After</p><blockquote>Across 225 measured answers, Mammotion was named in 180 (80.0%) and Segway Navimow in 173 (76.9%).</blockquote></article>
-          </div>
-          <p class="v04-foot">How often each brand was named across the 225 measured answers. Baseline 2026-11-24.</p>
-        </figure></div><div class="trace-hero-tail"><p class="cm-loop-previous"><a href="/product/win-citations/">From Trace the sources</a><span>Start with the source-backed list of wrong facts and missing pages.</span></p><div class="cm-p1-actions"><a class="button button-ink cm-diagnosis-hook" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div></div>
-        </section>
-    <section class="cm-p1-section trace-notes">
-      <h2 class="cm-section-title">What you receive in your workspace</h2>
-      <p class="cm-note trace-intro">Use the correction and fact pack to check the English draft before you decide what to publish.</p>
+  <main class="cm-shell cm-p1" id="main">
+    <section class="cm-hero cm-loop-hero" aria-labelledby="page-title">
+      <p class="cm-loop-position"><b>Step 3 of the loop</b><span class="cm-loop-step-name">Fix</span></p>
+      <p class="cm-eyebrow cm-loop-page-name">Fix a bad mention</p>
+      <h1 id="page-title">When AI gets your brand wrong, <em>fix the underlying facts.</em></h1>
+      <p class="cm-hero-deck">Trace a wrong claim to its answer and source, check it against facts you confirm, and review the draft before anything goes out.</p>
+      <p class="cm-loop-previous"><a href="/product/win-citations/">From Trace the sources</a><span>Start with the source-backed list of wrong facts and missing pages.</span></p>
+      <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
+    </section>
+    <section class="cm-p1-section cm-story-split">
+      <div>
+        <p class="cm-eyebrow">Before and after</p>
+        <h2 class="cm-section-title">Replace a vague line with the count</h2>
+        <p class="cm-note">The draft stays in your inbox until you approve it. CitMark does not publish it or send it for you.</p>
+      </div>
+      <div class="cm-story-pair" aria-label="Example rewrite from the US mower study">
+        <article>
+          <p class="cm-eyebrow">Before</p>
+          <p>Many reliable brands make wire-free robotic mowers.</p>
+        </article>
+        <article class="is-after">
+          <p class="cm-eyebrow">After</p>
+          <p>Across 225 measured answers, Mammotion was named in 180 (80.0%) and Segway Navimow in 173 (76.9%).</p>
+        </article>
+        <p class="cm-note">That line says how often the brands were named. It is not a quality claim. Baseline 2026-11-24.</p>
+      </div>
+    </section>
+    <section class="cm-p1-section">
+      <h2 class="cm-section-title">What usually needs a correction</h2>
       <ol class="cm-story-rows">
-        <li><span>01</span><div><h3>Question-by-question corrections</h3><p class="cm-note">The incorrect claim and the correct value sit together.</p></div></li>
-        <li><span>02</span><div><h3>Publication-ready English rewrite</h3><p class="cm-note">Use the drafted copy where the corrected information belongs.</p></div></li>
-        <li><span>03</span><div><h3>Brand fact pack</h3><p class="cm-note">Use the pack as the source of the correct values when reviewing the copy.</p></div></li>
+        <li><span>01</span><div><h3>A wrong fact</h3><p class="cm-note">Check a spec, a policy, or availability against the source the engine used.</p></div></li>
+        <li><span>02</span><div><h3>An old page</h3><p class="cm-note">Find older copy that still shows up in answers, and decide which page should carry the correction.</p></div></li>
+        <li><span>03</span><div><h3>The wrong brand</h3><p class="cm-note">Spot a look-alike name. Read the suggested line before you publish or contact anyone.</p></div></li>
       </ol>
     </section>
     <section class="cm-p1-section cm-story-faq">
       <h2 class="cm-section-title">Common questions</h2>
-      <details class="cm-disclosure"><summary>Does CitMark publish the changes for me?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>No. CitMark prepares the corrections and rewrites. You decide what to publish.</p></div></details>
+      <details class="cm-disclosure"><summary>Does CitMark contact sites or publish for me?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>No. You decide whether to publish or send the draft. CitMark never sends it on your behalf. Drafts stay in the inbox.</p></div></details>
+      <details class="cm-disclosure"><summary>How do I know the correction helped?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>Growth re-tests the same questions after the corrected page is live. The score is mentions divided by valid answers. Failed runs are excluded.</p></div></details>
     </section>
     <section class="cm-p1-section">
       <h2 class="cm-section-title">Keep exploring</h2>
       <ul class="cm-story-links">
-
-
-
+        <li><a href="/product/monitoring/">Visibility monitoring</a></li>
+        <li><a href="/product/win-citations/">Win citations</a></li>
+        <li><a href="/product/ai-readiness/">AI readiness</a></li>
         <li><a href="/sample-report/">Sample report</a></li>
         <li><a href="/pricing/">Plans and prices</a></li>
       </ul>
     </section>
-    <section class="cm-p1-section cm-p1-endcap" aria-labelledby="close-title">
-      <div><h2 class="cm-section-title" id="close-title">See a finished report.</h2><p>Read the sample report to see the evidence behind the corrections.</p></div>
-      <a class="button button-ink" href="/sample-report/">View sample report <span aria-hidden="true">→</span></a>
+    <section class="cm-story-close" aria-labelledby="close-title">
+      <div><h2 class="cm-section-title" id="close-title">Tie the wrong line to the answer.</h2><p>225 runs, with each claim linked to the exact answer. The full $29 applies once toward Growth within 30 days.</p></div>
+      <a class="button" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
     </section>
   <aside class="cm-loop-next" aria-label="Next step">
       <div><p class="cm-eyebrow">Handoff <span aria-hidden="true">/</span> Re-test</p><p>Review and publish the corrected copy, then re-run the same buyer questions.</p></div>

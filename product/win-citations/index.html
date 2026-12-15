@@ -19,122 +19,62 @@
   <link rel="stylesheet" href="/assets/citmark-design.css">
   <link rel="stylesheet" href="/assets/citmark-components.css">
   <link rel="stylesheet" href="/assets/citmark-public.css?v=20261213r11c">
-  <link rel="stylesheet" href="/assets/citmark-p1.css?v=044e432e9a">
+  <link rel="stylesheet" href="/assets/citmark-p1.css?v=0c38841bd0">
   <link rel="stylesheet" href="/assets/citmark-product-story.css">
   <script src="/assets/citmark-theme.js"></script>
   <script type="module" src="/assets/citmark-public.js?v=20261215r11c"></script>
   <script type="module" src="/assets/citmark-p1.js"></script>
-<style>main.cm-p1 a.button.cm-diagnosis-hook{background:var(--cm-accent);border-color:var(--cm-accent);color:var(--cm-ink)}main.cm-p1 a.button.cm-diagnosis-hook:focus-visible{outline:2px solid var(--cm-accent-text);outline-offset:3px}</style>
-
-<style>
-.cm-trace-editorial {padding-bottom:clamp(2.75rem,7vw,6rem)}
-.cm-trace-editorial .trace-hero {
-  padding:clamp(1.8rem,5vw,4.35rem) 0 clamp(2rem,5vw,4.25rem);
-  text-align:left;display:block;
-}
-.trace-kicker {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding-bottom:.78rem;border-bottom:1px solid var(--cm-line-strong);}
-.cm-trace-editorial .trace-kicker .cm-loop-position {margin:0;justify-content:flex-start;text-align:left;display:flex;border:0;padding:0}
-.cm-trace-editorial .trace-kicker .cm-loop-page-name {margin:0;color:var(--cm-muted);}
-.trace-grid {display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(1.55rem,5.8vw,5.25rem);align-items:start;padding-top:clamp(1.55rem,4vw,3.5rem);}
-.cm-trace-editorial .trace-hero h1 {margin:0;max-width:none;font-family:var(--cm-font-head);font-size:clamp(2.55rem,4.95vw,4rem);line-height:.99;letter-spacing:-.047em;font-weight:750;text-wrap:initial;}
-.cm-trace-editorial .trace-hero h1 .trace-head-cont {display:block;}
-.cm-trace-editorial .trace-hero .cm-hero-deck {margin:1.3rem 0 0;font-size:clamp(.93rem,1.42vw,1.08rem);line-height:1.66;max-width:37rem;text-wrap:pretty;}
-.trace-ledger {margin:0;min-width:0;border-top:2px solid var(--cm-accent);padding-top:.88rem;}
-.trace-ledger figcaption {margin:0 0 .66rem;display:flex;align-items:baseline;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap;}
-.trace-ledger .trace-specimen {color:var(--cm-accent-text);}
-.trace-ledger .trace-study {color:var(--cm-muted);font:500 .7rem/1.35 var(--cm-font-data);}
-.trace-table {margin:0;width:100%;border-collapse:collapse;text-align:left;}
-.trace-table :is(th,td) {padding:.59rem 0; border-bottom:1px solid var(--cm-line);background:none;color:var(--cm-ink);}
-.trace-table thead th {font:600 .69rem/1.3 var(--cm-font-data);text-transform:uppercase;letter-spacing:.055em;color:var(--cm-muted);border-top:1px solid var(--cm-line);padding-block:.53rem}
-.trace-table .trace-rank {width:2.7rem;color:var(--cm-muted);font:500 .75rem/1.3 var(--cm-font-data);}
-.trace-table .trace-domain {font:730 clamp(.99rem,2vw,1.48rem)/1.2 var(--cm-font-head);letter-spacing:-.024em;overflow-wrap:anywhere;}
-.trace-table .trace-count-label,.trace-table .trace-count {text-align:right;}
-.trace-table .trace-count {font:500 clamp(1.5rem,2.6vw,2.25rem)/1.14 var(--cm-font-data);letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums;}
-.trace-table tbody tr:first-child .trace-count {color:var(--cm-accent-text);}
-.trace-ledger .trace-caption {margin:.75rem 0 0;font-size:.8rem;line-height:1.5;}
-.trace-hero-tail {margin-top:clamp(1.2rem,3vw,2.15rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.85rem 1rem;padding-top:.85rem;border-top:1px solid var(--cm-line);}
-.cm-trace-editorial .trace-hero-tail .cm-loop-previous {justify-content:flex-start;text-align:left;margin:0;}
-.cm-trace-editorial .trace-hero-tail .cm-p1-actions {justify-content:flex-start;margin:0;}
-.cm-trace-editorial .trace-notes {margin-top:0;border-top:1px solid var(--cm-line-strong);padding-top:1.3rem;}
-.cm-trace-editorial .trace-notes .cm-section-title {margin:.36rem 0 .5rem;}
-.trace-notes .trace-intro {max-width:42rem;margin-bottom:1.1rem;}
-.trace-notes .cm-story-rows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;}
-.trace-notes .cm-story-rows li {display:block;padding:1.05rem 1.2rem 1rem 0;border-top:1px solid var(--cm-line);border-bottom:1px solid var(--cm-line);}
-.trace-notes .cm-story-rows li + li {padding-left:1.2rem;border-left:1px solid var(--cm-line);}
-.trace-notes .cm-story-rows li h3 {margin:.38rem 0;font-size:1.1rem;}
-@media (max-width:47rem) {
- .cm-trace-editorial .trace-hero{padding:1.38rem 0 2.3rem}
- .trace-kicker{padding-bottom:.63rem;row-gap:.3rem}
- .cm-trace-editorial .trace-kicker .cm-loop-page-name{font-size:.64rem}
- .trace-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding-top:1.25rem}
- .cm-trace-editorial .trace-hero h1{font-size:clamp(2rem,9.9vw,3.4rem)}
- .cm-trace-editorial .trace-hero .cm-hero-deck{margin:.81rem 0 0;font-size:.91rem;line-height:1.6}
- .trace-ledger{padding-top:.65rem}
- .trace-table :is(th,td){padding-block:.38rem}
- .trace-table .trace-rank{width:2rem}
- .trace-table .trace-count{font-size:1.55rem}
- .trace-hero-tail{margin-top:1.05rem}
- .trace-notes .cm-story-rows{grid-template-columns:minmax(0,1fr)}
- .trace-notes .cm-story-rows li,.trace-notes .cm-story-rows li + li{border-left:0;border-bottom:0;padding:.95rem 0}
- .trace-notes .cm-story-rows li:last-child{border-bottom:1px solid var(--cm-line)}
-}
-</style>
 </head>
 <body>
-  <main class="cm-shell cm-p1 cm-trace-editorial" id="main">
-    <section class="cm-hero cm-loop-hero trace-hero" aria-labelledby="page-title">
-      <div class="trace-kicker"><p class="cm-loop-position"><b>Step 2 of the loop</b><span class="cm-loop-step-name">Trace the sources</span></p><p class="cm-eyebrow cm-loop-page-name">Win citations</p></div>
-      <div class="trace-grid">
-        <div class="trace-lead">
-          <h1 id="page-title">The domains <span class="trace-head-cont">behind the answers.</span></h1>
-          <p class="cm-hero-deck">Every answer a run collects is stored with the pages it cited, resolved to the real domains behind them. For each category you get the Top 3 source domains, marked as yours, a rival's, or a third party's — the exact list your fix work starts from.</p>
-        </div>
-        <figure class="trace-ledger" aria-labelledby="source-ledger-label">
-          <figcaption id="source-ledger-label">
-            <span class="cm-eyebrow trace-specimen">Top 3 source domains</span>
-            <span class="trace-study">US mower study · citations</span>
-          </figcaption>
-          <table class="trace-table">
-            <thead><tr><th scope="col" aria-label="Rank">#</th><th scope="col">Domain</th><th scope="col" class="trace-count-label">Citations</th></tr></thead>
-            <tbody>
-              <tr><td class="trace-rank">01</td><th scope="row" class="trace-domain">us.mammotion.com</th><td class="trace-count">60</td></tr>
-              <tr><td class="trace-rank">02</td><th scope="row" class="trace-domain">reviewed.com</th><td class="trace-count">29</td></tr>
-              <tr><td class="trace-rank">03</td><th scope="row" class="trace-domain">pcmag.com</th><td class="trace-count">27</td></tr>
-            </tbody>
-          </table>
-          <p class="cm-note trace-caption">Baseline 2026-11-24.</p>
-        </figure>
-      </div>
-      <div class="trace-hero-tail"><p class="cm-loop-previous"><a href="/product/monitoring/">From Measure</a><span>Start with the buyer answers and the sources they cite.</span></p><div class="cm-p1-actions"><a class="button button-ink cm-diagnosis-hook" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div></div>
+  <main class="cm-shell cm-p1" id="main">
+    <section class="cm-hero cm-loop-hero" aria-labelledby="page-title">
+      <p class="cm-loop-position"><b>Step 2 of the loop</b><span class="cm-loop-step-name">Trace the sources</span></p>
+      <p class="cm-eyebrow cm-loop-page-name">Win citations</p>
+      <h1 id="page-title">Find the sources <em>your rivals get cited on.</em></h1>
+      <p class="cm-hero-deck">Start from buyer answers. See where AI looks for information and which content gaps you can close.</p>
+      <p class="cm-loop-previous"><a href="/product/monitoring/">From Measure</a><span>Start with the buyer answers and the sources they cite.</span></p>
+      <div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
     </section>
-    <section class="cm-p1-section trace-notes">
-      <p class="cm-eyebrow">Read the source list</p>
-      <h2 class="cm-section-title">How to use the Top 3</h2>
-      <p class="cm-note trace-intro">The ownership labels tell you whether to look first at your own content, a rival’s pages, or an outside source.</p>
+    <section class="cm-p1-section cm-story-split">
+      <div>
+        <p class="cm-eyebrow">Top 3 domains</p>
+        <h2 class="cm-section-title">See who the answer points to</h2>
+        <p class="cm-note">A $29 Deep Diagnosis lists the Top 3 source domains. Growth and Team add the full source URLs. Separate a brand site from a review site before you decide what to write.</p>
+      </div>
+      <div class="cm-story-fig" aria-label="Top cited domains in the US mower study">
+        <p class="cm-eyebrow">US mower study · citations</p>
+        <div class="cm-story-bar"><span>us.mammotion.com</span><span class="cm-story-track"><i style="width:100%"></i></span></div>
+        <div class="cm-story-bar"><span>reviewed.com</span><span class="cm-story-track"><i style="width:48%"></i></span></div>
+        <div class="cm-story-bar"><span>pcmag.com</span><span class="cm-story-track"><i style="width:45%"></i></span></div>
+        <p class="cm-note">60, 29, and 27 citations. Counts can include more than one citation in a single answer. Baseline 2026-11-24.</p>
+      </div>
+    </section>
+    <section class="cm-p1-section">
+      <h2 class="cm-section-title">How a citation gap is read</h2>
       <ol class="cm-story-rows">
-        <li><span>01</span><div><h3>Yours</h3><p class="cm-note">Start with the content you control. Check whether it states the fact buyers need.</p></div></li>
-        <li><span>02</span><div><h3>A rival’s</h3><p class="cm-note">Look at what the rival’s source makes clear that your pages may not.</p></div></li>
-        <li><span>03</span><div><h3>A third party’s</h3><p class="cm-note">Check whether the outside source is where the wrong fact or missing context starts.</p></div></li>
+        <li><span>01</span><div><h3>Start from the answer</h3><p class="cm-note">Find the questions where a competitor is named and your brand is missing.</p></div></li>
+        <li><span>02</span><div><h3>Name the source type</h3><p class="cm-note">See whether the engine relies on a review, a retailer, a community, or the rival’s own page.</p></div></li>
+        <li><span>03</span><div><h3>Pick the page to change</h3><p class="cm-note">Deep Diagnosis stops at the Top 3 domains. Growth adds full source URLs, English drafts, and a re-test of the same questions.</p></div></li>
       </ol>
     </section>
     <section class="cm-p1-section cm-story-faq">
       <h2 class="cm-section-title">Common questions</h2>
-      <details class="cm-disclosure"><summary>What does a citation count count?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>It counts citations, not answers. One answer can contribute more than one citation.</p></div></details>
-      <details class="cm-disclosure"><summary>Which sources are in the $29 report?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>The Top 3 source domains.</p></div></details>
+      <details class="cm-disclosure"><summary>Does a rewrite guarantee a citation?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>No. Each engine decides what to cite. Re-testing the same questions shows whether the sources changed after you publish.</p></div></details>
+      <details class="cm-disclosure"><summary>Which sources are in the $29 report?<span class="disclosure-icon" aria-hidden="true"></span></summary><div><p>The Top 3 source domains. Full source URLs are on Growth and Team, not on the $29 diagnosis or the $49 Monitoring plan.</p></div></details>
     </section>
     <section class="cm-p1-section">
       <h2 class="cm-section-title">Keep exploring</h2>
       <ul class="cm-story-links">
-
-
-
+        <li><a href="/product/monitoring/">Visibility monitoring</a></li>
+        <li><a href="/product/fix-a-bad-mention/">Fix a bad mention</a></li>
+        <li><a href="/product/ai-readiness/">AI readiness</a></li>
         <li><a href="/sample-report/">Sample report</a></li>
         <li><a href="/pricing/">Plans and prices</a></li>
       </ul>
     </section>
-    <section class="cm-p1-section cm-p1-endcap" aria-labelledby="close-title">
-      <div><h2 class="cm-section-title" id="close-title">See the Top 3 domains.</h2><p>The $29 Deep Diagnosis includes the Top 3 source domains. The full $29 applies once toward Growth within 30 days.</p></div>
-      <a class="button cm-diagnosis-hook" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
+    <section class="cm-story-close" aria-labelledby="close-title">
+      <div><h2 class="cm-section-title" id="close-title">See the Top 3 domains.</h2><p>225 runs, every claim linked to the answer it came from. The full $29 applies once toward Growth within 30 days.</p></div>
+      <a class="button" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
     </section>
   <aside class="cm-loop-next" aria-label="Next step">
       <div><p class="cm-eyebrow">Handoff <span aria-hidden="true">/</span> Fix</p><p>Take the wrong facts and missing pages you identified into the rewrite.</p></div>
