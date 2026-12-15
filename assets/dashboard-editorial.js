@@ -194,6 +194,7 @@
       return "diagnosis";
     if (me?.subscription_status !== "active") return "none";
     switch (key) {
+      case "starter":
       case "monitoring":
         return "monitoring";
       case "growth":
