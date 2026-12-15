@@ -2615,6 +2615,7 @@
   }
   const settings = [
     ["brand-edit", "Brand & Rivals", "brands-new"],
+    ["engines", "AI Engines"],
     ["plan", "Plan & Runs", "pricing-cards"],
     ["billing", "Invoices"],
     ["team", "Team"],
@@ -2819,7 +2820,7 @@
     }
     const can = editable() && (plan !== permissions.none || !!order);
     const readOnly = can ? "" : "readonly";
-    return `<section class="br-section">
+    return `${brandIncompleteBanner()}<section class="br-section">
       ${brandSectionHead("Brand Profile", "Used in buyer questions")}
       ${logoEditor(can)}
       <div class="br-fields">
@@ -2828,9 +2829,8 @@
         ${can ? button("Save Changes", "saveBrand", "", "br-btn br-save", "disabled") : ""}
       </div>
     </section>
+    <section class="br-section" id="brandCategory">${brandCategorySection()}</section>
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
-    <section class="br-section" id="brandEngines">${brandEngineSection(brandSettings.engines)}</section>
-    <section class="br-section" id="brandCadence">${brandScheduleSection(brandSettings.cadence)}</section>
     ${canDeleteBrand() ? `<section class="br-section br-danger">
       <div><h2>Delete Brand</h2><p>Removes this brand and its snapshots from your dashboard.</p></div>
       ${button("Delete Brand", "confirmDeleteBrand", brand.id, "br-btn br-delete")}
@@ -2851,7 +2851,7 @@
     ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"],
   ];
   const validScheduleTime = value => /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
-  let brandSettings, brandScheduleMode;
+  let brandSettings, brandEnginesDraft = null, brandCadenceStop;
 
   function canDeleteBrand() {
     return ["owner", "admin"].includes(role) && brandSettings?.id === brand?.id &&
@@ -2860,6 +2860,31 @@
 
   function brandSectionHead(label, caption) {
     return `<div class="br-head"><h2>${esc(label)}</h2><span>${esc(caption)}</span></div>`;
+  }
+
+  function brandIncompleteBanner() {
+    if (!brand || !editable()) return "";
+    if (Object.keys(brand.competitor_domains || {}).length) return "";
+    return `<div class="br-banner" role="note">
+      <div><h3>${esc(brand.name)} is missing its rivals</h3>
+      <p>Snapshots compare your brand side by side with its rivals. Add the competitors your buyers consider, so your results show where you stand.</p></div>
+      ${button("Add rivals ↓", "gotoRivals", "", "br-btn")}
+    </div>`;
+  }
+
+  function brandCategorySection() {
+    return `${brandSectionHead("Category", "Set at first run")}
+    <div class="br-fields"><label>Category <select id="brandCategory" disabled>
+      <option>Not set yet</option>
+    </select></label></div>
+    <p class="br-cat-note">Questions and rivals follow the category.</p>`;
+  }
+
+  function enginesPage() {
+    if (brandError) return retry("Could not load brands.");
+    if (!brand) return note("Engine settings are per brand — add or pick a brand first.");
+    return `<section class="br-section" id="brandEngines">${brandEngineSection(brandSettings.engines)}</section>
+    <section class="br-section" id="brandCadence">${brandScheduleSection(brandSettings.cadence)}</section>`;
   }
 
   function brandCompetitors() {
@@ -2897,7 +2922,9 @@
   }
 
   function validBrandCadence(data, brandId) {
-    return data?.brand_id === brandId && ["manual", "weekly"].includes(data.mode) &&
+    return data?.brand_id === brandId &&
+      (["manual", "weekly"].includes(data.mode) ||
+        (data.mode === "interval" && [1, 3].includes(data.interval_days))) &&
       brandRunDays.some(([key]) => key === data.day_of_week) && validScheduleTime(data.time_utc);
   }
 
@@ -2914,17 +2941,27 @@
     return { formula: formula + " = " + fmt(total) + "\u00a0runs", total };
   }
 
+  function enginesDirty() {
+    const config = brandSettings?.engines;
+    if (!config || !brandEnginesDraft) return false;
+    const same = (a, b) => a.length === b.length && a.every(id => b.includes(id));
+    return !same(brandEnginesDraft.standard_engines, config.standard_engines) ||
+      !same(brandEnginesDraft.extended_engines, config.extended_engines);
+  }
+
   function brandEngineSection(config) {
-    const heading = brandSectionHead("AI Engines", "Overview baseline stays /5 standard engines");
+    const heading = brandSectionHead("AI Engines", "Overview baseline stays of the 5 standard engines.");
     if (!config) return heading + note("Engine settings are temporarily unavailable. You can still run snapshots from the top bar.");
+    const draft = brandEnginesDraft;
+    const eff = draft ? { ...config, standard_engines: draft.standard_engines, extended_engines: draft.extended_engines } : config;
     const available = config.available_standard_engines || brandStandardEngines.map(([id]) => id);
     const addons = brandAddons.filter(([id]) => config.available_extended_engines.some(item =>
-      item?.engine === id && (item.configured === true || config.extended_engines.includes(id))));
+      item?.engine === id && (item.configured === true || eff.extended_engines.includes(id))));
     return heading + `<div class="br-engine-card">
       <div class="br-eng-head"><span>Standard 5 Engines · 1×${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
       <div class="br-std" role="group" aria-label="Standard engines">
         ${brandStandardEngines.filter(([id]) => available.includes(id)).map(([id, label]) => {
-          const enabled = config.standard_engines.includes(id);
+          const enabled = eff.standard_engines.includes(id);
           return `<button type="button" data-act="brandToggleStandard" data-val="${id}" class="br-pill"
             aria-pressed="${enabled}" ${editable() ? "" : "disabled"}>
             <span class="br-check" aria-hidden="true">${enabled ? "✓" : ""}</span>${esc(label)}
@@ -2934,7 +2971,7 @@
       <div class="br-eng-head br-addon-head"><span>Optional Add-On Pool · Growth &amp; Team</span></div>
       ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
         ${addons.map(([id, label, mult, description]) => {
-          const enabled = config.extended_engines.includes(id);
+          const enabled = eff.extended_engines.includes(id);
           const configured = config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
           return `<div class="br-addon"><div class="br-addon-copy">
             <strong>${esc(label)}</strong><span class="br-mult">${mult}× runs</span>
@@ -2947,35 +2984,75 @@
       </div>` : note("Optional engines are temporarily unavailable.")}
       <div class="br-estimate" aria-live="polite">
         <span>Estimated cost per full snapshot (15 questions × 3 rounds)</span>
-        <span class="mono">${esc(brandEstimate(config).formula)}</span>
+        <span class="mono">${esc(brandEstimate(eff).formula)}</span>
       </div>
+      ${editable() ? `<div class="br-card-foot">${button("Save", "brandSaveEngines", "", "br-btn", enginesDirty() ? "" : "disabled")}</div>` : ""}
     </div>`;
   }
 
+  const cadenceStops = [
+    ["weekly", "Weekly", "≈4–5 / month", 4.33],
+    ["3d", "Every 3 days", "≈10 / month", 10],
+    ["daily", "Every day", "≈30 / month", 30],
+  ];
+  function cadenceStopOf(config) {
+    if (config.mode === "weekly") return "weekly";
+    if (config.mode === "interval") return config.interval_days === 1 ? "daily" : "3d";
+    return "manual";
+  }
+
   function brandScheduleSection(config) {
-    const heading = brandSectionHead("Snapshot Schedule", "You can still run manually anytime");
-    if (!config) return heading + note("Weekly scheduling is temporarily unavailable. Run snapshots from the top bar.");
-    const mode = brandScheduleMode || config.mode;
-    const next = config.mode === "weekly" && num(timestamp(config.next_run_at))
-      ? new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date(config.next_run_at)) + " UTC" : "";
-    return heading + `<div class="br-sched-top">
-      <div class="br-seg" role="group" aria-label="Snapshot frequency">${["weekly", "manual"].map((key) =>
-        button(key === "weekly" ? "Weekly" : "Manual", "brandScheduleMode", key, "", `aria-pressed="${key === mode}" ${editable() ? "" : "disabled"}`)).join("")}</div>
-      <span>Saving a schedule uses 0 runs</span>
-    </div>
-    ${mode === "weekly" ? `<div class="br-fields br-sched-fields">
-      <label>Run Day <select id="brandScheduleDay" ${editable() ? "" : "disabled"}>
-        ${brandRunDays.map(([key, day]) => `<option value="${key}" ${key === config.day_of_week ? "selected" : ""}>Every ${day}</option>`).join("")}
-      </select></label>
-      ${field("brandScheduleTime", "Run Time (UTC)", config.time_utc, "text",
-        'placeholder="09:00" maxlength="5" autocomplete="off" ' + (editable() ? "required" : "readonly"))}
-      ${editable() ? button("Save Schedule", "brandSaveCadence", "", "br-btn") : ""}
-    </div>` : `<div class="br-sched-meta"><span>Snapshots run on demand from the top bar.</span>
-      ${editable() && config.mode !== mode ? button("Save Schedule", "brandSaveCadence", "", "br-btn") : ""}</div>`}
-    ${mode === "weekly" ? `<p class="br-sched-meta">
-      <span>${next ? `Next scheduled slot: <b class="mono">${esc(next)}</b>` : "Save to set a weekly run time."}</span>
-      ${brandSettings.engines ? `<span class="mono" id="brandWeeklyEstimate">Est. ${fmt(brandEstimate(brandSettings.engines).total)} runs / week</span>` : ""}
-    </p>` : ""}`;
+    const heading = brandSectionHead("Snapshot Schedule", "Auto-run · saving a cadence uses 0 runs");
+    if (!config) return heading + note("Scheduling is temporarily unavailable. You can still run snapshots from the top bar.");
+    const savedStop = cadenceStopOf(config);
+    const stop = brandCadenceStop ?? savedStop;
+    const dirty = stop !== savedStop;
+    const stopDef = cadenceStops.find(([key]) => key === stop);
+    const freq = stopDef ? stopDef[3] : 0;
+    const engines = brandSettings.engines;
+    const effEngines = engines && brandEnginesDraft
+      ? { ...engines, standard_engines: brandEnginesDraft.standard_engines, extended_engines: brandEnginesDraft.extended_engines }
+      : engines;
+    const per = effEngines ? brandEstimate(effEngines).total : null;
+    const burn = per == null ? null : Math.round(per * freq);
+    const quota = plan.runs;
+    const over = quota != null && burn != null && burn > quota;
+    const pct = quota && burn != null ? Math.min(100, Math.round(burn / quota * 100)) : 0;
+    const nextDate = config.mode !== "manual" && config.next_run_at ? new Date(config.next_run_at) : null;
+    const next = nextDate && !isNaN(nextDate)
+      ? new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(nextDate) +
+        " · " + String(nextDate.getUTCHours()).padStart(2, "0") + ":" + String(nextDate.getUTCMinutes()).padStart(2, "0") + " UTC"
+      : "";
+    const anchorDay = stop === "weekly"
+      ? (config.mode === "weekly"
+          ? (brandRunDays.find(([key]) => key === config.day_of_week)?.[1] || "")
+          : new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date()))
+      : "";
+    const fill = stop === "weekly" ? 0 : stop === "3d" ? 50 : stop === "daily" ? 100 : 0;
+    return heading + `<div class="br-sched-card">
+      <div class="cd-track">
+        <span class="cd-fill" style="width:${fill}%"></span>
+        ${cadenceStops.map(([key, label], i) => `<button type="button" class="cd-stop${key === stop ? " on" : ""}" style="left:${i * 50}%" data-act="brandCadenceStop" data-val="${key}" aria-pressed="${key === stop}" aria-label="${label}" ${editable() ? "" : "disabled"}></button>`).join("")}
+      </div>
+      <div class="cd-labels">
+        ${cadenceStops.map(([key, label, sub]) => `<button type="button" class="cd-slbl${key === stop ? " on" : ""}" data-act="brandCadenceStop" data-val="${key}" ${editable() ? "" : "disabled"}><strong>${label}</strong><span>${sub}</span></button>`).join("")}
+      </div>
+      ${stop === "manual" ? `<div class="cd-detail">
+        <div class="cd-burn"><span class="mono cd-burn-num">0</span><span>runs / month projected · auto-run paused</span></div>
+        <p class="cd-ok">Snapshots run on demand from the top bar.</p>
+      </div>` : `<div class="cd-detail">
+        <div class="cd-burn"><span class="mono cd-burn-num">${burn == null ? "—" : fmt(burn)}</span><span>runs / month projected${quota != null ? ` · of ${fmt(quota)} ${esc(plan.name)} quota` : ""}</span></div>
+        ${quota != null && burn != null ? `<div class="cd-bar${over ? " over" : ""}"><i style="width:${pct}%"></i></div>` : ""}
+        ${over ? `<div class="cd-warn">Projected to exceed your ${esc(plan.name)} monthly quota (${fmt(quota)} runs). Nothing is hard-stopped — when the month's runs are used up, later snapshots are skipped automatically.</div>`
+          : quota != null ? `<p class="cd-ok">Within your ${esc(plan.name)} monthly quota. If a month ever runs dry, that round is skipped automatically.</p>` : ""}
+        ${stop === "weekly" && anchorDay ? `<p class="cd-anchor">Runs every ${esc(anchorDay)} · anchored to the day you save.</p>` : ""}
+        ${next ? `<p class="cd-next">Next run: ${esc(next)}</p>` : ""}
+      </div>`}
+      <div class="cd-foot">
+        ${stop !== "manual" && editable() ? button("Pause auto-run", "brandPauseCadence", "", "br-remove") : "<span></span>"}
+        ${editable() ? button("Save", "brandSaveCadence", "", "br-btn", dirty ? "" : "disabled") : ""}
+      </div>
+    </div>`;
   }
 
   function updateBrandSection(id, html, action, value) {
@@ -3632,8 +3709,23 @@
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
           cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
         };
-        brandScheduleMode = brandSettings.cadence?.mode;
+        brandEnginesDraft = null; brandCadenceStop = undefined;
         return editBrand();
+      }
+      case "engines": {
+        if (brandError || !brand) return enginesPage();
+        const id = brand.id, token = epoch;
+        const [engineConfig, cadenceConfig] = await Promise.all([
+          optional(api(brandPath() + "/engines")), optional(api(brandPath() + "/cadence")),
+        ]);
+        if (stopped || token !== epoch || brand?.id !== id) return "";
+        brandSettings = {
+          id,
+          engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
+          cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
+        };
+        brandEnginesDraft = null; brandCadenceStop = undefined;
+        return enginesPage();
       }
       case "plan":
         return billing();
@@ -3653,7 +3745,7 @@
     }
   }
   const chapters=[
-    ["brand-edit","Brand & Rivals"],["plan","Plan & Runs","billing"],["team","Team"],
+    ["brand-edit","Brand & Rivals"],["engines","AI Engines"],["plan","Plan & Runs","billing"],["team","Team"],
     ["developer","API"],["notifications","Account & Alerts","security","help"]
   ];
   const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
@@ -3710,7 +3802,8 @@
     competitors:["Find sites AI cites for rivals and prioritize your outreach.","Add rival domains|Run a snapshot|Open a source","A review citing two rivals may be worth pitching.","brand-edit","Add rivals"],
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
-    "brand-edit":["Manage your tracked brand, rival domains, and AI engines for each snapshot.","Use your official domain so AI citations match your brand.|Add up to five rivals to find the sites citing them.|Choose the engines for your snapshots and review the estimated runs before saving.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
+    "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to five rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
+    engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Sonnet adds 540 runs to each full snapshot.","engines","Review engines"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     developer:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
@@ -5711,7 +5804,12 @@
         const settings = brandSettings, config = settings.engines;
         const standard = k === "brandToggleStandard";
         const key = standard ? "standard_engines" : "extended_engines";
-        const current = config[key];
+        if (!brandEnginesDraft) brandEnginesDraft = {
+          standard_engines: [...config.standard_engines],
+          extended_engines: [...config.extended_engines],
+        };
+        const draft = brandEnginesDraft;
+        const current = draft[key];
         const enabled = current.includes(v);
         if (standard) {
           assert(brandStandardEngines.some(([id]) => id === v) &&
@@ -5722,40 +5820,64 @@
             config.available_extended_engines.some(item => item?.engine === v && (item.configured === true || enabled)),
             "This optional engine is unavailable.");
         }
-        const next = enabled ? current.filter(id => id !== v) : [...current, v];
-        const result = await api(brandPath() + "/engines", "PUT", { [key]: next });
+        draft[key] = enabled ? current.filter(id => id !== v) : [...current, v];
+        updateBrandSection("brandEngines", brandEngineSection(config), k, v);
+        if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.cadence));
+        return;
+      }
+      case "brandSaveEngines": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.engines && brandEnginesDraft);
+        const settings = brandSettings;
+        const payload = {
+          standard_engines: [...brandEnginesDraft.standard_engines],
+          extended_engines: [...brandEnginesDraft.extended_engines],
+        };
+        const result = await api(brandPath() + "/engines", "PUT", payload);
         assert(validBrandEngines(result, settings.id));
         if (brandSettings !== settings || !el.isConnected) return;
         settings.engines = result;
-        updateBrandSection("brandEngines", brandEngineSection(result), k, v);
-        const estimate = $("brandWeeklyEstimate");
-        if (estimate) estimate.textContent = `Est. ${fmt(brandEstimate(result).total)} runs / week`;
+        brandEnginesDraft = null;
+        updateBrandSection("brandEngines", brandEngineSection(result), "brandSaveEngines", "");
+        if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.cadence));
         say("Engine settings saved.");
         return;
       }
-      case "brandScheduleMode":
-        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence && ["weekly", "manual"].includes(v));
-        if (brandScheduleMode !== v) {
-          brandScheduleMode = v;
-          updateBrandSection("brandCadence", brandScheduleSection(brandSettings.cadence), k, v);
-        }
+      case "brandCadenceStop": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence &&
+          cadenceStops.some(([key]) => key === v));
+        brandCadenceStop = v;
+        updateBrandSection("brandCadence", brandScheduleSection(brandSettings.cadence), k, v);
         return;
+      }
+      case "brandPauseCadence": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence);
+        brandCadenceStop = "manual";
+        updateBrandSection("brandCadence", brandScheduleSection(brandSettings.cadence), k, "");
+        return;
+      }
       case "brandSaveCadence": {
         assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence);
         const settings = brandSettings;
-        const payload = { mode: brandScheduleMode };
-        if (payload.mode === "weekly") {
-          payload.day_of_week = textValue("brandScheduleDay");
-          payload.time_utc = textValue("brandScheduleTime");
-          assert(brandRunDays.some(([key]) => key === payload.day_of_week) && validScheduleTime(payload.time_utc), "Choose a run day and UTC time.");
-        }
+        const stop = brandCadenceStop ?? cadenceStopOf(settings.cadence);
+        const payload = stop === "weekly" ? { mode: "weekly" }
+          : stop === "3d" ? { mode: "interval", cadence_interval_days: 3 }
+          : stop === "daily" ? { mode: "interval", cadence_interval_days: 1 }
+          : { mode: "manual" };
         const result = await api(brandPath() + "/cadence", "PUT", payload);
         assert(validBrandCadence(result, settings.id));
         if (brandSettings !== settings || !el.isConnected) return;
         settings.cadence = result;
-        brandScheduleMode = result.mode;
-        updateBrandSection("brandCadence", brandScheduleSection(result), "brandScheduleMode", result.mode);
+        brandCadenceStop = undefined;
+        updateBrandSection("brandCadence", brandScheduleSection(result), "brandSaveCadence", "");
         say("Schedule saved.");
+        return;
+      }
+      case "gotoRivals": {
+        const section = $("brandCompetitors");
+        if (section) {
+          section.scrollIntoView({ block: "start" });
+          $("brandRivalInput")?.focus({ preventScroll: true });
+        }
         return;
       }
       case "confirmDeleteBrand":
