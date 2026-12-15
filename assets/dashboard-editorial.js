@@ -2867,7 +2867,7 @@
     if (Object.keys(brand.competitor_domains || {}).length) return "";
     return `<div class="br-banner" role="note">
       <div><h3>${esc(brand.name)} is missing its rivals</h3>
-      <p>No rival domains yet — this brand can't join a snapshot until at least 1 rival is added.</p></div>
+      <p>Snapshots compare your brand side by side with its rivals. Add the competitors your buyers consider, so your results show where you stand.</p></div>
       ${button("Add rivals ↓", "gotoRivals", "", "br-btn")}
     </div>`;
   }
