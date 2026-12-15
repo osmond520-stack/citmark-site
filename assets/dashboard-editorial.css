@@ -1701,7 +1701,7 @@ audio{max-width:100%}
 #chapter .switch[aria-checked=true] { background: var(--cm-accent); border-color: var(--cm-accent); }
 #chapter .switch[aria-checked=true]::after { left: auto; right: 2px; background: var(--cm-surface); }
 
-.drawer:has(.v-help) {
+.drawer[open]:has(.v-help) {
   inset: 12px 12px 12px auto;
   width: min(340px, calc(100vw - 24px));
   height: calc(100vh - 24px);
@@ -1721,16 +1721,17 @@ audio{max-width:100%}
 .drawer:has(.v-help) .drawer-head h2 { font-size: 17px; }
 .drawer:has(.v-help) #drawerClose { width: 44px; height: 44px; min-width: 44px; border-radius: 9px; }
 .drawer:has(.v-help) #drawerBody {
-  display: flex;
+  display: block;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-bottom: 0;
   scrollbar-gutter: stable;
 }
-.v-help { display: flex; flex: 0 0 auto; flex-direction: column; gap: 22px; width: 100%; padding-bottom: 14px; }
+.v-help { display: flex; flex: 0 0 auto; flex-direction: column; gap: 22px; width: 100%; padding-bottom: max(48px, env(safe-area-inset-bottom)); }
+body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .v-help .step-list { padding: 0; margin: 0; list-style: none; }
 .v-help .ex-lbl, .v-help .ex-quote { margin-top: 0; }
 .v-help .ex-quote { margin-bottom: 0; }
