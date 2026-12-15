@@ -535,15 +535,13 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  async function copy(value) {
+  async function copy(value, ok = "Copied to clipboard.", fail = "Clipboard access unavailable. Select the text and copy it manually.") {
     assert(str(value), "Nothing to copy.");
     try {
       await navigator.clipboard.writeText(value);
-      say("Copied to clipboard.");
+      say(ok);
     } catch {
-      say(
-        "Clipboard access unavailable. Select the text and copy it manually.",
-      );
+      say(fail);
     }
   }
   function positionDock() {
@@ -3482,7 +3480,7 @@
     const alertRows = alerts.status === "fulfilled" && Array.isArray(alerts.value?.notifications) ? alerts.value.notifications.slice(0,3) : null;
     const loginHtml = loginRows ? (loginRows.map(r => `<div class="rec"><span>${r.success ? "Signed in" : "Failed attempt"}${r.ip ? " · " + esc(r.ip) : ""}</span><time>${when(r.at)}</time></div>`).join("") || '<p class="rec-note">No sign-ins recorded yet.</p>') : '<p class="rec-note">Sign-in history unavailable right now.</p>';
     const alertHtml = alertRows ? (alertRows.map(r => `<div class="rec"><span>${r.read_at ? "" : '<i class="dot"></i>'}${plan.team && r.brand_name ? esc(r.brand_name) + " · " : ""}${esc(r.title || "Alert")}</span><time>${when(r.created_at)}</time></div>`).join("") || '<p class="rec-note">No alerts yet.</p>') : `<p class="rec-note">Recent alerts didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>`;
-    return `<div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Login &amp; Security</h2><p class="r-sub mono" style="font-size:13.5px;color:var(--cm-ink)">${esc(identity.email || "—")}</p>${button("Send Reset Link", "passwordPrompt", "", "btn-ghost act-btn")}</div><div class="block"><h2 class="block-title">Brand Data</h2><p class="r-sub" style="margin-top:0">Download this brand's profile, rivals, and up to 50 recent snapshots as JSON.${brands.length > 1 ? ' Switch brands at the top to export another one.' : ''}</p>${button("Export JSON", "exportWorkspace", "", "btn-ghost act-btn", brand ? "" : "disabled")}</div></div></div><div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Recent Sign-Ins</h2>${loginHtml}<p class="rec-note">Password sign-ins and failed attempts only.</p></div><div class="block"><h2 class="block-title">Recent Alerts</h2>${alertHtml}</div></div></div><div class="block"><div class="del-band"><div><h2 class="block-title" style="margin-bottom:6px">Account Deletion</h2><p class="r-sub" style="margin-top:0">Cancel your plan first so billing stops. Then email us from your login address. We verify it's you, then remove the login.</p></div>${button("Request Deletion", "deleteAccountPrompt", "", "btn-danger")}</div></div>`;
+    return `<div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Login &amp; Security</h2><p class="r-sub mono" style="font-size:13.5px;color:var(--cm-ink)">${esc(identity.email || "—")}</p>${button("Send Reset Link", "passwordPrompt", "", "btn-ghost act-btn")}</div><div class="block"><h2 class="block-title">Brand Data</h2><p class="r-sub" style="margin-top:0">Download this brand's profile, rivals, and up to 50 recent snapshots as JSON.${brands.length > 1 ? ' Switch brands at the top to export another one.' : ''}</p>${button("Export JSON", "exportWorkspace", "", "btn-ghost act-btn", brand ? "" : "disabled")}</div></div></div><div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Recent Sign-Ins</h2>${loginHtml}<p class="rec-note">Password sign-ins and failed attempts only.</p></div><div class="block"><h2 class="block-title">Recent Alerts</h2>${alertHtml}</div></div></div><div class="block"><div class="del-band"><div><h2 class="block-title" style="margin-bottom:6px">Delete account</h2><p class="r-sub" style="margin-top:0">Deleting your account cannot be undone.</p></div>${button("Delete account", "deleteAccountPrompt", "", "btn-danger")}</div></div>`;
   }
   function helpAndSupport() {
     return `<section class="help-strip" aria-label="Help & Support">
@@ -5624,7 +5622,7 @@
     switch (k) {
       case "close":
         return close();
-      case "copySupport":return copy("support@citmark.com");
+      case "copySupport":return copy("support@citmark.com", "Email copied.", "Copy failed \u2014 please copy the address manually.");
       case "removeMember":return confirm("Remove member?", "This person will lose workspace access.", "Remove", "deleteMember",v);
       case "deleteMember":
       case "changeRole":{
@@ -5997,15 +5995,16 @@
         const switches = all('button[data-act="pref"]:enabled', $("part-notifications"));
         switches.forEach(control => control.setAttribute("aria-disabled", "true"));
         el.setAttribute("aria-busy", "true");
+        toast("Saving\u2026");
         try {
           const result = await api("/notifications/prefs", "PUT", { [v]: !prefs[v] });
           if (epoch !== token) return;
           assert(typeof result?.[v] === "boolean");
           prefs[v] = result[v];
           el.setAttribute("aria-checked", prefs[v]);
-          toast("Email preference saved.");
+          toast("Preferences saved.");
         } catch {
-          if (epoch === token && !stopped) toast("Couldn’t save your email preference. Try again.");
+          if (epoch === token && !stopped) toast("Couldn’t save your preferences. Please try again.");
         } finally {
           switches.forEach(control => control.removeAttribute("aria-disabled"));
           el.removeAttribute("aria-busy");
@@ -6018,10 +6017,22 @@
         return navigate("plan");
       case "passwordPrompt":
         return confirm("Change Password", "Send a password reset link to your verified sign-in email?", "Send Reset Link", "reset");
-      case "deleteAccountPrompt":
-        return openCompact("Account & Security", "Request Account Deletion",
-          note("Cancel your plan first so billing stops. Email support from your login address; support will verify your identity before removing your login.") +
-          '<div class="actions">' + support("Email Support", "Account deletion request", "btn-danger nowrap") + button("Cancel", "close") + '</div>', el);
+      case "deleteAccountPrompt": {
+        openCompact("Account & Security", "Delete your account?",
+          note("This permanently deletes your account and all of its data. This cannot be undone. Deletion is handled by our support team \u2014 confirming opens an email with your request.") +
+          '<label class="sc-check"><input type="checkbox" id="delAck" /><span>I understand this cannot be undone.</span></label>' +
+          '<div class="actions">' + button("Request deletion", "deleteAccountConfirm", "", "btn-danger", "disabled") + button("Keep my account", "close") + '</div>', el);
+        const ack = $("delAck"), confirmBtn = dialog.querySelector('button[data-act="deleteAccountConfirm"]');
+        if (ack && confirmBtn) ack.onchange = () => { confirmBtn.disabled = !ack.checked; };
+        return;
+      }
+      case "deleteAccountConfirm": {
+        openCompact("Account & Security", "Request sent.",
+          note("We\u2019ve received your account deletion request. Support will process it and confirm by email when it\u2019s done.") +
+          '<div class="actions">' + button("Done", "close") + '</div>', el);
+        setTimeout(() => { location.href = "mailto:support@citmark.com?subject=" + enc("Account deletion request"); }, 350);
+        return;
+      }
       case "exportWorkspace": {
         const exportBrandId = brand?.id;
         assert(safeId(exportBrandId), "Select a brand to export.");
@@ -6040,10 +6051,15 @@
         } finally { el.disabled = false; el.textContent = "Export JSON"; }
       }
       case "reset": {
-        const me = await refreshIdentity();
-        assert(me.email);
-        await post("/auth/forgot-password", { email: me.email });
-        say("Reset link sent. Check your inbox.");
+        el.disabled = true;
+        const label = el.textContent;
+        el.textContent = "Sending\u2026";
+        try {
+          const me = await refreshIdentity();
+          assert(me.email);
+          await post("/auth/forgot-password", { email: me.email });
+          say("Reset link sent. Check your inbox.");
+        } finally { el.disabled = false; el.textContent = label; }
         return;
       }
       case "invite": {
