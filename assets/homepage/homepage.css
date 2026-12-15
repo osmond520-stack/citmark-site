@@ -140,7 +140,8 @@ button { color: inherit; }
 .esx { padding: 2.4rem 0 3rem; text-align: center; }
 .esx .lk { display: inline-flex; align-items: center; gap: .5rem; font: 650 clamp(.92rem, 1.5vw, 1.12rem)/1.3 var(--cm-font-head); color: var(--cm-ink); white-space: nowrap; }
 .esx .lk svg { flex: 0 0 auto; }
-.esx-claim { font: 700 clamp(1.15rem, 2.2vw, 1.5rem)/1.35 var(--cm-font-head); color: var(--cm-ink); margin: 0 auto 1.3rem; max-width: 44rem; }
+.esx-claim { font: 700 clamp(1.15rem, 2.2vw, 1.5rem)/1.35 var(--cm-font-head); color: var(--cm-ink); margin: 0 auto 1.3rem; max-width: 44rem; text-wrap: balance; }
+@media (min-width: 1101px) { .esx .esx-claim { white-space: nowrap; font-size: 1.32rem; max-width: none; } }
 .esx-claim b { color: var(--cm-accent-text); font-weight: 700; }
 .esx-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .7rem clamp(1.1rem, 2.6vw, 2rem); }
 .esx-row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem clamp(.9rem, 2.2vw, 1.6rem); margin-top: 1rem; }
