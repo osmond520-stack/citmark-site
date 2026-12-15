@@ -420,7 +420,7 @@ main > section.section.benchmark-strip {
 .proof-check > div { padding:.85rem .95rem .95rem; }
 .proof-check dd { color:var(--proof-sub); line-height:1.32; font-size:.83rem; margin-top:.2rem; }
 .proof-check strong { display:block; color:var(--proof-ink); font:650 clamp(1.16rem,2.5vw,2.15rem)/1.1 var(--cm-font-head); letter-spacing:-.035em; overflow-wrap:anywhere; }
-.proof-unmeasured { border-left:1px dashed var(--cm-line-strong); background:repeating-linear-gradient(135deg,var(--cm-surface-soft) 0 2px,var(--cm-surface-soft) 2px 8px); }
+.proof-unmeasured { border-left:1px solid var(--cm-line); background:var(--cm-surface-soft); }
 .proof-unmeasured strong { color:var(--cm-muted); }
 .proof-end { display:flex; gap:.7rem; align-items:center; padding:.98rem clamp(1.25rem,3vw,2.4rem); background:var(--cm-accent-tint); border-top:1px solid var(--cm-line); }
 .proof-end > span { width:8px; height:8px; border-radius:50%; background:var(--proof-orange); flex:none; }
