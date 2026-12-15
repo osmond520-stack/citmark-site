@@ -194,6 +194,7 @@
       return "diagnosis";
     if (me?.subscription_status !== "active") return "none";
     switch (key) {
+      case "starter":
       case "monitoring":
         return "monitoring";
       case "growth":
@@ -3060,7 +3061,7 @@
     ],
     team: [
       "Team",
-      "$299/mo · 15,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API · By reservation",
+      "$299/mo · 15,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API",
     ],
   };
   function planBalance() {
@@ -3207,8 +3208,8 @@
     const quarterly = pricingCycle === "quarterly";
     const cards = [
       ["Monitoring", "$49", "/mo", ["3,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
-      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "Optional Claude Haiku (8×)"], quarterly ? "growth-90" : "growth"],
-      ["Team", "$299", "/mo", ["Up to 5 brands & 15,000 runs/mo", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt · By reservation"], "team", "Multi-brand teams & agencies"],
+      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, Claude Haiku & Sonnet"], quarterly ? "growth-90" : "growth"],
+      ["Team", "$299", "/mo", ["Up to 5 brands & 15,000 runs/mo", "All 5 standard engines + optional Grok, Claude Haiku & Sonnet", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt"], "team", "Multi-brand teams & agencies"],
     ];
     const hasCredit = diagnosisCreditActive();
     const diagnosisStrip = diag()
@@ -3282,11 +3283,11 @@
   }
 
   function offerButton(key, cls = "btn-outline") {
-    if (key === "team") return teamReservation(undefined, cls);
     if (!canStartSubscription()) return button("Manage billing →", "offer", key, cls);
     const labels = {
       monitoring: "Start Monitoring →",
       growth: "Start Growth →",
+      team: "Start Team →",
       "growth-90": "Start Growth quarterly →",
     };
     return button(labels[key], "offer", key, cls);
@@ -3302,7 +3303,6 @@
       assert(safeId(order?.order_id), "The diagnosis credit could not be loaded. Refresh before starting checkout.");
       return location.assign("/report/?order_id=" + enc(order.order_id));
     }
-    if (key === "team") return location.assign("mailto:support@citmark.com?subject=CitMark%20Team%20access");
     const checkout = await post("/billing/checkout", {
       tier: key === "growth-90" ? "growth" : key,
       period: key === "growth-90" ? "quarterly" : "monthly",
@@ -4560,7 +4560,7 @@
         name: "Team",
         price: "$299",
         cadence: "/mo",
-        desc: "15,000 runs/mo. Up to 5 brands, team members, and read-only executive reporting. By reservation.",
+        desc: "15,000 runs/mo. Up to 5 brands, team members, and read-only executive reporting.",
         cta: offerButton("team", "btn-outline"),
       },
     ];
