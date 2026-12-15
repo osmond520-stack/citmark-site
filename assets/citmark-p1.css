@@ -83,7 +83,7 @@ a { color: inherit; }
   background: var(--cm-endcap);
 }
 .cm-p1-endcap .cm-section-title { margin-bottom: .5rem; }
-.cm-p1-endcap em { font: italic 400 1.13em/1 "Instrument Serif", Georgia, serif; color: var(--cm-heading-secondary); }
+.cm-p1-endcap em { font-family: inherit; font-style: normal; font-weight: inherit; font-size: 1.13em; line-height: 1; color: var(--cm-heading-secondary); }
 
 [data-cm-page="compare"] .cm-hero { padding-block: clamp(1.8rem, 4.5vw, 3.75rem) clamp(1.35rem, 3vw, 2.65rem); }
 .cm-compare-matrix table tr > :nth-child(2) { background: var(--cm-accent-tint); color: var(--cm-ink); font-weight: 750; }

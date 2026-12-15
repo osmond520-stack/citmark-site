@@ -20,7 +20,7 @@
 .cm-doc-part :where(.cm-eyebrow, .cm-note, .cm-doc-fine) { color: var(--cm-muted); }
 .cm-doc-part .cm-eyebrow { margin-block: 0 .35rem; }
 .cm-doc-editorial {
-  color: var(--cm-heading-secondary); font: italic 400 1.12em/1.1 "Instrument Serif", Georgia, serif;
+  color: var(--cm-heading-secondary); font-family: inherit; font-style: normal; font-weight: inherit; font-size: 1.12em; line-height: 1.1;
 }
 .cm-doc-part a:not(.button) { text-underline-offset: .2em; }
 .cm-doc-part a:not(.button):hover { color: var(--cm-accent-text); }
