@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="/assets/citmark-design.css">
 <link rel="stylesheet" href="/assets/citmark-components.css">
 <link rel="stylesheet" href="/assets/citmark-public.css?v=20261213r11c">
-<link rel="stylesheet" href="/assets/citmark-p1.css">
+<link rel="stylesheet" href="/assets/citmark-p1.css?v=044e432e9a">
 <link rel="stylesheet" href="/assets/citmark-docs.css">
 <script src="/assets/citmark-theme.js"></script>
 <script type="module" src="/assets/citmark-public.js?v=20261215r11c"></script>
@@ -54,14 +54,12 @@
 </style>
 </head>
 <body>
-<main class="cm-shell cm-p1 cm-docs" id="top">
+<main class="cm-shell cm-p1 cm-docs cm-loop-free" id="top">
 <section class="cm-hero" aria-labelledby="page-title">
-<p class="cm-eyebrow">Free tools</p>
-<h1 id="page-title">See how AI <em>answers your buyers.</em></h1>
-<p class="cm-hero-deck">Run a free public snapshot across ChatGPT, Perplexity, and Gemini. Browse tools and open benchmark data to see what to check next.</p>
-<!-- BEGIN public actions -->
-<div class="cm-p1-actions"><a class="button button-ink" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a><a class="cm-p1-free" href="/free-snapshot/">Free snapshot <span aria-hidden="true">→</span></a></div>
-<!-- END public actions -->
+<p class="cm-eyebrow">Free entry points</p>
+<h1 id="page-title">Start the loop <em>for free.</em></h1>
+<p class="cm-hero-deck">Start with Measure. Choose a free way to see how AI answers your buyers.</p>
+
 </section>
 
 <div class="cm-doc-body">
@@ -82,8 +80,12 @@
       <div class="state ok" id="stateDropped"></div>
       <div class="state" id="stateWait"></div>
     </form><div id="reportPanel" hidden class="cm-card"><div id="reportBody">Loading your report…</div></div>
-</section><section class="cm-card cm-doc-part" id="directory" data-reveal>
-<div><div><span class="cm-eyebrow">— Directory</span><h2>All <span class="cm-doc-editorial">tools</span></h2></div><p>One card per live tool. If it is listed here, it runs today — nothing announced, nothing greyed out.</p></div><div class="cm-grid-two cm-card-grid"><article><h3>Free public snapshot</h3><p>A public scan: see whether ChatGPT, Perplexity and Gemini name your brand — 3 buyer questions × 3 engines, scored and emailed to you. No account needed; not the Free email test (1 question × 5 engines × 3 rounds).</p><a href="#snapForm">Run it on this page →</a></article><article><h3>Free email test</h3><p>Pick one high-intent buying question. We run it across 5 engines, 3 rounds each — 1 × 5 × 3 = 15 measured runs — and email you where your brand lands. Free, and it does not start the $29 diagnosis.</p><a href="/free-email-test/">Run the Free email test →</a></article></div>
+</section><section class="cm-loop-free-entry" id="directory" aria-labelledby="free-entry-heading">
+  <header><p class="cm-eyebrow cm-loop-dot">Step 1 of the loop <span aria-hidden="true">/</span> Measure</p><h2 class="cm-section-title" id="free-entry-heading">Two ways to start</h2><p class="cm-note">One card per live tool. If it is listed here, it runs today — nothing announced, nothing greyed out.</p></header>
+  <div class="cm-grid-two cm-loop-free-grid">
+    <article><p class="cm-eyebrow cm-loop-tool-label">Measure · Free</p><h3>Free public snapshot</h3><p class="cm-note">See whether AI answers name your brand — 3 buyer questions × 3 engines, scored next to up to 3 rivals.</p><a href="#snapshot">Run it on this page <span aria-hidden="true">→</span></a></article>
+    <article><p class="cm-eyebrow cm-loop-tool-label">Measure · Free</p><h3>Free email test</h3><p class="cm-note">One high-intent buyer question, run deep — 1 question × 5 engines × 3 rounds, result emailed to you.</p><a href="/free-email-test/">Run the free email test <span aria-hidden="true">↗</span></a></article>
+  </div>
 </section><section class="cm-card cm-doc-part" id="data" data-reveal>
 <div><span class="cm-eyebrow">— Data</span><h2>From the <span class="cm-doc-editorial">public scan</span></h2><p>Not tools — published results from CitMark’s public scan of cross-border consumer brands. The data itself is never edited silently.</p></div><ol class="public-scan-list"><li><span class="cm-data-label" aria-hidden="true">01</span><div><h3>Brand leaderboard</h3><p>Which brands AI names for cross-border consumer products, ranked from the scan — mentions, citations and scores per brand.</p><div class="cm-card cm-doc-index-item"><div><h4>Mentioned in AI answers</h4><p>Non-price questions, all three engines combined (n = 132 answers). 33 of the 82 tracked brands surfaced at least once.</p><table class="public-scan-table" aria-label="Brands mentioned in AI answers">
 <thead><tr><th scope="col">#</th><th scope="col">Brand</th><th scope="col">Mentions</th><th scope="col">Rate</th></tr></thead>
