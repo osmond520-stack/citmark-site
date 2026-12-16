@@ -192,13 +192,15 @@
       )
     )
       return "diagnosis";
-    if (me?.subscription_status !== "active") return "none";
+    if (!["active", "trialing", "past_due"].includes(me?.subscription_status))
+      return "none";
     switch (key) {
       case "starter":
       case "monitoring":
         return "monitoring";
       case "growth":
       case "growth-90":
+      case "pro":
         return "growth";
       case "team":
       case "teams":
