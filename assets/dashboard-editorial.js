@@ -6714,6 +6714,7 @@ function focusSoon(selector){const n=$(selector);if(n)n.focus({preventScroll:sel
 function editableList(){return !draft.lineEdit;}
 function openEdit(index){
  if(draft.lineEdit){focusSoon("questionInput");return;}
+ if(index<0&&(!plan||draft.questions.length>=plan.limit)){setNotice("Remove a question to make room for a new one.");return;}
  if(index>=MAX_VISIBLE)expanded=true;
  draft.lineEdit={index,text:index<0?"":draft.questions[index]?.text??""};
  setNotice("");refresh();focusSoon("questionInput");
@@ -6730,7 +6731,7 @@ function lineEditor(){
   if(!usable(ta.value))return "Enter a buyer question.";
   if(/[\r\n]/.test(ta.value))return "Use one buyer question here.";
   if(draft.questions.some((q,i)=>i!==edit.index&&normalize(q.text)===normalize(ta.value)))return "This question is already in the run.";
-  if(edit.index<0&&(!plan||draft.questions.length>=plan.limit))return plan?("This run is full ("+plan.limit+" questions). Remove one to add yours."):"This run is at the question limit.";
+  if(edit.index<0&&(!plan||draft.questions.length>=plan.limit))return "This run is at the question limit.";
   return "";
  }
  const save=btn(edit.index<0?"Add to run":"Save wording",()=>{
@@ -6789,6 +6790,8 @@ function drawQuestions(){
  $("questionSource").hidden=!!n;
  if(!n)$("questionSource").textContent=connected?"No saved questions for this brand":"No questions in this draft";
  const newLine=$("newQuestionLine");const adding=draft.lineEdit?.index===-1;newLine.hidden=!adding;newLine.replaceChildren();if(adding)newLine.append(lineEditor());
+ $("writeQuestion").disabled=!!(plan&&n>=plan.limit);
+ if($("writeQuestion").disabled)$("writeQuestion").title="Remove a question to make room";else $("writeQuestion").removeAttribute("title");
 }
 function drawEngineInk(node,id,label,on){
  const logo=el("span",null,"engine-logo");logo.setAttribute("aria-hidden","true");
@@ -6808,7 +6811,7 @@ function drawSaved(){
  for(const [i,q] of remaining.entries()){
   const button=btn("",()=>{
     if(!editableList()){focusSoon("questionInput");return;}
-    if(!plan||draft.questions.length>=plan.limit){setNotice(plan?("This run is full ("+plan.limit+" questions). Remove one to add yours."):"At the plan limit. Remove a question before adding another.");return;}
+    if(!plan||draft.questions.length>=plan.limit){setNotice("At the plan limit. Remove a question before adding another.");return;}
     draft.questions.push(q);draft.edited=true;pristine=false;refresh();setNotice("Saved question added to this run.");focusSoon(document.getElementById("saved-"+i)?"saved-"+i:"savedMore");
   },"bank-choice saved-choice");
   button.id="saved-"+i;button.setAttribute("aria-label","Add saved question: "+q.text);
@@ -6907,7 +6910,7 @@ function drawBank(){
   const b=btn("",()=>{
    if(!editableList()){focusSoon("questionInput");return;}
    if(active){removeAt(index,true);focusSoon("bank-"+i);return;}
-   if(!plan||draft.questions.length>=plan.limit){setNotice(plan?("This run is full ("+plan.limit+" questions). Remove one to add yours."):"At the plan limit. Remove a question before adding another.");return;}
+   if(!plan||draft.questions.length>=plan.limit){setNotice("At the plan limit. Remove a question before adding another.");return;}
    draft.questions.push({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key)});draft.edited=true;pristine=false;refresh();setNotice("Question added to this run.");focusSoon("bank-"+i);
   },"bank-choice");
   b.id="bank-"+i;b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Remove from run: ":"Add to run: ")+q.text);
