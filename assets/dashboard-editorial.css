@@ -2773,3 +2773,21 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media(max-width:600px){
 .runbrief #intentFilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 }
+
+/* --- direction gate (panel) + custom segment (report) --- */
+.gate-box{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:10px}
+.gate-head{font-size:.95rem;margin:0 0 4px}
+.gate-cons{margin:0 0 8px}
+.gate-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.gate-row{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.gate-q{margin:0 0 4px;font-weight:600}
+.gate-f{margin:2px 0 0;display:flex;align-items:center;gap:6px}
+.gate-acts{display:flex;align-items:center;gap:14px}
+.intent-tag.src-tag{border-color:var(--or-ink,#C2410C);color:var(--or-ink,#C2410C)}
+.custom-questions{margin-top:28px}
+.cq-item{border-top:1px solid var(--line);padding:14px 0}
+.cq-q{font-size:1rem;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cq-answer{margin:0 0 10px}
+.cq-engine{font-weight:600;margin:0 0 2px}
+.cq-text{margin:0;white-space:pre-wrap}
+.cq-na{opacity:.6}

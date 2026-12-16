@@ -17,7 +17,7 @@
           document.documentElement.dataset.cmTheme = "light";
       } catch {}
     </script>
-    <script defer src="/assets/dashboard-editorial.js?v=5.45"></script>
+    <script defer src="/assets/dashboard-editorial.js?v=5.50"></script>
   </head>
   <body class="app">
     <header class="topbar" hidden>
@@ -197,6 +197,7 @@
         <div class="balance"><p class="context">Balance after the run</p><p id="after" class="after" aria-live="polite">Unavailable</p><p id="balanceNow" class="context" hidden></p><button type="button" class="text-link" id="balanceToggle" aria-controls="balanceEditor" aria-expanded="false">Try with a balance</button></div>
       </div>
       <div id="balanceEditor" class="redaction" hidden><label for="balanceInput">Balance for this preview (runs)</label><input id="balanceInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter a run balance"><p class="context" id="balanceInfo">Local calculation only. Your account is not connected.</p></div>
+      <div id="gateBox" class="gate-box" hidden></div>
       <div class="authorize"><div class="launch-detail"><span id="launchIcon" aria-hidden="true">⊘</span><span id="reason" role="status"></span></div><button type="button" id="start" class="primary" aria-describedby="reason" disabled>Start Snapshot <span aria-hidden="true">→</span></button></div>
     </footer>
   </article>
