@@ -4122,13 +4122,14 @@
      A category appears in any industry picker only when PD's revised inventory
      releases it. This list is the single source: the run panel receives it
      through the host bridge and the setup select filters by it. The first
-     inventory's ten "complete" keys were a structural pre-judgment, never
-     measured with the same ruler, and are all frozen as pending-verification —
-     none may be listed until the revised inventory lands and releases keys
-     from it. The set therefore starts empty; released keys are added here
-     and nowhere else. Display only — brands already on an unlisted key keep
-     their saved questions and service. */
-  const visibleCategoryKeys = [];
+     inventory's ten "complete" keys were a structural pre-judgment; under the
+     same-ruler recount only portable_power cleared the line, so it is the
+     sole released key for now. Every other key stays unlisted until PD's
+     revised inventory releases it (ai_tools likewise waits for PD sign-off
+     under the unified caliber). Released keys are added here and nowhere
+     else. Display only — brands already on an unlisted key keep their
+     saved questions and service. */
+  const visibleCategoryKeys = ["portable_power"];
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
     snapshotQuestionLimits[String(identity?.tier || "").trim().toLowerCase()] ||
