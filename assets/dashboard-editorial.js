@@ -1291,6 +1291,7 @@
           ),
       )
       .sort((a, b) => timestamp(b.started_at) - timestamp(a.started_at));
+    resumeInflight(data.runs);
     if (!runs.length) {
       if (data.runs.length) dataError = "No completed snapshot available.";
       return;
@@ -4717,13 +4718,24 @@
       runEst = num(created.points_estimate) ? created.points_estimate : null;
       runStatusText = "running";
       chrome();
-      const deadline = Date.now() + 300000;
-      while (Date.now() < deadline) {
+      let lastProgressAt = Date.now(),
+        progressSig = "";
+      while (Date.now() - lastProgressAt < 600000) {
         const result = await api("/snapshots/" + enc(id)),
           status = result.status || result.run?.status || result.task?.status;
         runStatusText = status || "running";
         if (num(result.progress?.done)) runDoneCount = result.progress.done;
         if (num(result.progress?.total)) runTotalCount = result.progress.total;
+        const sig =
+          runStatusText +
+          "|" +
+          (result.progress?.done ?? "") +
+          "|" +
+          (result.progress?.total ?? "");
+        if (sig !== progressSig) {
+          progressSig = sig;
+          lastProgressAt = Date.now();
+        }
         if (["done", "complete", "completed", "partial"].includes(status)) {
           const [d, raw] = await Promise.all([
             optional(api(historyPath + "/" + enc(id))),
@@ -4817,6 +4829,25 @@
       clearInterval(runTick);
       if (!stopped) chrome();
     }
+  }
+
+  let resumeAttemptedFor = "";
+  function resumeInflight(rawRuns) {
+    if (pendingRun || stopped || !Array.isArray(rawRuns)) return;
+    const live = rawRuns.find(
+      (r) =>
+        r.brand_id === brand.id &&
+        safeId(r.run_id) &&
+        ["pending", "running", "queued", "processing"].includes(r.status),
+    );
+    if (!live || resumeAttemptedFor === live.run_id) return;
+    resumeAttemptedFor = live.run_id;
+    beginRunChrome();
+    const started = timestamp(live.started_at);
+    if (num(started)) runStartedAt = started;
+    runStatusText = live.status || "running";
+    chrome();
+    void trackSnapshot({ id: live.run_id }).catch((e) => say(e.message));
   }
 
   const alias = {
