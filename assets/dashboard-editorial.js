@@ -270,6 +270,7 @@
     )
       return true;
     if (p === "/brands" && read) return true;
+    if (p === "/brands/category-keys") return read;
     if (p === "/brands" || p === "/brands/suggest-name")
       return editable() && canCreate();
     if (p.startsWith("/diagnosis/")) return read && !!brand;
@@ -325,6 +326,13 @@
       "This run has more questions than your plan allows.",
     question_set_shape_invalid:
       "The question set could not be submitted. Check the questions and try again.",
+    category_not_visible:
+      "That category is not open for selection. Pick another, or choose None of these.",
+    bad_category_intent: "That category choice could not be applied. Try again.",
+    category_intent_conflict:
+      "That category change could not be applied. Reload the page and try again.",
+    brand_not_found: "That brand could not be found.",
+      category_intent_no_pending: "There is no pending category request to withdraw.",
   };
   let pendingRequests=0;
   async function api(path, method = "GET", data, blob = false) {
@@ -2933,11 +2941,7 @@
   }
 
   function brandCategorySection() {
-    return `${brandSectionHead("Category", "Set at first run")}
-    <div class="br-fields"><label>Category <select id="brandCategory" disabled>
-      <option>Not set yet</option>
-    </select></label></div>
-    <p class="br-cat-note">Questions and rivals follow the category.</p>`;
+    return `${brandSectionHead("Category", "Set from your site")}${categoryControlInner(editable())}`;
   }
 
   function enginesPage() {
@@ -4187,6 +4191,160 @@
      nowhere else. Display only — brands already on an unlisted key keep
      their saved questions and service. */
   const visibleCategoryKeys = ["portable_power", "cleaning_appliances", "ai_visibility"];
+  /* Buyer category-correction control (spec section 3, contract 4b):
+     display labels mirror the run panel's table; the selector lists
+     only the visible set plus the brand's current key, and the server
+     enforces the set (422 category_not_visible). Intents only:
+     a visible key, "keep_current", or "none_fit" — the client never
+     sends category_key itself. */
+  const categoryKeyLabels = {saas: "SaaS", consumer_electronics: "Consumer electronics", computers: "Computers", gaming: "Gaming", audio: "Audio", portable_power: "Portable power", cleaning_appliances: "Cleaning appliances", home_appliances: "Home appliances", home_living: "Home & living", garden_outdoor: "Garden & outdoor", tools: "Tools", beauty: "Beauty", health_wellness: "Health & wellness", fashion: "Fashion", jewelry_watches: "Jewelry & watches", food_beverage: "Food & beverage", baby_kids: "Baby & kids", pets: "Pets", sports_outdoors: "Sports & outdoors", luggage_travel: "Luggage & travel", automotive: "Automotive", toys_games: "Toys & games", office_business: "Office & business", ai_visibility: "AI Visibility", generic: "General question bank"};
+  // Two-state result copy (supplement v2): the pending line is the V03-approved
+  // sentence; effective/withdrawn lines are placeholders in this single slot,
+  // swapped verbatim when PD's ratified sentences land.
+  const CATEGORY_RESULT_COPY = {
+    pending: "Correction submitted. Your category stays the same until we approve a change.",
+    effective: "Your industry is now {Industry}.",
+    withdrawn: "Request withdrawn. Your category is unchanged.",
+    withdrawLabel: "Withdraw and choose again",
+  };
+  const categoryLabel = (key) => (key ? CATEGORY_TREE.find((n) => n.key === key)?.label || categoryKeyLabels[key] || key : "");
+  let catEdit = null;
+  let catPanel = null;
+  let catSend = null;
+  /* V03 industry tree — generated from the registry export
+     (backend-push-staging/category-registry-export-20261216.json, md5 3737d4a6):
+     content_category_keys() single source, 25 registered keys in queue order.
+     skincare (pending_registration) and the 9 excluded rows are not live keys
+     and are not offered; generic is the fallback root, reached via None of these. */
+  const CATEGORY_TREE = [
+    { key: "saas", label: "SaaS & Software", parent: null },
+    { key: "ai_visibility", label: "AI Visibility", parent: "saas" },
+    { key: "consumer_electronics", label: "Consumer Electronics & Accessories", parent: null },
+    { key: "computers", label: "Computers & Accessories", parent: null },
+    { key: "gaming", label: "Gaming & Esports", parent: null },
+    { key: "audio", label: "Audio & Headphones", parent: null },
+    { key: "portable_power", label: "Portable Power", parent: null },
+    { key: "cleaning_appliances", label: "Cleaning Appliances", parent: null },
+    { key: "home_appliances", label: "Home & Kitchen Appliances", parent: null },
+    { key: "home_living", label: "Home, Furniture & Decor", parent: null },
+    { key: "garden_outdoor", label: "Garden & Yard", parent: null },
+    { key: "tools", label: "Tools & Home Improvement", parent: null },
+    { key: "beauty", label: "Beauty & Personal Care", parent: null },
+    { key: "makeup", label: "Makeup", parent: "beauty" },
+    { key: "health_wellness", label: "Health & Wellness", parent: null },
+    { key: "fashion", label: "Fashion & Apparel", parent: null },
+    { key: "jewelry_watches", label: "Jewelry & Watches", parent: null },
+    { key: "food_beverage", label: "Food & Beverage", parent: null },
+    { key: "baby_kids", label: "Baby & Kids", parent: null },
+    { key: "pets", label: "Pet Supplies", parent: null },
+    { key: "sports_outdoors", label: "Sports & Outdoors", parent: null },
+    { key: "luggage_travel", label: "Luggage & Travel", parent: null },
+    { key: "automotive", label: "Automotive & Accessories", parent: null },
+    { key: "toys_games", label: "Toys & Games", parent: null },
+    { key: "office_business", label: "Office & Business", parent: null },
+  ];
+  const categoryParentOf = (key) => CATEGORY_TREE.find((n) => n.key === key)?.parent || null;
+  function categorySuggestions(b) {
+    const cur = b?.category_key;
+    if (!cur) return [];
+    const out = [];
+    for (const n of CATEGORY_TREE) if (n.parent === cur && n.key !== cur) out.push(n.key);
+    const second = b?.category_second_key;
+    if (second && second !== cur && !out.includes(second)) out.push(second);
+    const parent = categoryParentOf(cur);
+    if (parent) for (const n of CATEGORY_TREE) if (n.parent === parent && n.key !== cur && !out.includes(n.key)) out.push(n.key);
+    return out.slice(0, 3);
+  }
+  function catRowHTML(key, u) {
+    const sending = catSend && catSend.brandId === brand?.id && catSend.key === key;
+    const label = CATEGORY_TREE.find((n) => n.key === key)?.label || categoryLabel(key);
+    const childCls = categoryParentOf(key) ? " cat-child" : "";
+    if (key === brand?.category_key)
+      return `<div class="cat-item${childCls}"><span>${esc(label)}</span><span class="cat-current">✓ Current</span></div>`;
+    return `<div class="cat-item${childCls}"><span>${esc(label)}</span>${sending ? `<span class="cat-req sending">Sending…</span>` : button("Request", "catRequest", key, "cat-req")}</div>`;
+  }
+  function catTreeHTML(query) {
+    const q = String(query || "").trim().toLowerCase();
+    const match = (n) => !q || n.label.toLowerCase().includes(q);
+    const rows = CATEGORY_TREE.filter(match).map((n) => catRowHTML(n.key)).join("");
+    if (q && !rows)
+      return `<div class="cat-empty"><p><strong>No industries found.</strong></p><p>Try another search or choose "None of these" below.</p></div>`;
+    return rows;
+  }
+  function catCountText(query) {
+    const q = String(query || "").trim().toLowerCase();
+    const total = CATEGORY_TREE.length;
+    if (!q) return total + " industries";
+    return CATEGORY_TREE.filter((n) => n.label.toLowerCase().includes(q)).length + " / " + total;
+  }
+  function applyCategoryResult(r) {
+    for (const f of ["category_key", "category_needs_review", "category_method", "category_confidence"])
+      brand[f] = r?.[f] ?? null;
+    brand.category_intent_pending = r?.category_intent_pending ?? null;
+    const row = brands.find((x) => x.id === brand.id);
+    if (row && row !== brand) Object.assign(row, brand);
+    emit("dashboard:brand");
+    say(r?.category_intent_result === "pending_review" ? CATEGORY_RESULT_COPY.pending : CATEGORY_RESULT_COPY.effective.replace("{Industry}", categoryLabel(brand.category_key)));
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target?.id !== "brandCategorySearch" || !catPanel) return;
+    catPanel.query = e.target.value;
+    const wrap = document.getElementById("catTree");
+    if (wrap) wrap.innerHTML = catTreeHTML(catPanel.query);
+    const c = document.getElementById("catCount");
+    if (c) c.textContent = catCountText(catPanel.query);
+  });
+  const catReread = new Set();
+  /* Visible-set source: the buyer read endpoint (server constant is
+     the source of truth) once it answers; the visibleCategoryKeys
+     mirror is the first-paint placeholder and the fallback when the
+     read fails. Enforcement stays server-side either way. */
+  let buyerCategoryKeys = null;
+  let catKeysState = "idle";
+  function ensureBuyerCategoryKeys() {
+    if (catKeysState !== "idle") return;
+    catKeysState = "loading";
+    api("/brands/category-keys").then((d) => {
+      if (Array.isArray(d?.keys))
+        buyerCategoryKeys = d.keys.filter((k) => typeof k === "string" && k);
+      catKeysState = "done";
+      render();
+    }).catch(() => { catKeysState = "done"; });
+  }
+
+  function categoryResultLine(b, noteCls) {
+    if (!b?.category_key)
+      return `<p class="${noteCls}">We are still placing ${esc(b?.name || "this brand")} in its category — this usually settles within a minute. The category decides which questions and rivals we track.</p>`;
+    const how = b.category_method === "manual" ? "Set by you."
+      : b.category_method === "isolated" ? "None of the listed categories fit your brand yet."
+      : "Placed automatically from your site.";
+    const review = b.category_needs_review ? " It is flagged for a second look on our side." : "";
+    return `<p class="${noteCls}">${how} Currently: <strong>${esc(categoryLabel(b.category_key))}</strong>.${review} Questions and rivals follow the category.</p>`;
+  }
+
+  function categoryControlInner(canEdit, ui) {
+    const u = ui || { note: "br-cat-note", wrap: "br-fields", save: "br-btn br-save", plain: "br-btn" };
+    if (brand?.category_intent_pending)
+      return categoryResultLine(brand, u.note) +
+        `<p class="${u.note}"><strong>Correction submitted.</strong> ${esc(CATEGORY_RESULT_COPY.pending.slice("Correction submitted. ".length))}</p>` +
+        (canEdit ? `<div>${button(CATEGORY_RESULT_COPY.withdrawLabel, "catWithdraw", "", u.plain)}</div>` : "");
+    let html = categoryResultLine(brand, u.note);
+    if (!canEdit || !brand) return html;
+    const open = !!(catPanel && catPanel.brandId === brand.id);
+    html += `<div>${button(open ? "Close" : "Change category", "catToggle", "", u.plain)}</div>`;
+    if (!open) return html;
+    const sugg = categorySuggestions(brand);
+    html += `<div class="cat-panel">` +
+      `<h3 class="cat-panel-title">Request a correction</h3>` +
+      `<p class="cat-panel-sub">Choose what to send for review. This won't change your category now.</p>` +
+      (sugg.length ? `<div class="cat-sugg"><p class="cat-sugg-head">Suggested for your brand</p>${sugg.map((kk) => catRowHTML(kk, u)).join("")}</div>` : "") +
+      `<div class="cat-search"><input id="brandCategorySearch" type="search" placeholder="Find another industry" aria-label="Find another industry" value="${esc(catPanel.query || "")}"><span class="cat-count" id="catCount">${esc(catCountText(catPanel.query))}</span></div>` +
+      `<div id="catTree">${catTreeHTML(catPanel.query)}</div>` +
+      `<div class="cat-item cat-none"><span>None of these</span>${catSend && catSend.brandId === brand.id && catSend.key === "__none__" ? `<span class="cat-req sending">Sending…</span>` : button("Request", "catRequest", "__none__", "cat-req")}</div>` +
+      (catSend && catSend.brandId === brand.id && catSend.error ? `<p class="cat-error" role="alert">${esc(catSend.error)}</p>` : "") +
+      `</div>`;
+    return html;
+  }
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
     snapshotQuestionLimits[String(identity?.tier || "").trim().toLowerCase()] ||
@@ -4781,6 +4939,19 @@
       );
     }
     if (step === 2) {
+      if (brand && !brand.category_key && !catReread.has(brand.id)) {
+        catReread.add(brand.id);
+        const bid = brand.id;
+        setTimeout(() => {
+          api("/brands").then((d) => {
+            const row = list(d?.brands).find((x) => x.id === bid);
+            if (row?.category_key && brand?.id === bid) {
+              Object.assign(brand, row);
+              render();
+            }
+          }).catch(() => {});
+        }, 1500);
+      }
       const existing = Object.entries(brand?.competitor_domains || {});
       const rows = [0, 1, 2]
         .map((i) => {
@@ -4805,6 +4976,7 @@
       `<div class="ob-wrap">${progress}` +
       `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="cover-title">${esc(brand.name)} is <em>ready to scan.</em></h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
       `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
+      `<div class="ob-cat"><h2>Category</h2>${categoryControlInner(true, { note: "ob-card-sub", wrap: "field", save: "btn-primary", plain: "btn-outline" })}</div>` +
       `<div class="np-try">` +
       `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
       `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
@@ -5868,6 +6040,44 @@
         chrome();
         el.disabled=true;say("Brand saved.");
         return;
+      }
+      case "catToggle": {
+        assert(brand && safeId(brand.id));
+        if (catPanel && catPanel.brandId === brand.id) { catPanel = null; catSend = null; }
+        else catPanel = { brandId: brand.id, query: "" };
+        return render();
+      }
+      case "catRequest": {
+        assert(brand && safeId(brand.id));
+        const key = String(v || "");
+        const intent = key === "__none__" ? "none_fit" : key;
+        catSend = { brandId: brand.id, key, error: "" };
+        render();
+        try {
+          const r = await api(brandPath(), "PATCH", { category_intent: intent });
+          catPanel = null;
+          catSend = null;
+          applyCategoryResult(r);
+        } catch (e) {
+          catSend = { brandId: brand.id, key, error: "Couldn't send the request. Try again." };
+        }
+        return render();
+      }
+      case "catWithdraw": {
+        assert(brand && safeId(brand.id));
+        try {
+          const r = await api(brandPath(), "PATCH", { category_intent: "withdraw" });
+          for (const f of ["category_key", "category_needs_review", "category_method", "category_confidence"])
+            brand[f] = r?.[f] ?? null;
+          brand.category_intent_pending = r?.category_intent_pending ?? null;
+          const row = brands.find((x) => x.id === brand.id);
+          if (row && row !== brand) Object.assign(row, brand);
+          emit("dashboard:brand");
+          say(CATEGORY_RESULT_COPY.withdrawn);
+        } catch (e) {
+          say(e.message || "Could not withdraw the request. Try again.");
+        }
+        return render();
       }
       case "brandAddRival":
       case "brandRemoveRival": {
