@@ -818,6 +818,61 @@
         (runs === null || n === runs),
     };
   }
+  const CUSTOM_FLAG_LABELS = {
+    leading: "Leading wording",
+    off_domain: "Outside your category",
+    form_anomaly: "Unusual format",
+  };
+  function customSegmentOf(doc) {
+    const items = doc?.custom_segment?.questions;
+    if (!Array.isArray(items)) return [];
+    return items.flatMap((q) =>
+      str(q?.text)
+        ? [
+            {
+              slot: str(q.slot),
+              text: q.text,
+              intent: str(q.intent),
+              direction_flag: str(q.direction_flag),
+              answers: (Array.isArray(q.answers) ? q.answers : []).map((a) => ({
+                engine: str(a?.engine),
+                status: str(a?.status),
+                answer_text: str(a?.answer_text),
+              })),
+            },
+          ]
+        : [],
+    );
+  }
+  function customQuestionsSection() {
+    const items = current?.customSegment || [];
+    if (!items.length) return "";
+    const engineName = (id) => {
+      const i = seat(id);
+      return i !== undefined && engines[i] ? engines[i][0] : id;
+    };
+    const rows = items
+      .map((q) => {
+        const flags = q.direction_flag
+          ? q.direction_flag
+              .split(",")
+              .map((f) => CUSTOM_FLAG_LABELS[f.trim()])
+              .filter(Boolean)
+              .map((label) => `<span class="intent-tag src-tag">${esc(label)}</span>`)
+              .join(" ")
+          : "";
+        const answers = q.answers
+          .map((a) =>
+            a.status === "ok" && a.answer_text
+              ? `<div class="cq-answer"><p class="cq-engine">${esc(engineName(a.engine))}</p><p class="cq-text">${esc(a.answer_text)}</p></div>`
+              : `<div class="cq-answer"><p class="cq-engine">${esc(engineName(a.engine))}</p><p class="cq-text cq-na">Unavailable</p></div>`,
+          )
+          .join("");
+        return `<article class="cq-item"><h3 class="cq-q">${esc(q.text)}${flags ? " " + flags : ""}</h3>${answers}</article>`;
+      })
+      .join("");
+    return `<section class="custom-questions" aria-label="Your questions"><div class="spread-head"><h2>Your questions</h2></div>${rows}</section>`;
+  }
   function measure(doc, meta) {
     assert(
       doc?.run?.brand_id === brand.id &&
@@ -911,6 +966,7 @@
     );
     standardCounts.set(run.run_id, total);
     emit("dashboard:counts", { run_id: run.run_id, count: total });
+    result.customSegment = customSegmentOf(doc);
     return result;
   }
   function diagnosisData(rep) {
@@ -4849,7 +4905,7 @@
         else {
           const archiveBar = plan === permissions.none ? noPlanBanner() : "";
           if (view === "overview") body = archiveBar + dashboard();
-          else if (view === "questions") body = archiveBar + matrix();
+          else if (view === "questions") body = archiveBar + matrix() + customQuestionsSection();
           else if (view === "competitors") body = archiveBar + await rivals(token, sourcesRead);
           else if (workspaces.includes(view)) body = archiveBar + await studio(token);
           else if (view === "tools-p6") body = archiveBar + await historyView(token);
@@ -6655,7 +6711,7 @@ function seed(hostIn, hooksIn){
  plan=Object.hasOwn(PLANS,tierKey)?PLANS[tierKey]:null;
  allowExtras=tierKey==="growth"||tierKey==="team";
  configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons:[]).filter(id=>extraIds.has(id)));
- saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key)}]:usable(q)?[{id:"",text:q}]:[]);
+ saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
  const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
  stable={category:cleanCat(brand.category_key),questions:saved.slice(0,plan?plan.limit:5),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
@@ -6698,11 +6754,12 @@ function estimate(){
  $("balanceNow").hidden=draft.balance===null;
  $("balanceNow").textContent=draft.balance===null?"":fmt(draft.balance)+" runs "+(connected?"available":"entered for preview");
  const stop=blocked(c);
- $("reason").textContent=stop||launchError||"Ready. Runs are charged only when you start.";
- $("launchIcon").textContent=stop?"⊘":"✓";
- $("start").disabled=!!stop;
+ $("reason").textContent=gateState?"":stop||launchError||"Ready. Runs are charged only when you start.";
+ $("launchIcon").textContent=stop||gateState?"⊘":"✓";
+ $("start").disabled=!!stop||!!gateState;
 }
-let bankMore=false, bankData=null, undo=null, savedMore=false, bankOpen=false;
+let bankMore=false, bankData=null, undo=null, savedMore=false, bankOpen=false, gateState=null;
+const FLAG_LABELS={leading:"Leading wording",off_domain:"Outside your category",form_anomaly:"Unusual format"};
 const icons={edit:'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 13 8-8 2 2-8 8H5zm7-7 2 2"/></svg>',remove:'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 10h10"/></svg>'};
 function setNotice(message,restore=null){
  const n=$("questionNotice");n.hidden=!message;n.replaceChildren();
@@ -6714,7 +6771,6 @@ function focusSoon(selector){const n=$(selector);if(n)n.focus({preventScroll:sel
 function editableList(){return !draft.lineEdit;}
 function openEdit(index){
  if(draft.lineEdit){focusSoon("questionInput");return;}
- if(index<0&&(!plan||draft.questions.length>=plan.limit)){setNotice("Remove a question to make room for a new one.");return;}
  if(index>=MAX_VISIBLE)expanded=true;
  draft.lineEdit={index,text:index<0?"":draft.questions[index]?.text??""};
  setNotice("");refresh();focusSoon("questionInput");
@@ -6731,13 +6787,13 @@ function lineEditor(){
   if(!usable(ta.value))return "Enter a buyer question.";
   if(/[\r\n]/.test(ta.value))return "Use one buyer question here.";
   if(draft.questions.some((q,i)=>i!==edit.index&&normalize(q.text)===normalize(ta.value)))return "This question is already in the run.";
-  if(edit.index<0&&(!plan||draft.questions.length>=plan.limit))return "This run is at the question limit.";
+  if(edit.index<0&&(!plan||draft.questions.length>=plan.limit))return plan?("This run is full ("+plan.limit+" questions). Remove one to add yours."):"This run is at the question limit.";
   return "";
  }
  const save=btn(edit.index<0?"Add to run":"Save wording",()=>{
    if(valid())return;
    const original=draft.questions[edit.index];
-   const v={id:original?.text===ta.value?original.id:"",text:ta.value,intent:pick.value};
+   const v={id:original?.text===ta.value?original.id:"",text:ta.value,intent:pick.value,source:original&&original.text===ta.value?(original.source||"custom"):"custom",segment:original&&original.text===ta.value?(original.segment??null):null};
    if(edit.index<0){draft.questions.push(v);expanded=true;}
    else {draft.questions[edit.index]=v;}
    draft.edited=true;pristine=false;draft.lineEdit=null;
@@ -6782,7 +6838,7 @@ function drawQuestions(){
   const remove=btn("Remove",()=>removeAt(idx),"q-remove");remove.setAttribute("aria-label","Remove question "+(idx+1));
   group.append(remove);
   if(draft.lineEdit?.index===idx)li.append(lineEditor());
-  else li.append(edit,el("span",INTENTS[q.intent]??"Unlabeled","intent-tag"),group);
+  else{li.append(edit,el("span",INTENTS[q.intent]??"Unlabeled","intent-tag"));if(q.source==="custom")li.append(el("span","Custom","intent-tag src-tag"));li.append(group);}
   return li;
  }));
  if(!view.length&&n)$("questionList").append(el("li","No questions match this filter.","context"));
@@ -6790,8 +6846,6 @@ function drawQuestions(){
  $("questionSource").hidden=!!n;
  if(!n)$("questionSource").textContent=connected?"No saved questions for this brand":"No questions in this draft";
  const newLine=$("newQuestionLine");const adding=draft.lineEdit?.index===-1;newLine.hidden=!adding;newLine.replaceChildren();if(adding)newLine.append(lineEditor());
- $("writeQuestion").disabled=!!(plan&&n>=plan.limit);
- if($("writeQuestion").disabled)$("writeQuestion").title="Remove a question to make room";else $("writeQuestion").removeAttribute("title");
 }
 function drawEngineInk(node,id,label,on){
  const logo=el("span",null,"engine-logo");logo.setAttribute("aria-hidden","true");
@@ -6811,7 +6865,7 @@ function drawSaved(){
  for(const [i,q] of remaining.entries()){
   const button=btn("",()=>{
     if(!editableList()){focusSoon("questionInput");return;}
-    if(!plan||draft.questions.length>=plan.limit){setNotice("At the plan limit. Remove a question before adding another.");return;}
+    if(!plan||draft.questions.length>=plan.limit){setNotice(plan?("This run is full ("+plan.limit+" questions). Remove one to add yours."):"At the plan limit. Remove a question before adding another.");return;}
     draft.questions.push(q);draft.edited=true;pristine=false;refresh();setNotice("Saved question added to this run.");focusSoon(document.getElementById("saved-"+i)?"saved-"+i:"savedMore");
   },"bank-choice saved-choice");
   button.id="saved-"+i;button.setAttribute("aria-label","Add saved question: "+q.text);
@@ -6881,7 +6935,9 @@ function drawIntentFilters(){
  const chip=(value,label,count)=>{const b=btn(label+" · "+count,()=>{intentFilter=value;refresh();},"intent-filter");b.setAttribute("aria-pressed",String(intentFilter===value));return b;};
  mount.replaceChildren(chip("","All",total),...keys.map(k=>chip(k,intentChipLabel(k),counts.get(k))));
 }
-function refresh(){drawIntentFilters();drawQuestions();drawSaved();drawCategory();drawEngines();drawBank();estimate();persist();}
+function refresh(){
+ if(gateState&&gateState.print!==draft.questions.map(q=>q.text).join("\n"))gateState=null;
+ drawGate();drawIntentFilters();drawQuestions();drawSaved();drawCategory();drawEngines();drawBank();estimate();persist();}
 $("readAll").onclick=()=>{if(expanded&&draft.lineEdit?.index>=MAX_VISIBLE){focusSoon("questionInput");return;}expanded=!expanded;drawQuestions();};
 $("writeQuestion").onclick=()=>openEdit(-1);
 $("bankMore").onclick=()=>{bankOpen=!bankOpen;bankMore=bankOpen;drawBank();if(bankOpen&&(!bankData||bankData.state==="idle"))loadBank();};
@@ -6910,8 +6966,8 @@ function drawBank(){
   const b=btn("",()=>{
    if(!editableList()){focusSoon("questionInput");return;}
    if(active){removeAt(index,true);focusSoon("bank-"+i);return;}
-   if(!plan||draft.questions.length>=plan.limit){setNotice("At the plan limit. Remove a question before adding another.");return;}
-   draft.questions.push({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key)});draft.edited=true;pristine=false;refresh();setNotice("Question added to this run.");focusSoon("bank-"+i);
+   if(!plan||draft.questions.length>=plan.limit){setNotice(plan?("This run is full ("+plan.limit+" questions). Remove one to add yours."):"At the plan limit. Remove a question before adding another.");return;}
+   draft.questions.push({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key),segment:typeof q.segment==="string"?q.segment:null,source:"bank"});draft.edited=true;pristine=false;refresh();setNotice("Question added to this run.");focusSoon("bank-"+i);
   },"bank-choice");
   b.id="bank-"+i;b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Remove from run: ":"Add to run: ")+q.text);
   const mark=el("span",active?"✓ Added":"+ Add","mark");mark.setAttribute("aria-hidden","true");const tail=el("span",null,"bank-tail");tail.append(el("span",intentChipLabel(questionIntent(q)||"unlabeled"),"intent-tag"),mark);b.append(el("span",q.text),tail);
@@ -6942,7 +6998,7 @@ function prefill(){
  if(!pristine||!plan||filledFor===draft.category||!bankData||bankData.state!=="ready")return;
  filledFor=draft.category;
  if(!bankData.items.length)return;
- draft.questions=bankData.items.slice(0,plan.limit).map(q=>({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key)}));
+ draft.questions=bankData.items.slice(0,plan.limit).map(q=>({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key),segment:typeof q.segment==="string"?q.segment:null,source:"bank"}));
  refresh();
 }
 const dialog=root;
@@ -6960,16 +7016,68 @@ dialog.addEventListener("pointerup",e=>{
  const r=$("paper").getBoundingClientRect();
  if(e.button===0 && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)){close();}
 },true);
-$("start").onclick=async()=>{
+function gatePrint(){return draft.questions.map(q=>q.text).join("\n");}
+function findingExtra(f){
+ const d=f&&typeof f.detail==="object"&&f.detail?f.detail:null;if(!d)return "";
+ const lit=d.placeholder??(d.placeholder_included&&(typeof d.placeholder_included==="string"?d.placeholder_included:d.placeholder_included.placeholder??d.placeholder_included.literal));
+ const parts=[];
+ if(typeof lit==="string"&&lit)parts.push("\u201C"+lit+"\u201D");
+ const chars=d.chars??d.char_count;if(Number.isFinite(chars))parts.push(chars+" characters");
+ return parts.join(" \u00B7 ");
+}
+function drawGate(){
+ const box=$("gateBox");if(!box)return;
+ if(!gateState){box.hidden=true;box.replaceChildren();return;}
+ const head=el("h3",gateState.kind==="blocked"?"This question can\u2019t be saved as written":"Check this question","gate-head");
+ box.replaceChildren(head);
+ if(gateState.kind==="warning")box.append(el("p","Answers to flagged questions aren\u2019t comparable and may not reflect how buyers actually ask.","context gate-cons"));
+ const list=el("div",null,"gate-list");
+ for(const item of gateState.items||[]){
+   const idx=parseInt(String(item.slot||"").replace(/\D/g,""),10)-1;
+   const q=draft.questions[idx];if(!q)continue;
+   const row=el("div",null,"gate-row");
+   row.append(el("p",q.text,"gate-q"));
+   for(const f of item.findings||[]){
+     const label=FLAG_LABELS[f.check];if(!label)continue;
+     const line=el("p",null,"gate-f");
+     line.append(el("span",label,"intent-tag src-tag"));
+     const extra=findingExtra(f);if(extra)line.append(document.createTextNode(" "+extra));
+     row.append(line);
+   }
+   list.append(row);
+ }
+ box.append(list);
+ const acts=el("div",null,"gate-acts");
+ const editFirst=()=>{
+   const item=(gateState.items||[])[0];
+   const idx=item?parseInt(String(item.slot||"").replace(/\D/g,""),10)-1:-1;
+   gateState=null;drawGate();
+   if(idx>=0&&draft.questions[idx]){draft.lineEdit={index:idx,text:draft.questions[idx].text};}
+   refresh();focusSoon("questionInput");
+ };
+ if(gateState.kind==="warning"){
+   const anyway=btn("Save anyway",()=>{attemptLaunch(true);},"primary");
+   acts.append(anyway,btn("Edit question",editFirst,"text-link"));
+ }else{
+   acts.append(btn("Edit question",editFirst,"primary"));
+ }
+ box.append(acts);
+ box.hidden=false;
+}
+async function attemptLaunch(ack){
  const c=cost();if(blocked(c))return;
  launching=true;launchError="";estimate();
  try{
-    const questions=draft.questions.map(q=>({id:q.id||("draft-"+(++seq)),text:q.text}));
-    await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra]});
-    close();
- }catch(err){launchError=err&&err.code==="question_count_exceeds_tier_limit"&&plan?"This brief has "+c.n+" questions; "+plan.name+" allows "+plan.limit+".":"The snapshot could not be started. Your draft is still here.";}
- finally{launching=false;estimate();}
-};
+    const questions=draft.questions.map((q,i)=>({id:q.id||("draft-"+(++seq)),text:q.text,slot:"Q"+(i+1),source:q.source==="bank"?"bank":"custom",...(q.source==="bank"&&q.segment?{segment:q.segment}:{})}));
+    await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:!!ack});
+    gateState=null;close();
+ }catch(err){
+    if(err&&(err.code==="direction_warning"||err.code==="direction_blocked")&&Array.isArray(err.items)){gateState={kind:err.code==="direction_warning"?"warning":"blocked",items:err.items,print:gatePrint()};}
+    else launchError=err&&err.code==="question_count_exceeds_tier_limit"&&plan?"This brief has "+c.n+" questions; "+plan.name+" allows "+plan.limit+".":(err&&err.message?err.message:"The snapshot could not be started. Your draft is still here.");
+ }
+ finally{launching=false;estimate();drawGate();}
+}
+$("start").onclick=()=>{attemptLaunch(false);};
 return { open, close };
   }
 
@@ -7018,6 +7126,9 @@ return { open, close };
           questions: payload.questions.map((q) => ({
             id: q.id,
             text: q.text,
+            slot: q.slot,
+            source: q.source,
+            segment: q.segment,
             checked: true,
           })),
           standard: new Set(payload.standard_engines),
@@ -7045,9 +7156,10 @@ return { open, close };
           brand_id: brand.id,
           brand: { name: brand.name, domain: brand.domain },
           competitors: snapshotRivalNames(mirror),
-          questions: mirror.questions.map(({ id, text }) => ({ id, text })),
+          questions: mirror.questions.map(({ id, text, slot, source, segment }) => ({ id, text, slot, source, ...(segment ? { segment } : {}) })),
           standard_engines: [...mirror.standard],
           extended_engines: [...mirror.extended],
+          direction_ack: !!payload.direction_ack,
         };
         beginRunChrome();
         let created;
