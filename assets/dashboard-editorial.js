@@ -6773,11 +6773,9 @@ function drawQuestions(){
  const unknown=n-labels.reduce((sum,[,v])=>sum+v,0);
  $("intentMix").textContent=n?(connected?"Intent mix: ":"Suggested intent mix: ")+[...labels.map(([k,v])=>v+" "+INTENTS[k].toLowerCase()),...(unknown?[unknown+" unlabeled"]:[])].join(" · ")+".":"No question intents to summarize yet.";
  const viewLen=draft.questions.filter(q=>!intentFilter||(questionIntent(q)||"unlabeled")===intentFilter).length;
- $("readAll").hidden=viewLen<=MAX_VISIBLE;
- $("readAll").setAttribute("aria-expanded",String(expanded&&viewLen>MAX_VISIBLE));
- $("readAll").textContent=expanded?"Show first "+MAX_VISIBLE+" ↑":"View all "+viewLen+" ↓";
+ $("readAll").hidden=true;
  const view=draft.questions.map((q,idx)=>({q,idx})).filter(({q})=>!intentFilter||(questionIntent(q)||"unlabeled")===intentFilter);
- const arr=view.slice(0,expanded?view.length:MAX_VISIBLE);
+ const arr=view;
  $("questionList").replaceChildren(...arr.map(({q,idx})=>{
   const li=el("li"), group=el("div",null,"q-controls");
   const edit=btn(q.text,()=>openEdit(idx),"q-text");edit.id="edit-"+idx;edit.setAttribute("aria-label","Edit question "+(idx+1)+": "+q.text);
