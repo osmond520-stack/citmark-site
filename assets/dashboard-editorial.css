@@ -2759,3 +2759,17 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .intent-tag{font-size:.61rem;padding-inline:3px}
 }
 .runbrief .edit-hint{font-size:.72rem;margin-top:.12rem}
+
+/* Run brief: capped card; the middle document scrolls as one region,
+   the two question lists are height-capped and scroll in place, and the
+   masthead, intent filters and sign-off stay resident. */
+.runbrief .paper{display:flex;flex-direction:column;max-height:calc(100dvh - 40px);overflow:hidden}
+.runbrief .mast,.runbrief .signoff{flex:none}
+.runbrief .document{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.runbrief #questionList{max-height:min(320px,38dvh)}
+.runbrief #suggestions{max-height:min(300px,34dvh)}
+.runbrief #questionList,.runbrief #suggestions{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:linear-gradient(var(--cm-surface) 30%,transparent) top/100% 16px,linear-gradient(transparent,var(--cm-surface) 70%) bottom/100% 16px,radial-gradient(farthest-side at 50% 0,rgb(9 10 14/16%),transparent) top/100% 9px,radial-gradient(farthest-side at 50% 100%,rgb(9 10 14/16%),transparent) bottom/100% 9px;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll}
+.runbrief #intentFilters{position:sticky;top:0;z-index:3;background:var(--cm-surface);padding-block:.3rem}
+@media(max-width:600px){
+.runbrief #intentFilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}
