@@ -2739,6 +2739,10 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .excerpt-list li .q-text{text-align:left;padding:.24rem 0;font-size:14px;font-weight:500;max-width:none;line-height:1.45}
 .runbrief .q-text:hover, .runbrief .q-text:focus-visible{text-decoration:underline;text-underline-offset:.2em;color:var(--cm-accent-text)}
 .runbrief .intent-tag{font:500 .66rem/1.3 var(--cm-font-data);padding:3px 5px;border:1px solid var(--cm-line);border-radius:4px;color:var(--cm-muted)}
+.runbrief .intent-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.runbrief .intent-filter{font:550 .72rem/1.3 var(--cm-font-body);padding:4px 10px;border:1px solid var(--cm-line-strong);border-radius:999px;background:none;color:var(--cm-muted);cursor:pointer}
+.runbrief .intent-filter[aria-pressed="true"]{background:var(--cm-accent-tint);border-color:var(--cm-accent-text);color:var(--cm-accent-text)}
+.runbrief .bank-tail{display:inline-flex;align-items:center;gap:.5rem}
 .runbrief .q-controls{justify-content:flex-end}
 .runbrief .q-controls button.q-remove{padding:0;background:none;border:0;border-radius:0;text-decoration:underline;text-underline-offset:3px;min-height:30px;color:var(--cm-muted)}
 @media(hover:hover) and (pointer:fine){
