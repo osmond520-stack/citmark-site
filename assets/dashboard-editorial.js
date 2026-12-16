@@ -4113,7 +4113,8 @@
     });
     return out;
   }
-  const snapshotQuestionLimit = 3; // The paid snapshot API persists slots Q1–Q3.
+  const snapshotQuestionLimits = { monitoring: 10, growth: 15, team: 20 }; // Per-tier caps; backend validation syncs to the same table.
+  function snapshotQuestionLimit() { return snapshotQuestionLimits[tierOf(identity)] || 10; }
   const snapshotRounds = 3;
   let setup;
 
@@ -4124,7 +4125,7 @@
       .map((q, i) => ({
         id: q.id || q.slot || "q" + i,
         text: q.text,
-        checked: i < snapshotQuestionLimit,
+        checked: i < snapshotQuestionLimit(),
       }));
   }
 
@@ -4147,7 +4148,7 @@
       if (!configured) setup.extended.delete(id);
       return `<label class="rs-addon" ${eligible && !configured ? 'title="Unavailable for this workspace"' : ""}>
         <input type="checkbox" data-snapshot-addon="${id}" ${setup.extended.has(id) ? "checked" : ""} ${configured ? "" : "disabled"}>
-        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span><span class="rs-mult">${multiplier}×</span>
+        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span><span class="rs-mult">+${multiplier * snapshotRounds} runs</span>
       </label>`;
     }).join("");
     $("snapshotEngines").innerHTML = `<div class="rs-chip-group">${standard}</div>
@@ -4181,7 +4182,7 @@
       `${setup.standard.size}/${brandStandardEngines.length} standard` +
       (setup.extended.size ? ` + ${setup.extended.size} add-on${setup.extended.size === 1 ? "" : "s"}` : "");
     for (const pick of all("[data-snapshot-question]", dialog)) {
-      pick.disabled = !pick.checked && cost.questions >= snapshotQuestionLimit;
+      pick.disabled = !pick.checked && cost.questions >= snapshotQuestionLimit();
     }
     for (const engine of all("[data-snapshot-standard]", dialog)) {
       engine.disabled = engine.checked && setup.standard.size === 1;
@@ -4192,7 +4193,7 @@
     $("snapshotDetails").textContent = diag() ? "Choose an active plan to start a new snapshot."
       : low ? "Insufficient run balance."
       : remaining === null ? "Check your run balance before starting."
-      : !cost.questions ? "Select up to 3 buyer questions."
+      : !cost.questions ? "Select up to " + snapshotQuestionLimit() + " buyer questions."
       : `${cost.questions} question${cost.questions === 1 ? "" : "s"} × ${snapshotRounds} rounds · ${fmt(cost.standard)} standard` +
         cost.addons.map(addon => " + " + fmt(addon.runs) + " " + addon.label).join("");
     $("snapshotBuyRuns").hidden = !low || !plan.track;
@@ -4325,7 +4326,7 @@
             <input id="newQuestion" type="text" aria-label="Add a buyer question" placeholder="Add a buyer question…" ${draft.loadingQuestions ? "disabled" : ""}>
             <button type="submit" class="rs-quiet" ${draft.loadingQuestions ? "disabled" : ""}>Add</button>
           </form>
-          <p class="rs-meta rs-question-limit">Up to 3 questions per snapshot.</p>
+          <p class="rs-meta rs-question-limit">Up to ${snapshotQuestionLimit()} questions per snapshot.</p>
         </section>
         <section aria-labelledby="snapshotEnginesTitle">
           <div class="rs-section-head">
@@ -4413,7 +4414,7 @@
       const me = await refreshIdentity();
       if (draft !== setup || dialog.dataset.presentation !== "snapshot") return;
       const questions = draft.questions.filter(q => q.checked).map(({ id, text }) => ({ id, text }));
-      assert(questions.length && questions.length <= snapshotQuestionLimit, "Select up to 3 buyer questions.");
+      assert(questions.length && questions.length <= snapshotQuestionLimit(), "Select up to " + snapshotQuestionLimit() + " buyer questions.");
       assert(draft.standard.size, "Select at least one standard engine.");
       const remaining = billingRuns();
       assert(remaining !== null && snapshotCost(draft).runs <= remaining, "Insufficient run balance.");
@@ -6459,7 +6460,7 @@
       say("That question is already listed.");
       return input.focus();
     }
-    const checked = snapshotCost(setup).questions < snapshotQuestionLimit;
+    const checked = snapshotCost(setup).questions < snapshotQuestionLimit();
     setup.questions.push({ id: "custom-" + Date.now(), text, checked });
     input.value = "";
     snapshotQuestionList();
