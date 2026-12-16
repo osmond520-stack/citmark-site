@@ -203,7 +203,7 @@ export function selfTestL19() {
   if (judgeScope({ role: "body", selector: "body", hex: "#101014", image: "none" }, "/")) throw new Error("dark homepage canvas #101014 must pass");
   if (toHex("color(srgb 0.0627451 0.0627451 0.0784314)") !== "#101014") throw new Error("color(srgb) parse");
   if (!bad || good) throw new Error("canvas judge");
-  const sheet = unversionedStylesheets('<link rel="stylesheet" href="/assets/citmark.css"><link rel="stylesheet" href="/assets/citmark.css?v=9f4187a">');
+  const sheet = unversionedStylesheets('<link rel="stylesheet" href="/assets/citmark.css?v=09bc87b023"><link rel="stylesheet" href="/assets/citmark.css?v=09bc87b023">');
   if (sheet.length !== 1 || sheet[0] !== "/assets/citmark.css") throw new Error("unversioned stylesheet detector");
   const tokens = judgeTokens({ "--bg": "#F4F1EA", "--paper": "#FFFFFF", "--line": "#DDDDE2", "--dark": "#141311", "--on-dark": "#FAF9F6" });
   if (!tokens.some((item) => item.includes("#F4F1EA"))) throw new Error("token judge missed retired canvas");
