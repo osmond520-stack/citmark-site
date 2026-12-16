@@ -4118,17 +4118,16 @@
     return out;
   }
   const snapshotQuestionLimits = { monitoring: 10, growth: 15, pro: 15, team: 20 }; // Per-tier caps, value-for-value with the backend table (PR #182 + migration 129).
-  /* Visible industry set (PD caliber: strategy-room/子域完善达标线与23键盘点-20261216.md,
-     tightened 2026-12-16). A category appears in any industry picker only after it
-     passes BOTH bars: the completeness line and the coverage review. This list is
-     the single source: the run panel receives it through the host bridge and the
-     setup select filters by it. PD releases keys one by one as their coverage
-     review passes; released keys are added here and nowhere else. The ten
-     complete keys (beauty, audio, portable_power, cleaning_appliances,
-     sports_outdoors, garden_outdoor, tools, luggage_travel, jewelry_watches,
-     gaming) and ai_tools are still pending their coverage review, so the set
-     starts empty. Display only — brands already on an unlisted key keep their
-     saved questions and service. */
+  /* Visible industry set (PD caliber: strategy-room/子域完善达标线与23键盘点-20261216.md).
+     A category appears in any industry picker only when PD's revised inventory
+     releases it. This list is the single source: the run panel receives it
+     through the host bridge and the setup select filters by it. The first
+     inventory's ten "complete" keys were a structural pre-judgment, never
+     measured with the same ruler, and are all frozen as pending-verification —
+     none may be listed until the revised inventory lands and releases keys
+     from it. The set therefore starts empty; released keys are added here
+     and nowhere else. Display only — brands already on an unlisted key keep
+     their saved questions and service. */
   const visibleCategoryKeys = [];
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
