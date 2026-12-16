@@ -10,7 +10,7 @@
     <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink" />
     <link rel="manifest" href="/site.webmanifest?v=20261214ink" />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.24" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.26" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
@@ -161,6 +161,7 @@
       <div class="question-spread">
         <section class="run-questions" aria-labelledby="selectedHeading">
           <div class="spread-head"><div><h2 id="selectedHeading">Questions in this run</h2><p class="context edit-hint">Select a question to edit its wording.</p><p id="questionSource" class="context" hidden>Saved brand questions</p></div><span id="questionCap" class="q-cap"></span></div>
+          <div id="intentFilters" class="intent-filters" role="group" aria-label="Filter by intent" hidden></div>
           <ol class="excerpt-list" id="questionList"></ol>
           <div class="run-actions"><button type="button" class="action-control action-accent" id="savedMore" hidden></button><button type="button" class="action-control" id="readAll" aria-controls="questionList" aria-expanded="false"></button><button type="button" class="action-control" id="writeQuestion"><span aria-hidden="true">+</span> Write question</button></div>
           <div id="newQuestionLine" hidden></div>
