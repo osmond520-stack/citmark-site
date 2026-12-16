@@ -10,7 +10,7 @@
     <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink" />
     <link rel="manifest" href="/site.webmanifest?v=20261214ink" />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.56" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.59" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
@@ -155,13 +155,13 @@
         <path class="accent-flow" d="M 498 -43 C 333 -63 203 12 215 113 S 372 192 492 108" />
       </svg>
     </header>
+    <div id="intentFilters" class="intent-filters" role="group" aria-label="Filter by intent" hidden></div>
     <div class="document">
       <p class="lede">This snapshot will ask <strong id="questionTotal">5 buyer questions</strong> in <strong>3 rounds</strong>.</p>
       <p class="context intent-mix" id="intentMix"></p>
       <div class="question-spread">
         <section class="run-questions" aria-labelledby="selectedHeading">
           <div class="spread-head"><div><h2 id="selectedHeading">Questions in this run</h2><p class="context edit-hint">Select a question to edit its wording.</p><p id="questionSource" class="context" hidden>Saved brand questions</p></div><span id="questionCap" class="q-cap"></span></div>
-          <div id="intentFilters" class="intent-filters" role="group" aria-label="Filter by intent" hidden></div>
           <ol class="excerpt-list" id="questionList"></ol>
           <div class="run-actions"><button type="button" class="action-control action-accent" id="savedMore" hidden></button><button type="button" class="action-control" id="readAll" aria-controls="questionList" aria-expanded="false"></button><button type="button" class="action-control" id="writeQuestion"><span aria-hidden="true">+</span> Write question</button></div>
           <div id="newQuestionLine" hidden></div>
