@@ -164,6 +164,14 @@
       studio: true,
       team: false,
     },
+    pro: {
+      name: "Pro",
+      price: "$129/mo",
+      runs: 8660,
+      track: true,
+      studio: true,
+      team: false,
+    },
     team: {
       name: "Team",
       price: "$299/mo",
@@ -192,7 +200,7 @@
       )
     )
       return "diagnosis";
-    if (me?.subscription_status !== "active") return "none";
+    if (!["active", "trialing", "past_due"].includes(me?.subscription_status)) return "none";
     switch (key) {
       case "starter":
       case "monitoring":
@@ -200,6 +208,8 @@
       case "growth":
       case "growth-90":
         return "growth";
+      case "pro":
+        return "pro";
       case "team":
       case "teams":
         return "team";
