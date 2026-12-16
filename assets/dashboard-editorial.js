@@ -6644,6 +6644,7 @@ const cleanBalance=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const fmt=v=>Number(v).toLocaleString("en-US");
 let stable=null;
 let draft=null, expanded=false, launching=false, launchError="", requestEpoch=0, editPane=null, seq=0;
+let pristine=true, filledFor=null;
 function seed(hostIn, hooksIn){
  bridge=hostIn; hooks=hooksIn||{};
  brand=bridge.brand;
@@ -6655,10 +6656,10 @@ function seed(hostIn, hooksIn){
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key)}]:usable(q)?[{id:"",text:q}]:[]);
  const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
- stable={category:cleanCat(brand.category_key),questions:saved.slice(0,5),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
+ stable={category:cleanCat(brand.category_key),questions:saved.slice(0,plan?plan.limit:5),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
  draft={...stable,questions:[...stable.questions]};
  expanded=false; launching=false; launchError=""; requestEpoch=0; editPane=null; seq=0;
- bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false;
+ bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false; pristine=true; filledFor=null;
  $("brand").textContent=name(brand.name)||"Brand";
  $("tier").textContent=plan?.name??"No active plan";
  $("previewTag").hidden=true;
@@ -6737,7 +6738,7 @@ function lineEditor(){
    const v={id:original?.text===ta.value?original.id:"",text:ta.value,intent:pick.value};
    if(edit.index<0){draft.questions.push(v);expanded=true;}
    else {draft.questions[edit.index]=v;}
-   draft.edited=true;draft.lineEdit=null;
+   draft.edited=true;pristine=false;draft.lineEdit=null;
    refresh();setNotice(edit.index<0?"Question added.":"Question wording saved to this run.");focusSoon("edit-"+(edit.index<0?draft.questions.length-1:edit.index));
  },"primary");
  function update(){
@@ -6753,7 +6754,7 @@ function lineEditor(){
 function removeAt(index, fromBank=false){
  if(!editableList()){focusSoon("questionInput");return;}
  const [q]=draft.questions.splice(index,1);if(!q)return;
- undo={index,q};draft.edited=true;refresh();
+ undo={index,q};draft.edited=true;pristine=false;refresh();
  setNotice("Question removed.",()=>{
    if(!undo||!editableList()||!plan||draft.questions.length>=plan.limit||draft.questions.some(x=>normalize(x.text)===normalize(undo.q.text))){setNotice("Can't restore this question to the current run.");return;}
    draft.questions.splice(undo.index,0,undo.q);undo=null;refresh();setNotice("Question restored.");focusSoon("edit-"+index);
@@ -6763,7 +6764,7 @@ function removeAt(index, fromBank=false){
 function drawQuestions(){
  const n=draft.questions.length;
  $("questionTotal").textContent=n+" buyer "+(n===1?"question":"questions");
- $("questionSource").textContent=draft.edited?"Questions in this draft":connected?"Saved brand question set":"Public sample question set";
+ $("questionSource").textContent=(draft.edited||filledFor)?"Questions in this draft":connected?"Saved brand question set":"Public sample question set";
   const numSaved=saved.length;
  $("questionCap").textContent=plan?"Up to "+plan.limit+" on "+plan.name:"No active plan";
  const labels=Object.keys(INTENTS).map(k=>[k,draft.questions.filter(q=>q.intent===k).length]).filter(([,v])=>v);
@@ -6808,7 +6809,7 @@ function drawSaved(){
   const button=btn("",()=>{
     if(!editableList()){focusSoon("questionInput");return;}
     if(!plan||draft.questions.length>=plan.limit){setNotice("At the plan limit. Remove a question before adding another.");return;}
-    draft.questions.push(q);draft.edited=true;refresh();setNotice("Saved question added to this run.");focusSoon(document.getElementById("saved-"+i)?"saved-"+i:"savedMore");
+    draft.questions.push(q);draft.edited=true;pristine=false;refresh();setNotice("Saved question added to this run.");focusSoon(document.getElementById("saved-"+i)?"saved-"+i:"savedMore");
   },"bank-choice saved-choice");
   button.id="saved-"+i;button.setAttribute("aria-label","Add saved question: "+q.text);
   const add=el("span","+ Add","mark");add.setAttribute("aria-hidden","true");button.append(el("span",q.text),add);n.append(button);
@@ -6841,7 +6842,7 @@ $("categoryChange").onclick=()=>{industryEditor($("categorySearchArea").hidden);
 
 function drawCategory(){
  $("categoryBadge").textContent=CATEGORIES[draft.category]??"No industry selected";
- $("categoryHint").textContent=!draft.category?"Choose an industry for bank suggestions.":draft.category===stable.category?"From brand profile · suggestions only":"For suggestions only · brand profile unchanged";
+ $("categoryHint").textContent=!draft.category?"Choose an industry for bank suggestions.":draft.category===stable.category?"From brand profile":"Brand profile unchanged";
  search.placeholder=draft.category?"Find another industry":"Find an industry";
 }
 function showCategories(){
@@ -6893,7 +6894,7 @@ function drawBank(){
    if(!editableList()){focusSoon("questionInput");return;}
    if(active){removeAt(index,true);focusSoon("bank-"+i);return;}
    if(!plan||draft.questions.length>=plan.limit){setNotice("At the plan limit. Remove a question before adding another.");return;}
-   draft.questions.push({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key)});draft.edited=true;refresh();setNotice("Question added to this run.");focusSoon("bank-"+i);
+   draft.questions.push({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key)});draft.edited=true;pristine=false;refresh();setNotice("Question added to this run.");focusSoon("bank-"+i);
   },"bank-choice");
   b.id="bank-"+i;b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Remove from run: ":"Add to run: ")+q.text);
   const mark=el("span",active?"✓ Added":"+ Add","mark");mark.setAttribute("aria-hidden","true");b.append(el("span",q.text),mark);
@@ -6918,7 +6919,14 @@ async function loadBank(){
    const seen=new Set(),items=r.items.filter(q=>usable(q?.text)&&!seen.has(normalize(q.text))&&!!seen.add(normalize(q.text)));
    bankData={category,state:"ready",fallback:r.fallback,items};
  }catch{if(epoch!==requestEpoch)return;bankData={category,state:"error",items:[]};}
- drawBank();
+ prefill();drawBank();
+}
+function prefill(){
+ if(!pristine||!plan||filledFor===draft.category||!bankData||bankData.state!=="ready")return;
+ filledFor=draft.category;
+ if(!bankData.items.length)return;
+ draft.questions=bankData.items.slice(0,plan.limit).map(q=>({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key)}));
+ refresh();
 }
 const dialog=root;
 function open(hostIn, hooksIn){if(dialog.open)return;seed(hostIn, hooksIn);refresh();dialog.showModal();dialog.scrollTop=0;$("close").focus({preventScroll:true});if(!bankData||bankData.state==="loading"||bankData.category!==draft.category)loadBank();}
@@ -6969,7 +6977,7 @@ return { open, close };
       brand: {
         id: brand.id,
         name: brand.name,
-        category_key: "",
+        category_key: brand.category_key || "",
         saved_questions: savedSet.map((q) => ({ id: q.id, text: q.text, intent: "" })),
       },
       workspaceId: identity.team_id,
