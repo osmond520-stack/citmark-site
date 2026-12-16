@@ -4130,7 +4130,7 @@
      waits for its completion sign-off). Released keys are added here and
      nowhere else. Display only — brands already on an unlisted key keep
      their saved questions and service. */
-  const visibleCategoryKeys = ["portable_power", "cleaning_appliances"];
+  const visibleCategoryKeys = ["portable_power", "cleaning_appliances", "ai_visibility"];
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
     snapshotQuestionLimits[String(identity?.tier || "").trim().toLowerCase()] ||
