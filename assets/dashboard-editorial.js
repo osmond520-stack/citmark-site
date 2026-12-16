@@ -4118,6 +4118,13 @@
     return out;
   }
   const snapshotQuestionLimits = { monitoring: 10, growth: 15, pro: 15, team: 20 }; // Per-tier caps, value-for-value with the backend table (PR #182 + migration 129).
+  /* Visible industry set (PD caliber: strategy-room/子域完善达标线与23键盘点-20261216.md).
+     Only sub-domain-complete categories appear in any industry picker. This list
+     is the single source: the run panel receives it through the host bridge and
+     the setup select filters by it. ai_tools joins only on PD sign-off; keys PD
+     releases later are added here and nowhere else. Display only — brands already
+     on a hidden key keep their saved questions and service. */
+  const visibleCategoryKeys = ["beauty", "audio", "portable_power", "cleaning_appliances", "sports_outdoors", "garden_outdoor", "tools", "luggage_travel", "jewelry_watches", "gaming"];
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
     snapshotQuestionLimits[String(identity?.tier || "").trim().toLowerCase()] ||
@@ -4216,7 +4223,7 @@
   function snapshotCategorySelect(disabled = false) {
     return `<select id="snapshotCategory" class="rs-cat-select" aria-label="Industry category" ${disabled ? "disabled" : ""}>
       <option value="">Category…</option>
-      ${Object.entries(__CFG_CATEGORIES).map(([id, item]) => `<option value="${id}">${esc(item.label)}</option>`).join("")}
+      ${Object.entries(__CFG_CATEGORIES).filter(([id]) => visibleCategoryKeys.includes(id)).map(([id, item]) => `<option value="${id}">${esc(item.label)}</option>`).join("")}
     </select>`;
   }
 
@@ -6616,6 +6623,7 @@ const $=id=>root.querySelector("#"+CSS.escape(id));
 const qs=new URLSearchParams(location.search);
 // Optional explicit host contract, same-origin only. Sample data is never used in host mode.
 let bridge=null, hooks={};
+const visibleCats=()=>bridge&&Array.isArray(bridge.categoryKeys)&&bridge.categoryKeys.length?bridge.categoryKeys:null;
 const connected=true;
 let brand=null, plan=null, allowExtras=false;
 const name=(x)=>typeof x==="string"?x:"";
@@ -6832,7 +6840,7 @@ function drawCategory(){
 }
 function showCategories(){
  const matches=$("categoryMatches");
- const matchesList=Object.entries(CATEGORIES).filter(([k,label])=>k!==draft.category&&normalize(label).includes(normalize(search.value)));
+ const matchesList=Object.entries(CATEGORIES).filter(([k,label])=>k!==draft.category&&(!visibleCats()||visibleCats().includes(k))&&normalize(label).includes(normalize(search.value)));
  matches.replaceChildren(...matchesList.map(([k,label])=>btn(label,()=>{
    if(k===draft.category)return;
    draft.category=k;industryEditor(false);bankOpen=true;bankMore=true;
@@ -6971,6 +6979,7 @@ return { open, close };
         : brandAddons.map(([id]) => id),
       runsBalance: billingRuns(),
       canRun: true,
+      categoryKeys: visibleCategoryKeys,
       request: (path, method = "GET") => api(path, method),
       launchSnapshot: async (payload) => {
         const mirror = {
