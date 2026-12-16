@@ -7,13 +7,14 @@ const home = "/";
 const leaderboard = "/ai-visibility-leaderboard/cross-border-consumer-brands/";
 const product = [
   ["/product/", local("Overview", "产品总览"), local("What each plan includes", "各方案包含什么")],
-  ["/product/monitoring/", local("Monitoring", "可见度监测"), local("Track the same questions", "跟踪同一批问题")],
-  ["/product/win-citations/", local("Win Citations", "赢得引用"), local("Earn a place in answers", "让回答提到你")],
-  ["/product/fix-a-bad-mention/", local("Fix a Bad Mention", "纠正错误提及"), local("Correct a wrong answer", "改正一条错误")],
+  ["/product/monitoring/", local("Monitoring", "可见度监测"), local("The measurement every fix starts from.", "一切修复从这里的测量开始")],
+  ["/product/win-citations/", local("Win Citations", "赢得引用"), local("The sources behind those answers.", "这些答案背后的信源")],
+  ["/product/fix-a-bad-mention/", local("Fix a Bad Mention", "纠正错误提及"), local("Corrections written from what the answers got wrong.", "照答案错处写出的纠正")],
+  ["/product/ai-readiness/", local("AI Readiness", "AI 就绪度"), local("Re-tests that prove the fix landed.", "证明修复已落地的复测")],
   [local("/sample-report/", "/zh/sample-report/"), local("Sample Report", "样板报告"), local("See a finished report", "看一份完成的报告")],
 ];
 const resources = [
-  ["/compare/", local("Compare vs. Rivals", "竞品对比"), local("How the tools differ", "工具差别在哪")],
+  ["/compare/", local("Compare vs. Rivals", "竞品对比"), local("How CitMark compares with rival AI-visibility tools.", "CitMark 与同类 AI 可见度工具的对比")],
   ["/guides/", local("GEO Guides", "GEO 指南"), local("Plain notes on GEO", "GEO 的白话说明")],
   ["/free-snapshot/", local("Free Snapshot", "免费快照测试"), local("A short free check", "一次很短的免费检查")],
   ["/methodology/", local("Methodology", "测量方法"), local("How the score is built", "分数怎么算出来")],

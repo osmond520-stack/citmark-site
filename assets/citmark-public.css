@@ -95,6 +95,11 @@
 }
 .cm-primary-nav .cm-dropdown-product .cm-dropdown-panel { min-width: 28.75rem; }
 .cm-primary-nav .cm-dropdown-resources .cm-dropdown-panel { left: auto; right: 0; min-width: 27.5rem; }
+.cm-primary-nav { position: relative; }
+.cm-primary-nav .cm-dropdown { position: static; }
+.cm-primary-nav .cm-dropdown-panel { width: 36rem; }
+.cm-primary-nav .cm-dropdown-product .cm-dropdown-panel, .cm-primary-nav .cm-dropdown-resources .cm-dropdown-panel { min-width: 0; }
+.cm-primary-nav .cm-dropdown-product .cm-dropdown-panel, .cm-primary-nav .cm-dropdown-resources .cm-dropdown-panel { left: 50%; right: auto; margin-left: -18rem; }
 .cm-menu-item {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .65rem;
   min-height: 3.4rem; padding: .55rem .7rem; border-radius: .55rem;
