@@ -4123,14 +4123,15 @@
      releases it. This list is the single source: the run panel receives it
      through the host bridge and the setup select filters by it. The first
      inventory's ten "complete" keys were a structural pre-judgment; under the
-     same-ruler recount, PD's full-order inventory (本行 defined by the
-     competitor-set cluster, all four bars required) releases exactly two
-     keys for now: portable_power and cleaning_appliances. Every other key
-     stays unlisted until a PD sign-off releases it (ai_tools likewise
-     waits for its completion sign-off). Released keys are added here and
-     nowhere else. Display only — brands already on an unlisted key keep
-     their saved questions and service. */
-  const visibleCategoryKeys = ["portable_power", "cleaning_appliances"];
+     same-ruler recount, only portable_power is released for now.
+     cleaning_appliances passed PD's four bars but stays unlisted until
+     GM confirms the definition ruling PD presented; PD will sign off its
+     return. Every other key likewise stays unlisted until a PD sign-off
+     releases it (ai_tools is in the panel's label table but waits for its
+     own completion sign-off before joining this set). Released keys are
+     added here and nowhere else. Display only — brands already on an
+     unlisted key keep their saved questions and service. */
+  const visibleCategoryKeys = ["portable_power"];
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
     snapshotQuestionLimits[String(identity?.tier || "").trim().toLowerCase()] ||
