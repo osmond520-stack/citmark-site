@@ -170,6 +170,46 @@ function mountHeader(main) {
   });
 }
 
+/* Signed-in chrome: the session lives in an HttpOnly cookie, so the only
+   check is the minimal /auth/chrome endpoint (never /auth/me — its full
+   payload does not belong on public pages). Any failure or a signed-out
+   response leaves the default controls untouched. The theme toggle node
+   is preserved; only the sign-in link and the CTA are swapped. */
+async function refreshChromeAuth() {
+  try {
+    const response = await fetch("/auth/chrome", { credentials: "same-origin" });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data || data.authenticated !== true) return;
+    const name = typeof data.display_name === "string" ? data.display_name : "";
+    const initial = typeof data.initial === "string" && data.initial ? data.initial : "?";
+    document.querySelectorAll(".cm-header-controls, .cm-drawer-controls").forEach((box) => {
+      const signIn = box.querySelector(".cm-sign-in");
+      if (signIn) {
+        const account = document.createElement("a");
+        account.className = "cm-account";
+        account.href = "/dashboard/";
+        const avatar = document.createElement("span");
+        avatar.className = "cm-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = initial;
+        const label = document.createElement("span");
+        label.className = "cm-account-name";
+        label.textContent = name;
+        account.append(avatar, label);
+        signIn.replaceWith(account);
+      }
+      const cta = box.querySelector(".cm-header-cta");
+      if (cta) {
+        cta.href = "/dashboard/";
+        cta.textContent = local("Dashboard", "控制台");
+      }
+    });
+  } catch {
+    /* Public pages keep the signed-out chrome on any failure. */
+  }
+}
+
 function mountFooter(legacyFooter) {
   const footer = document.createElement("footer");
   footer.className = "cm-public-footer";
@@ -192,6 +232,7 @@ if (main) {
   if (!main.id) main.id = "sample-main";
   main.setAttribute("tabindex", "-1");
   mountHeader(main);
+  refreshChromeAuth();
   mountFooter(document.querySelector("footer"));
 
   document.querySelectorAll(".cm-disclosure").forEach(animateDisclosure);

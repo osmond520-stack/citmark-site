@@ -192,3 +192,18 @@ html:has(.cm-mobile-menu[open]), body:has(.cm-mobile-menu[open]) { overflow: hid
   :root[data-cm-page] { --cm-header-height: 3.8rem; }
   .cm-shell { width: calc(100% - 2rem); }
 }
+
+/* Signed-in chrome (swapped in by citmark-public.js via /auth/chrome). */
+.cm-account {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem;
+  color: var(--cm-muted); font: 700 .85rem/1.4 var(--cm-font-body); text-decoration: none; white-space: nowrap;
+}
+.cm-account:hover { color: var(--cm-ink); }
+.cm-account:hover .cm-account-name { text-decoration: underline; text-underline-offset: .25rem; }
+.cm-avatar {
+  display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem;
+  border: 1px solid var(--cm-accent-line); border-radius: var(--cm-radius-pill);
+  background: var(--cm-accent-tint); color: var(--cm-accent-text);
+  font: 700 .8rem/1 var(--cm-font-head);
+}
+.cm-account-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
