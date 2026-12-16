@@ -2315,7 +2315,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .category-matches button:hover, .runbrief .category-matches button:focus-visible{background:var(--cm-surface-pressed)}
 .runbrief #categoryHint{margin:.22rem 0 .18rem;line-height:1.3;font-size:.72rem}
 .runbrief .suggestions{padding:0;background:none;border:0;margin:.3rem 0 0;font-size:.81rem}
-.runbrief .bank-choice{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:.56rem;align-items:center;text-align:left;width:100%;min-height:40px;border-bottom:1px solid var(--cm-line);padding:.4rem .2rem;line-height:1.35;font-size:.8rem}
+.runbrief .bank-choice{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:.56rem;align-items:center;text-align:left;width:100%;min-height:40px;border-bottom:1px solid var(--cm-line);padding:.4rem .2rem;line-height:1.55;font-size:1rem}
 .runbrief .bank-choice span:first-child{overflow-wrap:anywhere;white-space:pre-wrap}
 .runbrief .bank-choice .mark{border:1px solid var(--cm-line-strong);border-radius:4px;line-height:1.15;font:500 14px/18px system-ui,sans-serif;text-align:center;color:var(--cm-accent-text);min-width:19px}
 .runbrief .bank-choice[aria-pressed=true] .mark, .runbrief .engine-chip[aria-pressed=true]{background:var(--cm-accent-tint);border-color:var(--cm-accent-text)}
@@ -2739,6 +2739,10 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .excerpt-list li .q-text{text-align:left;padding:.24rem 0;font-size:14px;font-weight:500;max-width:none;line-height:1.45}
 .runbrief .q-text:hover, .runbrief .q-text:focus-visible{text-decoration:underline;text-underline-offset:.2em;color:var(--cm-accent-text)}
 .runbrief .intent-tag{font:500 .66rem/1.3 var(--cm-font-data);padding:3px 5px;border:1px solid var(--cm-line);border-radius:4px;color:var(--cm-muted)}
+.runbrief .intent-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.runbrief .intent-filter{font:550 .72rem/1.3 var(--cm-font-body);padding:4px 10px;border:1px solid var(--cm-line-strong);border-radius:999px;background:none;color:var(--cm-muted);cursor:pointer}
+.runbrief .intent-filter[aria-pressed="true"]{background:var(--cm-accent-tint);border-color:var(--cm-accent-text);color:var(--cm-accent-text)}
+.runbrief .bank-tail{display:inline-flex;align-items:center;gap:.5rem}
 .runbrief .q-controls{justify-content:flex-end}
 .runbrief .q-controls button.q-remove{padding:0;background:none;border:0;border-radius:0;text-decoration:underline;text-underline-offset:3px;min-height:30px;color:var(--cm-muted)}
 @media(hover:hover) and (pointer:fine){
