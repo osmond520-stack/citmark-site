@@ -4118,13 +4118,18 @@
     return out;
   }
   const snapshotQuestionLimits = { monitoring: 10, growth: 15, pro: 15, team: 20 }; // Per-tier caps, value-for-value with the backend table (PR #182 + migration 129).
-  /* Visible industry set (PD caliber: strategy-room/子域完善达标线与23键盘点-20261216.md).
-     Only sub-domain-complete categories appear in any industry picker. This list
-     is the single source: the run panel receives it through the host bridge and
-     the setup select filters by it. ai_tools joins only on PD sign-off; keys PD
-     releases later are added here and nowhere else. Display only — brands already
-     on a hidden key keep their saved questions and service. */
-  const visibleCategoryKeys = ["beauty", "audio", "portable_power", "cleaning_appliances", "sports_outdoors", "garden_outdoor", "tools", "luggage_travel", "jewelry_watches", "gaming"];
+  /* Visible industry set (PD caliber: strategy-room/子域完善达标线与23键盘点-20261216.md,
+     tightened 2026-12-16). A category appears in any industry picker only after it
+     passes BOTH bars: the completeness line and the coverage review. This list is
+     the single source: the run panel receives it through the host bridge and the
+     setup select filters by it. PD releases keys one by one as their coverage
+     review passes; released keys are added here and nowhere else. The ten
+     complete keys (beauty, audio, portable_power, cleaning_appliances,
+     sports_outdoors, garden_outdoor, tools, luggage_travel, jewelry_watches,
+     gaming) and ai_tools are still pending their coverage review, so the set
+     starts empty. Display only — brands already on an unlisted key keep their
+     saved questions and service. */
+  const visibleCategoryKeys = [];
   const snapshotQuestionLimit = () =>
     snapshotQuestionLimits[tierOf(identity)] ||
     snapshotQuestionLimits[String(identity?.tier || "").trim().toLowerCase()] ||
@@ -6623,7 +6628,7 @@ const $=id=>root.querySelector("#"+CSS.escape(id));
 const qs=new URLSearchParams(location.search);
 // Optional explicit host contract, same-origin only. Sample data is never used in host mode.
 let bridge=null, hooks={};
-const visibleCats=()=>bridge&&Array.isArray(bridge.categoryKeys)&&bridge.categoryKeys.length?bridge.categoryKeys:null;
+const visibleCats=()=>bridge&&Array.isArray(bridge.categoryKeys)?bridge.categoryKeys:null;
 const connected=true;
 let brand=null, plan=null, allowExtras=false;
 const name=(x)=>typeof x==="string"?x:"";
