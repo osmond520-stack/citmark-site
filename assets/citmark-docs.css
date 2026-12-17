@@ -52,7 +52,7 @@
 .cm-doc-row-title { color: var(--cm-ink); font-weight: 750; }
 .cm-doc-review-section { display: grid; gap: .8rem; }
 .cm-doc-review-section .cm-doc-tool-review + .cm-doc-tool-review { margin-top: .85rem; }
-.cm-docs > .cm-p1-links { max-width: 57rem; margin: 0 auto 1.2rem; }
+.cm-docs > .cm-p1-links { max-width: 57rem; margin: 0 auto 1.2rem; justify-content: center; }
 .cm-doc-faq-group + .cm-doc-faq-group { margin-top: .8rem; }
 .cm-doc-faq-grid, .cm-doc-disclosures { min-width: 0; }
 .cm-doc-part .cm-disclosure > div > p { font-size: inherit; padding: 0; }
