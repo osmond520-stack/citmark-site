@@ -2889,7 +2889,12 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .entry-cat[data-state="classifying"] .entry-cat-name{font-size:19px}
 .entry-questions{margin-top:6px}
 .entry-q{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--cm-line)}
-.entry-q .mono{color:var(--cm-accent-text);font-size:11px;padding-top:2px}
+.entry-q .mono{color:var(--cm-accent-text);font-size:11px;padding-top:2px;flex:none;white-space:nowrap;min-width:24px}
 .entry-q p{margin:0;font-size:13.5px;color:var(--cm-ink);line-height:1.5}
 .entry-limits{margin:14px 0 0;color:var(--cm-muted);font-size:12px}
 @media (max-width:960px){.entry{grid-template-columns:minmax(0,1fr);gap:26px}.entry-rail{border-left:0;border-top:1px solid var(--cm-line);padding-left:0;padding-top:18px}.entry-decision{max-width:none}}
+
+.entry-asked-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.entry-asked-head h3{margin-bottom:12px}
+.entry-q-tag{font-size:11px;letter-spacing:.06em;color:var(--cm-muted);white-space:nowrap}
+.entry-h1{font-family:var(--cm-font-head)}

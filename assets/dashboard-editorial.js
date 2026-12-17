@@ -1683,11 +1683,14 @@
       `</aside>`
     );
   }
+  function entryHead(kicker, title, sub) {
+    return `<div class="sub-head"><div><div class="kicker">${esc(kicker)}</div><h1 class="entry-h1">${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div></div>`;
+  }
   function entryFrame01() {
     const b = brand.name;
     return (
       `<div class="entry"><div class="entry-main">` +
-      head("Overview / Get started", "See where ", `${b} shows up in AI.`, `Start with a one-time diagnosis. See what AI says about ${b}, which rivals it mentions, and what it cites.`) +
+      entryHead("Overview / Get started", `See where ${b} shows up in AI.`, `Start with a one-time diagnosis. See what AI says about ${b}, which rivals it mentions, and what it cites.`) +
       `<div class="entry-decision"><div class="kicker">One-time diagnosis</div>` +
       `<div class="entry-price"><strong>$29</strong><span>No subscription required</span></div>` +
       `<div class="actions"><a class="btn-primary entry-cta" href="${esc(diagnosisHref())}">Get a $29 diagnosis \u2192</a></div>` +
@@ -1705,10 +1708,9 @@
     const details = kind === "details";
     return (
       `<div class="entry"><div class="entry-main">` +
-      head(
+      entryHead(
         "Overview / Diagnosis",
-        details ? "Complete your " : "Your diagnosis ",
-        details ? "diagnosis details." : "is in progress.",
+        details ? "Complete your diagnosis details." : "Your diagnosis is in progress.",
         details
           ? "Confirm the brand and website so we can begin your one-time $29 diagnosis."
           : "We have your brand details. Your report will appear here when it's ready.",
@@ -1735,7 +1737,7 @@
     const reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
     return (
       `<div class="entry"><div class="entry-main">` +
-      head("Overview / Diagnosis", "Your diagnosis ", "is ready.", `Your one-time report is ready to read. It shows where AI mentioned ${b}, its rivals, and the sources it cited.`) +
+      entryHead("Overview / Diagnosis", "Your diagnosis is ready.", `Your one-time report is ready to read. It shows where AI mentioned ${b}, its rivals, and the sources it cited.`) +
       `<div class="entry-decision"><div class="kicker">Paid / $29 one-time diagnosis</div>` +
       `<p class="entry-state-line"><span class="entry-dot green"></span><strong class="entry-state-strong entry-ready">Report ready</strong></p>` +
       `<p class="muted">No subscription needed to open it.</p>` +
@@ -1759,7 +1761,7 @@
         : runButton();
     return (
       `<div class="entry"><div class="entry-main">` +
-      head("Overview / First snapshot", `${b} is ready `, "for its first snapshot.", `See where AI engines mention ${b}, who they name instead, and which sources they cite.`) +
+      entryHead("Overview / First snapshot", `${b} is ready for its first snapshot.`, `See where AI engines mention ${b}, who they name instead, and which sources they cite.`) +
       `<div class="entry-decision"><div class="kicker">Estimated use</div>` +
       `<div class="entry-price"><strong>${fmt(cap * 15)}</strong><span>runs</span></div>` +
       `<p class="muted">${cap} questions \u00d7 5 selected engines \u00d7 3 rounds</p>` +
@@ -1773,7 +1775,7 @@
       `<div class="entry-brief-row"><div class="entry-brief-top"><strong>Rivals</strong>${competitorButton("Edit rivals", "entry-tint-link")}</div>` +
       (rivals.length ? `<p class="entry-rivals">${esc(rivals.join(" \u00b7 "))}</p>` : `<p class="muted">No rivals added yet.</p>`) +
       `</div>` +
-      `<div class="entry-asked"><h3>What AI will be asked</h3>` +
+      `<div class="entry-asked"><div class="entry-asked-head"><h3>What AI will be asked</h3><span id="entryQTag" class="entry-q-tag mono"></span></div>` +
       entryCategoryCard() +
       (brand?.category_key ? `<div id="entryQuestions" class="entry-questions"></div>` : "") +
       `<p class="entry-limits">Question limits: Monitoring 10 \u00b7 Growth 15 \u00b7 Team 20</p>` +
@@ -1803,10 +1805,13 @@
       if (!r || String(r.brand_id) !== String(brand.id) || !Array.isArray(r.items)) return;
       if (r.category_key !== brand.category_key && !(r.fallback === true && r.category_key === "generic")) return;
       const cap = snapshotQuestionLimits[tierOf(identity)] || 5;
-      const items = r.items.filter((x) => typeof x?.text === "string" && x.text).slice(0, cap);
+      const all = r.items.filter((x) => typeof x?.text === "string" && x.text).slice(0, cap);
+      const items = all.slice(0, 3);
       zone.innerHTML = items
         .map((x, i) => `<div class="entry-q"><span class="mono">${String(i + 1).padStart(2, "0")}</span><p>${esc(x.text)}</p></div>`)
         .join("");
+      const tag = document.getElementById("entryQTag");
+      if (tag) tag.textContent = all.length ? `${items.length} OF ${all.length} SHOWN` : "";
     } catch {}
   }
   function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
