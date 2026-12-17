@@ -677,49 +677,128 @@
       r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
+  let runViewMeta = null,
+    lastRunFact = null,
+    replayTimer = 0;
+  const rvNum = (x) => (Number.isFinite(x) ? x : 0);
+  const RV_ORDER = ["chatgpt", "perplexity", "gemini", "aio", "deepseek", "grok_web", "claude", "claude_sonnet"];
+  const RV_LABEL = { chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini", aio: "Google AI", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
+  const RV_ADDON = new Set(["grok_web", "claude", "claude_sonnet"]);
+  const RV_DOT = { chatgpt: "gpt", perplexity: "pplx", gemini: "gem", aio: "aio", deepseek: "ds", grok_web: "grok", claude: "claude", claude_sonnet: "sonnet" };
+  function rvRows(std, ext) {
+    const picked = new Set([...(std || []), ...(ext || [])]);
+    return RV_ORDER.filter((id) => picked.has(id)).map((id) => ({ id, name: RV_LABEL[id], addon: RV_ADDON.has(id) }));
+  }
+  function rvCaptureMeta(q, std, ext) {
+    runViewMeta = { q: rvNum(q), rows: rvRows(std, ext), brandId: brand?.id || "" };
+  }
+  function rvMeta() {
+    if (runViewMeta && runViewMeta.rows.length) return runViewMeta;
+    return { q: 0, rows: rvRows(["chatgpt", "perplexity", "gemini", "aio", "deepseek"], []) };
+  }
+  function rvStageWord() {
+    const st = String(runStatusText || "running").toLowerCase();
+    if (st === "queued" || st === "pending") return "Queued";
+    if (["done", "complete", "completed", "partial"].includes(st)) return "Scoring";
+    return "Asking the engines";
+  }
+  function rvStagesHtml(replaying) {
+    const meta = rvMeta(),
+      rows = meta.rows,
+      den = rvNum(runTotalCount) || rows.length * meta.q * 3,
+      done = rvNum(runDoneCount),
+      word = rvStageWord(),
+      s2done = word === "Scoring",
+      s2chip = s2done ? "Done" : word === "Queued" ? "Queued" : "Running",
+      s2name = replaying ? "Replaying the run" : "Asking the engines",
+      lock = meta.q
+        ? `${fmt(meta.q)} questions × ${rows.length} engines × 3 rounds are locked for this run.`
+        : "Questions are locked for this run.";
+    return `<div class="rv-stages">
+      <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">Questions locked</span><span class="rv-chip done">Done</span></div><p class="rv-lock">${esc(lock)}</p></div>
+      <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">${esc(s2name)}</span><span class="rv-chip" id="rvStage2Chip">${esc(s2chip)}</span></div>
+      <div class="rv-agg"><span id="rvAggNum">${fmt(done)}</span><span class="rv-agg-of"> / </span><span id="rvAggDen">${den ? fmt(den) : "—"}</span></div>
+      <div class="rv-agg-cap">answers back · <span id="rvElapsed">${fmtElapsed(Date.now() - runStartedAt)}</span> elapsed</div>
+      <div class="rv-rows">${rows.map((r) => `<div class="rv-row"><span class="rv-ename"><i class="rv-dot" style="background:var(--e-${RV_DOT[r.id] || "gpt"})"></i>${esc(r.name)}${r.addon ? ` <span class="rv-addon">Add-on</span>` : ""}</span><span class="rv-dash"></span></div>`).join("")}</div>
+      ${rows.some((r) => r.addon) ? `<p class="rv-note">Add-on answers count toward total returns. They are counted separately and never enter the headline mention rate.</p>` : ""}
+      </div>
+      <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">Scoring</span><span class="rv-chip" id="rvStage3Chip">${s2done ? "Running" : "Waiting"}</span></div></div>
+    </div>`;
+  }
+  function rvFullView() {
+    return `<div class="rv-view"><p class="rv-kicker">Snapshot</p><h1 class="rv-title">Running snapshot</h1><p class="rv-sub">Your questions are being put to the engines now. The count below is the real return count.</p>${rvStagesHtml(false)}</div>`;
+  }
+  function rvTick() {
+    const done = rvNum(runDoneCount), total = rvNum(runTotalCount);
+    if ($("rvAggNum") && done) $("rvAggNum").textContent = fmt(done);
+    if ($("rvAggDen") && total) $("rvAggDen").textContent = fmt(total);
+    if ($("rvBandNum") && done) $("rvBandNum").textContent = fmt(done);
+    if ($("rvBandDen") && total) $("rvBandDen").textContent = fmt(total);
+    const fill = $("rvBandFill");
+    if (fill && done && total) fill.style.width = Math.min(100, Math.round((done / total) * 100)) + "%";
+    const w = $("rvBandWord");
+    if (w) w.textContent = rvStageWord();
+    const c2 = $("rvStage2Chip"), c3 = $("rvStage3Chip"), word = rvStageWord();
+    if (c2) c2.textContent = word === "Scoring" ? "Done" : word === "Queued" ? "Queued" : "Running";
+    if (c3) c3.textContent = word === "Scoring" ? "Running" : "Waiting";
+  }
+  async function rvReplay() {
+    const id = current?.run?.run_id;
+    if (!id || replayTimer) return;
+    const raw = await optional(api("/snapshots/" + enc(id) + "/answers"));
+    const rowsIn = Array.isArray(raw) ? raw : list(raw?.answers);
+    if (!rowsIn.length) return say("No answers stored for this run yet.");
+    const stamped = rowsIn.map((a, i) => ({ a, i, t: timestamp(a?.fetched_at) }));
+    const anyStamp = stamped.some((x) => num(x.t));
+    const ordered = anyStamp
+      ? stamped.slice().sort((x, y) => (rvNum(x.t) || Infinity) - (rvNum(y.t) || Infinity) || x.i - y.i)
+      : stamped;
+    const qs = new Set(rowsIn.map((a) => a?.question_id || a?.slot || a?.id)).size || current.questions?.length || 0;
+    const engSeen = [];
+    for (const { a } of ordered) {
+      let e = String(a?.engine || "");
+      if (e === "ai_mode") e = "aio";
+      if (e && !engSeen.includes(e)) engSeen.push(e);
+    }
+    const prevMeta = runViewMeta, prevDone = runDoneCount, prevTotal = runTotalCount, prevStart = runStartedAt;
+    runViewMeta = { q: qs, rows: rvRows(engSeen.filter((e) => !RV_ADDON.has(e)), engSeen.filter((e) => RV_ADDON.has(e))), brandId: brand.id };
+    runStartedAt = Date.now();
+    runDoneCount = 0;
+    runTotalCount = ordered.length;
+    show(`<section class="view active" id="view-overview"><div class="rv-view"><p class="rv-kicker">Snapshot</p><h1 class="rv-title">Replaying this run</h1>${rvStagesHtml(true)}</div></section>`);
+    const t0 = rvNum(ordered[0].t), t1 = rvNum(ordered[ordered.length - 1].t), span = Math.max(1, t1 - t0);
+    let idx = 0;
+    const step = () => {
+      const elap = Date.now() - runStartedAt, frac = Math.min(1, elap / 2800);
+      while (idx < ordered.length && (anyStamp ? ((rvNum(ordered[idx].t) || t1) - t0) / span : (idx + 1) / ordered.length) <= frac) idx++;
+      runDoneCount = idx;
+      if ($("rvAggNum")) $("rvAggNum").textContent = fmt(idx);
+      if ($("rvElapsed")) $("rvElapsed").textContent = fmtElapsed(elap);
+      if (idx >= ordered.length) {
+        clearInterval(replayTimer);
+        replayTimer = 0;
+        runViewMeta = prevMeta; runDoneCount = prevDone; runTotalCount = prevTotal; runStartedAt = prevStart;
+        void navigate("overview");
+      }
+    };
+    replayTimer = setInterval(step, 90);
+  }
   function runBanner() {
     if (runReady)
-      return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong><span>Your updated 5-engine report is ready to view.</span></div></div><div class="run-bar-r">${button("View results →", "viewReady", "", "btn-primary")}</div></div>`;
+      return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong>${lastRunFact ? `<span>${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>` : ""}</div></div><div class="run-bar-r">${button("View summary", "viewReady", "", "btn-primary")}</div></div>`;
     if (!pendingRun) return "";
-    const elapsed = fmtElapsed(Date.now() - runStartedAt);
-    const prog =
-      num(runDoneCount) && num(runTotalCount) && runTotalCount > 0
-        ? ` · ${fmt(runDoneCount)}/${fmt(runTotalCount)} answers`
-        : "";
-    const nextAction = !domainsSet()
-      ? competitorButton("While it runs: Add rival domains →", "btn-outline")
-      : plan.studio
-        ? goBtn("facts", "While it runs: Add Brand Facts →", "btn-outline")
-        : link("/sample-report/", "While it runs: Sample report →", "btn-outline");
-    return `<div class="run-bar" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>Checking 5 AI engines · <span id="runElapsed" class="mono">${elapsed}</span>${prog}</strong><span>Safe to close this tab — running on our servers. We&rsquo;ll email you when your report is ready.</span></div></div><div class="run-bar-r">${nextAction}${button("Progress", "runStatus", "", "btn-subtle")}</div></div>`;
+    const done = rvNum(runDoneCount), total = rvNum(runTotalCount);
+    const pct = done && total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    return `<div class="run-bar rv-band" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong><span id="rvBandWord">${esc(rvStageWord())}</span> · <span id="runElapsed" class="mono">${fmtElapsed(Date.now() - runStartedAt)}</span></strong><span>${done && total ? `<b class="mono" id="rvBandNum">${fmt(done)}</b> / <span class="mono" id="rvBandDen">${fmt(total)}</span> answers back` : "answers coming back"}</span></div></div><div class="rv-track"><div class="rv-fill" id="rvBandFill" style="width:${pct}%"></div></div></div>`;
   }
   function openRunDrawer(trigger) {
-    const elapsed = fmtElapsed(Date.now() - runStartedAt);
-    const st = String(runStatusText || "running").toLowerCase();
-    const s1 = "done",
-      s2 = ["done", "complete", "completed", "partial"].includes(st)
-        ? "done"
-        : "active",
-      s3 = s2 === "done" ? "done" : "wait";
     const body =
-      `<div class="rw-timer"><div class="rw-t-l"><span class="run-pulse"></span><div><div id="rwElapsed" class="mono rw-val">${elapsed}</div><div class="rw-sub">Elapsed · Auto-checking every 2s</div></div></div><div class="rw-t-r"><div class="mono rw-est">Usually 2–4 min</div><div class="rw-sub">${num(runEst) ? "Est. " + fmt(runEst) + " runs" : "5 standard engines"}</div></div></div>` +
-      `<div class="rw-stages">` +
-      `<div class="rw-stage ${s1}"><span class="mono">01</span><span>Request queued &amp; questions locked</span><span class="mono">✓ Done</span></div>` +
-      `<div class="rw-stage ${s2}"><span class="mono">02</span><span>Querying 5 AI engines × 3 rounds</span><span class="mono">${s2 === "done" ? "✓ Done" : "● Running"}</span></div>` +
-      `<div class="rw-stage ${s3}"><span class="mono">03</span><span>Scoring mentions &amp; cited domains</span><span class="mono">${s3 === "done" ? "✓ Done" : "Next"}</span></div>` +
-      `</div>` +
-      `<div class="rw-eng-head mono"><span>Active engines · Optional Claude excluded</span><span>${num(runDoneCount) && num(runTotalCount) ? fmt(runDoneCount) + "/" + fmt(runTotalCount) + " answers" : "Live"}</span></div>` +
-      `<div class="rw-engs">${engines
-        .map(
-          ([label, key]) =>
-            `<div class="rw-eng"><span><i class="swatch" style="background:var(--e-${key})"></i>${label}</span><span class="mono rw-live"><i class="rw-shimmer"></i>Querying…</span></div>`,
-        )
-        .join("")}</div>` +
+      rvStagesHtml(false) +
       note(
         "Safe to close this panel or leave this tab — your snapshot keeps running on our servers and we'll notify you as soon as it finishes.",
       ) +
       `<div class="actions">${button("Keep working in background", "close", "", "btn-primary")}${!domainsSet() ? competitorButton("Add rival domains", "btn-outline") : plan.studio ? goBtn("facts", "Edit Brand Facts", "btn-outline") : ""}</div>`;
-    open("Snapshot in progress", "Checking 5 AI engines.", body, trigger);
+    open("Snapshot in progress", "Live return count for this run.", body, trigger);
   }
   function chrome() {
     if (stopped) return;
@@ -1561,6 +1640,7 @@
     const m = current,
       b = brand.name,
       reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
+    if (!m && pendingRun) return rvFullView();
     if (!m)
       return firstRunLaunchpad(
         "Overview",
@@ -1609,7 +1689,11 @@
       ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    const rvFact =
+      lastRunFact && lastRunFact.runId === m.run.run_id
+        ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return. It's excluded from the count, not retried silently." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return. They're excluded from the count, not retried silently."}</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
+        : "";
+    return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${esc(guides.overview[0])}</p>
@@ -4665,6 +4749,8 @@
       if ($("runElapsed")) $("runElapsed").textContent = t;
       if ($("runBtnElapsed")) $("runBtnElapsed").textContent = t;
       if ($("rwElapsed")) $("rwElapsed").textContent = t;
+      if ($("rvElapsed")) $("rvElapsed").textContent = t;
+      rvTick();
     }, 1000);
   }
 
@@ -4691,11 +4777,13 @@
         standard_engines: [...draft.standard],
         extended_engines: [...draft.extended],
       };
+      rvCaptureMeta(questions.length, draft.standard, draft.extended);
     } finally {
       draft.launching = false;
       if (setup === draft && dialog.dataset.presentation === "snapshot") updateSnapshotControls();
     }
     beginRunChrome();
+    if (view === "overview" && !current) void navigate("overview");
     let created;
     try {
       created = await post("/snapshots", payload);
@@ -4780,6 +4868,10 @@
             details.set(id, measure({ run, answers: normalized }, run));
           }
           // If the history index lags the completed job, retain its verified answers in this tab.
+          if (Array.isArray(answers) && answers.length) {
+            const back = answers.filter((a) => a && (a.status === "ok" || a.status === "success")).length;
+            lastRunFact = { runId: id, back, total: rvNum(runTotalCount) || answers.length };
+          }
           const point = details.get(id);
           const index = await optional(
             api(historyPath + "?brand=" + enc(brand.id) + "&limit=50"),
@@ -4814,7 +4906,12 @@
             if (!stopped) await navigate("overview");
             return;
           }
-          location.assign("/dashboard/?brand=" + enc(brand.id));
+          try {
+            await readSnapshots();
+            if (!stopped) await navigate("overview");
+          } catch {
+            location.assign("/dashboard/?brand=" + enc(brand.id));
+          }
           return;
         }
         assert(
@@ -5149,6 +5246,10 @@
 
   async function navigate(route, pair, focus = false) {
     if (stopped) return;
+    if (replayTimer) {
+      clearInterval(replayTimer);
+      replayTimer = 0;
+    }
     const target = Object.hasOwn(alias, route) ? alias[route] : route;
     const url = urlFor(target, pair);
     if (parseRoute().object && view !== "tools-p6" && target !== view) {
@@ -6431,8 +6532,11 @@
         return openRunDrawer(el);
       case "viewReady":
         runReady = false;
-        location.assign("/dashboard/?brand=" + enc(brand.id));
+        await readSnapshots();
+        await navigate("overview");
         return;
+      case "replayRun":
+        return rvReplay(el);
       case "shareCard":
         return openShareCard(el);
       case "scMode":
@@ -7412,7 +7516,9 @@ return { open, close };
           extended_engines: [...mirror.extended],
           direction_ack: !!payload.direction_ack,
         };
+        rvCaptureMeta(mirror.questions.length, mirror.standard, mirror.extended);
         beginRunChrome();
+        if (view === "overview" && !current) void navigate("overview");
         let created;
         try {
           created = await post("/snapshots", body);
