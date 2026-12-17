@@ -336,12 +336,24 @@
     seats_exceeded:
       "Member limit reached. Contact support to invite more people.",
     tier_locked: "Your plan does not include this action.",
-    claude_not_enabled: "Claude is disabled for this workspace.",
+    claude_not_enabled: "Sign in to a workspace with access to Claude.",
+    claude_requires_growth_or_teams: "Claude Haiku requires Growth or Team.",
+    extended_engines_requires_growth_or_teams: "Add-on engines require Growth or Team.",
+    standard_engines_min_one: "Select at least one standard engine.",
+    invalid_standard_engine: "A selected standard engine is unavailable. Review your selection.",
+    invalid_extended_engine: "A selected add-on engine is unavailable. Review your selection.",
+    question_must_be_object: "A question is in an unsupported format.",
+    question_text_required: "Enter text for every question before starting.",
+    direction_warning: "Check this question. You can edit it or save it anyway.",
+    direction_blocked: "Edit the flagged question before starting.",
+    snapshot_enqueue_unavailable: "The server could not queue this snapshot. Your draft is still here.",
+    snapshot_persist_failed: "The snapshot could not be saved. Check history before retrying.",
+    role_insufficient: "Your workspace role does not allow this action.",
     insufficient_points: "Insufficient run balance.",
     question_count_exceeds_tier_limit:
       "This run has more questions than your plan allows.",
     question_set_shape_invalid:
-      "The question set could not be submitted. Check the questions and try again.",
+      "Two questions share a slot, or a question has an unsupported slot or intent.",
     category_not_visible:
       "That category is not open for selection. Pick another, or choose None of these.",
     bad_category_intent: "That category choice could not be applied. Try again.",
@@ -390,10 +402,30 @@
         try {
           body = await r.json();
         } catch {}
-        const reason = body?.reason || body?.detail;
-        const msg = Object.hasOwn(errors, reason)
-          ? errors[reason]
-          : {
+        // FastAPI nests the direction contract under detail; some endpoints
+        // return a top-level reason. Never include input values from validation errors.
+        const detail = body?.detail;
+        const code = [detail?.code, detail?.reason, body?.code, body?.reason, detail]
+          .find((v) => str(v));
+        const items = [detail?.items, body?.items].find(Array.isArray);
+        let cause = "";
+        if (path === "/snapshots" && writing && r.status === 422) {
+          const bad = list(detail)[0];
+          if (bad && Array.isArray(bad.loc) && str(bad.msg)) {
+            const field = bad.loc.slice(1).join(" · ").replaceAll("_", " ");
+            cause = (field ? field + ": " : "") + bad.msg.slice(0, 180);
+          } else if (code?.startsWith("Insufficient run balance")) {
+            cause = errors.insufficient_points;
+          } else if (code?.startsWith("unknown tier:")) {
+            cause = "The server did not recognize your plan. Refresh your workspace.";
+          } else {
+            const message = str(detail?.message) || str(body?.message) || (str(detail) && detail !== code ? detail : str(code));
+            cause = message.replaceAll("_", " ").trim().slice(0, 240);
+          }
+        }
+        const msg = Object.hasOwn(errors, code)
+          ? errors[code]
+          : cause || {
               403: "Access denied. Check your plan or workspace role.",
               409: path.includes("invites")
                 ? "Already a member or invited."
@@ -404,7 +436,7 @@
                   ? `Limit reached · ${body.used} of ${body.cap} used.`
                   : "Usage limit reached. Try again later.",
             }[r.status] || "Request failed. Please retry.";
-        throw Object.assign(failure(msg), { status: r.status });
+        throw Object.assign(failure(msg), { status: r.status, code, items });
       }
       if (blob) {
         assert(
@@ -670,141 +702,251 @@
   function lock(feature, team = false) {
     return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes up to 5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team ? teamReservation() : offerButton("growth", "btn-primary")}</section>`;
   }
-  let runStartedAt = 0,
-    runStatusText = "queued",
-    runEst = null,
-    runDoneCount = null,
-    runTotalCount = null,
-    runReady = false,
-    runTick = 0;
+  let liveRun = null, runReady = false, runTick = 0;
+  let lastRunFact = null, replayTimer = 0;
   function fmtElapsed(ms) {
     const s = Math.max(0, Math.floor(ms / 1000)),
       m = Math.floor(s / 60),
       r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
-  let runViewMeta = null,
-    lastRunFact = null,
-    replayTimer = 0;
-  const rvNum = (x) => (Number.isFinite(x) ? x : 0);
-  const RV_ORDER = ["chatgpt", "perplexity", "gemini", "aio", "deepseek", "grok_web", "claude", "claude_sonnet"];
-  const RV_LABEL = { chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini", aio: "Google AI", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
+  const RV_ORDER = ["chatgpt", "gemini", "aio", "perplexity", "deepseek", "grok_web", "claude", "claude_sonnet"];
+  const RV_LABEL = { chatgpt: "ChatGPT", gemini: "Gemini", aio: "Google AIO / AI Mode", perplexity: "Perplexity", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
   const RV_ADDON = new Set(["grok_web", "claude", "claude_sonnet"]);
-  const RV_DOT = { chatgpt: "gpt", perplexity: "pplx", gemini: "gem", aio: "aio", deepseek: "ds", grok_web: "grok", claude: "claude", claude_sonnet: "sonnet" };
-  function rvRows(std, ext) {
-    const picked = new Set([...(std || []), ...(ext || [])]);
-    return RV_ORDER.filter((id) => picked.has(id)).map((id) => ({ id, name: RV_LABEL[id], addon: RV_ADDON.has(id) }));
+  const RV_ACTIVE = new Set(["pending", "queued", "running", "processing", "scoring", "finalizing"]);
+  const RV_COMPLETE = new Set(["done", "complete", "completed", "partial"]);
+  const rvStatus = (v) => str(v?.queue_status || v?.status || v?.run?.status ||
+    v?.task?.status || v?.task_status).toLowerCase();
+  const rvEngine = (id) => ({ai_mode:"aio",grok:"grok_web",haiku:"claude",sonnet:"claude_sonnet"})[id] || id;
+  const rvRows = (keys, allowed = true) => {
+    const selected = new Set(keys.map(rvEngine));
+    return RV_ORDER.filter((id) => selected.has(id) && (allowed || !RV_ADDON.has(id)));
+  };
+  const rvValidCount = (v) => count(v?.done) && count(v?.total) && v.total > 0 && v.done <= v.total;
+  // Current phase-2 "done" is settlement, NOT a successful answer count.
+  // Only a returned count or an explicit measured failure count can prove success.
+  function rvAnswerCount(v, total) {
+    if (total == null || v?.total !== total) return null;
+    const n = count(v.returned) ? v.returned
+      : rvValidCount(v) && count(v.failed) && v.failed <= v.done ? v.done - v.failed : null;
+    if (!count(n) || n > total || (rvValidCount(v) && n > v.done)) return null;
+    return n;
   }
-  function rvCaptureMeta(q, std, ext) {
-    runViewMeta = { q: rvNum(q), rows: rvRows(std, ext), brandId: brand?.id || "" };
+  function rvRead(record, previous = {}) {
+    const raw = record.progress;
+    const p = count(raw?.total) && raw.total > 0 ? raw : null;
+    // The receipt / persisted selection is authoritative and never the draft.
+    const selected = [...list(record.engines), ...list(record.run?.engines),
+      ...list(record.standard_engines), ...list(record.extended_engines)];
+    const rawParts = p?.per_engine && typeof p.per_engine === "object" ? p.per_engine : {};
+    const nextRows = rvRows(selected.length ? selected
+      : previous.rows?.length ? previous.rows : Object.keys(rawParts), !!plan.studio);
+    const knownQuestions = count(record.question_count) && record.question_count > 0
+      ? record.question_count : previous.questions;
+    const knownRounds = count(record.rounds) && record.rounds > 0 ? record.rounds : previous.rounds;
+    let total = p?.total ?? null;
+    if (total != null && nextRows.length && knownQuestions && knownRounds &&
+        total !== nextRows.length * knownQuestions * knownRounds) total = null;
+    const per = knownQuestions && knownRounds ? knownQuestions * knownRounds
+      : total != null && nextRows.length && total % nextRows.length === 0 ? total / nextRows.length
+      : null;
+    const parts = Object.fromEntries(Object.entries(rawParts).flatMap(([key, part]) => {
+      const id = rvEngine(key), n = rvAnswerCount(part, per);
+      return nextRows.includes(id) && n != null
+        ? [[id, { returned:n, failed:count(part.failed) && n + part.failed <= per ? part.failed : null, total:part.total }]]
+        : [];
+    }));
+    const split = total != null && nextRows.length > 0 && nextRows.every(id => Object.hasOwn(parts, id));
+    const sum = split ? nextRows.reduce((n,id)=>n + parts[id].returned,0) : null;
+    const back = split ? sum : rvAnswerCount(p,total);
+    const failed = split && nextRows.every(id => count(parts[id].failed))
+      ? nextRows.reduce((n,id)=>n + parts[id].failed,0)
+      : count(p?.failed) && total != null && p.failed <= total - (back ?? 0) ? p.failed : null;
+    const pending = total != null && rvValidCount(p) && p.done >= (back ?? 0) + (failed ?? 0) ? total-p.done
+      : total != null && back != null && failed != null && back+failed <= total ? total-back-failed : null;
+    const rawStart = [record.accepted_at, record.started_at, p?.started_at,
+      record.run?.started_at].map(timestamp).find(num);
+    const incoming = list(p?.latest_answers).flatMap(item => {
+      const id = rvEngine(item?.engine), slot = item?.slot;
+      return nextRows.includes(id) && /^(?:ok|success)$/.test(item?.status) &&
+        /^Q\d{1,3}$/.test(slot) && str(item?.answer_excerpt)
+        ? [{id, slot, text:item.answer_excerpt.slice(0,360)}] : [];
+    }).slice(0,2);
+    return {status:rvStatus(record),start:previous.start ?? rawStart, questions:knownQuestions,
+      rounds:knownRounds,rows:nextRows,parts,split,total,back,failed,pending,
+      clips: incoming.length ? incoming : previous.clips || []};
   }
-  function rvMeta() {
-    if (runViewMeta && runViewMeta.rows.length) return runViewMeta;
-    return { q: 0, rows: rvRows(["chatgpt", "perplexity", "gemini", "aio", "deepseek"], []) };
+  function rvTime(model = liveRun) {
+    return num(model?.start) ? fmtElapsed(Date.now() - model.start) : "—";
   }
-  function rvStageWord() {
-    const st = String(runStatusText || "running").toLowerCase();
-    if (st === "queued" || st === "pending") return "Queued";
-    if (["done", "complete", "completed", "partial"].includes(st)) return "Scoring";
+  function rvStageWord(model) {
+    if (["queued", "pending"].includes(model.status)) return "Queued";
+    if (model.status === "scoring") return "Scoring";
+    if (model.status === "finalizing") return "Finalizing";
     return "Asking the engines";
   }
-  function rvStagesHtml(replaying) {
-    const meta = rvMeta(),
-      rows = meta.rows,
-      den = rvNum(runTotalCount) || rows.length * meta.q * 3,
-      done = rvNum(runDoneCount),
-      word = rvStageWord(),
-      s2done = word === "Scoring",
-      s2chip = s2done ? "Done" : word === "Queued" ? "Queued" : "Running",
-      s2name = replaying ? "Replaying the run" : "Asking the engines",
-      lock = meta.q
-        ? `${fmt(meta.q)} questions × ${rows.length} engines × 3 rounds are locked for this run.`
-        : "Questions are locked for this run.";
-    return `<div class="rv-stages">
-      <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">Questions locked</span><span class="rv-chip done">Done</span></div><p class="rv-lock">${esc(lock)}</p></div>
-      <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">${esc(s2name)}</span><span class="rv-chip" id="rvStage2Chip">${esc(s2chip)}</span></div>
-      <div class="rv-agg"><span id="rvAggNum">${fmt(done)}</span><span class="rv-agg-of"> / </span><span id="rvAggDen">${den ? fmt(den) : "—"}</span></div>
-      <div class="rv-agg-cap">answers back · <span id="rvElapsed">${fmtElapsed(Date.now() - runStartedAt)}</span> elapsed</div>
-      <div class="rv-rows">${rows.map((r) => `<div class="rv-row"><span class="rv-ename"><i class="rv-dot" style="background:var(--e-${RV_DOT[r.id] || "gpt"})"></i>${esc(r.name)}${r.addon ? ` <span class="rv-addon">Add-on</span>` : ""}</span><span class="rv-dash"></span></div>`).join("")}</div>
-      ${rows.some((r) => r.addon) ? `<p class="rv-note">Add-on answers count toward total returns. They are counted separately and never enter the headline mention rate.</p>` : ""}
-      </div>
-      <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">Scoring</span><span class="rv-chip" id="rvStage3Chip">${s2done ? "Running" : "Waiting"}</span></div></div>
-    </div>`;
+  function rvTrack(back, total) {
+    return count(back) && count(total) && total > 0 && back <= total
+      ? `<span class="rv-track" aria-hidden="true"><span class="rv-fill" style="transform:scaleX(${back / total})"></span></span>`
+      : '<span class="rv-dash" aria-hidden="true"></span>';
+  }
+  function rvCells(m, p, label) {
+    if (!m.questions || !m.rounds || p.total !== m.questions*m.rounds ||
+        m.questions > 20 || m.rounds > 6) return rvTrack(p.returned,p.total);
+    const groups = Array.from({length:m.questions},(_,q)=>`<span class="rv-triple">${
+      Array.from({length:m.rounds},(_,k)=>{
+        const i=q*m.rounds+k;
+        return '<i class="rv-cell'+(i<p.returned?' on':count(p.failed)&&i>=p.total-p.failed?' fail':'')+'"></i>';
+      }).join("")
+    }</span>`).join("");
+    return `<span class="rv-cells" style="--rv-q:${m.questions};--rv-r:${m.rounds}" role="progressbar"
+      aria-label="${esc(label)} answers returned" aria-valuemin="0" aria-valuenow="${p.returned}" aria-valuemax="${p.total}">${groups}</span>`;
+  }
+  const ENGINE_LOGOS={"chatgpt":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z\"/></svg>","gemini":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/></svg>","aio":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/></svg>","perplexity":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z\"/></svg>","deepseek":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45\"/></svg>","grok_web":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815\"/></svg>","claude":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>","claude_sonnet":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>"};
+  function rvEngineLogo(id) {
+    return `<span class="rv-engine-logo" aria-hidden="true">${Object.hasOwn(ENGINE_LOGOS,id)?ENGINE_LOGOS[id]:""}</span>`;
+  }
+  function rvRowsHtml(m) {
+    return m.rows.map(id => {
+      const p = m.split ? m.parts[id] : null;
+      const n = p ? `<span class="rv-row-count">${fmt(p.returned)}<span> / ${fmt(p.total)}</span></span>` : "";
+      const name = `<span class="rv-ename">${rvEngineLogo(id)}<span>${esc(RV_LABEL[id])}</span>${
+        RV_ADDON.has(id) ? ' <small class="rv-addon">Add-on</small>' : ""
+      }${p?.failed ? `<small class="rv-failed">${fmt(p.failed)} failed</small>` : ""}</span>`;
+      return `<div class="rv-row" data-rv-engine="${id}">${name}${
+        p ? rvCells(m,p,RV_LABEL[id]) : '<span class="rv-dash" aria-hidden="true"></span>'
+      }${n}</div>`;
+    }).join("") + (m.rows.some(id => RV_ADDON.has(id))
+      ? '<p class="rv-note">Add-on engines are counted separately and excluded from the headline mention rate.</p>' : "");
+  }
+  const rvIcon = (d, cls="") => `<svg class="${cls}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  function rvStageStatus(label, active = false) {
+    return `<span class="rv-chip${label==="Done"?" done":active?" rv-active":""}">${esc(label)}${label==="Done"?rvIcon("M5 12l4 4L19 6"):""}</span>`;
+  }
+  const rvPlural = (n,w) => `${fmt(n)} ${w}${n===1?"":"s"}`;
+  function rvStagesHtml(model = liveRun, replay = false) {
+    if (!model) return "";
+    const { questions,rows,rounds,parts,split,total,back,failed,pending,clips } = model;
+    const word=rvStageWord(model), finalizing=["Scoring","Finalizing"].includes(word);
+    const asking=replay?"Replay":finalizing?"Done":word==="Queued"?word:"Running";
+    const lock=questions && rows.length && rounds ? [
+      rvPlural(questions,"question"),rvPlural(rows.length,"engine"),rvPlural(rounds,"round")
+    ].join('<span aria-hidden="true"> × </span>') : "Questions are locked for this run.";
+    const phase=split?"split":"aggregate";
+    const breakdown=word==="Queued"?"Waiting for a worker"
+      : back==null?"Successful answer count not available yet."
+      : finalizing?`Scoring ${rvPlural(back,"returned answer")}`
+      : split && pending!=null?`${fmt(pending)} pending${failed?` <span class="rv-failed">· ${fmt(failed)} failed</span>`:""}`
+      : "Returned answers across the selected engines";
+    const failures=split?rows.filter(id=>parts[id].failed).map(id=>`${RV_LABEL[id]}: ${rvPlural(parts[id].failed,"answer")}`):[];
+    const stream=split&&clips?.length ? `<section class="rv-stream" aria-label="Latest answers, as returned">
+      <h3>Latest answers, as returned</h3><div class="rv-clips">${clips.map(({id,slot,text})=>`<figure><figcaption>${rvEngineLogo(id)}<b>${esc(RV_LABEL[id])}</b><small>${esc(slot)}</small><span>verbatim, as returned</span></figcaption><blockquote>“${esc(text)}”</blockquote></figure>`).join("")}</div></section>` : "";
+    return `<ol class="rv-stages" data-rv-phase="${phase}"${replay ? "" : " data-rv-live"}>
+      <li class="rv-stage compact"><span class="rv-number" aria-hidden="true">01</span><h2 class="rv-stage-name">Questions locked</h2><p class="rv-lock">${lock}</p>${rvStageStatus("Done")}</li>
+      <li class="rv-stage asking"><span class="rv-number" aria-hidden="true">02</span><h2 class="rv-stage-name">${replay?"Replaying the run":"Asking the engines"}</h2>${rvStageStatus(asking,asking==="Running")}
+        <div class="rv-stage-body"><div class="rv-ledger${rows.length<3?" short":""}">
+          <div class="rv-lead"><div class="rv-agg" aria-label="Answers returned"><b data-rv-done>${fmt(back)}</b><span class="rv-agg-of">/</span><span data-rv-total>${fmt(total)}</span></div>
+            <p class="rv-agg-cap">answers back</p><p class="rv-breakdown">${breakdown}</p></div>
+          <div class="rv-engine-ledger">${!split && rows.length?'<p class="rv-engine-brief">Engine breakdown available after scoring</p>':""}
+            <div class="rv-rows${split?"":" rollup"}" aria-label="Answers returned by engine">${rvRowsHtml(model)}</div>
+            ${split?`<p class="rv-ledger-note${failures.length?" warn":""}">${failures.length?rvIcon("M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 7v6m0 3h.01")+"<span>"+esc(failures.join(" · "))+" failed. Excluded from the count.</span>":"Each mark represents one answer."}</p>`:""}</div>
+        </div>${stream}</div>
+      </li>
+      <li class="rv-stage compact"><span class="rv-number" aria-hidden="true">03</span><h2 class="rv-stage-name">Scoring</h2><p class="rv-lock">${finalizing?"Calculating scores from returned answers.":"Scores are calculated once, after all requests finish."}</p>${rvStageStatus(replay?"Done":finalizing?(word==="Scoring"?"Running":word):"Waiting")}</li>
+    </ol>`;
+  }
+  function rvIntro(model) {
+    if (model.split) return "Returned answers appear as they arrive. Nothing is final until scoring is complete.";
+    if (count(model.back)) return "The total updates as answers arrive. Engine details appear after scoring.";
+    return "Waiting for answer counts from the server. Results are final only after scoring.";
   }
   function rvFullView() {
-    return `<div class="rv-view"><p class="rv-kicker">Snapshot</p><h1 class="rv-title">Running snapshot</h1><p class="rv-sub">Your questions are being put to the engines now. The count below is the real return count.</p>${rvStagesHtml(false)}</div>`;
+    if (!liveRun) return "";
+    return `<div class="rv-view" data-rv-page><header class="rv-hero"><div class="rv-headline"><h1 class="rv-title">Running snapshot</h1><span class="rv-time" aria-label="Elapsed time">${
+      rvIcon("M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2")
+    }<time data-rv-time role="timer">${rvTime()}</time></span></div><p class="rv-sub" data-rv-intro>${esc(rvIntro(liveRun))}</p></header>${rvStagesHtml()}</div>`;
   }
   function rvTick() {
-    const done = rvNum(runDoneCount), total = rvNum(runTotalCount);
-    if ($("rvAggNum") && done) $("rvAggNum").textContent = fmt(done);
-    if ($("rvAggDen") && total) $("rvAggDen").textContent = fmt(total);
-    if ($("rvBandNum") && done) $("rvBandNum").textContent = fmt(done);
-    if ($("rvBandDen") && total) $("rvBandDen").textContent = fmt(total);
-    const fill = $("rvBandFill");
-    if (fill && done && total) fill.style.width = Math.min(100, Math.round((done / total) * 100)) + "%";
-    const w = $("rvBandWord");
-    if (w) w.textContent = rvStageWord();
-    const c2 = $("rvStage2Chip"), c3 = $("rvStage3Chip"), word = rvStageWord();
-    if (c2) c2.textContent = word === "Scoring" ? "Done" : word === "Queued" ? "Queued" : "Running";
-    if (c3) c3.textContent = word === "Scoring" ? "Running" : "Waiting";
+    const time = rvTime();
+    for (const el of all("[data-rv-time]")) el.textContent = time;
+  }
+  function rvRefresh(record) {
+    const before = liveRun;
+    liveRun = rvRead(record, before);
+    if (JSON.stringify(before) === JSON.stringify(liveRun)) return;
+    // The full screen and an open progress drawer can coexist. Update both,
+    // including zeroes, without replacing interactive elements or focus.
+    for (const el of all("[data-rv-live]")) el.outerHTML = rvStagesHtml();
+    const intro = document.querySelector("[data-rv-intro]");
+    if (intro) intro.textContent = rvIntro(liveRun);
+    const band = document.querySelector(".rv-band");
+    if (band) band.outerHTML = runBanner();
+    rvTick();
   }
   async function rvReplay() {
+    // Historical replay uses stored rows only. It never borrows live state.
     const id = current?.run?.run_id;
-    if (!id || replayTimer) return;
+    if (!id || replayTimer || pendingRun) return;
+    const selected = rvRows(list(current.run.engines), !!plan.studio);
+    if (!selected.length) return say("No eligible engines to replay.");
     const raw = await optional(api("/snapshots/" + enc(id) + "/answers"));
-    const rowsIn = Array.isArray(raw) ? raw : list(raw?.answers);
-    if (!rowsIn.length) return say("No answers stored for this run yet.");
-    const stamped = rowsIn.map((a, i) => ({ a, i, t: timestamp(a?.fetched_at) }));
-    const anyStamp = stamped.some((x) => num(x.t));
-    const ordered = anyStamp
-      ? stamped.slice().sort((x, y) => (rvNum(x.t) || Infinity) - (rvNum(y.t) || Infinity) || x.i - y.i)
-      : stamped;
-    const qs = new Set(rowsIn.map((a) => a?.question_id || a?.slot || a?.id)).size || current.questions?.length || 0;
-    const engSeen = [];
-    for (const { a } of ordered) {
-      let e = String(a?.engine || "");
-      if (e === "ai_mode") e = "aio";
-      if (e && !engSeen.includes(e)) engSeen.push(e);
-    }
-    const prevMeta = runViewMeta, prevDone = runDoneCount, prevTotal = runTotalCount, prevStart = runStartedAt;
-    runViewMeta = { q: qs, rows: rvRows(engSeen.filter((e) => !RV_ADDON.has(e)), engSeen.filter((e) => RV_ADDON.has(e))), brandId: brand.id };
-    runStartedAt = Date.now();
-    runDoneCount = 0;
-    runTotalCount = ordered.length;
-    show(`<section class="view active" id="view-overview"><div class="rv-view"><p class="rv-kicker">Snapshot</p><h1 class="rv-title">Replaying this run</h1>${rvStagesHtml(true)}</div></section>`);
-    const t0 = rvNum(ordered[0].t), t1 = rvNum(ordered[ordered.length - 1].t), span = Math.max(1, t1 - t0);
-    let idx = 0;
-    const step = () => {
-      const elap = Date.now() - runStartedAt, frac = Math.min(1, elap / 2800);
-      while (idx < ordered.length && (anyStamp ? ((rvNum(ordered[idx].t) || t1) - t0) / span : (idx + 1) / ordered.length) <= frac) idx++;
-      runDoneCount = idx;
-      if ($("rvAggNum")) $("rvAggNum").textContent = fmt(idx);
-      if ($("rvElapsed")) $("rvElapsed").textContent = fmtElapsed(elap);
-      if (idx >= ordered.length) {
+    const rows = Array.isArray(raw) ? raw : list(raw?.answers);
+    if (pendingRun || current?.run?.run_id !== id || stopped) return;
+    const ordered = rows.map(a => ({
+      id: rvEngine(a.engine), t: timestamp(a.fetched_at), ok: /^(ok|success)$/.test(a.status),
+      known: /^(ok|success|error|dead_letter|failed)$/.test(a.status),
+    })).filter(a => selected.includes(a.id));
+    const q = current.run.question_count || current.questions.length;
+    const r = current.run.rounds || 3;
+    if (!ordered.length || !count(q) || !q || !count(r) || !r)
+      return say("No eligible stored results to replay.");
+    const stamped = ordered.every(x => num(x.t));
+    if (stamped) ordered.sort((a, b) => a.t - b.t);
+    const parts = Object.fromEntries(selected.map(id => [id,{returned:0,failed:0,total:q*r}]));
+    const model = {status:"replay",rows:selected,parts,split:true,questions:q,rounds:r,
+      total:selected.length*q*r,back:0,failed:0,pending:null,clips:[]};
+    const first=ordered[0].t, last=ordered.at(-1).t;
+    const animated=stamped && last>first && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const started=performance.now();
+    let next=0;
+    show(`<section class="view active" id="view-overview"><div class="rv-view"><header class="rv-hero"><h1 class="rv-title">Replaying this run</h1></header><div id="rvArchive"></div>${button("Back to report","returnReport","","btn-outline")}</div></section>`);
+    const step=()=>{
+      const target=animated?first+(last-first)*(performance.now()-started)/2800:Infinity;
+      while(next<ordered.length && (!animated || ordered[next].t<=target)){
+        const item=ordered[next++],p=parts[item.id];
+        if (p.returned+p.failed<p.total) {
+          if(item.ok){p.returned++;model.back++;}
+          else if(item.known){p.failed++;model.failed++;}
+        }
+      }
+      const archive=$("rvArchive");
+      if(archive)archive.innerHTML=rvStagesHtml(model,true);
+      if(!archive||next===ordered.length){
         clearInterval(replayTimer);
-        replayTimer = 0;
-        runViewMeta = prevMeta; runDoneCount = prevDone; runTotalCount = prevTotal; runStartedAt = prevStart;
-        void navigate("overview");
+        replayTimer=0;
       }
     };
-    replayTimer = setInterval(step, 90);
+    if(animated)replayTimer=setInterval(step,90);
+    step();
   }
   function runBanner() {
     if (runReady)
       return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong>${lastRunFact ? `<span>${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>` : ""}</div></div><div class="run-bar-r">${button("View summary", "viewReady", "", "btn-primary")}</div></div>`;
-    if (!pendingRun) return "";
-    const done = rvNum(runDoneCount), total = rvNum(runTotalCount);
-    const pct = done && total ? Math.min(100, Math.round((done / total) * 100)) : 0;
-    return `<div class="run-bar rv-band" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong><span id="rvBandWord">${esc(rvStageWord())}</span> · <span id="runElapsed" class="mono">${fmtElapsed(Date.now() - runStartedAt)}</span></strong><span>${done && total ? `<b class="mono" id="rvBandNum">${fmt(done)}</b> / <span class="mono" id="rvBandDen">${fmt(total)}</span> answers back` : "answers coming back"}</span></div></div><div class="rv-track"><div class="rv-fill" id="rvBandFill" style="width:${pct}%"></div></div></div>`;
+    if (!pendingRun || !liveRun || (view === "overview" && !current)) return "";
+    const m = liveRun;
+    const back=count(m.back)&&count(m.total)?`${fmt(m.back)} / ${fmt(m.total)} answers back`
+      : m.status==="queued"?"Waiting for a worker":"Successful answer count not available yet";
+    return `<div class="run-bar rv-band" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>${current ? "Re-running · " : ""}${esc(rvStageWord(m))}<span class="mono" data-rv-time>${rvTime(m)}</span></strong><span>${back}${current ? " · Your previous report stays readable." : ""}</span></div></div>${rvTrack(m.back,m.total)}</div>`;
   }
   function openRunDrawer(trigger) {
+    if (!liveRun || !pendingRun) return;
     const body =
-      rvStagesHtml(false) +
+      rvStagesHtml() +
       note(
-        "Safe to close this panel or leave this tab — your snapshot keeps running on our servers and we'll notify you as soon as it finishes.",
+        "You can close this panel. The snapshot continues on the server.",
       ) +
       `<div class="actions">${button("Keep working in background", "close", "", "btn-primary")}${!domainsSet() ? competitorButton("Add rival domains", "btn-outline") : plan.studio ? goBtn("facts", "Edit Brand Facts", "btn-outline") : ""}</div>`;
-    open("Snapshot in progress", "Live return count for this run.", body, trigger);
+    open("Snapshot in progress", "Live progress for this run.", body, trigger);
   }
   function chrome() {
     if (stopped) return;
@@ -830,7 +972,7 @@
       rb.disabled = false;
     } else if (pendingRun) {
       rb.dataset.act = "runStatus";
-      rb.innerHTML = `<span class="run-pulse-sm"></span><span class="hide-mob">Checking · </span><span id="runBtnElapsed" class="mono">${fmtElapsed(Date.now() - runStartedAt)}</span>`;
+      rb.innerHTML = `<span class="run-pulse-sm"></span><span class="hide-mob">Progress · </span><span data-rv-time class="mono">${rvTime()}</span>`;
       rb.disabled = false;
     } else {
       rb.dataset.act = "run";
@@ -1012,6 +1154,8 @@
             id: a.question_id,
             slot: a.slot,
             text: a.question_text || "Question wording unavailable",
+            source: a.source,
+            segment: a.segment,
             cells: cells(),
           });
         q = byQ.get(key);
@@ -1962,7 +2106,7 @@
         : "";
     return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
- <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
+ <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate: Not measured"}</h1>
  <p class="cover-sub">${esc(guides.overview[0])}</p>
  <div class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
  <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div>${pageHelpButton()}</div>
@@ -4946,6 +5090,8 @@
       .map((q, i) => ({
         id: q.id || q.slot || "q" + i,
         text: q.text,
+        source: q.source,
+        segment: q.segment,
         checked: i < snapshotQuestionLimit(),
       }));
   }
@@ -5232,25 +5378,27 @@
     }
     return me;
   }
-  function beginRunChrome() {
-    pendingRun = true;
-    runReady = false;
-    runStartedAt = Date.now();
-    runStatusText = "queued";
-    runEst = null;
-    runDoneCount = runTotalCount = null;
-    chrome();
-    close();
-    clearInterval(runTick);
-    runTick = setInterval(() => {
-      if (!pendingRun || stopped) return;
-      const t = fmtElapsed(Date.now() - runStartedAt);
-      if ($("runElapsed")) $("runElapsed").textContent = t;
-      if ($("runBtnElapsed")) $("runBtnElapsed").textContent = t;
-      if ($("rwElapsed")) $("rwElapsed").textContent = t;
-      if ($("rvElapsed")) $("rvElapsed").textContent = t;
-      rvTick();
-    }, 1000);
+  function startTracking(record) {
+    const id = record?.snapshot_id || record?.run_id;
+    const status = rvStatus(record);
+    assert(str(id) && safeId(id) && brandMatches(record) &&
+      (RV_ACTIVE.has(status) || RV_COMPLETE.has(status)),
+      "The server did not confirm a snapshot. Check history before retrying.");
+    assert(!pendingRun, "Another snapshot is already being tracked.");
+    // Validate the receipt synchronously. Polling failures after this point
+    // are status errors, never submission errors or a reason to re-POST.
+    void trackSnapshot(record, id).catch((err) => say(err.message));
+  }
+
+  async function submitSnapshot(body) {
+    // Use the registered wire slug as well as supporting a canonical Team
+    // request on the server, so either side can roll forward independently.
+    const tier = str(body.tier).trim().toLowerCase();
+    const created = await post("/snapshots", {
+      ...body, tier: tier === "team" ? "teams" : body.tier,
+    });
+    if (stopped || brand?.id !== body.brand_id) return;
+    startTracking(created);
   }
 
   async function run() {
@@ -5262,7 +5410,11 @@
     try {
       const me = await refreshIdentity();
       if (draft !== setup || dialog.dataset.presentation !== "snapshot") return;
-      const questions = draft.questions.filter(q => q.checked).map(({ id, text }) => ({ id, text }));
+      const questions = draft.questions.filter(q => q.checked)
+        .map(({ id, text, source, segment }, i) => ({
+          id, text, slot: "Q" + (i + 1),
+          ...(source ? { source } : {}), ...(segment ? { segment } : {}),
+        }));
       assert(questions.length && questions.length <= snapshotQuestionLimit(), "Select up to " + snapshotQuestionLimit() + " buyer questions.");
       assert(draft.standard.size, "Select at least one standard engine.");
       const remaining = billingRuns();
@@ -5276,63 +5428,47 @@
         standard_engines: [...draft.standard],
         extended_engines: [...draft.extended],
       };
-      rvCaptureMeta(questions.length, draft.standard, draft.extended);
+      await submitSnapshot(payload);
     } finally {
       draft.launching = false;
       if (setup === draft && dialog.dataset.presentation === "snapshot") updateSnapshotControls();
     }
-    beginRunChrome();
-    if (view === "overview" && !current) void navigate("overview");
-    let created;
-    try {
-      created = await post("/snapshots", payload);
-    } catch (e) {
-      pendingRun = false;
-      clearInterval(runTick);
-      chrome();
-      throw e;
-    }
-    return trackSnapshot(created);
   }
 
-  async function trackSnapshot(created) {
-    const id = created.snapshot_id || created.id || created.run_id;
-    assert(
-      safeId(id),
-      "No run ID was returned. Check history before starting again.",
-    );
+  async function trackSnapshot(created, id) {
+    const brandId = brand.id;
+    let lastProgressAt = Date.now(), progressSig = "";
     try {
-      runEst = num(created.points_estimate) ? created.points_estimate : null;
-      runStatusText = "running";
-      chrome();
-      let lastProgressAt = Date.now(),
-        progressSig = "";
-      while (Date.now() - lastProgressAt < 600000) {
-        const result = await api("/snapshots/" + enc(id)),
-          status = result.status || result.run?.status || result.task?.status;
-        runStatusText = status || "running";
-        if (num(result.progress?.done)) runDoneCount = result.progress.done;
-        if (num(result.progress?.total)) runTotalCount = result.progress.total;
-        const sig =
-          runStatusText +
-          "|" +
-          (result.progress?.done ?? "") +
-          "|" +
-          (result.progress?.total ?? "");
-        if (sig !== progressSig) {
-          progressSig = sig;
-          lastProgressAt = Date.now();
-        }
-        if (["done", "complete", "completed", "partial"].includes(status)) {
+      if (RV_ACTIVE.has(rvStatus(created))) {
+        liveRun = rvRead(created);
+        pendingRun = true;
+        runReady = false;
+        lastRunFact = null;
+        if (dialog.dataset.presentation === "snapshot") close();
+        chrome();
+        if (view === "overview" && !current) await navigate("overview");
+        clearInterval(runTick);
+        runTick = setInterval(rvTick, 1000);
+      } else if (dialog.dataset.presentation === "snapshot") close();
+      while (!stopped && brand?.id === brandId && Date.now() - lastProgressAt < 600000) {
+        const result = await api("/snapshots/" + enc(id));
+        if (stopped || brand?.id !== brandId) return;
+        assert((!result.snapshot_id || result.snapshot_id === id) &&
+          brandMatches(result) && (!result.run || brandMatches(result.run)),
+          "The returned status belongs to a different snapshot. Check history.");
+        const status = rvStatus(result);
+        if (RV_COMPLETE.has(status)) {
+          // A snapshot handle is not a persisted run UUID. The history
+          // endpoint resolves handles and returns the canonical run_id.
           const [d, raw] = await Promise.all([
             optional(api(historyPath + "/" + enc(id))),
             optional(api("/snapshots/" + enc(id) + "/answers")),
           ]);
-          const answers = d?.answers?.length
-            ? d.answers
-            : Array.isArray(raw)
-              ? raw
-              : raw?.answers;
+          if (stopped || brand?.id !== brandId) return;
+          const reportId = d?.run?.run_id || result.run?.id || result.run?.run_id || id;
+          assert(str(reportId) && safeId(reportId) && brandMatches(d?.run || result.run || result),
+            "The finished report does not match this brand. Check history.");
+          const answers = d?.answers?.length ? d.answers : Array.isArray(raw) ? raw : raw?.answers;
           if (d?.run && Array.isArray(answers)) {
             const doc = {
               ...d,
@@ -5344,14 +5480,14 @@
                 result.run?.runs_charged ??
                 created.runs_charged,
             };
-            details.set(id, measure(doc, { run_id: id }));
+            details.set(reportId, measure(doc, { run_id: reportId }));
           } else if (
             Array.isArray(answers) &&
             brandMatches(result.run || result)
           ) {
             const run = {
               ...result.run,
-              run_id: id,
+              run_id: reportId,
               brand_id: brand.id,
               brand_name: brand.name,
               started_at: result.run?.started_at || result.started_at,
@@ -5364,18 +5500,21 @@
               },
               answer_text: a.answer_text || a.text,
             }));
-            details.set(id, measure({ run, answers: normalized }, run));
+            details.set(reportId, measure({ run, answers: normalized }, run));
           }
-          // If the history index lags the completed job, retain its verified answers in this tab.
+          // Use successful rows for the report. Phase-2 done measures settled
+          // checks, including errors, and is never a count of valid answers.
           if (Array.isArray(answers) && answers.length) {
-            const back = answers.filter((a) => a && (a.status === "ok" || a.status === "success")).length;
-            lastRunFact = { runId: id, back, total: rvNum(runTotalCount) || answers.length };
+            const back = answers.filter(a => ["ok", "success"].includes(a?.status)).length;
+            const total = rvValidCount(result.progress) ? result.progress.total
+              : liveRun?.total || answers.length;
+            lastRunFact = { runId: reportId, back, total };
           }
-          const point = details.get(id);
+          const point = details.get(reportId);
           const index = await optional(
             api(historyPath + "?brand=" + enc(brand.id) + "&limit=50"),
           );
-          if (stopped) return;
+          if (stopped || brand?.id !== brandId) return;
           document.title = "✓ Report ready · CitMark";
           if (chapter() || view === "facts") {
             pendingRun = false;
@@ -5388,7 +5527,7 @@
           if (
             point &&
             !list(index?.runs).some(
-              (r) => r.run_id === id && r.brand_id === brand.id,
+              (r) => r.run_id === reportId && r.brand_id === brand.id,
             )
           ) {
             current = point;
@@ -5398,7 +5537,7 @@
             timelineError =
               "The history index has not caught up. Refresh to compare.";
             dataError = comparisonError = "";
-            runs = [point.run, ...runs.filter((r) => r.run_id !== id)];
+            runs = [point.run, ...runs.filter((r) => r.run_id !== reportId)];
             setup = null;
             emit("dashboard:snapshot", { run: point.run, count: point.runs });
             await Promise.all([quota(), readDrafts()]);
@@ -5413,17 +5552,30 @@
           }
           return;
         }
-        assert(
-          ["pending", "running", "queued", "processing"].includes(status),
-          "Snapshot ended without a report.",
-        );
+        assert(RV_ACTIVE.has(status),
+          Object.hasOwn(errors, result.failure_reason) ? errors[result.failure_reason]
+            : "The snapshot stopped without a report. Check history.");
+        const sig = JSON.stringify([status, result.progress]);
+        if (sig !== progressSig) {
+          progressSig = sig;
+          lastProgressAt = Date.now();
+        }
+        if (liveRun) rvRefresh(result);
         await wait(2000);
       }
-      throw failure("Still waiting. Check history before starting again.");
+      if (!stopped && brand?.id === brandId)
+        throw failure("No new status was received. Check history before starting again.");
     } finally {
       pendingRun = false;
+      liveRun = null;
       clearInterval(runTick);
-      if (!stopped) chrome();
+      if (!stopped) {
+        if (dialog.querySelector("[data-rv-live]")) close();
+        chrome();
+        // Clear an in-flight takeover even after an interrupted status GET.
+        if (view === "overview" && document.querySelector("[data-rv-page]"))
+          await render();
+      }
     }
   }
 
@@ -5438,12 +5590,7 @@
     );
     if (!live || resumeAttemptedFor === live.run_id) return;
     resumeAttemptedFor = live.run_id;
-    beginRunChrome();
-    const started = timestamp(live.started_at);
-    if (num(started)) runStartedAt = started;
-    runStatusText = live.status || "running";
-    chrome();
-    void trackSnapshot({ id: live.run_id }).catch((e) => say(e.message));
+    startTracking(live);
   }
 
   const alias = {
@@ -7109,7 +7256,9 @@
         await navigate("overview");
         return;
       case "replayRun":
-        return rvReplay(el);
+        return rvReplay();
+      case "returnReport":
+        return navigate("overview");
       case "shareCard":
         return openShareCard(el);
       case "scMode":
@@ -7610,7 +7759,6 @@ const intentKey=value=>{const k=String(value??"").toLowerCase().replace(/_/g,"-"
 const questionIntent=q=>intentKey(q?.intent??q?.intent_key);
 const intentChipLabel=k=>k==="unlabeled"?"Unlabeled":(INTENTS[k]??k);
 const MAX_VISIBLE=10;
-const ENGINE_LOGOS={"chatgpt":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z\"/></svg>","gemini":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/></svg>","aio":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/></svg>","perplexity":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z\"/></svg>","deepseek":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45\"/></svg>","grok_web":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815\"/></svg>","claude":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>","claude_sonnet":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>"};
 const PLANS={monitoring:{name:"Monitoring",limit:10},growth:{name:"Growth",limit:15},pro:{name:"Pro",limit:15},team:{name:"Team",limit:20}};
 const STANDARD=[["chatgpt","ChatGPT","--e-gpt"],["gemini","Gemini","--e-gem"],["aio","Google AIO / AI Mode","--e-aio"],["perplexity","Perplexity","--e-pplx"],["deepseek","DeepSeek","--e-ds"]];
 const EXTRAS=[["grok_web","Grok",15],["claude","Claude Haiku",24],["claude_sonnet","Claude Sonnet",36]];
@@ -7649,7 +7797,7 @@ function seed(hostIn, hooksIn){
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
  stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:plan?saved.slice(0,plan.limit):saved.slice(),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
  draft={...stable,questions:[...stable.questions]};
- expanded=false; launching=false; launchError=""; requestEpoch=0; editPane=null; seq=0;
+ expanded=false; launching=false; launchError=""; gateState=null; requestEpoch++; editPane=null; seq=0;
  bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false; pristine=true; filledFor=null; intentFilter="";
  $("brand").textContent=name(brand.name)||"Brand";
  $("tier").textContent=plan?.name??"No active plan";
@@ -7687,12 +7835,14 @@ function estimate(){
  $("balanceNow").hidden=draft.balance===null;
  $("balanceNow").textContent=draft.balance===null?"":fmt(draft.balance)+" runs "+(connected?"available":"entered for preview");
  const stop=blocked(c);
- $("reason").textContent=gateState?"":stop||launchError||"Ready. Runs are charged only when you start.";
+ $("reason").textContent=stop||(gateState?"":launchError||"Ready. Runs are charged only when you start.");
+ const acknowledge=$("gateBox")?.querySelector("[data-ack]");
+ if(acknowledge)acknowledge.disabled=!!stop;
  $("launchIcon").textContent=stop||gateState?"⊘":"✓";
  $("start").disabled=!!stop||!!gateState;
 }
 let bankMore=false, bankData=null, undo=null, savedMore=false, bankOpen=false, gateState=null;
-const FLAG_LABELS={leading:"Leading wording",off_domain:"Outside your category",form_anomaly:"Unusual format"};
+const FLAG_LABELS={leading:"Leading wording",off_domain:"Outside your category",form_anomaly:"Unusual format",injection:"Instructions to the engine"};
 const icons={edit:'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 13 8-8 2 2-8 8H5zm7-7 2 2"/></svg>',remove:'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 10h10"/></svg>'};
 function setNotice(message,restore=null){
  const n=$("questionNotice");n.hidden=!message;n.replaceChildren();
@@ -7809,17 +7959,26 @@ $("savedMore").onclick=()=>{savedMore=!savedMore;drawSaved();};
 
 function drawEngines(){
  const avail=STANDARD.map(([id,label,clr])=>{
-  const node=btn(label,()=>{draft.standard=addList(draft.standard,id);refresh();focusSoon("engine-"+id)},"engine-token engine-chip");
+  const node=btn(label,()=>{draft.standard=addList(draft.standard,id);launchError="";refresh();focusSoon("engine-"+id)},"engine-token engine-chip");
   node.id="engine-"+id;node.setAttribute("aria-pressed",String(draft.standard.includes(id)));drawEngineInk(node,id,label,draft.standard.includes(id));node.disabled=draft.standard.length===1&&draft.standard.includes(id);if(node.disabled)node.title="Keep at least one standard engine";return node;
  });
  $("engineStrip").replaceChildren(...avail);
  $("addonStrip").hidden=!allowExtras;
  $("optionalLabel").hidden=!allowExtras;
  $("addonStrip").replaceChildren(...(allowExtras?EXTRAS.map(([id,label,delta])=>{
-  const node=btn(label,()=>{draft.extra=addList(draft.extra,id);refresh();focusSoon("extra-"+id)});
-  node.id="extra-"+id;drawEngineInk(node,id,label,draft.extra.includes(id));node.append(el("small","+"+delta+" runs","addon-multiplier"));
-  node.setAttribute("aria-pressed",String(draft.extra.includes(id)));node.disabled=!configured.has(id);
-  if(node.disabled){node.title="Unavailable for this workspace";node.append(el("span","Unavailable","addon-disabled-label"));}return node;
+  const selected=draft.extra.includes(id);
+  const node=btn(label,()=>{
+    draft.extra=addList(draft.extra,id);launchError="";refresh();focusSoon("extra-"+id);
+  });
+  node.id="extra-"+id;drawEngineInk(node,id,label,selected);
+  node.append(el("small","+"+delta+" runs","addon-multiplier"));
+  node.setAttribute("aria-pressed",String(selected));
+  node.disabled=!selected&&!configured.has(id);
+  if(node.disabled){
+    const why=bridge.addonError||"Currently unavailable";
+    node.title=why;node.append(el("span",why,"addon-disabled-label"));
+  }
+  return node;
  }):[]));
  $("entitlement").textContent=!plan?"No active plan.":"✓ Selected · click any engine to change"+(allowExtras?"":" · Add-ons on Growth and Team");
 }
@@ -7854,7 +8013,7 @@ function drawIntentFilters(){
  mount.replaceChildren(chip("","All",total),...keys.map(k=>chip(k,intentChipLabel(k),counts.get(k))));
 }
 function refresh(){
- if(gateState&&gateState.print!==draft.questions.map(q=>q.text).join("\n"))gateState=null;
+ if(gateState&&gateState.print!==gatePrint())gateState=null;
  drawGate();drawIntentFilters();drawQuestions();drawSaved();drawCategory();drawEngines();drawBank();estimate();persist();}
 $("readAll").onclick=()=>{if(expanded&&draft.lineEdit?.index>=MAX_VISIBLE){focusSoon("questionInput");return;}expanded=!expanded;drawQuestions();};
 $("writeQuestion").onclick=()=>openEdit(-1);
@@ -7913,14 +8072,14 @@ async function loadBank(){
  prefill();drawBank();
 }
 function prefill(){
- if(!pristine||!plan||filledFor===draft.category||!bankData||bankData.state!=="ready")return;
+ if(launching||!pristine||draft.lineEdit||!plan||filledFor===draft.category||!bankData||bankData.state!=="ready")return;
  filledFor=draft.category;
  if(!bankData.items.length)return;
  draft.questions=bankData.items.slice(0,plan.limit).map(q=>({id:"",text:q.text,intent:intentKey(q.intent??q.intent_key),segment:typeof q.segment==="string"?q.segment:null,source:"bank"}));
  refresh();
 }
 const dialog=root;
-function open(hostIn, hooksIn){if(dialog.open)return;seed(hostIn, hooksIn);refresh();dialog.showModal();dialog.scrollTop=0;$("close").focus({preventScroll:true});if(!bankData||bankData.state==="loading"||bankData.category!==draft.category)loadBank();}
+function open(hostIn, hooksIn){if(dialog.open||launching)return;seed(hostIn, hooksIn);refresh();dialog.showModal();dialog.scrollTop=0;$("close").focus({preventScroll:true});if(!bankData||bankData.state==="loading"||bankData.category!==draft.category)loadBank();}
 function close(){
  if(!dialog.open)return;
  ++requestEpoch;
@@ -7934,8 +8093,13 @@ dialog.addEventListener("pointerup",e=>{
  const r=$("paper").getBoundingClientRect();
  if(e.button===0 && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)){close();}
 },true);
-function gatePrint(){return draft.questions.map(q=>q.text).join("\n");}
+function gatePrint(){return JSON.stringify(draft.questions.map(q=>[q.text,q.source]));}
 function findingExtra(f){
+ if(typeof f?.detail==="string"){
+   const literal=f.detail.match(/placeholder_included:([^,]+)/)?.[1];
+   const length=f.detail.match(/chars=(\d+)/)?.[1];
+   return [literal&&"“"+literal+"”",length&&length+" characters"].filter(Boolean).join(" · ");
+ }
  const d=f&&typeof f.detail==="object"&&f.detail?f.detail:null;if(!d)return "";
  const lit=d.placeholder??(d.placeholder_included&&(typeof d.placeholder_included==="string"?d.placeholder_included:d.placeholder_included.placeholder??d.placeholder_included.literal));
  const parts=[];
@@ -7955,8 +8119,8 @@ function drawGate(){
    const q=draft.questions[idx];if(!q)continue;
    const row=el("div",null,"gate-row");
    row.append(el("p",q.text,"gate-q"));
-   for(const f of item.findings||[]){
-     const label=FLAG_LABELS[f.check];if(!label)continue;
+   for(const f of Array.isArray(item.findings)?item.findings:[]){
+     const label=f&&Object.hasOwn(FLAG_LABELS,f.check)?FLAG_LABELS[f.check]:"Review wording";
      const line=el("p",null,"gate-f");
      line.append(el("span",label,"intent-tag src-tag"));
      const extra=findingExtra(f);if(extra)line.append(document.createTextNode(" "+extra));
@@ -7970,11 +8134,13 @@ function drawGate(){
    const item=(gateState.items||[])[0];
    const idx=item?parseInt(String(item.slot||"").replace(/\D/g,""),10)-1:-1;
    gateState=null;drawGate();
-   if(idx>=0&&draft.questions[idx]){draft.lineEdit={index:idx,text:draft.questions[idx].text};}
-   refresh();focusSoon("questionInput");
+   intentFilter="";
+   if(idx>=0&&draft.questions[idx])openEdit(idx);
+   else refresh();
  };
  if(gateState.kind==="warning"){
    const anyway=btn("Save anyway",()=>{attemptLaunch(true);},"primary");
+   anyway.dataset.ack="true";
    acts.append(anyway,btn("Edit question",editFirst,"text-link"));
  }else{
    acts.append(btn("Edit question",editFirst,"primary"));
@@ -7984,16 +8150,38 @@ function drawGate(){
 }
 async function attemptLaunch(ack){
  const c=cost();if(blocked(c))return;
- launching=true;launchError="";estimate();
+ if(ack&&(gateState?.kind!=="warning"||gateState.print!==gatePrint()))return;
+ // Freeze this exact selection until its receipt arrives. A later rejection
+ // must replace the previous warning, not hide behind its Save anyway action.
+ const questions=draft.questions.map((q,i)=>({
+   id:q.id||("draft-"+(i+1)),text:q.text,slot:"Q"+(i+1),
+   source:q.source==="bank"?"bank":"custom",
+   ...(q.source==="bank"&&q.segment?{segment:q.segment}:{})
+ }));
+ const submitted=gatePrint();
+ gateState=null;launching=true;launchError="";pristine=false;
+ drawGate();estimate();dialog.setAttribute("aria-busy","true");
+ const controls=Array.from(dialog.querySelectorAll("button:not(:disabled),textarea:not(:disabled),select:not(:disabled)")).filter(n=>n.id!=="close");
+ controls.forEach(n=>n.disabled=true);
+ let accepted=false;
  try{
-    const questions=draft.questions.map((q,i)=>({id:q.id||("draft-"+(++seq)),text:q.text,slot:"Q"+(i+1),source:q.source==="bank"?"bank":"custom",...(q.source==="bank"&&q.segment?{segment:q.segment}:{})}));
-    await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:!!ack});
-    gateState=null;close();
+    await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:ack===true});
+    accepted=true;
  }catch(err){
-    if(err&&(err.code==="direction_warning"||err.code==="direction_blocked")&&Array.isArray(err.items)){gateState={kind:err.code==="direction_warning"?"warning":"blocked",items:err.items,print:gatePrint()};}
-    else launchError=err&&err.code==="question_count_exceeds_tier_limit"&&plan?"This brief has "+c.n+" questions; "+plan.name+" allows "+plan.limit+".":(err&&err.message?err.message:"The snapshot could not be started. Your draft is still here.");
+    const items=Array.isArray(err?.items)?err.items.filter(item=>/^Q?\d+$/i.test(item?.slot)&&questions[Number(String(item.slot).replace(/^Q/i,""))-1]):[];
+    if((err?.code==="direction_warning"||err?.code==="direction_blocked")&&items.length&&submitted===gatePrint()){
+      gateState={kind:err.code==="direction_warning"?"warning":"blocked",items,print:submitted};
+    }else launchError=err?.code==="question_count_exceeds_tier_limit"&&plan
+       ?"This brief has "+c.n+" questions; "+plan.name+" allows "+plan.limit+"."
+       :err?.message||"The snapshot could not be started. Your draft is still here.";
+ }finally{
+   controls.forEach(n=>n.disabled=false);dialog.removeAttribute("aria-busy");launching=false;
  }
- finally{launching=false;estimate();drawGate();}
+ if(accepted){close();return;}
+ drawGate();estimate();
+ const target=gateState?$("gateBox"):$("reason");
+ target.tabIndex=-1;
+ if(dialog.open){target.focus({preventScroll:true});target.scrollIntoView({block:"nearest",behavior:"instant"});}
 }
 $("start").onclick=()=>{attemptLaunch(false);};
 return { open, close };
@@ -8005,7 +8193,7 @@ return { open, close };
     assert(plan.track && editable() && !pendingRun);
     if (!brand) return navigate("brands-new");
     const brandId = brand.id;
-    void readBillingView();
+    const balanceRead = readBillingView();
     let config = null;
     const [savedSet] = await Promise.all([
       Promise.resolve(snapshotLoad)
@@ -8014,6 +8202,7 @@ return { open, close };
       optional(api(brandPath() + "/engines")).then((data) => {
         if (validBrandEngines(data, brandId)) config = data;
       }),
+      balanceRead,
     ]);
     if (!brand || brand.id !== brandId || stopped) return;
     const host = {
@@ -8022,7 +8211,7 @@ return { open, close };
         name: brand.name,
         category_key: brand.category_key || "",
         category_intent_pending: !!brand.category_intent_pending,
-        saved_questions: savedSet.map((q) => ({ id: q.id, text: q.text, intent: "" })),
+        saved_questions: savedSet.map(({id,text,source,segment}) => ({id,text,source,segment,intent:""})),
       },
       workspaceId: identity.team_id,
       plan: tierOf(identity),
@@ -8030,11 +8219,13 @@ return { open, close };
         ? [...config.standard_engines]
         : brandStandardEngines.map(([id]) => id),
       extendedEngines: config ? [...config.extended_engines] : [],
-      availableAddons: config
+      addonError: !config ? "Availability unconfirmed" :
+        !config.can_enable_extended ? "Not included in your plan" : "",
+      availableAddons: config?.can_enable_extended
         ? config.available_extended_engines
             .filter((item) => item?.configured === true)
             .map((item) => item.engine)
-        : brandAddons.map(([id]) => id),
+        : [],
       runsBalance: billingRuns(),
       canRun: true,
       categoryKeys: visibleCategoryKeys,
@@ -8058,7 +8249,9 @@ return { open, close };
           launching: false,
           showRivalInput: false,
         };
-        const me = await refreshIdentity();
+        const [me] = await Promise.all([refreshIdentity(), readBillingView()]);
+        assert(brand?.id === brandId && payload.brand_id === brandId,
+          "The active brand changed. Review the brief again.");
         assert(
           mirror.questions.length &&
             mirror.questions.length <= snapshotQuestionLimit(),
@@ -8066,10 +8259,8 @@ return { open, close };
         );
         assert(mirror.standard.size, "Select at least one standard engine.");
         const remaining = billingRuns();
-        assert(
-          remaining !== null && snapshotCost(mirror).runs <= remaining,
-          "Insufficient run balance.",
-        );
+        assert(remaining !== null, "Run balance unavailable. Refresh before starting.");
+        assert(snapshotCost(mirror).runs <= remaining, "Insufficient run balance.");
         const body = {
           tier: me.tier,
           brand_id: brand.id,
@@ -8080,27 +8271,7 @@ return { open, close };
           extended_engines: [...mirror.extended],
           direction_ack: !!payload.direction_ack,
         };
-        rvCaptureMeta(mirror.questions.length, mirror.standard, mirror.extended);
-        beginRunChrome();
-        if (view === "overview" && !current) void navigate("overview");
-        let created;
-        try {
-          created = await post("/snapshots", body);
-        } catch (e) {
-          pendingRun = false;
-          clearInterval(runTick);
-          chrome();
-          if (e && e.message === errors.question_count_exceeds_tier_limit)
-            throw Object.assign(new Error(e.message), {
-              code: "question_count_exceeds_tier_limit",
-            });
-          if (e && e.message === errors.question_set_shape_invalid)
-            throw Object.assign(new Error(e.message), {
-              code: "question_set_shape_invalid",
-            });
-          throw e;
-        }
-        void trackSnapshot(created).catch((e) => say(e.message));
+        await submitSnapshot(body);
       },
     };
     runBrief.open(host, {
