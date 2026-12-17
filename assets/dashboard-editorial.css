@@ -2948,3 +2948,26 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   .entry{padding-inline:0}.entry-title{font-size:clamp(27px,9.4vw,34px)}
   .entry-rail-head h2{font-size:22px}.entry-rail-head .mono{font-size:8.5px}
 }
+/* Category card (Codex V01 landing): one card on Overview, Brand & rivals
+   and the wizard's step 3; the run panel rows carry the same source meta. */
+.catcard{border:1px solid var(--cm-line);border-radius:var(--cm-r-lg);background:var(--cm-surface);padding:18px 20px}
+.catcard-part{display:flex;align-items:center;gap:8px;color:var(--cm-faint);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.catcard-dot{width:7px;height:7px;border-radius:50%;background:var(--or);flex:none}
+.catcard-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.catcard-value{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+.catcard-name{font-family:var(--font);font-size:19px;font-weight:560;color:var(--cm-ink);letter-spacing:-.01em}
+.catcard-meta{font-size:12px;color:var(--cm-muted);white-space:nowrap}
+.catcard-note{font-size:13.5px;line-height:1.55;color:var(--cm-muted);margin-top:8px;max-width:56ch}
+.catcard-receipt{font-size:13.5px;line-height:1.55;color:var(--cm-muted);margin-top:10px;max-width:56ch}
+.catcard-receipt strong{color:var(--cm-ink);font-weight:600}
+.catcard-action{flex:none;background:none;border:0;padding:2px 0;font:inherit;font-size:13.5px;font-weight:560;color:var(--or-ink);cursor:pointer}
+.catcard-action:hover{text-decoration:underline;text-underline-offset:3px}
+.catcard-withdraw{display:inline-block;margin-top:10px;background:none;border:0;padding:0;font:inherit;font-size:13.5px;font-weight:560;color:var(--or-ink);cursor:pointer}
+.catcard-withdraw:hover{text-decoration:underline;text-underline-offset:3px}
+.ov-cat{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start;margin-top:26px}
+.ov-cat-context{border-left:1px solid var(--cm-line);padding-left:20px}
+.ov-cat-context .mono{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cm-faint);margin-bottom:8px}
+.ov-cat-context p{font-size:13.5px;line-height:1.55;color:var(--cm-muted)}
+.category-meta{font-size:12px;color:var(--cm-muted);margin-left:8px}
+.rs-cat-meta{font-size:12px;color:var(--cm-muted);margin-left:8px}
+@media (max-width:760px){.ov-cat{grid-template-columns:1fr}.ov-cat-context{border-left:0;padding-left:0}}

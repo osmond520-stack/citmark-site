@@ -1999,6 +1999,7 @@
        goBtn("questions", "Inspect answers →")
  }</div></div>
  <div class="ov-2col"><div>${title("Brand Share", goBtn("competitors", "Rivals →", "sec-link"), "share-title")}${race()}</div><div>${title("Top Cited Sources", goBtn("competitors", "View sources →", "sec-link"), "sources-title")}${sources(m)}</div></div>
+ <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div>
  ${
    report
      ? `<div class="set-block">${title("Voice briefing")}${
@@ -3303,7 +3304,7 @@
   }
 
   function brandCategorySection() {
-    return `${brandSectionHead("Category", "Set from your site")}${categoryControlInner(editable())}`;
+    return categoryControlInner(editable());
   }
 
   function enginesPage() {
@@ -4877,16 +4878,35 @@
     return `<p class="${noteCls}">${how} Currently: <strong>${esc(categoryLabel(b.category_key))}</strong>.${review} Questions and rivals follow the category.</p>`;
   }
 
+  function categoryCardHTML(surface, canEdit) {
+    const c = entryCatState();
+    const head = `<div class="catcard-part"><span class="catcard-dot"></span><span class="mono">Brand category</span></div>`;
+    if (c.state === "classifying")
+      return `<div class="catcard" data-state="classifying">${head}<div class="catcard-name">Setting your category from your site\u2026</div><p class="catcard-note">Your first snapshot's questions are picked once your category is set.</p></div>`;
+    let change = "";
+    if ((c.state === "classified" || c.state === "fallback") && canEdit) {
+      if (surface === "control") {
+        const open = !!(catPanel && catPanel.brandId === brand.id);
+        change = button(open ? "Close" : "Change \u203a", "catToggle", "", "catcard-action");
+      } else change = button("Change \u203a", "catChangeGo", "", "catcard-action");
+    }
+    const meta =
+      (c.state === "classified" || c.state === "review") && brand?.category_key !== "generic"
+        ? `<span class="catcard-meta">Set from your site</span>`
+        : "";
+    let body = `<div class="catcard-row"><div class="catcard-value"><strong class="catcard-name">${esc(c.label)}</strong>${meta}</div>${change}</div>`;
+    if (c.state === "review") {
+      body += `<p class="catcard-receipt"><strong>Correction submitted.</strong> ${esc(CATEGORY_RESULT_COPY.pending.slice("Correction submitted. ".length))}</p>`;
+      if (canEdit) body += button(CATEGORY_RESULT_COPY.withdrawLabel, "catWithdrawCard", "", "catcard-withdraw");
+    } else
+      body += `<p class="catcard-note">${esc(c.state === "fallback" ? "None of the listed categories fit your brand yet." : "Questions for your runs are drawn from this category.")}</p>`;
+    return `<div class="catcard" data-state="${c.state}">${head}${body}</div>`;
+  }
   function categoryControlInner(canEdit, ui) {
     const u = ui || { note: "br-cat-note", wrap: "br-fields", save: "br-btn br-save", plain: "br-btn" };
-    if (brand?.category_intent_pending)
-      return categoryResultLine(brand, u.note) +
-        `<p class="${u.note}"><strong>Correction submitted.</strong> ${esc(CATEGORY_RESULT_COPY.pending.slice("Correction submitted. ".length))}</p>` +
-        (canEdit ? `<div>${button(CATEGORY_RESULT_COPY.withdrawLabel, "catWithdraw", "", u.plain)}</div>` : "");
-    let html = categoryResultLine(brand, u.note);
-    if (!canEdit || !brand) return html;
+    let html = categoryCardHTML("control", canEdit);
+    if (!canEdit || !brand || brand?.category_intent_pending) return html;
     const open = !!(catPanel && catPanel.brandId === brand.id);
-    html += `<div>${button(open ? "Close" : "Change category", "catToggle", "", u.plain)}</div>`;
     if (!open) return html;
     const sugg = categorySuggestions(brand);
     html += `<div class="cat-panel">` +
@@ -5005,7 +5025,8 @@
     const receipt = brand?.category_intent_pending
       ? `<p class="rs-cat-receipt"><strong>Correction submitted.</strong> ${esc(CATEGORY_RESULT_COPY.pending.slice("Correction submitted. ".length))}</p>`
       : "";
-    return `<div class="rs-cat-row"><div class="rs-cat-head"><span class="rs-cat-label">Category</span><span class="rs-cat-value">${esc(categoryLabel(key))}</span></div><p class="rs-cat-sub">${sub}</p>${receipt}</div>`;
+    const meta = key === "generic" ? "" : `<span class="rs-cat-meta">Set from your site</span>`;
+    return `<div class="rs-cat-row"><div class="rs-cat-head"><span class="rs-cat-label">Category</span><span class="rs-cat-value">${esc(categoryLabel(key))}</span>${meta}</div><p class="rs-cat-sub">${sub}</p>${receipt}</div>`;
   }
 
   function suggestSnapshotQuestions(category) {
@@ -6689,6 +6710,31 @@
         }
         return render();
       }
+      case "catChangeGo": {
+        assert(brand && safeId(brand.id));
+        catPanel = { brandId: brand.id, query: "" };
+        return navigate("brand-edit");
+      }
+      case "catWithdrawCard": {
+        assert(brand && safeId(brand.id));
+        try {
+          const r = await api(brandPath(), "PATCH", { category_intent: "withdraw" });
+          for (const f of ["category_key", "category_needs_review", "category_method", "category_confidence"])
+            brand[f] = r?.[f] ?? null;
+          brand.category_intent_pending = r?.category_intent_pending ?? null;
+          const row = brands.find((x) => x.id === brand.id);
+          if (row && row !== brand) Object.assign(row, brand);
+          emit("dashboard:brand");
+          catPanel = { brandId: brand.id, query: "" };
+          if (view === "overview") await navigate("brand-edit");
+          else await render();
+          say(CATEGORY_RESULT_COPY.withdrawn);
+          return;
+        } catch (e) {
+          say(e.message || "Could not withdraw the request. Try again.");
+          return;
+        }
+      }
       case "catChangeEntry":
         return openEntryCategory();
       case "catWithdrawEntry": {
@@ -7766,14 +7812,15 @@ function drawEngines(){
  $("entitlement").textContent=!plan?"No active plan.":"✓ Selected · click any engine to change"+(allowExtras?"":" · Add-ons on Growth and Team");
 }
 function drawCategory(){
- const badge=$("categoryBadge"), hint=$("categoryHint"), receipt=$("categoryReceipt");
+ const badge=$("categoryBadge"), hint=$("categoryHint"), receipt=$("categoryReceipt"), meta=$("categoryMeta");
  if(!draft.category){
   badge.textContent="Setting your category from your site\u2026";
   hint.textContent="Your first snapshot's questions are picked once your category is set.";
-  hint.hidden=false; receipt.hidden=true;
+  hint.hidden=false; receipt.hidden=true; if(meta)meta.hidden=true;
   return;
  }
  badge.textContent=CATEGORIES[draft.category]??draft.category;
+ if(meta)meta.hidden=draft.category==="generic";
  hint.textContent=draft.category==="generic"?"None of the listed categories fit your brand yet.":"Questions for your runs are drawn from this category.";
  hint.hidden=false;
  if(stable.intentPending){
