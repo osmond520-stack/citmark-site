@@ -3427,7 +3427,7 @@
   const brandAddons = [
     ["grok_web", "Grok (Web)", 5, "Live web and X coverage for fast-moving product discussions.", "Grok"],
     ["claude", "Claude Haiku (Web)", 8, "Fast Claude web answers, shown separately from your standard score.", "Claude"],
-    ["claude_sonnet", "Claude Sonnet (Web)", 12, "Claude reasoning with web search for more complex buyer questions.", "Claude Sonnet"],
+    ["claude_sonnet", "Claude Sonnet (Web)", 13, "Claude reasoning with web search for more complex buyer questions.", "Claude Sonnet"],
   ];
   const brandRunDays = [
     ["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"],
@@ -4576,7 +4576,7 @@
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
     "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to 10 rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
-    engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Sonnet adds 540 runs to each full snapshot.","engines","Review engines"],
+    engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Sonnet adds 585 runs to each full snapshot.","engines","Review engines"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","One full snapshot: Monitoring 10 × 5 × 3 = 150 runs · Growth 15 × 5 × 3 = 225 · Team 20 × 5 × 3 = 300.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     developer:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
@@ -7757,7 +7757,7 @@ const intentChipLabel=k=>k==="unlabeled"?"Unlabeled":(INTENTS[k]??k);
 const MAX_VISIBLE=10;
 const PLANS={monitoring:{name:"Monitoring",limit:10},growth:{name:"Growth",limit:15},pro:{name:"Pro",limit:15},team:{name:"Team",limit:20}};
 const STANDARD=[["chatgpt","ChatGPT","--e-gpt"],["gemini","Gemini","--e-gem"],["aio","Google AIO / AI Mode","--e-aio"],["perplexity","Perplexity","--e-pplx"],["deepseek","DeepSeek","--e-ds"]];
-const EXTRAS=[["grok_web","Grok",15],["claude","Claude Haiku",24],["claude_sonnet","Claude Sonnet",36]];
+const EXTRAS=[["grok_web","Grok",15],["claude","Claude Haiku",24],["claude_sonnet","Claude Sonnet",39]];
 const CATEGORIES={saas:"SaaS & Software",consumer_electronics:"Consumer Electronics & Accessories",computers:"Computers & Accessories",gaming:"Gaming & Esports",audio:"Audio & Headphones",portable_power:"Portable Power",cleaning_appliances:"Cleaning Appliances",home_appliances:"Home & Kitchen Appliances",home_living:"Home, Furniture & Decor",garden_outdoor:"Garden & Yard",tools:"Tools & Home Improvement",beauty:"Beauty & Personal Care",makeup:"Makeup",health_wellness:"Health & Wellness",fashion:"Fashion & Apparel",jewelry_watches:"Jewelry & Watches",food_beverage:"Food & Beverage",baby_kids:"Baby & Kids",pets:"Pet Supplies",sports_outdoors:"Sports & Outdoors",luggage_travel:"Luggage & Travel",automotive:"Automotive & Accessories",toys_games:"Toys & Games",office_business:"Office & Business",ai_visibility:"AI Visibility",generic:"General question bank"};
 const ROUNDS=3;
 const $=id=>root.querySelector("#"+CSS.escape(id));
