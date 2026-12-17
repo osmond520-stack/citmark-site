@@ -1639,7 +1639,7 @@
       `<div class="np-steps" aria-label="What happens in your first snapshot">` +
       `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Confirm questions &amp; rivals</strong><p>Pick your category prompt set or edit questions directly, and list up to 3 competitors to benchmark side by side.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Run ${fq * 15} checks across 5 engines</strong><p>We query ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek 3 times each to reduce single-run noise.</p></div></div>` +
-      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, ${fq}×5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, ${fq} × 5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
       `</div>`
     );
   }
@@ -1700,7 +1700,7 @@
       lastRunFact && lastRunFact.runId === m.run.run_id
         ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return. It's excluded from the count, not retried silently." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return. They're excluded from the count, not retried silently."}</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
         : "";
-    return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + " × 5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${esc(guides.overview[0])}</p>
@@ -1778,7 +1778,7 @@
     if (!qs.length)
       return firstRunLaunchpad(
         "AI Answers",
-        "Your 15×5 answer ",
+        "Your 15 × 5 answer ",
         "matrix starts here.",
         dataError ||
           `Run your first snapshot for ${brand.name} to inspect verbatim responses from ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek side by side.`,
@@ -3125,7 +3125,7 @@
     const addons = brandAddons.filter(([id]) => config.available_extended_engines.some(item =>
       item?.engine === id && (item.configured === true || eff.extended_engines.includes(id))));
     return heading + `<div class="br-engine-card">
-      <div class="br-eng-head"><span>Standard 5 Engines · 1×${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
+      <div class="br-eng-head"><span>Standard 5 Engines${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
       <div class="br-std" role="group" aria-label="Standard engines">
         ${brandStandardEngines.filter(([id]) => available.includes(id)).map(([id, label]) => {
           const enabled = eff.standard_engines.includes(id);
@@ -3137,11 +3137,11 @@
       </div>
       <div class="br-eng-head br-addon-head"><span>Optional Add-On Pool · Growth &amp; Team</span></div>
       ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
-        ${addons.map(([id, label, mult, description]) => {
+        ${addons.map(([id, label, , description]) => {
           const enabled = eff.extended_engines.includes(id);
           const configured = config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
           return `<div class="br-addon"><div class="br-addon-copy">
-            <strong>${esc(label)}</strong><span class="br-mult">${mult}× runs</span>
+            <strong>${esc(label)}</strong>
             <p>${esc(configured ? description : "Temporarily unavailable. Turn it off to run without it.")}</p></div>
             ${settingsSwitch(label, "brandToggleAddon", id, enabled, editable() && (configured || enabled))}
           </div>`;
@@ -3376,7 +3376,7 @@
     const snapshots = Math.floor(pack.units / 225);
     const haikuChecks = Math.floor(pack.units / (225 + 15 * 3 * 8));
     const haiku = plan.studio && haikuChecks
-      ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku (8×)</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
+      ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
     return `<div>
       <div class="pack-amount-row">
         <span class="pack-runs mono">+${fmt(pack.units)} runs</span>
@@ -3466,7 +3466,7 @@
       : `<section class="settings-diagnosis">
           <div><div class="kicker">One-time check · No subscription</div>
           <h2>Deep Diagnosis — $29 once</h2><p>15 questions × 5 engines × 3 rounds (225 runs). Credit the $29 toward Growth within 30 days.</p></div>
-          <a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
+          <a class="btn-primary cm-diagnosis-hook" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
         </section>`;
     return `${diagnosisStrip}
       <div class="settings-pricing-head"><h2>Ongoing AI visibility plans</h2>
@@ -4177,7 +4177,7 @@
     competitors:["Citations","One domain may appear in multiple answers."],
     inbox:["Published","This records your publication date. It does not publish to your site."],
     "tools-p6":["Comparable runs","Use the same brand, question set and engine coverage."],
-    claude:["Optional Claude Haiku","Each Claude check uses 8× runs and does not affect the five-engine standard score."],
+    claude:["Optional Claude Haiku","Claude Haiku does not affect the five-engine standard score."],
     "brand-edit":["Rival domains","Editing domains uses zero runs and helps identify third-party citations."],
     plan:["Monthly pool","Your plan allowance is separate from purchased packs."],
     team:["Viewer","A viewer can inspect reports without changing settings."],
@@ -4390,7 +4390,7 @@
     },
     other: { label: "Other", noun: "products", competitors: [], extra: [] },
   };
-  /* Batch 1e (#178 D, TD 20:5x #1): 10 generic templates; the selected
+  /* Batch 1e (#178 D, TD #1): 10 generic templates; the selected
    category's 4 extras fill slots 11-14 (14 total). "Other" gets the 10. */
   const __CFG_GENERIC_QS = [
     "Best {category} for beginners?",
@@ -4672,12 +4672,12 @@
       <input type="checkbox" data-snapshot-standard="${id}" ${setup.standard.has(id) ? "checked" : ""}>
       <span class="rs-engine-name">${id === "aio" ? "Google AIO" : name}</span>
     </label>`).join("");
-    const addons = brandAddons.map(([id, name, multiplier]) => {
+    const addons = brandAddons.map(([id, name]) => {
       const configured = eligible && config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
       if (!configured) setup.extended.delete(id);
       return `<label class="rs-addon" ${eligible && !configured ? 'title="Unavailable for this workspace"' : ""}>
         <input type="checkbox" data-snapshot-addon="${id}" ${setup.extended.has(id) ? "checked" : ""} ${configured ? "" : "disabled"}>
-        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span><span class="rs-mult">${multiplier}×</span>
+        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span>
       </label>`;
     }).join("");
     $("snapshotEngines").innerHTML = `<div class="rs-chip-group">${standard}</div>
@@ -5226,7 +5226,7 @@
         price: "$29",
         cadence: "once",
         desc: "15 questions × 5 engines × 3 rounds (225 runs). Includes $29 credit toward Growth within 30 days.",
-        cta: `<a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>`,
+        cta: `<a class="btn-primary cm-diagnosis-hook" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>`,
       },
       {
         eyebrow: "Track",
@@ -5796,6 +5796,15 @@
 
     drawPosterBackdrop(ctx, W, H, dark);
     const padX = 68;
+    // Measure both color runs in the same sans face; leave room for the badge seal.
+    function fitHeading(text, size, maxWidth = W - 2 * padX) {
+      const face = '"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      ctx.font = `700 ${size}px ${face}`;
+      while (size > 1 && ctx.measureText(text).width > maxWidth) {
+        size -= 1;
+        ctx.font = `700 ${size}px ${face}`;
+      }
+    }
 
     // Top brand badge + date
     ctx.fillStyle = surface;
@@ -5862,13 +5871,10 @@
       ctx.fillStyle = diffNum > 0 || d.gained.length ? green : accent;
       ctx.fillText(bigVal, padX - 4, 278);
 
-      ctx.font = 'italic 40px "Instrument Serif", Georgia, serif';
+      const caption = `in AI buyer recommendations (${d.prevDate} → ${d.measured}).`;
+      fitHeading(caption, 40);
       ctx.fillStyle = ink;
-      ctx.fillText(
-        `in AI buyer recommendations (${d.prevDate} → ${d.measured}).`,
-        padX,
-        340,
-      );
+      ctx.fillText(caption, padX, 340);
 
       ctx.font = '400 19px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
       ctx.fillStyle = muted;
@@ -5908,11 +5914,10 @@
       ctx.fillStyle = accentText;
       ctx.fillText("HEAD-TO-HEAD AI VISIBILITY · 5 ENGINES", padX, 138);
 
-      ctx.font = '700 54px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+      fitHeading(`${d.brandName} leads ${r.name}.`, 54);
       ctx.fillStyle = ink;
       ctx.fillText(`${d.brandName} leads `, padX, 206);
       const w1 = ctx.measureText(`${d.brandName} leads `).width;
-      ctx.font = 'italic 58px "Instrument Serif", Georgia, serif';
       ctx.fillStyle = accent;
       ctx.fillText(`${r.name}.`, padX + w1, 206);
 
@@ -5983,18 +5988,14 @@
       );
 
       // Big headline
-      ctx.font = '700 58px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
-      ctx.fillStyle = ink;
       const headPre = hitEngines > 0 ? `Recommended by ` : `Baseline measured `;
+      const headPost = hitEngines > 0 ? `${hitEngines} of ${totalEngines} AI engines.` : `across 5 AI engines.`;
+      fitHeading(headPre + headPost, 58, W - padX - 150 - 68 - 24);
+      ctx.fillStyle = ink;
       ctx.fillText(headPre, padX, 202);
       const hw = ctx.measureText(headPre).width;
-      ctx.font = 'italic 62px "Instrument Serif", Georgia, serif';
       ctx.fillStyle = accent;
-      ctx.fillText(
-        hitEngines > 0 ? `${hitEngines} of ${totalEngines} AI engines.` : `across 5 AI engines.`,
-        padX + hw,
-        202,
-      );
+      ctx.fillText(headPost, padX + hw, 202);
 
       // Buyer prompt quote (or top engine summary)
       if (q) {
