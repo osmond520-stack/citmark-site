@@ -3064,7 +3064,7 @@
     ${editable() && rivals.length < RIVAL_CAP ? `<div class="br-add">
       <input id="brandRivalInput" class="mono" aria-label="Rival domain" inputmode="url" placeholder="e.g. mammotion.com">
       ${button("Add Rival", "brandAddRival", "", "br-btn", "disabled")}
-    </div>` : rivals.length >= RIVAL_CAP ? note(`${RIVAL_CAP} of ${RIVAL_CAP} rival domains added.`) : ""}`;
+    </div>` : rivals.length >= RIVAL_CAP ? note(`${rivals.length} of ${RIVAL_CAP} rival domains added.`) : ""}`;
   }
 
   function normalizedRival(value) {
@@ -6427,7 +6427,7 @@
           const value = normalizedRival(textValue("brandRivalInput"));
           assert(value, "Enter a domain like example.com.");
           assert(value !== normalizedRival(selectedBrand.domain), "Enter a domain other than your own.");
-          assert(Object.keys(domains).length < RIVAL_CAP, `Track up to ${RIVAL_CAP} rival domains.`);
+          assert(Object.keys(domains).length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
           assert(!Object.hasOwn(domains, value) && !Object.values(domains).some(domain => normalizedRival(domain) === value),
             "That rival domain is already listed.");
           domains[value] = value;
@@ -6548,7 +6548,7 @@
       case "addRival": {
         const scope = el.closest(".competitor-editor") || main;
         const rows = scope.querySelector("#rivalRows");
-        assert(rows && rows.children.length < RIVAL_CAP, `Track up to ${RIVAL_CAP} rival domains.`);
+        assert(rows && rows.children.length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
         rows.insertAdjacentHTML("beforeend", rivalRow("", Date.now(), true));
         return rows.lastElementChild.querySelector("input").focus();
       }
