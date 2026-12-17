@@ -5256,7 +5256,7 @@
       const remaining = billingRuns();
       assert(remaining !== null && snapshotCost(draft).runs <= remaining, "Insufficient run balance.");
       payload = {
-        tier: me.tier,
+        tier: me.tier === "team" ? "teams" : me.tier,
         brand_id: brand.id,
         brand: { name: brand.name, domain: brand.domain },
         competitors: snapshotRivalNames(draft),
@@ -8059,7 +8059,7 @@ return { open, close };
           "Insufficient run balance.",
         );
         const body = {
-          tier: me.tier,
+          tier: me.tier === "team" ? "teams" : me.tier,
           brand_id: brand.id,
           brand: { name: brand.name, domain: brand.domain },
           competitors: snapshotRivalNames(mirror),
