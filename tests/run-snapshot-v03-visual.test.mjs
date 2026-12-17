@@ -61,8 +61,8 @@ async function inspect(name,plan,mode,q,picks,width,shots=true){
     const [minutes,seconds]=frame.clock.split(":").map(Number);
     packet={snapshot_id:"v03-reference",status:"running",queue_status:"running",question_count:frame.q,rounds:frame.r,engines:keys,
       started_at:new Date(Date.now()-((minutes*60)+seconds)*1000).toISOString(),
-      progress:{done:frame.back+frame.failed,returned:frame.back,total:frame.total,
-        ...(mode==="phase1"?{}:{failed:frame.failed,per_engine:Object.fromEntries(Object.entries(frame.per_engine).map(([k,p])=>[alias[k]||k,{done:p.back+p.failed,returned:p.back,failed:p.failed,total:frame.per}])),
+      progress:{done:frame.back+frame.failed,succeeded:frame.back,total:frame.total,
+        ...(mode==="phase1"?{}:{failed:frame.failed,per_engine:Object.fromEntries(Object.entries(frame.per_engine).map(([k,p])=>[alias[k]||k,{done:p.back+p.failed,succeeded:p.back,failed:p.failed,total:frame.per}])),
         latest_answers:frame.clips.map(c=>({...c,engine:alias[c.engine]||c.engine}))})}};
     const page=await ctx.newPage();page.on("pageerror",e=>errors.push(String(e)));
     await page.goto(destination+"/dashboard/");

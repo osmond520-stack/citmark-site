@@ -724,12 +724,14 @@
   };
   const rvValidCount = (v) => count(v?.done) && count(v?.total) && v.total > 0 && v.done <= v.total;
   // Current phase-2 "done" is settlement, NOT a successful answer count.
-  // Only a returned count or an explicit measured failure count can prove success.
+  // The worker supplies succeeded and failed explicitly. Older responses
+  // without outcomes cannot prove success.
   function rvAnswerCount(v, total) {
     if (total == null || v?.total !== total) return null;
-    const n = count(v.returned) ? v.returned
+    const n = count(v.succeeded) ? v.succeeded
       : rvValidCount(v) && count(v.failed) && v.failed <= v.done ? v.done - v.failed : null;
     if (!count(n) || n > total || (rvValidCount(v) && n > v.done)) return null;
+    if (rvValidCount(v) && count(v.failed) && n + v.failed !== v.done) return null;
     return n;
   }
   function rvRead(record, previous = {}) {

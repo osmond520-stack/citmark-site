@@ -26,7 +26,7 @@ const blocked = { code: "direction_blocked", items: [{ slot: "Q20", findings: [{
 function progress(n, withOutcomes = true) {
   const per_engine = Object.fromEntries(engines.map((key, i) => {
     const returned = n + (n && !i ? 1 : 0), failed = n && key === "perplexity" ? 1 : 0;
-    return [key, { done: returned+failed, total: 60, ...(withOutcomes ? { returned, failed } : {}) }];
+    return [key, { done: returned+failed, total: 60, ...(withOutcomes ? { succeeded: returned, failed } : {}) }];
   }));
   return { done: Object.values(per_engine).reduce((sum,e)=>sum+e.done,0), total: 420, per_engine };
 }
@@ -191,7 +191,7 @@ async function exercise(width) {
     assert.equal(await $(".rv-row-count, .rv-cells").count(), 0);
     assert.equal(await $(".rv-row .rv-dash").count(), 7);
     assert.equal(await $("[data-rv-phase=aggregate]").count(), 1);
-    status.progress = { done: 121, total: 420, returned: 120 };
+    status.progress = { done: 121, total: 420, succeeded: 120 };
     await waitText("[data-rv-done]", "120");
     assert.equal(await $(".rv-row-count, .rv-cells").count(), 0);
     status.progress = progress(0);
