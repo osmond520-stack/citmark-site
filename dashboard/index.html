@@ -10,14 +10,14 @@
     <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink" />
     <link rel="manifest" href="/site.webmanifest?v=20261214ink" />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.61" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=5.62" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
           document.documentElement.dataset.cmTheme = "light";
       } catch {}
     </script>
-    <script defer src="/assets/dashboard-editorial.js?v=5.61"></script>
+    <script defer src="/assets/dashboard-editorial.js?v=5.62"></script>
   </head>
   <body class="app">
     <header class="topbar" hidden>
@@ -172,13 +172,10 @@
           <div class="spread-head bank-head"><h2 id="bankHeading">Question bank</h2><span id="bankSource" class="context" hidden>Suggestions</span></div>
           <div class="category-line">
             <span class="industry-label">Industry</span>
-            <button type="button" class="action-control industry-control" id="categoryChange" aria-label="Change industry" aria-expanded="false" aria-controls="categorySearchArea"><span id="categoryBadge"></span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
-            <div class="category-search" id="categorySearchArea" hidden>
-              <input type="search" id="categorySearch" autocomplete="off" aria-label="Find another industry" placeholder="Find another industry" aria-controls="categoryMatches" aria-expanded="false">
-              <div id="categoryMatches" class="category-matches" hidden></div>
-            </div>
+            <span id="categoryBadge"></span>
           </div>
           <p class="context" id="categoryHint" hidden></p>
+          <p class="context" id="categoryReceipt" hidden></p>
           <div id="suggestions" class="suggestions" aria-live="polite" hidden></div>
           <button type="button" class="action-control" id="bankMore" hidden></button>
         </section>
