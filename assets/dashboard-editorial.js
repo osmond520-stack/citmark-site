@@ -1621,6 +1621,194 @@
       `</div>`
     );
   }
+  function entryCatState() {
+    if (brand?.category_intent_pending)
+      return { state: "review", label: categoryLabel(brand.category_key) };
+    if (brand?.category_key === "generic")
+      return { state: "fallback", label: "General question bank" };
+    if (brand?.category_key)
+      return { state: "classified", label: categoryLabel(brand.category_key) };
+    return { state: "classifying", label: "" };
+  }
+  function entryCategoryCard() {
+    const c = entryCatState();
+    const head =
+      `<div class="entry-cat-part"><span class="entry-cat-dot"></span><span class="mono">Brand category</span></div>`;
+    if (c.state === "classifying")
+      return (
+        `<div class="entry-cat" data-state="classifying">${head}` +
+        `<div class="entry-cat-name">Setting your category from your site\u2026</div>` +
+        `<p class="entry-cat-note">Your first snapshot's questions are picked once your category is set.</p></div>`
+      );
+    const change =
+      c.state === "classified" || c.state === "fallback"
+        ? `<button type="button" data-go="brand-edit" class="entry-text-action">Change <span class="entry-chev" aria-hidden="true">\u203a</span></button>`
+        : "";
+    const meta =
+      (c.state === "classified" || c.state === "review") && brand?.category_key !== "generic"
+        ? `<span class="entry-cat-meta">Set from your site</span>`
+        : "";
+    let body =
+      `<div class="entry-cat-row"><div class="entry-cat-value"><strong class="entry-cat-name">${esc(c.label)}</strong>${meta}</div>${change}</div>`;
+    if (c.state === "review")
+      body +=
+        `<p class="entry-cat-receipt"><strong>Correction submitted.</strong> Your category stays the same until we approve a change.</p>` +
+        button("Withdraw and choose again", "catWithdrawEntry", "", "entry-withdraw");
+    else
+      body += `<p class="entry-cat-note">${esc(
+        c.state === "fallback"
+          ? "None of the listed categories fit your brand yet."
+          : "Questions for your runs are drawn from this category.",
+      )}</p>`;
+    return `<div class="entry-cat" data-state="${c.state}">${head}${body}</div>`;
+  }
+  function entryUpsell() {
+    return (
+      `<div class="entry-upsell"><div class="kicker">Optional / Subscription</div>` +
+      `<p>See how AI mentions change over time.</p>` +
+      goBtn("billing", "Monitor this brand over time \u2197", "entry-tint-link") +
+      `</div>`
+    );
+  }
+  function entryStatusRail(title, rows, upsell) {
+    return (
+      `<aside class="entry-rail"><div class="entry-rail-head"><h2>${esc(title)}</h2></div>` +
+      rows
+        .map(
+          ([dot, main, sub]) =>
+            `<div class="entry-status"><span class="entry-dot ${dot}"></span><div><strong>${esc(main)}</strong><p>${esc(sub)}</p></div></div>`,
+        )
+        .join("") +
+      (upsell ? entryUpsell() : "") +
+      `</aside>`
+    );
+  }
+  function entryFrame01() {
+    const b = brand.name;
+    return (
+      `<div class="entry"><div class="entry-main">` +
+      head("Overview / Get started", "See where ", `${b} shows up in AI.`, `Start with a one-time diagnosis. See what AI says about ${b}, which rivals it mentions, and what it cites.`) +
+      `<div class="entry-decision"><div class="kicker">One-time diagnosis</div>` +
+      `<div class="entry-price"><strong>$29</strong><span>No subscription required</span></div>` +
+      `<div class="actions"><a class="btn-primary entry-cta" href="${esc(diagnosisHref())}">Get a $29 diagnosis \u2192</a></div>` +
+      link("/sample-report/", "View sample report \u2197", "entry-small-link") +
+      `</div></div>` +
+      `<aside class="entry-rail"><div class="entry-rail-head"><h2>Inside the diagnosis</h2><span class="mono">One-time report</span></div>` +
+      [["01", "Brand mentions", "See how AI answers talk about your brand."], ["02", "Rival mentions", "Find out which other brands show up."], ["03", "Cited sources", "See which pages AI answers reference."]]
+        .map(([i, t, s]) => `<div class="entry-inside"><span class="mono entry-idx">${i}</span><div><strong>${t}</strong><p>${s}</p></div></div>`)
+        .join("") +
+      `<div class="entry-example"><div class="kicker">Example buyer question</div><p>Which tools track AI answers about my brand?</p></div>` +
+      `</aside></div>`
+    );
+  }
+  function entryDiagFrame(kind) {
+    const details = kind === "details";
+    return (
+      `<div class="entry"><div class="entry-main">` +
+      head(
+        "Overview / Diagnosis",
+        details ? "Complete your " : "Your diagnosis ",
+        details ? "diagnosis details." : "is in progress.",
+        details
+          ? "Confirm the brand and website so we can begin your one-time $29 diagnosis."
+          : "We have your brand details. Your report will appear here when it's ready.",
+      ) +
+      `<div class="entry-decision"><div class="kicker">Paid / $29 one-time diagnosis</div>` +
+      `<p class="entry-state-line"><span class="entry-dot orange"></span><strong class="entry-state-strong">${details ? "Action needed" : "In progress"}</strong></p>` +
+      `<p class="muted">${details ? "Brand details not yet submitted." : "No action needed right now."}</p>` +
+      (details
+        ? `<div class="actions">${goBtn("brand-edit", "Complete diagnosis details \u2192", "btn-primary entry-cta")}</div>`
+        : "") +
+      `</div></div>` +
+      entryStatusRail(
+        "Diagnosis status",
+        details
+          ? [["green", "Payment received", "$29 one-time diagnosis"], ["orange", "Brand details needed", "Confirm the brand and website to continue."], ["hollow", "Report not started", "Diagnosis awaits your details."]]
+          : [["green", "Order confirmed", "Payment and brand details received."], ["orange", "Diagnosis in progress", "Your report is not ready yet."], ["hollow", "Report pending", "Open it here once it's ready."]],
+        true,
+      ) +
+      `</div>`
+    );
+  }
+  function entryFrame04() {
+    const b = brand.name;
+    const reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
+    return (
+      `<div class="entry"><div class="entry-main">` +
+      head("Overview / Diagnosis", "Your diagnosis ", "is ready.", `Your one-time report is ready to read. It shows where AI mentioned ${b}, its rivals, and the sources it cited.`) +
+      `<div class="entry-decision"><div class="kicker">Paid / $29 one-time diagnosis</div>` +
+      `<p class="entry-state-line"><span class="entry-dot green"></span><strong class="entry-state-strong entry-ready">Report ready</strong></p>` +
+      `<p class="muted">No subscription needed to open it.</p>` +
+      `<div class="actions">${link(reportUrl, "Open diagnosis report \u2192", "btn-primary entry-cta")}</div>` +
+      `</div></div>` +
+      `<aside class="entry-rail"><div class="entry-rail-head"><h2>Inside your report</h2></div>` +
+      [["01", "Brand mentions", `See how AI answers talk about ${b}.`], ["02", "Rival mentions", "Find out which other brands show up."], ["03", "Cited sources", "See which pages AI answers referenced."]]
+        .map(([i, t, s]) => `<div class="entry-inside"><span class="mono entry-idx">${i}</span><div><strong>${t}</strong><p>${esc(s)}</p></div></div>`)
+        .join("") +
+      entryUpsell() +
+      `</aside></div>`
+    );
+  }
+  function entryFrame05() {
+    const b = brand.name;
+    const cap = snapshotQuestionLimits[tierOf(identity)] || 5;
+    const rivals = snapshotRivalNames();
+    const primary =
+      plan.track && editable()
+        ? button("Review & run snapshot \u2192", "run", "", "btn-primary entry-cta")
+        : runButton();
+    return (
+      `<div class="entry"><div class="entry-main">` +
+      head("Overview / First snapshot", `${b} is ready `, "for its first snapshot.", `See where AI engines mention ${b}, who they name instead, and which sources they cite.`) +
+      `<div class="entry-decision"><div class="kicker">Estimated use</div>` +
+      `<div class="entry-price"><strong>${fmt(cap * 15)}</strong><span>runs</span></div>` +
+      `<p class="muted">${cap} questions \u00d7 5 selected engines \u00d7 3 rounds</p>` +
+      `<div class="actions">${primary}</div>` +
+      link("/sample-report/", "Open sample report \u2197", "entry-small-link") +
+      `</div></div>` +
+      `<aside class="entry-rail"><div class="entry-rail-head"><h2>Run brief</h2></div>` +
+      `<div class="entry-brief-row"><div class="entry-brief-top"><strong>Engines</strong><span class="muted">5 selected</span></div>` +
+      `<p class="entry-engines">ChatGPT \u00b7 Gemini \u00b7 Google AIO / AI Mode \u00b7 Perplexity \u00b7 DeepSeek</p>` +
+      `<p class="entry-brief-note">Choose engines in review</p></div>` +
+      `<div class="entry-brief-row"><div class="entry-brief-top"><strong>Rivals</strong>${competitorButton("Edit rivals", "entry-tint-link")}</div>` +
+      (rivals.length ? `<p class="entry-rivals">${esc(rivals.join(" \u00b7 "))}</p>` : `<p class="muted">No rivals added yet.</p>`) +
+      `</div>` +
+      `<div class="entry-asked"><h3>What AI will be asked</h3>` +
+      entryCategoryCard() +
+      (brand?.category_key ? `<div id="entryQuestions" class="entry-questions"></div>` : "") +
+      `<p class="entry-limits">Question limits: Monitoring 10 \u00b7 Growth 15 \u00b7 Team 20</p>` +
+      `</div></aside></div>`
+    );
+  }
+  function entryView() {
+    if (diag() && order) {
+      if (order.profile_complete === false) return entryDiagFrame("details");
+      if (order.status === "delivered" || order.delivered_at) return entryFrame04();
+      return entryDiagFrame("progress");
+    }
+    if (plan.track) return entryFrame05();
+    return entryFrame01();
+  }
+  async function fillEntryQuestions() {
+    const zone = document.getElementById("entryQuestions");
+    if (!zone || !brand?.category_key) return;
+    const myEpoch = epoch;
+    try {
+      const q = new URLSearchParams({
+        category_key: brand.category_key,
+        category_label: categoryLabel(brand.category_key),
+      });
+      const r = await api(brandPath() + "/suggested-questions?" + q.toString());
+      if (myEpoch !== epoch || !document.body.contains(zone)) return;
+      if (!r || String(r.brand_id) !== String(brand.id) || !Array.isArray(r.items)) return;
+      if (r.category_key !== brand.category_key && !(r.fallback === true && r.category_key === "generic")) return;
+      const cap = snapshotQuestionLimits[tierOf(identity)] || 5;
+      const items = r.items.filter((x) => typeof x?.text === "string" && x.text).slice(0, cap);
+      zone.innerHTML = items
+        .map((x, i) => `<div class="entry-q"><span class="mono">${String(i + 1).padStart(2, "0")}</span><p>${esc(x.text)}</p></div>`)
+        .join("");
+    } catch {}
+  }
   function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
     const fq = snapshotQuestionLimits[tierOf(identity)] || 5;
     const bal = num(balance()) ? `${fmt(balance())} runs available · ` : "";
@@ -1634,7 +1822,7 @@
       (order ? orderStatus() : dataError ? retry(dataError) : "") +
       `<div class="np-try">` +
       `<div class="np-try-act">${primary}${!diag() ? competitorButton(rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">${bal}${fq} buyer questions × 5 AI engines × 3 rounds (${fq * 15} standard runs) · usually finishes in 2–4 minutes.</p>` +
+      `<p class="np-try-note">${bal}${fq} buyer questions × 5 AI engines × 3 rounds (${fq * 15} standard runs).</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="What happens in your first snapshot">` +
       `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Confirm questions &amp; rivals</strong><p>Pick your category prompt set or edit questions directly, and list up to 3 competitors to benchmark side by side.</p></div></div>` +
@@ -1648,14 +1836,8 @@
       b = brand.name,
       reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
     if (!m && pendingRun) return rvFullView();
-    if (!m)
-      return firstRunLaunchpad(
-        "Overview",
-        "Run your first ",
-        "AI snapshot.",
-        dataError ||
-          `${b} (${brand.domain || "domain configured"}) is ready. Launch your baseline 5-engine snapshot to populate your visibility score, rival gaps, and action queue.`,
-      );
+    if (diag() && order?.status === "delivered") return entryFrame04();
+    if (!m) return dataError && !order ? retry(dataError) : entryView();
     const p = earlier(),
       c = m.rows[5],
       q = m.questions.length;
@@ -4609,7 +4791,7 @@
 
   function categoryResultLine(b, noteCls) {
     if (!b?.category_key)
-      return `<p class="${noteCls}">We are still placing ${esc(b?.name || "this brand")} in its category — this usually settles within a minute. The category decides which questions and rivals we track.</p>`;
+      return `<p class="${noteCls}">We are still placing ${esc(b?.name || "this brand")} in its category. The category decides which questions and rivals we track.</p>`;
     const how = b.category_method === "manual" ? "Set by you."
       : b.category_method === "isolated" ? "None of the listed categories fit your brand yet."
       : "Placed automatically from your site.";
@@ -5417,7 +5599,7 @@
         let body;
         if (brandError) body = retry("Could not load your workspace brands.");
         else if (view === "onboarding" || !brand) body = onboardingWizard();
-        else if (plan === permissions.none && !current) body = noPlanStarter();
+        else if (plan === permissions.none && !current && view !== "overview") body = noPlanStarter();
         else {
           const archiveBar = plan === permissions.none ? noPlanBanner() : "";
           if (view === "overview") body = archiveBar + dashboard();
@@ -5431,6 +5613,7 @@
         show(`<section class="view active" id="view-${menu.some(([key]) => key === view) ? view : "notfound"}">${body}</section>`);
       }
       chart();
+      fillEntryQuestions();
       positionDock();
       if (focus && $("desk")) {
         $("desk").focus({ preventScroll: true });
@@ -6426,6 +6609,24 @@
           say(e.message || "Could not withdraw the request. Try again.");
         }
         return render();
+      }
+      case "catWithdrawEntry": {
+        assert(brand && safeId(brand.id));
+        try {
+          const r = await api(brandPath(), "PATCH", { category_intent: "withdraw" });
+          for (const f of ["category_key", "category_needs_review", "category_method", "category_confidence"])
+            brand[f] = r?.[f] ?? null;
+          brand.category_intent_pending = r?.category_intent_pending ?? null;
+          const row = brands.find((x) => x.id === brand.id);
+          if (row && row !== brand) Object.assign(row, brand);
+          emit("dashboard:brand");
+          catPanel = { brandId: brand.id, query: "" };
+          say(CATEGORY_RESULT_COPY.withdrawn);
+          return navigate("brand-edit");
+        } catch (e) {
+          say(e.message || "Could not withdraw the request. Try again.");
+          return;
+        }
       }
       case "brandAddRival":
       case "brandRemoveRival": {
