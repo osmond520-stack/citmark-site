@@ -326,7 +326,9 @@
     if (/^\/(agent|tools|toolkit|impact)\//.test(p)) return plan.studio;
     return false;
   }
+  const RIVAL_CAP = 10; // Tracked-rivals cap: every count, gate and message reads this one constant.
   const errors = {
+    competitor_limit_exceeded: `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`,
     brand_domain_invalid: "Check the website domain.",
     brand_domain_taken: "That domain is already in use.",
     pack_cap_exceeded: "Run pack limit reached for this period.",
@@ -3057,14 +3059,14 @@
       ${editable() ? button("Remove", "brandRemoveRival", name, "br-remove", `aria-label="Remove ${esc(rivalDomain)}"`) : ""}
     </div>`).join("");
     return `<div class="br-head">
-      <h2>Competitors <span class="br-count">${rivals.length} / 5</span>${guideTip("brand-edit")}</h2>
+      <h2>Competitors <span class="br-count">${rivals.length} / ${RIVAL_CAP}</span>${guideTip("brand-edit")}</h2>
       <span>Editing this list uses 0 runs</span>
     </div>
     <div class="br-rivals">${rows || note("No rival domains yet. Add one to see which sites cite rivals instead of you.")}</div>
-    ${editable() && rivals.length < 5 ? `<div class="br-add">
+    ${editable() && rivals.length < RIVAL_CAP ? `<div class="br-add">
       <input id="brandRivalInput" class="mono" aria-label="Rival domain" inputmode="url" placeholder="e.g. mammotion.com">
       ${button("Add Rival", "brandAddRival", "", "br-btn", "disabled")}
-    </div>` : rivals.length >= 5 ? note("5 of 5 rival domains added.") : ""}`;
+    </div>` : rivals.length >= RIVAL_CAP ? note(`${rivals.length} of ${RIVAL_CAP} rival domains added.`) : ""}`;
   }
 
   function normalizedRival(value) {
@@ -3232,7 +3234,7 @@
     assert(brand && editable());
     const names = rivalNames();
     return openCompact("Brand & Rivals", "Add competitors", `<div class="competitor-editor">
-      ${note("Add up to five competitor domains, then run a snapshot to measure them.")}
+      ${note(`Add up to ${RIVAL_CAP} competitor domains, then run a snapshot to measure them.`)}
       <div id="rivalRows" class="rival-list">${(names.length ? names : [""]).map((name,i) => rivalRow(name,i,true)).join("")}</div>
       <div class="actions">${button("+ Add rival","addRival")}${button("Save competitors","domains","","btn-primary")}</div>
     </div>`, source);
@@ -4158,7 +4160,7 @@
     competitors:["Find sites AI cites for rivals and prioritize your outreach.","Add rival domains|Run a snapshot|Open a source","A review citing two rivals may be worth pitching.","brand-edit","Add rivals"],
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
-    "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to five rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
+    "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to 10 rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Sonnet adds 540 runs to each full snapshot.","engines","Review engines"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
@@ -4769,7 +4771,7 @@
   function snapshotRivalsHtml() {
     const names = snapshotRivalNames();
     const rivals = names.map(name => brand.competitor_domains?.[name] || name);
-    const canAdd = editable() && names.length < 5;
+    const canAdd = editable() && names.length < RIVAL_CAP;
     const expanded = canAdd && (!rivals.length || !!setup.showRivalInput);
     return `<div class="rs-rivals">
       <span>Rivals: <span class="rs-rivals-domains">${rivals.map(esc).join(" · ") || "None added"}</span></span>
@@ -4796,7 +4798,7 @@
     const selectedBrand = brand;
     const raw = input.value.trim();
     assert(raw, "Enter a rival name or domain.");
-    assert(snapshotRivalNames().length < 5, "Track up to five rivals.");
+    assert(snapshotRivalNames().length < RIVAL_CAP, `Track up to ${RIVAL_CAP} rivals.`);
     const domain = normalizedRival(raw);
     const ownDomain = normalizedRival(selectedBrand.domain);
     const existing = snapshotRivalNames();
@@ -4821,7 +4823,7 @@
       setup.extraRivals.push(raw);
     }
     if (brand !== selectedBrand || dialog.dataset.presentation !== "snapshot") return;
-    if (snapshotRivalNames().length >= 5) setup.showRivalInput = false;
+    if (snapshotRivalNames().length >= RIVAL_CAP) setup.showRivalInput = false;
     renderSnapshotRivals();
     say("Rival added.");
     $("snapshotRivalInput")?.focus({ preventScroll: true });
@@ -6432,7 +6434,7 @@
           const value = normalizedRival(textValue("brandRivalInput"));
           assert(value, "Enter a domain like example.com.");
           assert(value !== normalizedRival(selectedBrand.domain), "Enter a domain other than your own.");
-          assert(Object.keys(domains).length < 5, "Track up to five rival domains.");
+          assert(Object.keys(domains).length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
           assert(!Object.hasOwn(domains, value) && !Object.values(domains).some(domain => normalizedRival(domain) === value),
             "That rival domain is already listed.");
           domains[value] = value;
@@ -6553,7 +6555,7 @@
       case "addRival": {
         const scope = el.closest(".competitor-editor") || main;
         const rows = scope.querySelector("#rivalRows");
-        assert(rows && rows.children.length < 5, "Track up to five rival domains.");
+        assert(rows && rows.children.length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
         rows.insertAdjacentHTML("beforeend", rivalRow("", Date.now(), true));
         return rows.lastElementChild.querySelector("input").focus();
       }
