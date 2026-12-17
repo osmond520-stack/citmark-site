@@ -1621,52 +1621,63 @@
       `</div>`
     );
   }
+  // Overview entry frames. Rendering reference: Codex V02, MD5 c38ee0d1.
+  const entryEngineIcons = {"chatgpt":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z\"/></svg>","gemini":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/></svg>","aio":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/></svg>","perplexity":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z\"/></svg>","deepseek":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45\"/></svg>"};
+  const entryRoundCount = 3;
+  const entryArrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14.7M13 6l6 6-6 6"/></svg>';
+  const entryExternalArrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+
+  function entryDecisionLink(url, label, kind, external = false) {
+    const safe = cleanUrl(url, true);
+    if (!safe) return "";
+    return `<a class="${kind}" href="${esc(safe)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(label)}${kind.includes("entry-cta") ? entryArrow : entryExternalArrow}</a>`;
+  }
+  function entryDecisionButton(destination, label, external = false) {
+    const attr = external ? "data-go" : destination === "run" ? "data-act" : "data-go";
+    const style = external ? "entry-tint-link entry-nav-link" : "btn-primary entry-cta";
+    return `<button type="button" ${attr}="${destination}" class="${style}">${esc(label)}${external ? entryExternalArrow : entryArrow}</button>`;
+  }
+
+  function entryHead(step, first, second, intro) {
+    return `<header class="entry-head"><p class="kicker">Overview / ${esc(step)}</p>` +
+      `<h1 class="entry-title"><span>${esc(first)}</span> <span>${esc(second)}</span></h1>` +
+      `<p class="entry-intro">${esc(intro)}</p></header>`;
+  }
   function entryCatState() {
+    const key = str(brand?.category_key);
+    const label = key === "generic" ? "General question bank" : categoryLabel(key);
     if (brand?.category_intent_pending)
-      return { state: "review", label: categoryLabel(brand.category_key) };
-    if (brand?.category_key === "generic")
-      return { state: "fallback", label: "General question bank" };
-    if (brand?.category_key)
-      return { state: "classified", label: categoryLabel(brand.category_key) };
-    return { state: "classifying", label: "" };
+      return { state: "review", key, label };
+    if (key === "generic") return { state: "fallback", key, label };
+    if (key) return { state: "classified", key, label };
+    return { state: "classifying", key, label };
   }
   function entryCategoryCard() {
-    const c = entryCatState();
-    const head =
-      `<div class="entry-cat-part"><span class="entry-cat-dot"></span><span class="mono">Brand category</span></div>`;
-    if (c.state === "classifying")
-      return (
-        `<div class="entry-cat" data-state="classifying">${head}` +
-        `<div class="entry-cat-name">Setting your category from your site\u2026</div>` +
-        `<p class="entry-cat-note">Your first snapshot's questions are picked once your category is set.</p></div>`
-      );
-    const change =
-      c.state === "classified" || c.state === "fallback"
-        ? `<button type="button" data-go="brand-edit" class="entry-text-action">Change <span class="entry-chev" aria-hidden="true">\u203a</span></button>`
-        : "";
-    const meta =
-      (c.state === "classified" || c.state === "review") && brand?.category_key !== "generic"
-        ? `<span class="entry-cat-meta">Set from your site</span>`
-        : "";
-    let body =
-      `<div class="entry-cat-row"><div class="entry-cat-value"><strong class="entry-cat-name">${esc(c.label)}</strong>${meta}</div>${change}</div>`;
-    if (c.state === "review")
-      body +=
-        `<p class="entry-cat-receipt"><strong>Correction submitted.</strong> Your category stays the same until we approve a change.</p>` +
-        button("Withdraw and choose again", "catWithdrawEntry", "", "entry-withdraw");
-    else
-      body += `<p class="entry-cat-note">${esc(
-        c.state === "fallback"
-          ? "None of the listed categories fit your brand yet."
-          : "Questions for your runs are drawn from this category.",
-      )}</p>`;
-    return `<div class="entry-cat" data-state="${c.state}">${head}${body}</div>`;
+    const { state, key, label } = entryCatState();
+    const pending = !key;
+    const value = pending ? "Setting your category from your site…" : label;
+    const note = pending
+      ? "Your first snapshot's questions are picked once your category is set."
+      : state === "fallback" ? "None of the listed categories fit your brand yet."
+        : "Questions for your runs are drawn from this category.";
+    const meta = key && key !== "generic" ? '<span class="entry-cat-meta">Set from your site</span>' : "";
+    const change = editable() && (state === "classified" || state === "fallback")
+      ? '<button type="button" data-act="catChangeEntry" class="entry-text-action">Change <span class="entry-chev" aria-hidden="true">›</span></button>'
+      : "";
+    const receipt = state === "review"
+      ? '<p class="entry-cat-receipt"><strong>Correction submitted.</strong> Your category stays the same until we approve a change.</p>' +
+        (editable() ? button("Withdraw and choose again", "catWithdrawEntry", "", "entry-withdraw") : "")
+      : "";
+    return `<section class="entry-cat" aria-label="Brand category" data-state="${state}">` +
+      '<p class="entry-cat-part"><span class="entry-cat-dot" aria-hidden="true"></span><span class="mono">Brand category</span></p>' +
+      `<div class="entry-cat-row"><div class="entry-cat-value"><strong class="entry-cat-name">${esc(value)}</strong>${meta}</div>${change}</div>` +
+      (state !== "review" || pending ? `<p class="entry-cat-note">${esc(note)}</p>` : "") + receipt + '</section>';
   }
   function entryUpsell() {
     return (
       `<div class="entry-upsell"><div class="kicker">Optional / Subscription</div>` +
       `<p>See how AI mentions change over time.</p>` +
-      goBtn("billing", "Monitor this brand over time \u2197", "entry-tint-link") +
+      entryDecisionButton("billing", "Monitor this brand over time", true) +
       `</div>`
     );
   }
@@ -1687,11 +1698,11 @@
     const b = brand.name;
     return (
       `<div class="entry"><div class="entry-main">` +
-      head("Overview / Get started", "See where ", `${b} shows up in AI.`, `Start with a one-time diagnosis. See what AI says about ${b}, which rivals it mentions, and what it cites.`) +
-      `<div class="entry-decision"><div class="kicker">One-time diagnosis</div>` +
-      `<div class="entry-price"><strong>$29</strong><span>No subscription required</span></div>` +
-      `<div class="actions"><a class="btn-primary entry-cta" href="${esc(diagnosisHref())}">Get a $29 diagnosis \u2192</a></div>` +
-      link("/sample-report/", "View sample report \u2197", "entry-small-link") +
+      entryHead("Get started", `See where ${b}`, "shows up in AI.", `Start with a one-time diagnosis. See what AI says about ${b}, which rivals it mentions, and what it cites.`) +
+      `<div class="entry-decision"><div class="entry-decision-label mono">One-time diagnosis</div>` +
+      `<div class="entry-price"><strong>$29</strong><span class="entry-quiet">No subscription required</span></div>` +
+      `<div class="actions">${entryDecisionLink(diagnosisHref(), "Get a $29 diagnosis", "btn-primary entry-cta")}</div>` +
+      entryDecisionLink("/sample-report/", "View sample report", "entry-small-link", true) +
       `</div></div>` +
       `<aside class="entry-rail"><div class="entry-rail-head"><h2>Inside the diagnosis</h2><span class="mono">One-time report</span></div>` +
       [["01", "Brand mentions", "See how AI answers talk about your brand."], ["02", "Rival mentions", "Find out which other brands show up."], ["03", "Cited sources", "See which pages AI answers reference."]]
@@ -1705,19 +1716,19 @@
     const details = kind === "details";
     return (
       `<div class="entry"><div class="entry-main">` +
-      head(
-        "Overview / Diagnosis",
-        details ? "Complete your " : "Your diagnosis ",
+      entryHead(
+        "Diagnosis",
+        details ? "Complete your" : "Your diagnosis",
         details ? "diagnosis details." : "is in progress.",
         details
           ? "Confirm the brand and website so we can begin your one-time $29 diagnosis."
-          : "We have your brand details. Your report will appear here when it's ready.",
+          : "We have your brand details. Your report will appear here when it’s ready.",
       ) +
-      `<div class="entry-decision"><div class="kicker">Paid / $29 one-time diagnosis</div>` +
+      `<div class="entry-decision"><div class="entry-decision-label mono">Paid / $29 one-time diagnosis</div>` +
       `<p class="entry-state-line"><span class="entry-dot orange"></span><strong class="entry-state-strong">${details ? "Action needed" : "In progress"}</strong></p>` +
-      `<p class="muted">${details ? "Brand details not yet submitted." : "No action needed right now."}</p>` +
+      `<p class="entry-quiet">${details ? "Brand details not yet submitted." : "No action needed right now."}</p>` +
       (details
-        ? `<div class="actions">${goBtn("brand-edit", "Complete diagnosis details \u2192", "btn-primary entry-cta")}</div>`
+        ? `<div class="actions">${entryDecisionButton("brand-edit", "Complete diagnosis details")}</div>`
         : "") +
       `</div></div>` +
       entryStatusRail(
@@ -1735,11 +1746,11 @@
     const reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
     return (
       `<div class="entry"><div class="entry-main">` +
-      head("Overview / Diagnosis", "Your diagnosis ", "is ready.", `Your one-time report is ready to read. It shows where AI mentioned ${b}, its rivals, and the sources it cited.`) +
-      `<div class="entry-decision"><div class="kicker">Paid / $29 one-time diagnosis</div>` +
+      entryHead("Diagnosis", "Your diagnosis", "is ready.", `Your one-time report is ready to read. It shows where AI mentioned ${b}, its rivals, and the sources it cited.`) +
+      `<div class="entry-decision"><div class="entry-decision-label mono">Paid / $29 one-time diagnosis</div>` +
       `<p class="entry-state-line"><span class="entry-dot green"></span><strong class="entry-state-strong entry-ready">Report ready</strong></p>` +
-      `<p class="muted">No subscription needed to open it.</p>` +
-      `<div class="actions">${link(reportUrl, "Open diagnosis report \u2192", "btn-primary entry-cta")}</div>` +
+      `<p class="entry-quiet">No subscription needed to open it.</p>` +
+      `<div class="actions">${entryDecisionLink(reportUrl, "Open diagnosis report", "btn-primary entry-cta", true)}</div>` +
       `</div></div>` +
       `<aside class="entry-rail"><div class="entry-rail-head"><h2>Inside your report</h2></div>` +
       [["01", "Brand mentions", `See how AI answers talk about ${b}.`], ["02", "Rival mentions", "Find out which other brands show up."], ["03", "Cited sources", "See which pages AI answers referenced."]]
@@ -1749,35 +1760,41 @@
       `</aside></div>`
     );
   }
+  function entryRivalDomains() {
+    return [...new Set(Object.values(brand?.competitor_domains || {})
+      .map(value => domain(value) || host(value)).filter(Boolean))];
+  }
   function entryFrame05() {
     const b = brand.name;
     const cap = snapshotQuestionLimits[tierOf(identity)] || 5;
-    const rivals = snapshotRivalNames();
+    const engines = brandStandardEngines.map(([id, name]) =>
+      `<li>${entryEngineIcons[id]}<span>${esc(name)}</span></li>`).join("");
+    const rivals = entryRivalDomains();
     const primary =
       plan.track && editable()
-        ? button("Review & run snapshot \u2192", "run", "", "btn-primary entry-cta")
+        ? entryDecisionButton("run", "Review & run snapshot")
         : runButton();
     return (
       `<div class="entry"><div class="entry-main">` +
-      head("Overview / First snapshot", `${b} is ready `, "for its first snapshot.", `See where AI engines mention ${b}, who they name instead, and which sources they cite.`) +
-      `<div class="entry-decision"><div class="kicker">Estimated use</div>` +
-      `<div class="entry-price"><strong>${fmt(cap * 15)}</strong><span>runs</span></div>` +
-      `<p class="muted">${cap} questions \u00d7 5 selected engines \u00d7 3 rounds</p>` +
+      entryHead("First snapshot", `${b} is ready`, "for its first snapshot.", `See where AI engines mention ${b}, who they name instead, and which sources they cite.`) +
+      `<div class="entry-decision"><div class="entry-decision-label mono">Estimated use</div>` +
+      `<div class="entry-price entry-estimate"><strong><span id="entryRuns">${fmt(cap * brandStandardEngines.length * entryRoundCount)}</span> <small>runs</small></strong></div>` +
+      `<p class="entry-formula" id="entryFormula">Up to ${cap} questions × ${brandStandardEngines.length} selected engines × ${entryRoundCount} rounds</p>` +
       `<div class="actions">${primary}</div>` +
-      link("/sample-report/", "Open sample report \u2197", "entry-small-link") +
+      entryDecisionLink("/sample-report/", "Open sample report", "entry-small-link", true) +
       `</div></div>` +
       `<aside class="entry-rail"><div class="entry-rail-head"><h2>Run brief</h2></div>` +
-      `<div class="entry-brief-row"><div class="entry-brief-top"><strong>Engines</strong><span class="muted">5 selected</span></div>` +
-      `<p class="entry-engines">ChatGPT \u00b7 Gemini \u00b7 Google AIO / AI Mode \u00b7 Perplexity \u00b7 DeepSeek</p>` +
+      `<div class="entry-brief-row"><div class="entry-brief-top"><strong>Engines</strong><span class="entry-quiet">${brandStandardEngines.length} selected</span></div>` +
+      `<ul class="entry-engine-list" aria-label="Standard engines">${engines}</ul>` +
       `<p class="entry-brief-note">Choose engines in review</p></div>` +
-      `<div class="entry-brief-row"><div class="entry-brief-top"><strong>Rivals</strong>${competitorButton("Edit rivals", "entry-tint-link")}</div>` +
-      (rivals.length ? `<p class="entry-rivals">${esc(rivals.join(" \u00b7 "))}</p>` : `<p class="muted">No rivals added yet.</p>`) +
-      `</div>` +
-      `<div class="entry-asked"><h3>What AI will be asked</h3>` +
+      `<div class="entry-brief-row entry-rivals-row"><div><strong>Rivals</strong>` +
+      (rivals.length ? `<span class="entry-rivals">${rivals.map(item => `<span class="entry-rival-domain">${esc(item)}</span>`).join(" · ")}</span>` : `<span class="entry-rivals">No rivals added yet.</span>`) +
+      `</div>${competitorButton("Edit rivals", "entry-tint-link")}</div>` +
+      `<section class="entry-asked" aria-labelledby="entryQuestionHeading"><header class="entry-asked-head"><h3 id="entryQuestionHeading">What AI will be asked</h3><span id="entryQTag" class="entry-q-tag mono" hidden></span></header>` +
       entryCategoryCard() +
       (brand?.category_key ? `<div id="entryQuestions" class="entry-questions"></div>` : "") +
-      `<p class="entry-limits">Question limits: Monitoring 10 \u00b7 Growth 15 \u00b7 Team 20</p>` +
-      `</div></aside></div>`
+      `<p class="entry-limits">Question limits: Monitoring 10 · Growth 15 · Team 20</p>` +
+      `</section></aside></div>`
     );
   }
   function entryView() {
@@ -1789,25 +1806,86 @@
     if (plan.track) return entryFrame05();
     return entryFrame01();
   }
+  function entryQuestionPreview(zone, input, { example = false } = {}) {
+    const rows = input.slice(0, 3);
+    if (!rows.length) return;
+    const tag = $("entryQTag");
+    tag.hidden = false;
+    tag.textContent = example ? "EXAMPLE QUESTIONS" : `${rows.length} OF ${input.length} SHOWN`;
+    const foot = example
+      ? "Illustrative buyer questions, not an assembled CitMark set."
+      : `You can review all ${input.length} questions before starting.`;
+    zone.innerHTML = `<ol class="entry-q-list">${rows.map((x, i) =>
+      `<li class="entry-q"><span class="mono">${String(i + 1).padStart(2, "0")}</span><div>${esc(x.text)}</div></li>`).join("")}</ol>` +
+      `<p class="entry-q-foot">${esc(foot)}</p>`;
+  }
   async function fillEntryQuestions() {
-    const zone = document.getElementById("entryQuestions");
-    if (!zone || !brand?.category_key) return;
-    const myEpoch = epoch;
+    const zone = $("entryQuestions");
+    const key = str(brand?.category_key);
+    if (!zone || !key) return;
+    const myEpoch = epoch, brandId = brand.id;
+    const stillCurrent = () => myEpoch === epoch && brand?.id === brandId &&
+      brand.category_key === key && zone.isConnected;
+    const showUnavailable = (copy) => { zone.innerHTML = `<p class="entry-q-foot">${esc(copy)}</p>`; };
     try {
-      const q = new URLSearchParams({
-        category_key: brand.category_key,
-        category_label: categoryLabel(brand.category_key),
-      });
+      const q = new URLSearchParams({ category_key: key, category_label: categoryLabel(key) });
       const r = await api(brandPath() + "/suggested-questions?" + q.toString());
-      if (myEpoch !== epoch || !document.body.contains(zone)) return;
-      if (!r || String(r.brand_id) !== String(brand.id) || !Array.isArray(r.items)) return;
-      if (r.category_key !== brand.category_key && !(r.fallback === true && r.category_key === "generic")) return;
+      if (!stillCurrent()) return;
+      if (!r || String(r.brand_id) !== String(brandId) || !Array.isArray(r.items) ||
+          typeof r.fallback !== "boolean" || r.category_key !== key) {
+        showUnavailable("Could not load questions for this brand.");
+        return;
+      }
+      // The server assembles the full, tier-capped brand set. Review uses the
+      // same stable de-duplication; only the rendered preview is sliced to 3.
       const cap = snapshotQuestionLimits[tierOf(identity)] || 5;
-      const items = r.items.filter((x) => typeof x?.text === "string" && x.text).slice(0, cap);
-      zone.innerHTML = items
-        .map((x, i) => `<div class="entry-q"><span class="mono">${String(i + 1).padStart(2, "0")}</span><p>${esc(x.text)}</p></div>`)
-        .join("");
-    } catch {}
+      const seen = new Set();
+      const input = r.items.filter((x) => {
+        if (!str(x?.text)) return false;
+        const id = x.text.trim().toLowerCase();
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      }).slice(0, cap);
+      if (!input.length) {
+        showUnavailable("No assembled questions are available for this category yet.");
+        return;
+      }
+      // A production /suggested-questions response is never example data.
+      entryQuestionPreview(zone, input);
+      const engines = brandStandardEngines.length;
+      $("entryRuns").textContent = fmt(input.length * engines * entryRoundCount);
+      $("entryFormula").textContent = `${input.length} questions × ${engines} selected engines × ${entryRoundCount} rounds`;
+    } catch {
+      if (stillCurrent()) showUnavailable("Could not load questions for this brand.");
+    }
+  }
+  async function refreshClassifyingEntry() {
+    if (!$("view")?.querySelector('.entry-cat[data-state="classifying"]') || brand?.category_key)
+      return;
+    // Brand grouping is asynchronous. Read the brand row again while this view
+    // is open, without inferring progress or consulting the generic bank early.
+    const mine = epoch, brandId = brand.id;
+    for (const delay of [2500, 5000, 7500, 10000]) {
+      await wait(delay);
+      if (stopped || mine !== epoch || brand?.id !== brandId) return;
+      if (document.visibilityState === "hidden") continue;
+      const data = await optional(api("/brands"));
+      if (stopped || mine !== epoch || brand?.id !== brandId) return;
+      const updated = list(data?.brands).find(b => b?.id === brandId);
+      if (!updated || !str(updated.category_key)) continue;
+      for (const field of ["category_key", "category_intent_pending", "category_needs_review", "category_method", "category_confidence"])
+        brand[field] = updated[field] ?? null;
+      emit("dashboard:brand");
+      void render();
+      return;
+    }
+  }
+  async function openEntryCategory() {
+    assert(brand && safeId(brand.id) && editable());
+    catPanel = { brandId: brand.id, query: "" };
+    await navigate("brand-edit");
+    $("brandCategorySearch")?.focus();
   }
   function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
     const fq = snapshotQuestionLimits[tierOf(identity)] || 5;
@@ -5613,7 +5691,8 @@
         show(`<section class="view active" id="view-${menu.some(([key]) => key === view) ? view : "notfound"}">${body}</section>`);
       }
       chart();
-      fillEntryQuestions();
+      void fillEntryQuestions();
+      void refreshClassifyingEntry();
       positionDock();
       if (focus && $("desk")) {
         $("desk").focus({ preventScroll: true });
@@ -6610,8 +6689,10 @@
         }
         return render();
       }
+      case "catChangeEntry":
+        return openEntryCategory();
       case "catWithdrawEntry": {
-        assert(brand && safeId(brand.id));
+        assert(brand && safeId(brand.id) && editable());
         try {
           const r = await api(brandPath(), "PATCH", { category_intent: "withdraw" });
           for (const f of ["category_key", "category_needs_review", "category_method", "category_confidence"])
@@ -6620,9 +6701,8 @@
           const row = brands.find((x) => x.id === brand.id);
           if (row && row !== brand) Object.assign(row, brand);
           emit("dashboard:brand");
-          catPanel = { brandId: brand.id, query: "" };
-          say(CATEGORY_RESULT_COPY.withdrawn);
-          return navigate("brand-edit");
+          await openEntryCategory();
+          return say(CATEGORY_RESULT_COPY.withdrawn);
         } catch (e) {
           say(e.message || "Could not withdraw the request. Try again.");
           return;
