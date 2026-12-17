@@ -454,6 +454,12 @@
   padding: 1.05rem 1rem 1.15rem 0;
   border-top: 0;
 }
+.cm-ed-anchors-note {
+  grid-column: 1 / -1;
+  color: var(--cm-muted);
+  font-size: .85rem;
+  padding-top: .35rem;
+}
 .cm-ed-anchors .cm-ed-stat + .cm-ed-stat {
   padding-left: 1rem;
   border-left: 1px solid var(--cm-line);
