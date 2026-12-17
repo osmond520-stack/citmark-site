@@ -1620,6 +1620,7 @@
     );
   }
   function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
+    const fq = snapshotQuestionLimits[tierOf(identity)] || 5;
     const bal = num(balance()) ? `${fmt(balance())} runs available · ` : "";
     const rivalsCount = list(brand?.competitors).length || Object.keys(brand?.competitor_domains || {}).length;
     const primary =
@@ -1631,12 +1632,12 @@
       (order ? orderStatus() : dataError ? retry(dataError) : "") +
       `<div class="np-try">` +
       `<div class="np-try-act">${primary}${!diag() ? competitorButton(rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">${bal}15 buyer questions × 5 AI engines × 3 rounds (225 standard runs) · usually finishes in 2–4 minutes.</p>` +
+      `<p class="np-try-note">${bal}${fq} buyer questions × 5 AI engines × 3 rounds (${fq * 15} standard runs) · usually finishes in 2–4 minutes.</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="What happens in your first snapshot">` +
       `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Confirm questions &amp; rivals</strong><p>Pick your category prompt set or edit questions directly, and list up to 3 competitors to benchmark side by side.</p></div></div>` +
-      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Run 225 checks across 5 engines</strong><p>We query ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek 3 times each to reduce single-run noise.</p></div></div>` +
-      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, 15×5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Run ${fq * 15} checks across 5 engines</strong><p>We query ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek 3 times each to reduce single-run noise.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, ${fq}×5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
       `</div>`
     );
   }
@@ -3097,10 +3098,11 @@
 
   function brandEstimate(config) {
     const standard = config.standard_engines.length;
-    const base = standard * 45;
+    const perQuestion = snapshotQuestionLimit() * snapshotRounds;
+    const base = standard * perQuestion;
     const addons = brandCanUseAddons(config) ? brandAddons.filter(([id]) => config.extended_engines.includes(id)) : [];
-    const total = addons.reduce((cost, [, , multiplier]) => cost + 45 * multiplier, base);
-    const formula = `${base} standard (${standard}/5)` + addons.map(([, , mult, , name]) => ` + ${45 * mult} ${name}`).join("");
+    const total = addons.reduce((cost, [, , multiplier]) => cost + perQuestion * multiplier, base);
+    const formula = `${base} standard (${standard}/5)` + addons.map(([, , mult, , name]) => ` + ${perQuestion * mult} ${name}`).join("");
     return { formula: formula + " = " + fmt(total) + "\u00a0runs", total };
   }
 
@@ -3146,7 +3148,7 @@
         <span>Optional engines are available on Growth and Team.</span>${goBtn("plan", "View Growth →", "br-btn")}
       </div>` : note("Optional engines are temporarily unavailable.")}
       <div class="br-estimate" aria-live="polite">
-        <span>Estimated cost per full snapshot (15 questions × 3 rounds)</span>
+        <span>Estimated cost per full snapshot (${snapshotQuestionLimit()} questions × 3 rounds)</span>
         <span class="mono">${esc(brandEstimate(eff).formula)}</span>
       </div>
       ${editable() ? `<div class="br-card-foot">${button("Save", "brandSaveEngines", "", "br-btn", enginesDirty() ? "" : "disabled")}</div>` : ""}
@@ -4160,7 +4162,7 @@
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
     "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to five rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Sonnet adds 540 runs to each full snapshot.","engines","Review engines"],
-    plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","15 questions × 5 engines × 3 rounds uses 225 standard runs.","overview","Open overview"],
+    plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","One full snapshot: Monitoring 10 × 5 × 3 = 150 runs · Growth 15 × 5 × 3 = 225 · Team 20 × 5 × 3 = 300.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     developer:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
     connections:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
@@ -5350,8 +5352,8 @@
           ? `${brand ? brand.name : "your workspace"}.`
           : "recommends rivals.",
       sub = brand
-        ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run 15 buyer questions across 5 AI engines × 3 rounds (225 standard runs) and turn gaps into English fixes.`
-        : "Set up your brand and pick a plan to run 15 buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
+        ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run buyer questions across 5 AI engines × 3 rounds — 10 questions on Monitoring, 15 on Growth, 20 on Team (150, 225 or 300 standard runs) — and turn gaps into English fixes.`
+        : "Set up your brand and pick a plan to run real buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
     const plans = onboardingPlans();
     return (
       head(eyebrow, h1, h1Em, sub) +
@@ -5361,7 +5363,7 @@
       `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="How CitMark works">` +
-      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test 15 real buyer questions on ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek (225 standard runs).</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test real buyer questions across 5 AI engines × 3 rounds — ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Pinpoint missed answers & cited rivals</strong><p>Read every verbatim answer side by side, see which competitors get picked, and spot the third-party domains AI cites.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Ship English fixes & re-test</strong><p>Use ready-to-publish English copy, outreach pitches, and llms.txt checks, then verify changes in your next snapshot.</p></div></div>` +
       `</div>` +
@@ -7304,7 +7306,7 @@ function seed(hostIn, hooksIn){
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
  const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
- stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:saved.slice(0,plan?plan.limit:5),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
+ stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:plan?saved.slice(0,plan.limit):saved.slice(),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
  draft={...stable,questions:[...stable.questions]};
  expanded=false; launching=false; launchError=""; requestEpoch=0; editPane=null; seq=0;
  bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false; pristine=true; filledFor=null; intentFilter="";
