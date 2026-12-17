@@ -404,7 +404,11 @@
                   ? `Limit reached · ${body.used} of ${body.cap} used.`
                   : "Usage limit reached. Try again later.",
             }[r.status] || "Request failed. Please retry.";
-        throw Object.assign(failure(msg), { status: r.status });
+        throw Object.assign(failure(msg), {
+          status: r.status,
+          code: typeof reason === "string" ? reason : undefined,
+          items: Array.isArray(body?.items) ? body.items : undefined,
+        });
       }
       if (blob) {
         assert(
@@ -687,8 +691,8 @@
     lastRunFact = null,
     replayTimer = 0;
   const rvNum = (x) => (Number.isFinite(x) ? x : 0);
-  const RV_ORDER = ["chatgpt", "perplexity", "gemini", "aio", "deepseek", "grok_web", "claude", "claude_sonnet"];
-  const RV_LABEL = { chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini", aio: "Google AI", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
+  const RV_ORDER = ["chatgpt", "gemini", "aio", "perplexity", "deepseek", "grok_web", "claude", "claude_sonnet"];
+  const RV_LABEL = { chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini", aio: "Google AIO / AI Mode", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
   const RV_ADDON = new Set(["grok_web", "claude", "claude_sonnet"]);
   const RV_DOT = { chatgpt: "gpt", perplexity: "pplx", gemini: "gem", aio: "aio", deepseek: "ds", grok_web: "grok", claude: "claude", claude_sonnet: "sonnet" };
   function rvRows(std, ext) {
@@ -700,7 +704,7 @@
   }
   function rvMeta() {
     if (runViewMeta && runViewMeta.rows.length) return runViewMeta;
-    return { q: 0, rows: rvRows(["chatgpt", "perplexity", "gemini", "aio", "deepseek"], []) };
+    return { q: 0, rows: rvRows(["chatgpt", "gemini", "aio", "perplexity", "deepseek"], []) };
   }
   function rvStageWord() {
     const st = String(runStatusText || "running").toLowerCase();
@@ -726,7 +730,7 @@
       <div class="rv-agg"><span id="rvAggNum">${fmt(done)}</span><span class="rv-agg-of"> / </span><span id="rvAggDen">${den ? fmt(den) : "—"}</span></div>
       <div class="rv-agg-cap">answers back · <span id="rvElapsed">${fmtElapsed(Date.now() - runStartedAt)}</span> elapsed</div>
       <div class="rv-rows">${rows.map((r) => `<div class="rv-row"><span class="rv-ename"><i class="rv-dot" style="background:var(--e-${RV_DOT[r.id] || "gpt"})"></i>${esc(r.name)}${r.addon ? ` <span class="rv-addon">Add-on</span>` : ""}</span><span class="rv-dash"></span></div>`).join("")}</div>
-      ${rows.some((r) => r.addon) ? `<p class="rv-note">Add-on answers count toward total returns. They are counted separately and never enter the headline mention rate.</p>` : ""}
+      ${rows.some((r) => r.addon) ? `<p class="rv-note">Add-on engines are counted separately and excluded from the headline mention rate.</p>` : ""}
       </div>
       <div class="rv-stage"><div class="rv-stage-top"><span class="rv-stage-name">Scoring</span><span class="rv-chip" id="rvStage3Chip">${s2done ? "Running" : "Waiting"}</span></div></div>
     </div>`;
@@ -7976,7 +7980,8 @@ async function attemptLaunch(ack){
  try{
     const questions=draft.questions.map((q,i)=>({id:q.id||("draft-"+(++seq)),text:q.text,slot:"Q"+(i+1),source:q.source==="bank"?"bank":"custom",...(q.source==="bank"&&q.segment?{segment:q.segment}:{})}));
     await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:!!ack});
-    gateState=null;close();
+    gateState=null;
+    try{close();}catch{/* The snapshot started; a closeout glitch must not surface as a launch error. */}
  }catch(err){
     if(err&&(err.code==="direction_warning"||err.code==="direction_blocked")&&Array.isArray(err.items)){gateState={kind:err.code==="direction_warning"?"warning":"blocked",items:err.items,print:gatePrint()};}
     else launchError=err&&err.code==="question_count_exceeds_tier_limit"&&plan?"This brief has "+c.n+" questions; "+plan.name+" allows "+plan.limit+".":(err&&err.message?err.message:"The snapshot could not be started. Your draft is still here.");
