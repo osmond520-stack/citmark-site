@@ -10,14 +10,14 @@
     <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink" />
     <link rel="manifest" href="/site.webmanifest?v=20261214ink" />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=f64ec272ce86" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=c05e2e2585" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
           document.documentElement.dataset.cmTheme = "light";
       } catch {}
     </script>
-    <script defer src="/assets/dashboard-editorial.js?v=9d4f2a63bb23"></script>
+    <script defer src="/assets/dashboard-editorial.js?v=d08b2d0c1e"></script>
   </head>
   <body class="app">
     <header class="topbar" hidden>
@@ -173,6 +173,7 @@
           <div class="category-line">
             <span class="industry-label">Industry</span>
             <span id="categoryBadge"></span>
+            <span id="categoryMeta" class="category-meta" hidden>Set from your site</span>
           </div>
           <p class="context" id="categoryHint" hidden></p>
           <p class="context" id="categoryReceipt" hidden></p>
