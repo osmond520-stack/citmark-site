@@ -4731,11 +4731,17 @@
     return [...new Set([...rivalNames(), ...list(draft?.extraRivals)])];
   }
 
-  function snapshotCategorySelect(disabled = false) {
-    return `<select id="snapshotCategory" class="rs-cat-select" aria-label="Industry category" ${disabled ? "disabled" : ""}>
-      <option value="">Category…</option>
-      ${Object.entries(__CFG_CATEGORIES).filter(([id]) => visibleCategoryKeys.includes(id)).map(([id, item]) => `<option value="${id}">${esc(item.label)}</option>`).join("")}
-    </select>`;
+  function snapshotCategoryRow() {
+    const key = brand?.category_key || "";
+    if (!key)
+      return `<div class="rs-cat-row"><div class="rs-cat-head"><span class="rs-cat-label">Category</span><span class="rs-cat-status"><span class="rs-cat-pulse"></span>Setting your category from your site…</span></div><p class="rs-cat-sub">Your first snapshot's questions are picked once your category is set.</p></div>`;
+    const sub = key === "generic"
+      ? "None of the listed categories fit your brand yet."
+      : "Questions for your runs are drawn from this category.";
+    const receipt = brand?.category_intent_pending
+      ? `<p class="rs-cat-receipt"><strong>Correction submitted.</strong> ${esc(CATEGORY_RESULT_COPY.pending.slice("Correction submitted. ".length))}</p>`
+      : "";
+    return `<div class="rs-cat-row"><div class="rs-cat-head"><span class="rs-cat-label">Category</span><span class="rs-cat-value">${esc(categoryLabel(key))}</span></div><p class="rs-cat-sub">${sub}</p>${receipt}</div>`;
   }
 
   function suggestSnapshotQuestions(category) {
@@ -4842,10 +4848,11 @@
           <div class="rs-section-head">
             <h3 id="snapshotQuestionsTitle">Buyer Questions <span class="rs-count" id="snapshotQuestionCount"></span></h3>
             <div class="rs-suggest-bar">
-              ${snapshotCategorySelect(draft.loadingQuestions)}
-              <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" ${draft.loadingQuestions ? "disabled" : ""}>Suggest questions</button>
+              <button type="button" id="snapshotSuggest" class="rs-link" data-act="snapshotSuggest" ${draft.loadingQuestions || !brand?.category_key ? "disabled" : ""}>Suggest questions</button>
             </div>
           </div>
+          ${snapshotCategoryRow()}
+          ${brand?.category_key ? "" : `<p class="rs-cat-note">Suggested questions appear once your category is set.</p>`}
           <div class="rs-questions" id="snapshotQuestions"></div>
           <form class="rs-add" id="snapshotQuestionForm">
             <input id="newQuestion" type="text" aria-label="Add a buyer question" placeholder="Add a buyer question…" ${draft.loadingQuestions ? "disabled" : ""}>
@@ -4894,7 +4901,6 @@
         if (!stillOpen()) return;
         draft.questions = savedSnapshotQuestions();
         draft.loadingQuestions = false;
-        $("snapshotCategory").disabled = false;
         $("snapshotSuggest").disabled = false;
         all("#snapshotQuestionForm :disabled", dialog).forEach(el => { el.disabled = false; });
         snapshotQuestionList();
@@ -6576,12 +6582,8 @@
         return openRunBrief(el);
       case "snapshotSuggest": {
         say("");
-        const category = $("snapshotCategory").value;
-        if (!Object.hasOwn(__CFG_CATEGORIES, category)) {
-          say("Choose a category first.");
-          $("snapshotCategory").focus();
-          return;
-        }
+        const category = brand?.category_key || "";
+        if (!Object.hasOwn(__CFG_CATEGORIES, category)) return;
         return suggestSnapshotQuestions(category);
       }
       case "snapshotToggleRival":
@@ -7302,7 +7304,7 @@ function seed(hostIn, hooksIn){
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
  const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
- stable={category:cleanCat(brand.category_key),questions:saved.slice(0,plan?plan.limit:5),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
+ stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:saved.slice(0,plan?plan.limit:5),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
  draft={...stable,questions:[...stable.questions]};
  expanded=false; launching=false; launchError=""; requestEpoch=0; editPane=null; seq=0;
  bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false; pristine=true; filledFor=null; intentFilter="";
@@ -7478,38 +7480,22 @@ function drawEngines(){
  }):[]));
  $("entitlement").textContent=!plan?"No active plan.":"✓ Selected · click any engine to change"+(allowExtras?"":" · Add-ons on Growth and Team");
 }
-const search=$("categorySearch");
-function industryEditor(on){
- $("categorySearchArea").hidden=!on;$("categoryChange").setAttribute("aria-expanded",String(on));$("categoryHint").hidden=!on;
- if(on){search.focus();showCategories();}else{search.value="";hideCategories();}
-}
-$("categoryChange").onclick=()=>{industryEditor($("categorySearchArea").hidden);};
-
 function drawCategory(){
- $("categoryBadge").textContent=CATEGORIES[draft.category]??"No industry selected";
- $("categoryHint").textContent=!draft.category?"Choose an industry for bank suggestions.":draft.category===stable.category?"From brand profile":"Brand profile unchanged";
- search.placeholder=draft.category?"Find another industry":"Find an industry";
+ const badge=$("categoryBadge"), hint=$("categoryHint"), receipt=$("categoryReceipt");
+ if(!draft.category){
+  badge.textContent="Setting your category from your site\u2026";
+  hint.textContent="Your first snapshot's questions are picked once your category is set.";
+  hint.hidden=false; receipt.hidden=true;
+  return;
+ }
+ badge.textContent=CATEGORIES[draft.category]??draft.category;
+ hint.textContent=draft.category==="generic"?"None of the listed categories fit your brand yet.":"Questions for your runs are drawn from this category.";
+ hint.hidden=false;
+ if(stable.intentPending){
+  receipt.innerHTML="<strong>Correction submitted.</strong> Your category stays the same until we approve a change.";
+  receipt.hidden=false;
+ } else receipt.hidden=true;
 }
-function showCategories(){
- const matches=$("categoryMatches");
- const matchesList=Object.entries(CATEGORIES).filter(([k,label])=>k!==draft.category&&(!visibleCats()||visibleCats().includes(k))&&normalize(label).includes(normalize(search.value)));
- matches.replaceChildren(...matchesList.map(([k,label])=>btn(label,()=>{
-   if(k===draft.category)return;
-   draft.category=k;industryEditor(false);bankOpen=true;bankMore=true;
-   drawCategory();persist();loadBank();$("categoryChange").focus();
- },"category-result")));
- if(!matchesList.length)matches.append(el("p","No matching industries.","context"));
- matches.hidden=false;search.setAttribute("aria-expanded","true");
-}
-function hideCategories(){ $("categoryMatches").hidden=true;search.setAttribute("aria-expanded","false"); }
-search.oninput=showCategories;
-search.onkeydown=e=>{
- const box=$("categoryMatches"),first=box.querySelector("button");
- if(e.key==="ArrowDown"){e.preventDefault();if(box.hidden)showCategories();box.querySelector("button")?.focus();}
- if(e.key==="Enter"){e.preventDefault();if(!box.hidden&&first&&box.querySelectorAll("button").length===1)first.click();else showCategories();}
-};
-root.addEventListener("focusin",e=>{if(e.target!==search&&!$("categoryMatches").contains(e.target))hideCategories();});
-root.addEventListener("click",e=>{if(!e.target.closest(".category-search")&&!e.target.closest("#categoryChange"))hideCategories();});
 function drawIntentFilters(){
  const mount=$("intentFilters");if(!mount)return;
  const counts=new Map();let total=0;const seen=new Set();
@@ -7542,7 +7528,7 @@ function drawBank(){
  const data=bankData??{state:"idle",items:[]};more.hidden=false;more.textContent=bankOpen?"Hide questions ↑":"Browse questions ↓";more.setAttribute("aria-expanded",String(bankOpen)); more.setAttribute("aria-controls","suggestions");mount.hidden=!bankOpen; if(!bankOpen)return;
  $("bankSource").textContent=!connected?"Public sample · not live":data.fallback?"General suggestions":"Category suggestions";
  if(data.state!=="ready"){
-   const states={idle:"Choose an industry to see bank questions.",loading:"Loading questions…",error:"The question bank could not load.",offline:"No offline example for this industry. Your run is unchanged."};
+   const states={idle:"Suggested questions appear once your category is set.",loading:"Loading questions…",error:"The question bank could not load.",offline:"No offline example for this industry. Your run is unchanged."};
    mount.replaceChildren(el("p",states[data.state]??states.idle,"context"));
    if(data.state==="error")mount.append(btn("Try again",loadBank,"text-link"));return;
  }
@@ -7593,7 +7579,7 @@ const dialog=root;
 function open(hostIn, hooksIn){if(dialog.open)return;seed(hostIn, hooksIn);refresh();dialog.showModal();dialog.scrollTop=0;$("close").focus({preventScroll:true});if(!bankData||bankData.state==="loading"||bankData.category!==draft.category)loadBank();}
 function close(){
  if(!dialog.open)return;
- ++requestEpoch;industryEditor(false);
+ ++requestEpoch;
  persist();dialog.close();if(hooks.onClose)hooks.onClose();
 }
 $("close").onclick=close;
@@ -7691,6 +7677,7 @@ return { open, close };
         id: brand.id,
         name: brand.name,
         category_key: brand.category_key || "",
+        category_intent_pending: !!brand.category_intent_pending,
         saved_questions: savedSet.map((q) => ({ id: q.id, text: q.text, intent: "" })),
       },
       workspaceId: identity.team_id,
