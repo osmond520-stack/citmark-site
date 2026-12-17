@@ -1272,7 +1272,7 @@
       ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
       : "";
     const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
-    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" + (num(m.run.points_multiplier) ? " at " + m.run.points_multiplier + "×" : "") : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+    return `<div class="ctx-bar mono"><span><span class="ctx-dot" aria-hidden="true"></span>${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.points_charged) ? " · " + fmt(m.run.points_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + " × 5 Radar Matrix", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate unavailable"}</h1>
  <p class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</p></div>
@@ -2989,7 +2989,7 @@
     },
     other: { label: "Other", noun: "products", competitors: [], extra: [] },
   };
-  /* Batch 1e (#178 D, TD 20:5x #1): 10 generic templates; the selected
+  /* Batch 1e (#178 D, TD #1): 10 generic templates; the selected
    category's 4 extras fill slots 11-14 (14 total). "Other" gets the 10. */
   const __CFG_GENERIC_QS = [
     "Best {category} for beginners?",
@@ -3123,7 +3123,7 @@
  ${field("other", "Other category (optional)", s.other)}${button("Suggest questions & rivals", "suggest")}
  <section class="spaced">${title("Competitors")}${s.rivals.map((r, i) => `<label class="check"><input type="checkbox" id="comp${i}" ${r.checked ? "checked" : ""}>${esc(r.name)}</label>`).join("")}${field("competitor", "Competitor name")}${button("+ Add competitor", "addComp")}</section>
  <section class="spaced">${title("Buyer questions")}${s.questions.map((q, i) => `<div class="check"><input aria-label="Track question ${i + 1}" type="checkbox" id="pick${i}" ${q.checked ? "checked" : ""}><textarea rows="2" aria-label="Question ${i + 1}" id="q${i}">${esc(q.text)}</textarea></div>`).join("")}${field("newQuestion", "New question")}${button("+ Add question", "addQ")}<p id="runCount"></p></section>
- ${claude?.can_enable === true ? `<div class="set-block">${title("Claude (Haiku) · optional")}${note((num(claude.claude_haiku_multiplier) ? claude.claude_haiku_multiplier + "× run allowance. " : "") + "Excluded from standard metrics.")}${claudePermission ? button(claude.claude_haiku_enabled ? "Disable Claude" : "Enable Claude", "toggleClaude") : note("Only the owner can change this setting.")}${claude.claude_haiku_enabled ? `<label class="check"><input type="checkbox" id="includeClaude" ${s.include ? "checked" : ""}>Include Claude this time</label>` : ""}</div>` : claude === null ? note("Claude settings unavailable.") : ""}
+ ${claude?.can_enable === true ? `<div class="set-block">${title("Claude (Haiku) · optional")}${note("Excluded from standard metrics.")}${claudePermission ? button(claude.claude_haiku_enabled ? "Disable Claude" : "Enable Claude", "toggleClaude") : note("Only the owner can change this setting.")}${claude.claude_haiku_enabled ? `<label class="check"><input type="checkbox" id="includeClaude" ${s.include ? "checked" : ""}>Include Claude this time</label>` : ""}</div>` : claude === null ? note("Claude settings unavailable.") : ""}
  <div class="actions">${button("Start snapshot", "startRun", "", "btn-primary")}${button("Cancel", "close")}</div>`,
     );
     function countSelected() {
