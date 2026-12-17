@@ -3086,7 +3086,7 @@
     const custom = logo?.startsWith("data:image/png;base64,") ? logo : "";
     const src = custom || icon || ico;
     const chain = (custom ? [icon, ico] : icon ? [ico] : []).filter(Boolean).join("|");
-    return `<span class="v-avatar" style="width:${size}px;height:${size}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" crossorigin="anonymous" referrerpolicy="no-referrer" src="${esc(src)}" data-chain="${esc(chain)}">` : ""}</span>`;
+    return `<span class="v-avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.52)}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" crossorigin="anonymous" referrerpolicy="no-referrer" src="${esc(src)}" data-chain="${esc(chain)}">` : ""}</span>`;
   }
   function avatarAdvance(t) {
     const chain = (t.dataset.chain || "").split("|").filter(Boolean);
