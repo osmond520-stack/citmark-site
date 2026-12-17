@@ -326,7 +326,9 @@
     if (/^\/(agent|tools|toolkit|impact)\//.test(p)) return plan.studio;
     return false;
   }
+  const RIVAL_CAP = 10; // Tracked-rivals cap: every count, gate and message reads this one constant.
   const errors = {
+    competitor_limit_exceeded: `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`,
     brand_domain_invalid: "Check the website domain.",
     brand_domain_taken: "That domain is already in use.",
     pack_cap_exceeded: "Run pack limit reached for this period.",
@@ -4469,7 +4471,6 @@
     return out;
   }
   const snapshotQuestionLimits = { monitoring: 10, growth: 15, pro: 15, team: 20 }; // Per-tier caps, value-for-value with the backend table (PR #182 + migration 129).
-  const RIVAL_CAP = 10; // Tracked-rivals cap: every count, gate and message reads this one constant.
   /* Visible industry set (PD caliber: strategy-room/子域完善达标线与23键盘点-20261216.md).
      A category appears in any industry picker only when PD's revised inventory
      releases it. This list is the single source: the run panel receives it
