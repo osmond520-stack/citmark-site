@@ -1619,6 +1619,8 @@ audio{max-width:100%}
     display: inline-flex; align-items: center; gap: 7px;
   }
 #part-developer .api-list { border-top: 1px solid var(--cm-line); margin-bottom: 20px; }
+#part-developer .api-zone { margin-top: 28px; }
+#part-developer .api-zone-note { color: var(--cm-muted); font-size: 13px; margin: 0 0 12px; }
 #part-developer .api-row {
     display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr) 110px 76px; align-items: center; gap: 12px;
     padding: 13px 0; border-bottom: 1px solid var(--cm-line); font-size: 13px;

@@ -301,6 +301,10 @@
         return plan.team && (read || editable());
       if (p.startsWith(teamPath() + "/api-keys/"))
         return plan.team && editable() && method === "DELETE" && safeId(p.split("/").pop());
+      if (p === teamPath() + "/mcp-tokens")
+        return mcpEligible() && (read || editable());
+      if (p.startsWith(teamPath() + "/mcp-tokens/"))
+        return mcpEligible() && editable() && method === "DELETE" && safeId(p.split("/").pop());
       return (
         plan.team &&
         (p === teamPath() + "/members" ||
@@ -2782,7 +2786,7 @@
     ["plan", "Plan & Runs", "pricing-cards"],
     ["billing", "Invoices"],
     ["team", "Team"],
-    ["developer", "API", "connections"],
+    ["developer", "API & MCP", "connections"],
     ["notifications", "Notifications"],
     [
       "security",
@@ -3655,6 +3659,27 @@
     "Revoking this key immediately breaks any scripts or BI tools using it and cannot be undone.";
   let apiKeysState = { status: "idle", keys: [], error: "" };
   let pendingCreatedApiKey = "";
+  const MCP_TOKEN_SHOW_ONCE_NOTE =
+    "This token is shown only once. Copy and store it securely now—you won't be able to view it again.";
+  const MCP_TOKEN_READONLY_NOTE =
+    "MCP tokens are read-only. Clients can read your workspace data, but can't change it. Reads don't use your runs.";
+  const MCP_TOKEN_REVOKE_WARNING =
+    "Revoking this token immediately disconnects any MCP clients using it and cannot be undone.";
+  let mcpTokensState = { status: "idle", tokens: [], error: "" };
+  let pendingCreatedMcpToken = "";
+  const mcpEligible = () => ["growth", "team"].includes(tierOf(identity));
+
+  function normalizeMcpToken(item) {
+    const prefix = str(item?.token_prefix || item?.prefix);
+    const last4 = str(item?.token_last4 || item?.last4);
+    return {
+      id: str(item?.id || item?.token_id),
+      name: str(item?.name || item?.label) || "MCP token",
+      masked: str(item?.masked) || (prefix && last4 ? `${prefix}••••••••••••••••${last4.slice(-4)}` : "••••••••••••••••"),
+      created_at: item?.created_at || item?.createdAt || "",
+      last_used_at: item?.last_used_at || "",
+    };
+  }
 
   function maskApiKey(item) {
     const direct = str(item?.masked_key || item?.key_mask || item?.masked);
@@ -3682,7 +3707,8 @@
         <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>
         ${teamReservation("Upgrade →", "btn-ghost nowrap")}
       </section>
-      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>`;
+      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>
+      ${renderMcpSection()}`;
     }
     const ready = apiKeysState.status === "ready";
     const canCreateKey = ready && editable();
@@ -3710,8 +3736,10 @@
         <h2 class="sec-title">API Keys ${guideTip("developer")}</h2>
         <button type="button" class="btn-primary nowrap" data-act="createApiKeyPrompt" ${canCreateKey ? "" : `disabled title="${esc(disabledTitle)}"`}>Create API key</button>
       </div>
+      <p class="api-zone-note">For direct calls to the CitMark REST API.</p>
       <section class="api-list">${body}</section>
-      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>`;
+      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>
+      ${renderMcpSection()}`;
   }
 
   function refreshDeveloperPart() {
@@ -3722,10 +3750,12 @@
   async function developerSettings() {
     if (!plan.team) {
       apiKeysState = { status: "locked", keys: [], error: "" };
+      await loadMcpTokens();
       return renderDeveloperSection();
     }
     if (!safeId(identity?.team_id)) {
       apiKeysState = { status: "unavailable", keys: [], error: "" };
+      await loadMcpTokens();
       return renderDeveloperSection();
     }
     try {
@@ -3757,6 +3787,7 @@
         };
       }
     }
+    await loadMcpTokens();
     return renderDeveloperSection();
   }
 
@@ -3855,6 +3886,171 @@
       source,
     );
   }
+
+  function renderMcpSection() {
+    if (!mcpEligible()) {
+      return `<div class="api-zone"><div class="sec-head">
+        <h2 class="sec-title">MCP Tokens</h2>
+        <button type="button" class="btn-primary nowrap" disabled title="MCP tokens are available on Growth and Team.">Create token</button>
+      </div>
+      <p class="api-zone-note">For connecting MCP clients to your CitMark workspace.</p>
+      <section class="api-list"><div class="api-empty"><span>MCP tokens are available on Growth and Team.</span><button type="button" class="btn-ghost nowrap" data-go="plan">Upgrade</button></div></section></div>`;
+    }
+    const ready = mcpTokensState.status === "ready";
+    const canCreate = ready && editable();
+    const disabledTitle = !editable()
+      ? "Only workspace editors or owners can manage MCP tokens."
+      : mcpTokensState.status === "unavailable"
+        ? "MCP token management is not enabled on this server yet."
+        : "MCP tokens are unavailable right now.";
+    let body;
+    if (mcpTokensState.status === "unavailable") {
+      body = `<div class="api-empty"><span>MCP token endpoints are not enabled on this server yet. Once enabled, tokens you create will appear here.</span></div>`;
+    } else if (mcpTokensState.status === "error") {
+      body = `<div class="api-empty"><span>${esc(mcpTokensState.error || "Could not load MCP tokens.")}</span>${button("Retry", "reloadMcpTokens", "", "btn-ghost nowrap")}</div>`;
+    } else if (!mcpTokensState.tokens.length) {
+      body = `<div class="api-empty"><span>No MCP tokens yet. Create one to connect an MCP client to this workspace.</span></div>`;
+    } else {
+      body = mcpTokensState.tokens.map(t => `<div class="api-row">
+        <span class="api-name">${esc(t.name)}</span>
+        <span class="api-key-cell"><code class="key-mask">${esc(t.masked)}</code></span>
+        <span class="mono api-date">${t.created_at ? esc(date(t.created_at, true)) : "—"}</span>
+        ${editable() && safeId(t.id) ? `<button type="button" class="revoke-link" data-act="revokeMcpTokenPrompt" data-val="${esc(t.id)}">Revoke</button>` : "<span></span>"}
+      </div>`).join("");
+    }
+    return `<div class="api-zone"><div class="sec-head">
+        <h2 class="sec-title">MCP Tokens</h2>
+        <button type="button" class="btn-primary nowrap" data-act="createMcpTokenPrompt" ${canCreate ? "" : `disabled title="${esc(disabledTitle)}"`}>Create token</button>
+      </div>
+      <p class="api-zone-note">For connecting MCP clients to your CitMark workspace.</p>
+      <section class="api-list">${body}</section></div>`;
+  }
+
+  async function loadMcpTokens() {
+    if (!mcpEligible() || !safeId(identity?.team_id)) {
+      mcpTokensState = { status: "idle", tokens: [], error: "" };
+      return;
+    }
+    try {
+      const data = await api(teamPath() + "/mcp-tokens");
+      const raw = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.tokens)
+          ? data.tokens
+          : null;
+      mcpTokensState = raw
+        ? { status: "ready", tokens: raw.map(normalizeMcpToken).filter(t => t.id || t.masked), error: "" }
+        : { status: "unavailable", tokens: [], error: "" };
+    } catch (error) {
+      mcpTokensState = !error?.status || [404, 405, 501, 503].includes(error.status)
+        ? { status: "unavailable", tokens: [], error: "" }
+        : { status: "error", tokens: [], error: error.message || "Could not load MCP tokens." };
+    }
+  }
+
+  function openMcpTokenCreateModal(source) {
+    openCompact(
+      "MCP Tokens",
+      "Create MCP token",
+      `<form id="mcpTokenCreateForm" novalidate>
+        ${field("mcpTokenName", "Token name", "", "text", 'placeholder="e.g. Claude Desktop" autocomplete="off"')}
+        <p class="api-security-note api-modal-note">${esc(MCP_TOKEN_READONLY_NOTE)}</p>
+        <div class="actions">
+          <button type="submit" class="btn-primary nowrap" id="mcpTokenSubmitBtn">Create token</button>
+          ${button("Cancel", "close", "", "btn-ghost nowrap")}
+        </div>
+      </form>`,
+      source,
+    );
+    const input = $("mcpTokenName");
+    if (input) input.maxLength = 80;
+  }
+
+  function openMcpTokenCreatedModal(name, fullToken, source) {
+    pendingCreatedMcpToken = fullToken;
+    openCompact(
+      "MCP Tokens",
+      "MCP token created",
+      `<div class="api-once-alert" role="alert">${esc(MCP_TOKEN_SHOW_ONCE_NOTE)}</div>
+      <div class="api-secret-box">
+        <code class="api-secret-value">${esc(fullToken)}</code>
+        ${button("Copy Token", "copyCreatedMcpToken", "", "btn-primary nowrap")}
+      </div>
+      <p class="api-security-note api-modal-note">${esc(MCP_TOKEN_READONLY_NOTE)}</p>
+      <div class="actions">
+        ${button("Done", "close", "", "btn-ghost nowrap")}
+      </div>`,
+      source,
+    );
+  }
+
+  async function submitMcpTokenCreate(form) {
+    const name = textValue("mcpTokenName");
+    if (!name) {
+      $("dialogFeedback").textContent = "Enter a name for this token.";
+      $("mcpTokenName")?.focus();
+      return;
+    }
+    if (mcpTokensState.tokens.length >= 5) {
+      $("dialogFeedback").textContent = "You already have 5 active MCP tokens. Revoke one to create another.";
+      return;
+    }
+    const submitBtn = $("mcpTokenSubmitBtn");
+    if (submitBtn) submitBtn.disabled = true;
+    $("dialogFeedback").textContent = "";
+    try {
+      const res = await api(teamPath() + "/mcp-tokens", "POST", { name });
+      const secret = str(res?.token);
+      const record = normalizeMcpToken({
+        ...res,
+        name: str(res?.name || res?.label) || name,
+        created_at: res?.created_at || res?.createdAt || new Date().toISOString(),
+      });
+      mcpTokensState = {
+        status: "ready",
+        tokens: [record, ...mcpTokensState.tokens.filter(t => !record.id || t.id !== record.id)],
+        error: "",
+      };
+      refreshDeveloperPart();
+      if (secret) {
+        openMcpTokenCreatedModal(record.name, secret);
+      } else {
+        close();
+        say("MCP token created.");
+      }
+    } catch (error) {
+      if (!error?.status || [404, 405, 501, 503].includes(error.status)) {
+        $("dialogFeedback").textContent = "MCP token creation is not enabled on this server yet.";
+      } else if (error.status === 403) {
+        $("dialogFeedback").textContent = "Only workspace owners or admins on Growth or Team can create MCP tokens.";
+      } else if (error.status === 422) {
+        $("dialogFeedback").textContent = "That name can't be used, or you already have 5 active tokens. Revoke one to create another.";
+      } else {
+        $("dialogFeedback").textContent = error.message || "Could not create MCP token. Please retry.";
+      }
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  function openMcpTokenRevokeModal(tokenId, source) {
+    const target = mcpTokensState.tokens.find(t => t.id === tokenId);
+    assert(target && safeId(target.id), "MCP token not found.");
+    openCompact(
+      "MCP Tokens",
+      "Revoke MCP token",
+      `<div class="api-revoke-target">
+        <strong>${esc(target.name)}</strong>
+        <code class="key-mask">${esc(target.masked)}</code>
+      </div>
+      <p class="api-modal-note">${esc(MCP_TOKEN_REVOKE_WARNING)}</p>
+      <div class="actions">
+        ${button("Revoke token", "revokeMcpToken", target.id, "btn-danger nowrap")}
+        ${button("Cancel", "close", "", "btn-ghost nowrap")}
+      </div>`,
+      source,
+    );
+  }
+
   async function bodyForChapter(id) {
     switch (id) {
       case "brand-edit": {
@@ -3906,7 +4102,7 @@
   }
   const chapters=[
     ["brand-edit","Brand & Rivals"],["engines","AI Engines"],["plan","Plan & Runs","billing"],["team","Team"],
-    ["developer","API"],["notifications","Account & Alerts","security","help"]
+    ["developer","API & MCP"],["notifications","Account & Alerts","security","help"]
   ];
   const group=()=>chapters.find(([k,_,...rest])=>[k,...rest].includes(chapter()?.[0]));
   function pageSkeleton(message = "Loading this page…", heading = "") {
@@ -6431,6 +6627,38 @@
         if (epoch === token && $("part-developer")) $("part-developer").innerHTML = html;
         return;
       }
+      case "createMcpTokenPrompt":
+        assert(mcpEligible() && editable() && mcpTokensState.status === "ready");
+        return openMcpTokenCreateModal(el);
+      case "copyCreatedMcpToken":
+        return copy(pendingCreatedMcpToken);
+      case "revokeMcpTokenPrompt":
+        assert(mcpEligible() && editable());
+        return openMcpTokenRevokeModal(v, el);
+      case "revokeMcpToken":
+        assert(mcpEligible() && editable() && safeId(v));
+        try {
+          await api(teamPath() + "/mcp-tokens/" + enc(v), "DELETE");
+        } catch (error) {
+          $("dialogFeedback").textContent =
+            !error?.status || [404, 405, 501, 503].includes(error.status)
+              ? "MCP token revocation is not enabled on this server yet."
+              : error.message || "Could not revoke MCP token. Please retry.";
+          return;
+        }
+        mcpTokensState = {
+          ...mcpTokensState,
+          tokens: mcpTokensState.tokens.filter(t => t.id !== v),
+        };
+        close();
+        refreshDeveloperPart();
+        say("MCP token revoked.");
+        return;
+      case "reloadMcpTokens": {
+        const html = await developerSettings();
+        if (epoch === token && $("part-developer")) $("part-developer").innerHTML = html;
+        return;
+      }
       case "pref": {
         if (el.disabled || el.getAttribute("aria-disabled") === "true") return;
         assert(
@@ -6886,6 +7114,11 @@
     if (event.target.id === "apiKeyCreateForm") {
       event.preventDefault();
       await submitApiKeyCreate(event.target);
+      return;
+    }
+    if (event.target.id === "mcpTokenCreateForm") {
+      event.preventDefault();
+      await submitMcpTokenCreate(event.target);
       return;
     }
     if (event.target.id === "snapshotRivalForm") {
