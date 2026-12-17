@@ -3080,14 +3080,26 @@
     if (!b) return "";
     const logo = stored(logoKey(b));
     const domain = String(b.domain || "").replace(/^https?:\/\//,"").split("/")[0];
-    const icon = /^[\w.-]+\.[a-z]+$/i.test(domain) ? "https://"+domain+"/favicon.ico" : "";
-    const src = logo?.startsWith("data:image/png;base64,") ? logo : icon;
-    return `<span class="v-avatar" style="width:${size}px;height:${size}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" crossorigin="anonymous" referrerpolicy="no-referrer" src="${esc(src)}" data-fallback="${esc(icon)}">` : ""}</span>`;
+    const valid = /^[\w.-]+\.[a-z]+$/i.test(domain);
+    const icon = valid ? "https://www.google.com/s2/favicons?domain="+domain+"&sz=128" : "";
+    const ico = valid ? "https://"+domain+"/favicon.ico" : "";
+    const custom = logo?.startsWith("data:image/png;base64,") ? logo : "";
+    const src = custom || icon || ico;
+    const chain = (custom ? [icon, ico] : icon ? [ico] : []).filter(Boolean).join("|");
+    return `<span class="v-avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.52)}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" crossorigin="anonymous" referrerpolicy="no-referrer" src="${esc(src)}" data-chain="${esc(chain)}">` : ""}</span>`;
+  }
+  function avatarAdvance(t) {
+    const chain = (t.dataset.chain || "").split("|").filter(Boolean);
+    if (chain.length) { t.src = chain[0]; t.dataset.chain = chain.slice(1).join("|"); }
+    else t.remove();
   }
   document.addEventListener("error",({target:t})=>{
     if(!t.closest?.(".v-avatar")) return;
-    if(t.dataset.fallback && t.src!==t.dataset.fallback) t.src=t.dataset.fallback;
-    else t.remove();
+    avatarAdvance(t);
+  },true);
+  document.addEventListener("load",({target:t})=>{
+    if(!t.closest?.(".v-avatar")) return;
+    if(t.src.startsWith("https://www.google.com/s2/favicons") && Math.max(t.naturalWidth, t.naturalHeight) <= 16) avatarAdvance(t);
   },true);
   async function saveLogo(file) {
     const b=brand, status=$("logoStatus");
