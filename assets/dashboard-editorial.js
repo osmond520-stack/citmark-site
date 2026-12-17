@@ -2033,26 +2033,27 @@
     await navigate("brand-edit");
     $("brandCategorySearch")?.focus();
   }
-  function firstRunLaunchpad(tabLabel, titleA, titleB, sub) {
-    const fq = snapshotQuestionLimits[tierOf(identity)] || 5;
-    const bal = num(balance()) ? `${fmt(balance())} runs available · ` : "";
-    const rivalsCount = list(brand?.competitors).length || Object.keys(brand?.competitor_domains || {}).length;
+  function answersEmpty() {
     const primary =
       plan.track && editable()
-        ? button("Run your first snapshot →", "run", "", "btn-primary")
+        ? button("Review & run snapshot \u2192", "run", "", "btn-primary")
         : runButton();
     return (
-      head(`${tabLabel} · ${brand.name}`, titleA, titleB, sub) +
+      `<article class="aa">` +
+      `<header><p class="kicker">AI Answers \u00b7 ${esc(String(brand.name || "").toUpperCase())}</p><h1>Read the original AI answers.</h1><p class="sub">Compare the original answers to the same buyer question across the engines you choose.</p></header>` +
       (order ? orderStatus() : dataError ? retry(dataError) : "") +
-      `<div class="np-try">` +
-      `<div class="np-try-act">${primary}${!diag() ? competitorButton(rivalsCount ? `Edit rivals (${rivalsCount})` : "Add competitors") : ""}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">${bal}${fq} buyer questions × 5 AI engines × 3 rounds (${fq * 15} standard runs).</p>` +
-      `</div>` +
-      `<div class="np-steps" aria-label="What happens in your first snapshot">` +
-      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Confirm questions &amp; rivals</strong><p>Pick your category prompt set or edit questions directly, and list up to 3 competitors to benchmark side by side.</p></div></div>` +
-      `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Run ${fq * 15} checks across 5 engines</strong><p>We query ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek 3 times each to reduce single-run noise.</p></div></div>` +
-      `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Get answers, rivals &amp; fixes</strong><p>Your mention rate, ${fq}×5 answer matrix, rival citation sources, and${plan.studio ? " English rewrite drafts" : " before/after history"} populate automatically when the run finishes.</p></div></div>` +
-      `</div>`
+      `<section class="aa-sheet" aria-labelledby="aa-heading">` +
+      `<header class="aa-sheet-head"><h2 id="aa-heading">Answer workspace</h2><span class="aa-status">No snapshot yet</span></header>` +
+      `<div class="aa-split">` +
+      `<section class="aa-proof" aria-labelledby="aa-label"><h3 class="aa-label" id="aa-label">What you\u2019ll see here</h3><ol>` +
+      `<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-width="1.9"/></svg><div><strong>Buyer questions</strong><p>Choose a question your snapshot asked.</p></div></li>` +
+      `<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h5v5H6v-5c0-2 1-3.5 3-4.5M14 11h5v5h-5v-5c0-2 1-3.5 3-4.5"/></svg><div><strong>Original answers</strong><p>Read responses side by side and see where ${esc(brand.name)} was mentioned or recommended.</p></div></li>` +
+      `<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 1 0-5.7-5.7l-1.4 1.4M14 11a4 4 0 0 0-5.7 0L5.1 14.2a4 4 0 1 0 5.7 5.7l1.4-1.4"/></svg><div><strong>Cited sources</strong><p>See which pages the engines cited in their answers.</p></div></li>` +
+      `</ol></section>` +
+      `<div class="aa-empty"><section aria-labelledby="aa-first"><span class="doc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z M14 3.5v4h4 M9 12h6 M9 15.5h3"/></svg></span><h3 id="aa-first">Run your first snapshot.</h3><p>Review your questions, engines, and estimated usage before starting. Your answers will appear here when it\u2019s complete.</p>` +
+      `<div class="aa-actions">${primary}${link("/sample-report/", "Open sample report \u2197", "aa-sample")}</div>` +
+      `</section></div></div>` +
+      `<footer class="aa-sheet-foot">Each selected engine is asked each selected question in 3 rounds.</footer></section></article>`
     );
   }
   function dashboard() {
@@ -2182,14 +2183,7 @@
       : goBtn("facts", "Correct in Brand Facts →", "btn-subtle");
   function matrix() {
     const qs = questions();
-    if (!qs.length)
-      return firstRunLaunchpad(
-        "AI Answers",
-        "Your 15×5 answer ",
-        "matrix starts here.",
-        dataError ||
-          `Run your first snapshot for ${brand.name} to inspect verbatim responses from ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek side by side.`,
-      );
+    if (!qs.length) return answersEmpty();
     const rows = qs.map((q, index) => {
       if (!matches(q, filter)) return "";
       const cells = engines.map(([name, , short], engineIndex) => {
