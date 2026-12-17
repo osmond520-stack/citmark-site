@@ -233,7 +233,7 @@ if (main) {
   main.setAttribute("tabindex", "-1");
   mountHeader(main);
   refreshChromeAuth();
-  mountFooter(document.querySelector("footer"));
+  mountFooter(document.querySelector("body > footer"));
 
   document.querySelectorAll(".cm-disclosure").forEach(animateDisclosure);
 
