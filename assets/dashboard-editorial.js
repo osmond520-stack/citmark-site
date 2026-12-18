@@ -2056,6 +2056,26 @@
       `<footer class="aa-sheet-foot">Each selected engine is asked each selected question in 3 rounds.</footer></section></article>`
     );
   }
+
+  const RS_STATES = [["recommended", "Recommended"], ["mentioned_only", "Mentioned only"], ["not_mentioned", "Not mentioned"]];
+  function rsBar(a) {
+    return `<div class="rs-bar" aria-hidden="true">${RS_STATES.map(([k]) => `<i class="rs-seg rs-${k}" style="width:${a.n ? (100 * a[k]) / a.n : 0}%"></i>`).join("")}</div>`;
+  }
+  function recSplitPanel(m) {
+    const R = m.run && m.run.rec_split;
+    if (!R || R.status !== "done") return "";
+    const pct1 = (x, n) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
+    const metric = (label, val, sub, focus) => `<div class="rs-metric${focus ? " rs-focus" : ""}"><div class="rs-ml">${esc(label)}</div><div class="rs-mv">${esc(val)}</div><div class="rs-ms">${esc(sub)}</div></div>`;
+    const engines = R.engines.map((e) => `<li><div class="rs-name"><strong>${esc(e.label)}</strong><span class="mono">${e.n ? "n=" + e.n : "not measured"}</span></div>${rsBar(e)}<div class="rs-mini">${RS_STATES.map(([k, lab]) => `<span><i class="rs-dot rs-${k}"></i>${lab} ${pct1(e[k], e.n)}</span>`).join("")}</div></li>`).join("");
+    const intents = R.intents.map((t) => `<details class="rs-det"><summary class="rs-sum"><strong>${esc(t.label)}</strong><span class="rs-intstat"><b>${pct1(t.recommended, t.n)}</b><span class="mono">n=${t.n}</span></span></summary><div class="rs-tiny"><i style="width:${pct1(t.recommended, t.n)}"></i></div><div class="rs-detail">${t.questions.map((q) => `<div class="rs-qrow"><p>${esc(q.text)}</p><div class="rs-qc"><span class="mono">n=${q.n}</span><span>Recommended ${q.recommended}</span><span>Mentioned only ${q.mentioned_only}</span><span>Not mentioned ${q.not_mentioned}</span></div></div>`).join("")}</div></details>`).join("");
+    return `<section class="rs-panel" aria-label="Answer breakdown">
+      <div class="rs-metrics">${metric("Recommendation rate", pct1(R.recommended, R.n), `${fmt(R.recommended)} of ${fmt(R.n)} returned`, true)}${metric("Mention rate", pct1(R.recommended + R.mentioned_only, R.n), `${fmt(R.recommended + R.mentioned_only)} of ${fmt(R.n)} returned`)}${metric("Recommended when mentioned", pct1(R.recommended, R.recommended + R.mentioned_only), `${fmt(R.recommended)} of ${fmt(R.recommended + R.mentioned_only)} mentions`)}</div>
+      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2><span class="mono">n=${R.n}</span></div>${rsBar(R)}<div class="rs-legend">${RS_STATES.map(([k, lab]) => `<div><i class="rs-dot rs-${k}"></i><b>${fmt(R[k])}</b><span>${lab}</span></div>`).join("")}</div></div>
+      <div class="rs-grid"><div class="rs-box"><div class="rs-sechead"><h2>Breakdown by engine</h2></div><p class="rs-sub">Three answer states, in the order shown above.</p><ul class="rs-eng">${engines}</ul></div>
+      <div class="rs-box"><div class="rs-sechead"><h2>Recommendations by intent</h2></div><p class="rs-sub">Expand a row for question-level detail.</p><div class="rs-intents">${intents}</div></div></div>
+      <div class="rs-method"><h3>Definitions and scoring</h3><div class="rs-defs"><div><b>Recommended</b><p>The answer puts the brand forward as a choice — a top pick, a 'best for' label, or a direct recommendation.</p></div><div><b>Mentioned only</b><p>The brand is named, but only as part of a list or a neutral description — never put forward as the choice.</p></div><div><b>Not mentioned</b><p>The brand does not appear in the answer at all.</p></div></div><p class="rs-sub">Source: Phase 1 scoring set, baseline dated 2026-12-10. A model classifies recommendations; its judgments were checked against a sample labeled by humans. The recommendation layer is reported separately from the exact-match mention layer. The mention rate includes Recommended and Mentioned only. Each row uses its own number of returned answers (n) as the denominator. “Recommended when mentioned” is conditional on the 180 answers that mentioned the brand. Percentages are rounded to one decimal place.</p></div>
+    </section>`;
+  }
   function dashboard() {
     const m = current,
       b = brand.name,
@@ -2113,17 +2133,10 @@
  <p class="cover-sub">${esc(guides.overview[0])}</p>
  <div class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
  <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div>${pageHelpButton()}</div>
+ ${recSplitPanel(m)}
  ${p ? `<section class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>` : comparePrompt()}
  ${timelineError && p ? retry(timelineError) : ""}
- <div class="ov-2col"><div><div class="kicker">Standard engines · valid answers</div>${title("Performance by engine", guideTip("overview") + goBtn("questions", "Open matrix →", "sec-link"))}
- ${engines
-   .map(([label, key], i) => {
-     const r = m.rows[i],
-       v = rate(r.h, r.n),
-       b = p?.rows[i];
-     return `<div class="eng-row"><span class="eng-name">${swatch(i)}${label}</span>${bar(v, "e-" + key)}<strong class="mono">${pct(v)}</strong><span class="mono">${r.n ? r.h + "/" + r.n : "—"}</span>${b ? `<span class="mono delta">${delta(v, rate(b.h, b.n))}</span>` : ""}</div>`;
-   })
-   .join("")}
+ <div class="ov-2col"><div>
  <div class="claude-bar"><span>Claude (optional) · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
  <div>${
    p
