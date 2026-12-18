@@ -92,7 +92,7 @@
  --cm-accent-hover:#d34614;
  --cm-green:#1d8252; --cm-red:#b13628; --cm-amber:#855710;
  --cm-green-soft:rgb(29 130 82 / 10%); --cm-red-soft:rgb(196 62 47 / 10%); --cm-amber-soft:rgb(166 110 18 / 10%);
- --e-gpt:#74a88e; --e-pplx:#6e97b8; --e-gem:#9c8cc4; --e-aio:#c89b63; --e-ds:#c86d5b;
+ --e-gpt:#74a88e; --e-pplx:#6e97b8; --e-gem:#9c8cc4; --e-aio:#c89b63; --e-ds:#c86d5b; --e-bing:#5b7c99;
 }
 :root[data-cm-theme="dark"] {
  --cm-accent-hover:#f3622c; --cm-green:#4ebe86; --cm-red:#f47c6e; --cm-amber:#e2a94b;
@@ -2199,7 +2199,11 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .rs-addon input { flex: none; margin: 0; accent-color: var(--cm-accent); }
 .rs-addon:has(:checked) { border-color: var(--cm-accent); background: var(--cm-accent-tint); }
 .rs-addon:has(:disabled) { color: var(--cm-muted); cursor: default; }
-.rs-mult { color: var(--cm-accent-text); font: 600 11px/1.3 var(--cm-font-data); }
+.rs-mult, .rs-grade, .br-grade { color: var(--cm-accent-text); font: 600 11px/1.3 var(--cm-font-data); white-space: nowrap; flex-shrink: 0; }
+.rs-grade, .br-grade { display: inline-flex; align-items: center; margin-left: 6px; padding: 0 6px; border: 1px solid var(--cm-line); border-radius: 999px; }
+.rs-error { margin: 8px 0 0; color: var(--cm-red, #9b2c2c); font-size: 12.5px; line-height: 1.4; }
+.rs-engine-chip.is-fixed { cursor: default; }
+.rs-addon, .rs-engine-chip, .br-pill, .br-mult { white-space: nowrap; flex-shrink: 0; }
 .rs-rivals { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--cm-muted); font-size: 12.5px; }
 .rs-rivals > span { min-width: 0; overflow-wrap: anywhere; }
 .rs-rivals-actions { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -3188,3 +3192,20 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 
 .rs-retry{margin-top:10px}
+
+/* Preserve each engine’s recognizable mark in the run selector. */
+.runbrief .engine-logo[data-engine="perplexity"]{color:#20808d}
+.runbrief .engine-logo[data-engine="gemini"]{color:#8860d0}
+.runbrief .engine-logo[data-engine="deepseek"]{color:#4d6bfe}
+.runbrief .engine-logo[data-engine="claude"],.runbrief .engine-logo[data-engine="claude_sonnet"]{color:#c96442}
+.runbrief .engine-logo img{width:100%;height:100%;object-fit:contain}
+.runbrief .engine-token.engine-chip[aria-pressed=false] .engine-logo,.runbrief .inline-adds .choice[aria-pressed=false] .engine-logo{opacity:1}
+
+.rv-engine-logo[data-engine="perplexity"]{color:#20808d}
+.rv-engine-logo[data-engine="gemini"]{color:#8860d0}
+.rv-engine-logo[data-engine="deepseek"]{color:#4d6bfe}
+.rv-engine-logo[data-engine="claude"],.rv-engine-logo[data-engine="claude_sonnet"]{color:#c96442}
+.rv-engine-logo img{width:100%;height:100%;object-fit:contain}
+
+/* Keep failure details readable on short mobile screens; restore chat when leaving the view. */
+@media (max-width:560px){body:has(.rv-view .rv-ledger-note.warn) .crisp-client{display:none!important}}

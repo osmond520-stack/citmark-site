@@ -710,17 +710,17 @@
       r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
-  const RV_ORDER = ["chatgpt", "gemini", "aio", "perplexity", "deepseek", "grok_web", "claude", "claude_sonnet"];
-  const RV_LABEL = { chatgpt: "ChatGPT", gemini: "Gemini", aio: "Google AIO / AI Mode", perplexity: "Perplexity", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
+  const RV_ORDER = ["chatgpt", "perplexity", "gemini", "aio", "bing_aimode", "deepseek", "grok_web", "claude", "claude_sonnet"];
+  const RV_LABEL = { chatgpt: "ChatGPT", gemini: "Gemini", aio: "Google AIO / AI Mode", perplexity: "Perplexity", bing_aimode: "Bing AI Mode", deepseek: "DeepSeek", grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
   const RV_ADDON = new Set(["grok_web", "claude", "claude_sonnet"]);
   const RV_ACTIVE = new Set(["pending", "queued", "running", "processing", "scoring", "finalizing"]);
   const RV_COMPLETE = new Set(["done", "complete", "completed", "partial"]);
   const rvStatus = (v) => str(v?.queue_status || v?.status || v?.run?.status ||
     v?.task?.status || v?.task_status).toLowerCase();
-  const rvEngine = (id) => ({ai_mode:"aio",grok:"grok_web",haiku:"claude",sonnet:"claude_sonnet"})[id] || id;
-  const rvRows = (keys, allowed = true) => {
+  const rvEngine = (id) => ({ai_mode:"aio",bing:"bing_aimode",bing_ai_mode:"bing_aimode",grok:"grok_web",haiku:"claude",sonnet:"claude_sonnet"})[id] || id;
+  const rvRows = (keys, allowed = true, version = "v1") => {
     const selected = new Set(keys.map(rvEngine));
-    return RV_ORDER.filter((id) => selected.has(id) && (allowed || !RV_ADDON.has(id)));
+    return RV_ORDER.filter((id) => selected.has(id) && (allowed || !(RV_ADDON.has(id) || (id === "deepseek" && version === "v2"))));
   };
   const rvValidCount = (v) => count(v?.done) && count(v?.total) && v.total > 0 && v.done <= v.total;
   // Current phase-2 "done" is settlement, NOT a successful answer count.
@@ -741,8 +741,15 @@
     const selected = [...list(record.engines), ...list(record.run?.engines),
       ...list(record.standard_engines), ...list(record.extended_engines)];
     const rawParts = p?.per_engine && typeof p.per_engine === "object" ? p.per_engine : {};
+    const version = poolVersion({
+      ...record.run,
+      pool_version: record.pool_version ?? record.run?.pool_version,
+      standard_engines: record.standard_engines ?? record.run?.standard_engines,
+      extended_engines: record.extended_engines ?? record.run?.extended_engines,
+      engines: selected.length ? selected : Object.keys(rawParts),
+    }) ?? previous.pool_version;
     const nextRows = rvRows(selected.length ? selected
-      : previous.rows?.length ? previous.rows : Object.keys(rawParts), !!plan.studio);
+      : previous.rows?.length ? previous.rows : Object.keys(rawParts), !!plan.studio, version);
     const knownQuestions = count(record.question_count) && record.question_count > 0
       ? record.question_count : previous.questions;
     const knownRounds = count(record.rounds) && record.rounds > 0 ? record.rounds : previous.rounds;
@@ -774,7 +781,7 @@
         /^Q\d{1,3}$/.test(slot) && str(item?.answer_excerpt)
         ? [{id, slot, text:item.answer_excerpt.slice(0,360)}] : [];
     }).slice(0,2);
-    return {status:rvStatus(record),start:previous.start ?? rawStart, questions:knownQuestions,
+    return {status:rvStatus(record),pool_version:version,start:previous.start ?? rawStart, questions:knownQuestions,
       rounds:knownRounds,rows:nextRows,parts,split,total,back,failed,pending,
       clips: incoming.length ? incoming : previous.clips || []};
   }
@@ -805,20 +812,23 @@
       aria-label="${esc(label)} answers returned" aria-valuemin="0" aria-valuenow="${p.returned}" aria-valuemax="${p.total}">${groups}</span>`;
   }
   const ENGINE_LOGOS={"chatgpt":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z\"/></svg>","gemini":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/></svg>","aio":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/></svg>","perplexity":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z\"/></svg>","deepseek":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45\"/></svg>","grok_web":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815\"/></svg>","claude":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>","claude_sonnet":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>"};
+  ENGINE_LOGOS.aio = '<img src="/assets/google-engine.ico" width="20" height="20" alt="" aria-hidden="true">';
+  ENGINE_LOGOS.bing_aimode = '<img src="/assets/bing-engine.ico" width="20" height="20" alt="" aria-hidden="true">';
+  ENGINE_LOGOS.claude_sonnet = ENGINE_LOGOS.claude;
   function rvEngineLogo(id) {
-    return `<span class="rv-engine-logo" aria-hidden="true">${Object.hasOwn(ENGINE_LOGOS,id)?ENGINE_LOGOS[id]:""}</span>`;
+    return `<span class="rv-engine-logo" data-engine="${esc(id)}" aria-hidden="true">${Object.hasOwn(ENGINE_LOGOS,id)?ENGINE_LOGOS[id]:""}</span>`;
   }
   function rvRowsHtml(m) {
     return m.rows.map(id => {
       const p = m.split ? m.parts[id] : null;
       const n = p ? `<span class="rv-row-count">${fmt(p.returned)}<span> / ${fmt(p.total)}</span></span>` : "";
       const name = `<span class="rv-ename">${rvEngineLogo(id)}<span>${esc(RV_LABEL[id])}</span>${
-        RV_ADDON.has(id) ? ' <small class="rv-addon">Add-on</small>' : ""
+        (RV_ADDON.has(id) || (id === "deepseek" && m.pool_version === "v2")) ? ' <small class="rv-addon">Add-on</small>' : ""
       }${p?.failed ? `<small class="rv-failed">${fmt(p.failed)} failed</small>` : ""}</span>`;
       return `<div class="rv-row" data-rv-engine="${id}">${name}${
         p ? rvCells(m,p,RV_LABEL[id]) : '<span class="rv-dash" aria-hidden="true"></span>'
       }${n}</div>`;
-    }).join("") + (m.rows.some(id => RV_ADDON.has(id))
+    }).join("") + (m.rows.some(id => RV_ADDON.has(id) || (id === "deepseek" && m.pool_version === "v2"))
       ? '<p class="rv-note">Add-on engines are counted separately and excluded from the headline mention rate.</p>' : "");
   }
   const rvIcon = (d, cls="") => `<svg class="${cls}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -889,7 +899,7 @@
     // Historical replay uses stored rows only. It never borrows live state.
     const id = current?.run?.run_id;
     if (!id || replayTimer || pendingRun) return;
-    const selected = rvRows(list(current.run.engines), !!plan.studio);
+    const selected = rvRows(list(current.run.engines), !!plan.studio, current.run.pool_version);
     if (!selected.length) return say("No eligible engines to replay.");
     const raw = await optional(api("/snapshots/" + enc(id) + "/answers"));
     const rows = Array.isArray(raw) ? raw : list(raw?.answers);
@@ -905,7 +915,7 @@
     const stamped = ordered.every(x => num(x.t));
     if (stamped) ordered.sort((a, b) => a.t - b.t);
     const parts = Object.fromEntries(selected.map(id => [id,{returned:0,failed:0,total:q*r}]));
-    const model = {status:"replay",rows:selected,parts,split:true,questions:q,rounds:r,
+    const model = {status:"replay",pool_version:current.run.pool_version,rows:selected,parts,split:true,questions:q,rounds:r,
       total:selected.length*q*r,back:0,failed:0,pending:null,clips:[]};
     const first=ordered[0].t, last=ordered.at(-1).t;
     const animated=stamped && last>first && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1002,24 +1012,55 @@
     $("dockBadge").textContent = total > 99 ? "99+" : String(total);
   }
 
-  // Aggregate only observed, scoreable rows. AIO and AI Mode occupy the same Google seat.
-  const engines = [
-    ["ChatGPT", "gpt", "GPT"],
-    ["Perplexity", "pplx", "PPLX"],
-    ["Gemini", "gem", "GEM"],
-    ["Google AIO", "aio", "AIO"],
-    ["DeepSeek", "ds", "DS"],
+  // Standard seats. v1 keeps DeepSeek in seat 4. v2 puts Bing AI Mode there.
+  // AIO and AI Mode stay one Google seat. Optional engines never enter the /5 score.
+  const POOL_V1_ENGINES = [
+    ["ChatGPT", "gpt", "GPT", "chatgpt"],
+    ["Perplexity", "pplx", "PPLX", "perplexity"],
+    ["Gemini", "gem", "GEM", "gemini"],
+    ["Google AIO", "aio", "AIO", "aio"],
+    ["DeepSeek", "ds", "DS", "deepseek"],
   ];
-  const seat = (k) =>
-    new Map([
-      ["chatgpt", 0],
-      ["perplexity", 1],
-      ["gemini", 2],
-      ["aio", 3],
-      ["ai_mode", 3],
-      ["deepseek", 4],
-      ["claude", 5],
-    ]).get(k);
+  const POOL_V2_ENGINES = [
+    ["ChatGPT", "gpt", "GPT", "chatgpt"],
+    ["Perplexity", "pplx", "PPLX", "perplexity"],
+    ["Gemini", "gem", "GEM", "gemini"],
+    ["Google AIO", "aio", "AIO", "aio"],
+    ["Bing AI Mode", "bing", "BING", "bing_aimode"],
+  ];
+  let engines = POOL_V2_ENGINES;
+  let pool = "v2";
+  function poolVersion(run, answers = []) {
+    if (run?.pool_version === "v1" || run?.pool_version === "v2") return run.pool_version;
+    const standard = list(run?.standard_engines).map(rvEngine);
+    const optional = list(run?.extended_engines).map(rvEngine);
+    const recorded = [...standard, ...list(run?.engines).map(rvEngine),
+      ...answers.map((answer) => rvEngine(answer?.engine))];
+    if (recorded.includes("bing_aimode") || optional.includes("deepseek")) return "v2";
+    if (standard.includes("deepseek")) return "v1";
+    // Legacy data with no exposed epoch may be viewed without a trend comparison.
+    return null;
+  }
+  function usePool(run) {
+    pool = poolVersion(run) ?? "v1";
+    engines = pool === "v1" ? POOL_V1_ENGINES : POOL_V2_ENGINES;
+    return pool;
+  }
+  const seat = (k) => {
+    const base = { chatgpt: 0, perplexity: 1, gemini: 2, aio: 3, ai_mode: 3 };
+    if (Object.hasOwn(base, k)) return base[k];
+    if (pool === "v1" && k === "deepseek") return 4;
+    if (pool === "v2" && rvEngine(k) === "bing_aimode") return 4;
+    if (["claude", "claude_sonnet", "grok_web", "deepseek"].includes(k)) return 5;
+    return undefined;
+  };
+  function engineName(id) {
+    if (id === "ai_mode") return "Google AIO";
+    const row = POOL_V1_ENGINES.concat(POOL_V2_ENGINES).find((item) =>
+      item[3] === rvEngine(id));
+    if (row) return row[0];
+    return { grok_web: "Grok", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" }[id] || "Optional engine";
+  }
   const cells = () =>
     Array.from({ length: 6 }, () => ({ n: 0, h: 0, answers: [] }));
   function finalize(q) {
@@ -1135,7 +1176,10 @@
         recIntents: new Map(
           list(doc.questions).map((q) => [q.id, q.intent_key ?? null]),
         ),
-      },
+      };
+    run.pool_version = poolVersion(run, doc.answers);
+    usePool(run);
+    const
       byQ = new Map(),
       rows = cells(),
       sources = new Map(),
@@ -1217,12 +1261,15 @@
       total,
       JSON.stringify(coverage.sort()),
     );
+    result.pool = run.pool_version;
     standardCounts.set(run.run_id, total);
     emit("dashboard:counts", { run_id: run.run_id, count: total });
     result.customSegment = customSegmentOf(doc);
     return result;
   }
   function diagnosisData(rep) {
+    const named = list(rep.questions).flatMap((item) => Object.keys(item.seats || {}));
+    usePool({ pool_version: named.includes("DeepSeek") && !named.includes("Bing AI Mode") ? "v1" : "v2" });
     const rows = cells(),
       qs = [],
       rivals = [];
@@ -1279,7 +1326,7 @@
         count: count(s.count) ? s.count : null,
       }));
     const m = summarize(
-      { started_at: rep.deliveredOn },
+      { started_at: rep.deliveredOn, pool_version: pool },
       rows,
       qs,
       sources,
@@ -1287,6 +1334,7 @@
       null,
       "",
     );
+    m.pool = pool;
     // namedCount/validCount are the diagnosis report's standard total only if there are no optional results.
     if (
       !m.n &&
@@ -1428,6 +1476,7 @@
     a?.complete &&
     b?.complete &&
     a !== b &&
+    !!a.pool && a.pool === b.pool &&
     byTime(a) < byTime(b) &&
     str(a.run.question_set_hash) &&
     a.run.question_set_hash === b.run.question_set_hash &&
@@ -1435,7 +1484,12 @@
     a.run.mix_version === b.run.mix_version &&
     a.run.evidence_sufficient !== false &&
     b.run.evidence_sufficient !== false;
-  const earlier = () => past.at(-1);
+  const earlier = () => {
+    const version = current?.pool || current?.run?.pool_version;
+    if (!version) return null;
+    return [...past].reverse().find((item) =>
+      (item.pool || item.run?.pool_version) === version) || null;
+  };
   function unpackDiff(data) {
     assert(Array.isArray(data?.questions));
     const out = [];
@@ -1692,8 +1746,10 @@
   }
   function chart() {
     if (!$("plot") || !earlier()) return;
+    const version = current.pool || current.run?.pool_version;
     const points = [...past, current].filter(
-      (p) => byTime(current) - byTime(p) <= range * 86400000,
+      (p) => byTime(current) - byTime(p) <= range * 86400000 &&
+        (!version || (p.pool || p.run?.pool_version) === version),
     );
     if (points.length < 2) {
       $("plot").innerHTML = note(
@@ -1918,7 +1974,7 @@
     const b = brand.name;
     const cap = snapshotQuestionLimits[tierOf(identity)] || 5;
     const engines = brandStandardEngines.map(([id, name]) =>
-      `<li>${entryEngineIcons[id]}<span>${esc(name)}</span></li>`).join("");
+      `<li>${entryEngineIcons[id] || ENGINE_LOGOS[id] || ""}<span>${esc(name)}</span></li>`).join("");
     const rivals = entryRivalDomains();
     const primary =
       plan.track && editable()
@@ -2115,12 +2171,16 @@
     const m = current,
       b = brand.name,
       reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
-    if (!m && pendingRun) return rvFullView();
+if (!m && pendingRun) return rvFullView();
     if (diag() && order?.status === "delivered") return entryFrame04();
     if (!m) return dataError && !order ? retry(dataError) : entryView();
+    usePool(m.run);
     const p = earlier(),
       c = m.rows[5],
-      q = m.questions.length;
+      q = m.questions.length,
+      samePool = !p || (p.pool || p.run?.pool_version) === (m.pool || m.run?.pool_version),
+      heldApart = past.some((item) => (item.pool || item.run?.pool_version) &&
+        (item.pool || item.run?.pool_version) !== (m.pool || m.run?.pool_version));
     const kpi = (a, v, t) =>
       `<div><div class="ck-lbl">${esc(a)}</div><div class="ck-val">${esc(v)}</div><div class="ck-sub">${esc(t)}</div></div>`;
     const top = m.rivals[0];
@@ -2166,13 +2226,22 @@
  <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate: Not measured"}</h1>
  <p class="cover-sub">${esc(guides.overview[0])}</p>
- <div class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
+ <div class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional engines excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
  <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div>${pageHelpButton()}</div>
  ${recSplitPanel(m)}
  ${p ? `<section class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>` : comparePrompt()}
  ${timelineError && p ? retry(timelineError) : ""}
- <div class="ov-2col"><div>
- <div class="claude-bar"><span>Claude (optional) · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
+ <div class="ov-2col"><div><div class="kicker">Standard engines · valid answers</div>${title("Performance by engine", guideTip("overview") + goBtn("questions", "Open matrix →", "sec-link"))}
+ ${engines
+   .map(([label, key], i) => {
+     const r = m.rows[i],
+       v = rate(r.h, r.n),
+       b = samePool ? p?.rows[i] : null;
+     return `<div class="eng-row"><span class="eng-name">${swatch(i)}${label}</span>${bar(v, "e-" + key)}<strong class="mono">${pct(v)}</strong><span class="mono">${r.n ? r.h + "/" + r.n : "—"}</span>${b ? `<span class="mono delta">${delta(v, rate(b.h, b.n))}</span>` : ""}</div>`;
+   })
+   .join("")}
+ ${heldApart ? note("Earlier reports used a different standard pool. Their totals stay in history and are not added into this score.") : ""}
+ <div class="claude-bar"><span>Optional engines · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
  <div>${
    p
      ? `<div class="kicker">Since ${date(p.run.started_at)}</div>${title("Question movers", goBtn("tools-p6", "Timeline →", "sec-link"))}${
@@ -2180,7 +2249,7 @@
            ?.slice(0, 5)
            .map(
              (r) =>
-               `<div class="mover-item"><div class="mover-top">${tag(r.flip.toUpperCase(), r.flip === "Gained" ? "green" : "red")}${engines[seat(r.engine)][0]}</div><div class="mover-q">${esc(r.text)}</div></div>`,
+               `<div class="mover-item"><div class="mover-top">${tag(r.flip.toUpperCase(), r.flip === "Gained" ? "green" : "red")}${esc(engineName(r.engine))}</div><div class="mover-q">${esc(r.text)}</div></div>`,
            )
            .join("") ||
          (diff?.length
@@ -2652,7 +2721,7 @@
       const target = info.target_url || info.facts?.source_url,
         f = doc.facts;
       editor = `${title(draftName(d), tag(d.status === "used" ? "Published" : d.status))}<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>
- ${quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
+ ${quote ? `<div class="trigger-box"><b>${esc(engineName(quote.engine))} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
  ${original ? `<label>English copy · editable<textarea class="editor-box" id="draftArea">${esc(body)}</textarea></label><small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small><div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" ? button("Mark as published", "status", "used") + button("Discard", "discard") : d.status === "used" ? runButton() : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
  ${f ? `<div class="spaced">${title("Draft references")}${note([f.brand, f.correct_fact].filter(Boolean).join(" · "))}${link(f.fact_link, f.fact_link)}</div>` : ""}${d.case_id ? button("Open linked case", "case", d.case_id) : ""}`;
     }
@@ -3103,7 +3172,7 @@
             : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped"
               ? " diff-pane is-dropped"
               : " diff-pane";
-        return `<div class="${paneClass.trim()}"><div class="diff-lbl"><span>${i ? "After" : "Before"} · ${date(windowPair[i].run.started_at)} · ${engines[seat(r.engine)][0]}</span><span class="${i === 1 && side?.brand_mentioned === true ? "delta-up" : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped" ? "delta-down" : ""}">${mention}</span></div><p class="ans-quote">${text ? highlights(text) : "Verbatim text unavailable."}</p>${note(list(side?.citation_hostnames).map(domain).filter(Boolean).join(" · "))}</div>`;
+        return `<div class="${paneClass.trim()}"><div class="diff-lbl"><span>${i ? "After" : "Before"} · ${date(windowPair[i].run.started_at)} · ${esc(engineName(r.engine))}</span><span class="${i === 1 && side?.brand_mentioned === true ? "delta-up" : i === 1 && side?.brand_mentioned === false && r.flip === "Dropped" ? "delta-down" : ""}">${mention}</span></div><p class="ans-quote">${text ? highlights(text) : "Verbatim text unavailable."}</p>${note(list(side?.citation_hostnames).map(domain).filter(Boolean).join(" · "))}</div>`;
       })
       .join("")}</div>`;
   }
@@ -3213,7 +3282,7 @@
         const detail =
           pair && r?.run_id === b.run.run_id
             ? rows.length
-              ? `<strong>${esc(rows[0].text)}</strong>${panes(rows[0], evidence, pair)}<details><summary>All comparisons (${rows.length})</summary>${rows.map((x, i) => row(x.text, [engines[seat(x.engine)][0], x.flip, x.answer_changed ? "Wording changed" : "", list(x.citations_gained).length + " citations gained", list(x.citations_lost).length + " lost"].filter(Boolean).join(" · "), button("Evidence", "evidence", i))).join("")}</details>`
+              ? `<strong>${esc(rows[0].text)}</strong>${panes(rows[0], evidence, pair)}<details><summary>All comparisons (${rows.length})</summary>${rows.map((x, i) => row(x.text, [engineName(x.engine), x.flip, x.answer_changed ? "Wording changed" : "", list(x.citations_gained).length + " citations gained", list(x.citations_lost).length + " lost"].filter(Boolean).join(" · "), button("Evidence", "evidence", i))).join("")}</details>`
               : historyDiff
                 ? note("No comparable answers returned.")
                 : retry("Diff unavailable.")
@@ -3470,13 +3539,21 @@
 
   const brandStandardEngines = [
     ["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["aio", "Google AIO / AI Mode"],
-    ["perplexity", "Perplexity"], ["deepseek", "DeepSeek"],
+    ["perplexity", "Perplexity"], ["bing_aimode", "Bing AI Mode"],
   ];
   const brandAddons = [
-    ["grok_web", "Grok (Web)", 5, "Live web and X coverage for fast-moving product discussions.", "Grok"],
-    ["claude", "Claude Haiku (Web)", 8, "Fast Claude web answers, shown separately from your standard score.", "Claude"],
-    ["claude_sonnet", "Claude Sonnet (Web)", 13, "Claude reasoning with web search for more complex buyer questions.", "Claude Sonnet"],
+["grok_web", "Grok", "Live web and X coverage for fast-moving product discussions."],
+    ["deepseek", "DeepSeek", "Shown on its own. Not part of the standard score."],
+    ["claude", "Claude Haiku", "Fast Claude web answers, shown separately from your standard score."],
+    ["claude_sonnet", "Claude Sonnet", "Claude reasoning with web search for more complex buyer questions."],
   ];
+  const addonFallbackMultiplier = { grok_web: 1, deepseek: 1, claude: 8, claude_sonnet: 13 };
+  function addonMeta(config, id) {
+    const item = config?.available_extended_engines?.find((row) => row?.engine === id) || null;
+    const multiplier = Number(item?.multiplier) > 0 ? Number(item.multiplier) : null;
+    const grade = typeof item?.grade === "string" ? item.grade.trim() : "";
+    return { item, multiplier, grade, configured: item?.configured === true };
+  }
   const brandRunDays = [
     ["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"],
     ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"],
@@ -3564,8 +3641,8 @@
     const perQuestion = snapshotQuestionLimit() * snapshotRounds;
     const base = standard * perQuestion;
     const addons = brandCanUseAddons(config) ? brandAddons.filter(([id]) => config.extended_engines.includes(id)) : [];
-    const total = addons.reduce((cost, [, , multiplier]) => cost + perQuestion * multiplier, base);
-    const formula = `${base} standard (${standard}/5)` + addons.map(([, , mult, , name]) => ` + ${perQuestion * mult} ${name}`).join("");
+const total = addons.reduce((cost, [id]) => cost + perQuestion * addonMeta(config, id).multiplier, base);
+    const formula = `${base} standard (${standard}/5)` + addons.map(([id, name]) => ` + ${perQuestion * addonMeta(config, id).multiplier} ${name}`).join("");
     return { formula: formula + " = " + fmt(total) + "\u00a0runs", total };
   }
 
@@ -3584,32 +3661,33 @@
     const eff = draft ? { ...config, standard_engines: draft.standard_engines, extended_engines: draft.extended_engines } : config;
     const available = config.available_standard_engines || brandStandardEngines.map(([id]) => id);
     const addons = brandAddons.filter(([id]) => config.available_extended_engines.some(item =>
-      item?.engine === id && (item.configured === true || eff.extended_engines.includes(id))));
+item?.engine === id && (item.configured === true || eff.extended_engines.includes(id))));
+    const missingAddons = brandAddons.filter(([id]) => !addons.some(([kept]) => kept === id));
     return heading + `<div class="br-engine-card">
       <div class="br-eng-head"><span>Standard 5 Engines · 1×${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
       <div class="br-std" role="group" aria-label="Standard engines">
-        ${brandStandardEngines.filter(([id]) => available.includes(id)).map(([id, label]) => {
-          const enabled = eff.standard_engines.includes(id);
+        ${brandStandardEngines.map(([id, label]) => {
+          const offered = available.includes(id);
+          const enabled = offered && eff.standard_engines.includes(id);
           return `<button type="button" data-act="brandToggleStandard" data-val="${id}" class="br-pill"
-            aria-pressed="${enabled}" ${editable() ? "" : "disabled"}>
-            <span class="br-check" aria-hidden="true">${enabled ? "✓" : ""}</span>${esc(label)}
+            aria-pressed="${enabled}" ${editable() && offered ? "" : "disabled"}>
+            <span class="br-check" aria-hidden="true">${enabled ? "✓" : ""}</span>${esc(label)}${offered ? "" : " · Unavailable"}
           </button>`;
         }).join("")}
       </div>
-      <div class="br-eng-head br-addon-head"><span>Optional Add-On Pool · Growth &amp; Team</span></div>
+      ${plan.studio ? `<div class="br-eng-head br-addon-head"><span>Optional Add-On Pool · Growth &amp; Team</span></div>
       ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
-        ${addons.map(([id, label, mult, description]) => {
+${addons.map(([id, label, description]) => {
           const enabled = eff.extended_engines.includes(id);
-          const configured = config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
+          const meta = addonMeta(config, id);
+          const grade = meta.grade ? `<span class="br-grade">${esc(meta.grade)}</span>` : "";
           return `<div class="br-addon"><div class="br-addon-copy">
-            <strong>${esc(label)}</strong><span class="br-mult">${mult}× runs</span>
-            <p>${esc(configured ? description : "Temporarily unavailable. Turn it off to run without it.")}</p></div>
-            ${settingsSwitch(label, "brandToggleAddon", id, enabled, editable() && (configured || enabled))}
+            <strong>${esc(label)}${grade}</strong><span class="br-mult">${meta.multiplier}× runs</span>
+            <p>${esc(meta.configured ? description : "Temporarily unavailable. Leave it off and the scheduled run will skip it.")}</p></div>
+            ${settingsSwitch(label, "brandToggleAddon", id, enabled, editable() && (meta.configured || enabled))}
           </div>`;
         }).join("")}
-      </div>` : !plan.studio ? `<div class="br-upgrade">
-        <span>Optional engines are available on Growth and Team.</span>${goBtn("plan", "View Growth →", "br-btn")}
-      </div>` : note("Optional engines are temporarily unavailable.")}
+      </div>${missingAddons.length ? note(missingAddons.map(([, label]) => label).join(", ") + " could not be loaded. Scheduled runs will skip them.") : ""}` : note("Optional engines are temporarily unavailable.")}` : ""}
       <div class="br-estimate" aria-live="polite">
         <span>Estimated cost per full snapshot (${snapshotQuestionLimit()} questions × 3 rounds)</span>
         <span class="mono">${esc(brandEstimate(eff).formula)}</span>
@@ -5149,24 +5227,46 @@
   }
 
   function snapshotEngineList(config) {
-    const eligible = plan.studio && config?.can_enable_extended === true;
-    const standard = brandStandardEngines.map(([id, name]) => `<label class="rs-engine-chip">
-      <input type="checkbox" data-snapshot-standard="${id}" ${setup.standard.has(id) ? "checked" : ""}>
-      <span class="rs-engine-name">${id === "aio" ? "Google AIO" : name}</span>
-    </label>`).join("");
-    const addons = brandAddons.map(([id, name, multiplier]) => {
-      const configured = eligible && config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
-      if (!configured) setup.extended.delete(id);
-      return `<label class="rs-addon" ${eligible && !configured ? 'title="Unavailable for this workspace"' : ""}>
-        <input type="checkbox" data-snapshot-addon="${id}" ${setup.extended.has(id) ? "checked" : ""} ${configured ? "" : "disabled"}>
-        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span><span class="rs-mult">${multiplier}×</span>
-      </label>`;
+    const fixed = diag() || !plan.track;
+    const eligible = plan.studio && !diag() && config?.can_enable_extended === true;
+    const offered = new Set(config?.available_standard_engines || brandStandardEngines.map(([id]) => id));
+    if (fixed) setup.standard = new Set(brandStandardEngines.map(([id]) => id));
+    const standard = brandStandardEngines.map(([id, name]) => {
+      const ready = !config || offered.has(id);
+      if (!ready) setup.standard.delete(id);
+      if (fixed) return `<span class="rs-engine-chip is-fixed"><span class="rs-engine-name">${esc(name)}</span></span>`;
+      return `<label class="rs-engine-chip">
+      <input type="checkbox" data-snapshot-standard="${id}" ${setup.standard.has(id) ? "checked" : ""} ${ready ? "" : "disabled"}>
+      <span class="rs-engine-name">${esc(name)}${ready ? "" : " · Unavailable"}</span>
+    </label>`;
     }).join("");
+    const failed = [];
+    const addons = plan.studio && !diag() ? list(config?.available_extended_engines).map(item => {
+      const id = item.engine;
+      const name = item.label || brandAddons.find(([key]) => key === id)?.[1] || id;
+      const meta = addonMeta(config, id);
+      const configured = eligible && meta.configured && meta.multiplier === addonFallbackMultiplier[id];
+      if (!configured) {
+        setup.extended.delete(id);
+        failed.push(name);
+      }
+      const grade = meta.grade ? `<span class="rs-grade">${esc(meta.grade)}</span>` : "";
+      return `<label class="rs-addon" ${!configured ? 'title="Unavailable for this run"' : ""}>
+        <input type="checkbox" data-snapshot-addon="${id}" ${setup.extended.has(id) ? "checked" : ""} ${configured ? "" : "disabled"}>
+        <span>${esc(name)}</span>${grade}<span class="rs-mult">${meta.multiplier}×</span>
+      </label>`;
+    }).join("") : "";
+    const supplyError = setup.engineError
+      ? `<p class="rs-error" role="alert">Engine list didn't load. This run wasn't started. ${button("Retry", "snapshotRetryEngines", "", "rs-link")}</p>`
+      : "";
+    const addonError = failed.length && eligible
+      ? `<p class="rs-error" role="status">${esc(failed.join(", "))} ${failed.length === 1 ? "is" : "are"} unavailable. Unchecked engines are left out of this run.</p>`
+      : !plan.studio || diag() ? ""
+      : !eligible ? `<p class="rs-error" role="status">Optional engines are unavailable for this workspace. This run stays on the standard pool.</p>` : "";
     $("snapshotEngines").innerHTML = `<div class="rs-chip-group">${standard}</div>
-      <div class="rs-addon-list">${addons}</div>
-      ${!plan.studio ? '<p class="rs-meta">Add-ons require Growth &amp; Team plans. <button type="button" data-go="plan" class="rs-link">View plans →</button></p>'
-        : !eligible ? '<p class="rs-meta">Add-ons are unavailable for this workspace.</p>' : ""}
-      ${!config && plan.track ? '<p class="rs-meta">Brand defaults unavailable. Review the engines selected for this run.</p>' : ""}`;
+      ${addons ? `<div class="rs-addon-list">${addons}</div>` : ""}
+      ${supplyError}${addonError}
+      ${!config && plan.track && !setup.engineError ? '<p class="rs-meta">Brand defaults unavailable. Review the engines selected for this run.</p>' : ""}`;
     updateSnapshotControls();
   }
 
@@ -5175,7 +5275,7 @@
     const rounds = questions * snapshotRounds;
     const standard = rounds * draft.standard.size;
     const addons = brandAddons.filter(([id]) => draft.extended.has(id))
-      .map(([, , multiplier, , label]) => ({ label, runs: rounds * multiplier }));
+      .map(([id, label]) => ({ label, runs: rounds * addonMeta(draft.engineConfig, id).multiplier }));
     return { questions, standard, addons, runs: standard + addons.reduce((total, addon) => total + addon.runs, 0) };
   }
 
@@ -5209,7 +5309,7 @@
         cost.addons.map(addon => " + " + fmt(addon.runs) + " " + addon.label).join("");
     $("snapshotBuyRuns").hidden = !low || !plan.track;
     $("snapshotRetryBalance").hidden = remaining !== null || !plan.track;
-    start.disabled = !plan.track || setup.loadingQuestions || setup.loadingEngines || setup.launching ||
+    start.disabled = !plan.track || setup.loadingQuestions || setup.loadingEngines || (plan.studio && !!setup.engineError) || setup.launching ||
       !cost.questions || !setup.standard.size || remaining === null || low;
   }
 
@@ -5321,6 +5421,8 @@
       questions: [],
       standard: new Set(brandStandardEngines.map(([id]) => id)),
       extended: new Set(),
+      engineConfig: null,
+      engineError: "",
       loadingQuestions: plan.track,
       loadingEngines: plan.track,
       launching: false,
@@ -5392,15 +5494,20 @@
         all("#snapshotQuestionForm :disabled", dialog).forEach(el => { el.disabled = false; });
         snapshotQuestionList();
       }),
-      optional(api(brandPath() + "/engines")).then(data => {
+      api(brandPath() + "/engines").then(data => {
         if (!stillOpen()) return;
         const config = validBrandEngines(data, brandId) ? data : null;
-        if (config) {
-          draft.standard = new Set(config.standard_engines);
-          draft.extended = new Set(config.extended_engines);
-        }
+        draft.engineConfig = config;
+        if (!config && plan.studio) draft.engineError = "Engine configuration unavailable";
+        draft.extended = new Set();
         draft.loadingEngines = false;
         snapshotEngineList(config);
+      }, (error) => {
+        if (!stillOpen()) return;
+        draft.engineError = error?.message || "Optional engines could not be loaded.";
+        draft.extended = new Set();
+        draft.loadingEngines = false;
+        snapshotEngineList(null);
       }),
     ]);
   }
@@ -5802,12 +5909,12 @@
     const plans = onboardingPlans();
     return (
       `<div class="ob-wrap">${progress}` +
-      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="cover-title">${esc(brand.name)} is <em>ready to scan.</em></h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
+      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="cover-title">${esc(brand.name)} is <em>ready to scan.</em></h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 3-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
       `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
       `<div class="ob-cat"><h2>Category</h2>${categoryControlInner(true, { note: "ob-card-sub", wrap: "field", save: "btn-primary", plain: "btn-outline" })}</div>` +
       `<div class="np-try">` +
-      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 3 Questions Free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 3 buyer questions for free on ChatGPT, Perplexity, and Gemini. Each engine runs 3 rounds, for 27 runs total.</p>` +
       `</div>` +
       `<div class="np-plans-head"><div><p class="eyebrow">Plans &amp; one-time check</p><h2>Pick how you want to start</h2></div></div>` +
       `<div class="np-plans">${plans
@@ -5845,8 +5952,8 @@
       head(eyebrow, h1, h1Em, sub) +
       (order ? orderStatus() : "") +
       `<div class="np-try">` +
-      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 3 Questions Free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 3 buyer questions for free on ChatGPT, Perplexity, and Gemini. Each engine runs 3 rounds, for 27 runs total.</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="How CitMark works">` +
       `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test real buyer questions across 5 AI engines × 3 rounds — ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.</p></div></div>` +
@@ -7138,6 +7245,27 @@
       case "snapshotRetryBalance":
         await readBillingView();
         return;
+      case "snapshotRetryEngines": {
+        const draft = setup;
+        draft.loadingEngines = true;
+        draft.engineError = "";
+        updateSnapshotControls();
+        try {
+          const data = await api(brandPath() + "/engines");
+          if (setup !== draft) return;
+          if (!validBrandEngines(data, brand.id)) throw failure("Engine configuration unavailable");
+          draft.engineConfig = data;
+        } catch (error) {
+          if (setup !== draft) return;
+          draft.engineError = error?.message || "Engine configuration unavailable";
+        } finally {
+          if (setup === draft) {
+            draft.loadingEngines = false;
+            snapshotEngineList(draft.engineConfig);
+          }
+        }
+        return;
+      }
       case "startRun":
         return run();
       case "createApiKeyPrompt":
@@ -7813,8 +7941,8 @@ const questionIntent=q=>intentKey(q?.intent??q?.intent_key);
 const intentChipLabel=k=>k==="unlabeled"?"Unlabeled":(INTENTS[k]??k);
 const MAX_VISIBLE=10;
 const PLANS={monitoring:{name:"Monitoring",limit:10},growth:{name:"Growth",limit:15},pro:{name:"Pro",limit:15},team:{name:"Team",limit:20}};
-const STANDARD=[["chatgpt","ChatGPT","--e-gpt"],["gemini","Gemini","--e-gem"],["aio","Google AIO / AI Mode","--e-aio"],["perplexity","Perplexity","--e-pplx"],["deepseek","DeepSeek","--e-ds"]];
-const EXTRAS=[["grok_web","Grok",15],["claude","Claude Haiku",24],["claude_sonnet","Claude Sonnet",39]];
+const STANDARD=[["chatgpt","ChatGPT","--e-gpt"],["perplexity","Perplexity","--e-pplx"],["gemini","Gemini","--e-gem"],["aio","Google AIO / AI Mode","--e-aio"],["bing_aimode","Bing AI Mode","--e-ds"]];
+let EXTRAS=[];
 const CATEGORIES={saas:"SaaS & Software",consumer_electronics:"Consumer Electronics & Accessories",computers:"Computers & Accessories",gaming:"Gaming & Esports",audio:"Audio & Headphones",portable_power:"Portable Power",cleaning_appliances:"Cleaning Appliances",home_appliances:"Home & Kitchen Appliances",home_living:"Home, Furniture & Decor",garden_outdoor:"Garden & Yard",tools:"Tools & Home Improvement",beauty:"Beauty & Personal Care",makeup:"Makeup",health_wellness:"Health & Wellness",fashion:"Fashion & Apparel",jewelry_watches:"Jewelry & Watches",food_beverage:"Food & Beverage",baby_kids:"Baby & Kids",pets:"Pet Supplies",sports_outdoors:"Sports & Outdoors",luggage_travel:"Luggage & Travel",automotive:"Automotive & Accessories",toys_games:"Toys & Games",office_business:"Office & Business",ai_visibility:"AI Visibility",generic:"General question bank"};
 const ROUNDS=3;
 const $=id=>root.querySelector("#"+CSS.escape(id));
@@ -7828,7 +7956,7 @@ const name=(x)=>typeof x==="string"?x:"";
 const normalize=(x)=>x.trim().toLowerCase();
 const usable=(x)=>typeof x==="string"&&x.trim().length>0;
 const standardIds=new Set(STANDARD.map(e=>e[0]));
-const extraIds=new Set(EXTRAS.map(e=>e[0]));
+let extraIds=new Set();
 let configured=new Set();
 const cleanCat=(key)=>Object.hasOwn(CATEGORIES,key)?key:"";
 let saved=[];
@@ -7844,10 +7972,12 @@ function seed(hostIn, hooksIn){
  const tierKey=({teams:"team",starter:"monitoring"})[wanted]??wanted;
  plan=Object.hasOwn(PLANS,tierKey)?PLANS[tierKey]:null;
  allowExtras=tierKey==="growth"||tierKey==="team";
- configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons:[]).filter(id=>extraIds.has(id)));
+ EXTRAS=(Array.isArray(bridge.addonMetadata)?bridge.addonMetadata:[]).filter(item=>Object.hasOwn(addonFallbackMultiplier,item.engine)).map(item=>[item.engine,item.label||brandAddons.find(([id])=>id===item.engine)?.[1]||item.engine,Number(item.multiplier)*ROUNDS,item]);
+ extraIds=new Set(EXTRAS.map(e=>e[0]));
+ configured=new Set(EXTRAS.filter(([id,,delta,item])=>item.configured===true&&delta===addonFallbackMultiplier[id]*ROUNDS).map(([id])=>id));
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
- const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
- const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
+ const selStd=[...standardIds];
+ const selExtra=[];
  stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:plan?saved.slice(0,plan.limit):saved.slice(),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
  draft={...stable,questions:[...stable.questions]};
  expanded=false; launching=false; launchError=""; gateState=null; requestEpoch++; editPane=null; seq=0;
@@ -7868,6 +7998,7 @@ function cost(){
 function blocked(c) {
  if(!plan)return "An active paid monitoring plan is required.";
  if(launching)return "Submitting this snapshot…";
+ if(allowExtras&&bridge.engineError)return "Engine list didn't load. This run wasn't started.";
  if(draft.lineEdit)return "Save or cancel the open question edit.";
  if(!c.n)return "Add at least one buyer question.";
  if(c.n>plan.limit)return "This brief has "+c.n+" questions; "+plan.name+" allows "+plan.limit+".";
@@ -7984,7 +8115,7 @@ function drawQuestions(){
  const newLine=$("newQuestionLine");const adding=draft.lineEdit?.index===-1;newLine.hidden=!adding;newLine.replaceChildren();if(adding)newLine.append(lineEditor());
 }
 function drawEngineInk(node,id,label,on){
- const logo=el("span",null,"engine-logo");logo.setAttribute("aria-hidden","true");
+ const logo=el("span",null,"engine-logo");logo.setAttribute("aria-hidden","true");logo.dataset.engine=id;
  logo.innerHTML=ENGINE_LOGOS[id]??"";
  const tick=el("span",on?"✓":"","engine-tick");tick.setAttribute("aria-hidden","true");
  node.replaceChildren(logo,el("span",label,"engine-name"),tick);
@@ -8024,7 +8155,9 @@ function drawEngines(){
     draft.extra=addList(draft.extra,id);launchError="";refresh();focusSoon("extra-"+id);
   });
   node.id="extra-"+id;drawEngineInk(node,id,label,selected);
-  node.append(el("small","+"+delta+" runs","addon-multiplier"));
+  const meta=EXTRAS.find(row=>row[0]===id)?.[3];
+  if(typeof meta?.grade==="string"&&meta.grade.trim())node.append(el("small",meta.grade.trim(),"addon-grade"));
+  node.append(el("small",Number.isFinite(delta)?(delta/ROUNDS)+"×":"Unavailable","addon-multiplier"));
   node.setAttribute("aria-pressed",String(selected));
   node.disabled=!selected&&!configured.has(id);
   if(node.disabled){
@@ -8033,7 +8166,8 @@ function drawEngines(){
   }
   return node;
  }):[]));
- $("entitlement").textContent=!plan?"No active plan.":"✓ Selected · click any engine to change"+(allowExtras?"":" · Add-ons on Growth and Team");
+ $("entitlement").textContent=allowExtras&&bridge.engineError?"Engine list didn't load. This run wasn't started.":!plan?"No active plan.":"✓ Selected · click any engine to change"+(allowExtras?"":" · Optional engines come with Growth & Team.");
+ if(allowExtras&&bridge.engineError){const retry=btn("Retry",async()=>{try{const data=await bridge.reloadEngines();bridge.addonMetadata=data.available_extended_engines;bridge.engineError="";EXTRAS=bridge.addonMetadata.filter(item=>Object.hasOwn(addonFallbackMultiplier,item.engine)).map(item=>[item.engine,item.label||brandAddons.find(([id])=>id===item.engine)?.[1]||item.engine,Number(item.multiplier)*ROUNDS,item]);configured=new Set(EXTRAS.filter(([id,,delta,item])=>item.configured===true&&delta===addonFallbackMultiplier[id]*ROUNDS).map(([id])=>id));refresh();}catch{}} ,"text-link");$("entitlement").append(" ",retry);}
 }
 function drawCategory(){
  const badge=$("categoryBadge"), hint=$("categoryHint"), receipt=$("categoryReceipt"), meta=$("categoryMeta");
@@ -8268,10 +8402,11 @@ return { open, close };
       },
       workspaceId: identity.team_id,
       plan: tierOf(identity),
-      standardEngines: config
-        ? [...config.standard_engines]
-        : brandStandardEngines.map(([id]) => id),
-      extendedEngines: config ? [...config.extended_engines] : [],
+      standardEngines: brandStandardEngines.map(([id]) => id),
+      extendedEngines: [],
+      addonMetadata: config?.available_extended_engines || [],
+      engineError: !config && plan.studio,
+      reloadEngines: async () => { const data = await api(brandPath() + "/engines"); if (!validBrandEngines(data, brandId)) throw failure("Engine configuration unavailable"); return data; },
       addonError: !config ? "Availability unconfirmed" :
         !config.can_enable_extended ? "Not included in your plan" : "",
       availableAddons: config?.can_enable_extended
@@ -8296,6 +8431,7 @@ return { open, close };
           })),
           standard: new Set(payload.standard_engines),
           extended: new Set(payload.extended_engines),
+          engineConfig: {available_extended_engines: host.addonMetadata},
           extraRivals: [],
           loadingQuestions: false,
           loadingEngines: false,
