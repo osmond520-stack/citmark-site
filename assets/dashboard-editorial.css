@@ -42,6 +42,9 @@
   --cm-motion-stagger: 65ms;
   --cm-ease-out: cubic-bezier(.2, .75, .2, 1);
   --cm-ease-in-out: cubic-bezier(.3, 0, .2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --ease-spring: cubic-bezier(.3, 1.22, .4, 1);
   --cm-spring-damping: 18;
   --cm-spring-stiffness: 180;
 }
@@ -202,9 +205,8 @@ a { color: inherit; text-decoration: none; }
   max-width: 100%;
 }
 .dock-slider {
-  position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 999px;
-  background: #faf9f6; z-index: 0;
-  transition: transform 0.32s var(--ease), width 0.32s var(--ease);
+  position: absolute; top: 6px; bottom: 6px; left: 0; width: 40px; border-radius: 999px;
+  background: #faf9f6; z-index: 0; transform-origin: left center;
 }
 .dock-item {
   position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
@@ -434,11 +436,11 @@ a { color: inherit; text-decoration: none; }
 .fl-num.fl-accent { color: var(--cm-accent-text); }
 .fl-lbl { font-size: 12.5px; color: var(--cm-muted); }
 
-.wb-tabs { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--cm-line); margin-bottom: 16px; flex-wrap:wrap; }
+.wb-tabs { position: relative; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--cm-line); margin-bottom: 16px; flex-wrap:wrap; }
 .wb-tab { position: relative; padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--cm-muted); white-space: nowrap; }
 .wb-tab:hover { color: var(--cm-ink); }
 .wb-tab.on { color: var(--cm-ink); }
-.wb-tab.on::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; background: var(--cm-accent); }
+
 .wb-panel { display: none; }
 .wb-panel.active { display: block; }
 
@@ -657,7 +659,7 @@ audio{max-width:100%}
  .sub-head{gap:12px;padding-top:8px;margin-bottom:18px}
  .wb-tabs{gap:0}
  .wb-tab{font-size:12px;padding:8px 7px}
- .wb-tab.on:after{left:7px;right:7px}
+ 
  .tl-wrap{padding-left:22px}
  .tl-pin{left:-29px}
  .drawer .eng-name{font-size:12px}
@@ -3255,3 +3257,13 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .np-desc{font-size:13.5px;line-height:1.6;margin:12px 0 0}
 .np-cta{margin-top:18px}
 @media (max-width:860px){.ob-grid{grid-template-columns:1fr;gap:30px}.ob-title{font-size:39px}}
+
+/* ===== Motion v1.1 （增补 808897c2): sliding markers, growing menus ===== */
+.wb-marker { position: absolute; bottom: -1px; left: 0; width: 40px; height: 2px; border-radius: 2px; background: var(--cm-accent); transform-origin: left center; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-slider { transition: transform var(--dur-base) var(--cm-ease-in-out); }
+  .wb-marker { transition: transform var(--dur-base) var(--cm-ease-in-out); }
+  .v-pop.pop-opening { animation: cmPopGrow var(--dur-base) var(--ease-spring); }
+  @keyframes cmPopGrow { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+  .v-pop.pop-closing { transition: transform var(--dur-fast) var(--cm-ease-in-out), opacity var(--dur-fast) var(--cm-ease-in-out); transform: scale(.96) translateY(-4px); opacity: 0; }
+}
