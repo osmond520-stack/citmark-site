@@ -700,7 +700,7 @@
     return `<div class="tier-banner"><p>${esc(desc)}</p>${diag() && active ? button("Apply credit to Growth →", "upgrade", "", "btn-primary") : offerButton("growth", "btn-primary")}</div>`;
   }
   function lock(feature, team = false) {
-    return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes up to 5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team ? teamReservation() : offerButton("growth", "btn-primary")}</section>`;
+    return `<section class="lock-box"><h3>${esc(feature)}</h3>${note(team ? "Team ($299/mo) includes up to 5 brands, workspace members and API access." : "Growth ($99/mo) includes this workspace.")}${team ? offerButton("team") : offerButton("growth", "btn-primary")}</section>`;
   }
   let liveRun = null, runReady = false, runTick = 0;
   let lastRunFact = null, replayTimer = 0;
@@ -3403,7 +3403,7 @@
     } finally { document.body.inert=false; }
   }
   function account() {
-    const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : teamReservation("+ Add brand · Team reservation →");
+    const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : offerButton("team");
     popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+(plan.team?"":'<span class="brand-pop-note">Your plan covers 1 brand. Switching between brands is available on Team.</span>')+add+
       '<small>Workspace</small>'+`<button type="button" class="billing-nav-link" data-go="plan">${billingNavContent()}</button>`+goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
@@ -4011,9 +4011,6 @@
     return "/diagnosis/" + (website ? "?domain=" + enc(website) : "") + "#buy";
   }
 
-  function teamReservation(label = "Request Team access →", cls = "btn-outline") {
-    return support(label, "CitMark Team access", cls);
-  }
 
   function offerButton(key, cls = "btn-outline") {
     if (!canStartSubscription()) return button("Manage billing →", "offer", key, cls);
@@ -4067,8 +4064,8 @@
     const token = epoch;
     if (!plan.team) return `<section class="upgrade-card">
       <div><h3 class="up-title">Collaborate with your marketing team &amp; agency</h3>
-      <p class="up-desc">Unlock multi-member seats with Editor/Viewer roles, up to 5 tracked brands, and 15,000 runs/mo. By reservation.</p></div>
-      ${teamReservation("Upgrade to Team ($299/mo) →", "btn-primary")}
+      <p class="up-desc">Unlock multi-member seats with Editor/Viewer roles, up to 5 tracked brands, and 15,000 runs/mo.</p></div>
+      ${offerButton("team", "btn-primary")}
     </section>`;
     const data = await readMembers();
     if (stopped || token !== epoch) return "";
@@ -4198,7 +4195,7 @@
     if (!plan.team) {
       return `<section class="lock-strip">
         <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>
-        ${teamReservation("Upgrade →", "btn-ghost nowrap")}
+        ${offerButton("team", "btn-ghost nowrap")}
       </section>
       <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>
       ${renderMcpSection()}`;
@@ -5800,18 +5797,18 @@
         const numStep = i + 1;
         const cls =
           numStep === step ? "on" : numStep < step ? "done" : "";
-        return `<span class="ob-step-pill ${cls}"><span class="mono">${n}</span>${label}</span>`;
+        return `<span class="ob-step ${cls}">${numStep === step ? '<span class="ob-dot"></span>' : ""}<span class="mono ob-step-n">${n}</span><span class="ob-step-label">${label}</span>${numStep < step ? " ✓" : ""}</span>`;
       })
       .join('<span class="ob-sep" aria-hidden="true"></span>')}</nav>`;
     if (step === 1) {
       return (
         `<div class="ob-wrap">${progress}<div class="ob-grid">` +
-        `<div class="ob-copy"><p class="eyebrow">Step 01 of 03 · Setup</p><h1 class="cover-title">Tell us which site <em>to check.</em></h1><p class="sub">Enter your main website and brand name. We use this to match how ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek refer to your brand.</p>` +
+        `<div class="ob-copy"><p class="eyebrow">Step 01 of 03 · Setup</p><h1 class="ob-title">Tell us which site to check.</h1><p class="sub">Enter your main website and brand name. We use this to match how ChatGPT, Gemini, Google AI Overviews &amp; AI Mode, Perplexity, and Bing AI Mode refer to your brand.</p>` +
         `<div class="ob-notes"><div class="ob-note"><span class="mono">01</span><span>Takes under 60 seconds — you can edit this anytime in Settings.</span></div><div class="ob-note"><span class="mono">02</span><span>No credit card required to finish workspace setup.</span></div></div></div>` +
-        `<div class="ob-card"><h2>Your brand</h2><p class="ob-card-sub">Paste your homepage domain and we&rsquo;ll suggest your brand name.</p>` +
+        `<div class="ob-card"><div class="ob-panel-head"><h2>Your brand</h2></div><p class="ob-card-sub">Paste your homepage domain and we&rsquo;ll suggest your brand name.</p>` +
         `<div class="field"><label for="obDomain">Website domain</label><input id="obDomain" type="text" placeholder="e.g. acme.com" value="${esc(brand?.domain || "")}" autocomplete="url" /></div>` +
         `<div class="field"><label for="obName">Brand name</label><input id="obName" type="text" placeholder="e.g. Acme" value="${esc(brand?.name || "")}" /></div>` +
-        `<div class="ob-card-act">${button("Save & continue →", "obCreate", "", "btn-primary")}</div></div>` +
+        `<div class="ob-card-act solo">${button("Save & continue →", "obCreate", "", "btn-primary")}</div></div>` +
         `</div></div>`
       );
     }
@@ -5838,9 +5835,9 @@
         .join("");
       return (
         `<div class="ob-wrap">${progress}<div class="ob-grid">` +
-        `<div class="ob-copy"><p class="eyebrow">Step 02 of 03 · ${esc(brand.name)}</p><h1 class="cover-title">Who do buyers <em>compare you with?</em></h1><p class="sub">Add 1 to 3 rivals and their domains. When AI recommends them instead of ${esc(brand.name)}, we highlight the exact pages and third-party domains driving their citations.</p>` +
+        `<div class="ob-copy"><p class="eyebrow">Step 02 of 03 · ${esc(brand.name)}</p><h1 class="ob-title">Who do buyers compare you with?</h1><p class="sub">Add 1 to 3 rivals and their domains. When AI recommends them instead of ${esc(brand.name)}, we highlight the exact pages and third-party domains driving their citations.</p>` +
         `<div class="ob-notes"><div class="ob-note"><span class="mono">01</span><span>Optional — you can skip now and add rivals later in Brand &amp; Rivals.</span></div></div></div>` +
-        `<div class="ob-card"><h2>Tracked rivals (optional)</h2><p class="ob-card-sub">Saved directly to ${esc(brand.name)}&rsquo;s workspace.</p>` +
+        `<div class="ob-card"><div class="ob-panel-head"><h2>Tracked rivals (optional)</h2></div><p class="ob-card-sub">Saved directly to ${esc(brand.name)}&rsquo;s workspace.</p>` +
         `<div class="ob-rivals-head"><span>Competitor name</span><span>Domain</span></div>` +
         rows +
         `<div class="ob-card-act">${button("Save rivals & continue →", "obRivals", "", "btn-primary")}${button("Skip for now", "obSkip", "", "btn-outline")}</div></div>` +
@@ -5851,9 +5848,9 @@
     const plans = onboardingPlans();
     return (
       `<div class="ob-wrap">${progress}` +
-      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="cover-title">${esc(brand.name)} is <em>ready to scan.</em></h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
+      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="ob-title">${esc(brand.name)} is ready to scan.</h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
       `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
-      `<div class="ob-cat"><h2>Category</h2>${categoryControlInner(true, { note: "ob-card-sub", wrap: "field", save: "btn-primary", plain: "btn-outline" })}</div>` +
+      `<div class="ob-band"><div class="ob-panel-head"><h2>First check</h2><span class="ob-badge mono">${{ classifying: "SETTING CATEGORY", classified: "READY", fallback: "GENERAL BANK", review: "CORRECTION IN REVIEW" }[entryCatState().state]}</span></div>${categoryControlInner(true, { note: "ob-card-sub", wrap: "field", save: "btn-primary", plain: "btn-outline" })}${entryCatState().state !== "classifying" ? `<div class="ob-scope"><span class="mono">Run scope</span><p><b>15 questions × 5 engines × 3 rounds</b> · ${esc(entryCatState().label)}</p></div>` : ""}</div>` +
       `<div class="np-try">` +
       `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
       `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
@@ -5862,7 +5859,7 @@
       `<div class="np-plans">${plans
         .map(
           (p) =>
-            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="mono">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
+            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="np-amt">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
         )
         .join("")}</div></div>`
     );
@@ -5906,7 +5903,7 @@
       `<div class="np-plans">${plans
         .map(
           (p) =>
-            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="mono">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
+            `<article class="np-card${p.featured ? " featured" : ""}"><p class="eyebrow">${esc(p.eyebrow)}</p><h3>${esc(p.name)}</h3><div class="np-price"><span class="np-amt">${esc(p.price)}</span><span class="np-cadence">${esc(p.cadence)}</span></div><p class="np-desc">${esc(p.desc)}</p><div class="np-cta">${p.cta}</div></article>`,
         )
         .join("")}</div>`
     );

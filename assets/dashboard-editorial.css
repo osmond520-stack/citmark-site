@@ -3200,3 +3200,58 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .rv-paused>div{display:flex;flex-direction:column;gap:2px}
 .rv-paused span{color:var(--cm-muted)}
 .run-bar .rv-leave-line{display:block;color:var(--cm-muted);font-size:.85rem;margin-top:2px}
+
+/* Wizard reskin v4 (2026-12-18): onboarding steps 1-3 + plan cards aligned to the V02 entry-frame language (design file wizard-reskin-frames-v4-20261217, md5 4ccd21af). Category card itself untouched (PR #421 form). */
+.ob-progress{gap:14px;border-bottom:1px solid var(--cm-line);padding-bottom:16px;margin-bottom:0}
+.ob-step{display:inline-flex;align-items:center;gap:8px;color:var(--cm-sub);font-size:12.5px;white-space:nowrap;flex-shrink:0}
+.ob-step-n{font-size:11px;font-weight:600}
+.ob-step.on{color:var(--cm-ink)}
+.ob-step.done{color:var(--cm-muted)}
+.ob-dot{width:7px;height:7px;border-radius:50%;background:var(--cm-accent);flex:none}
+.ob-sep{flex:0 0 34px;background:var(--cm-line-strong)}
+.ob-grid{grid-template-columns:1fr minmax(340px,470px);gap:26px 64px;margin-top:44px;align-items:start}
+.ob-title{margin:0;font-family:var(--cm-font-head);font-size:clamp(39px,4.4vw,56px);font-weight:750;letter-spacing:-.03em;line-height:1.04;color:var(--cm-ink)}
+.ob-copy .eyebrow,.ob-done-head .eyebrow,.np-plans-head .eyebrow{font:500 11px/1.45 var(--cm-font-data);letter-spacing:.04em;text-transform:uppercase;color:var(--cm-accent-text);margin:0 0 22px}
+.ob-done-head .eyebrow,.np-plans-head .eyebrow{margin-bottom:0}
+.ob-copy .sub{margin:20px 0 0;font-size:16.5px;line-height:1.6;max-width:46ch;color:color-mix(in srgb,var(--cm-ink) 84%,var(--cm-page))}
+.ob-notes{border-top:0;padding-top:0;margin-top:34px;gap:12px}
+.ob-note{font-size:14px;color:var(--cm-muted)}
+.ob-note .mono{color:var(--cm-sub)}
+.ob-card{border-radius:12px;padding:22px 22px 20px;box-shadow:none}
+.ob-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;border-bottom:1px solid var(--cm-line-strong);padding-bottom:14px}
+.ob-panel-head h2{margin:0;font-family:var(--cm-font-head);font-size:29px;font-weight:750;letter-spacing:-.035em;line-height:1.12;color:var(--cm-ink)}
+.ob-badge{color:var(--cm-sub);font-size:10px;white-space:nowrap}
+.ob-card-sub{margin:13px 0 0;font-size:13.5px;line-height:1.55}
+.ob-card .field{margin:18px 0 0}
+.ob-card .field label{font:500 10.5px var(--cm-font-data);letter-spacing:.05em;text-transform:uppercase;color:var(--cm-sub);margin-bottom:8px}
+.ob-card .field input,.ob-rival-row input{border-radius:10px;border-color:var(--cm-line);padding:12px 13px;font-size:15px}
+.ob-rival-row input{font-size:14.5px}
+.ob-rivals-head{font:500 10.5px var(--cm-font-data);letter-spacing:.05em;text-transform:uppercase;color:var(--cm-sub);margin:18px 0 2px}
+.ob-card-act{margin-top:22px;gap:12px}
+.ob-card-act.solo .btn-primary{width:100%}
+.ob-wrap .btn-primary{min-height:48px;padding:0 22px;border-radius:25px;font-size:14px;font-weight:810;color:#161015}
+.ob-wrap .btn-outline{min-height:48px;padding:0 18px;border-radius:25px;font-size:14px;font-weight:650}
+.ob-done-head{margin-top:44px;border-bottom:0;padding-bottom:0;margin-bottom:0;align-items:flex-start}
+.ob-band{margin-top:34px;border:1px solid var(--cm-line);border-radius:12px;background:var(--cm-surface);padding:20px 22px}
+.ob-band .ob-panel-head h2{font-size:25px}
+.ob-band .catcard{margin-top:13px}
+.ob-scope{margin-top:20px;border-top:1px solid var(--cm-line);padding-top:14px}
+.ob-scope .mono{color:var(--cm-sub);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.ob-scope p{font-size:15px;color:color-mix(in srgb,var(--cm-ink) 84%,var(--cm-page));margin:8px 0 0}
+.ob-scope p b{color:var(--cm-ink);font-weight:650}
+.np-try{display:block;border:1px solid var(--cm-line);border-radius:12px;background:var(--cm-surface);padding:20px 22px;margin:34px 0 0}
+.np-try-note{margin:14px 0 0;font-size:13.5px;line-height:1.55;max-width:none}
+.np-plans-head{margin-top:44px}
+.np-plans-head h2{font-family:var(--cm-font-head);font-size:29px;font-weight:750;letter-spacing:-.035em;margin:8px 0 0}
+.np-plans{gap:14px;margin-top:20px}
+.np-card{border-radius:12px;padding:20px;box-shadow:none}
+.np-card.featured{border-color:var(--cm-accent);box-shadow:none}
+.np-card .eyebrow{font:500 10.5px var(--cm-font-data);letter-spacing:.05em;text-transform:uppercase;color:var(--cm-sub);margin:0}
+.np-card.featured .eyebrow{color:var(--cm-accent-text)}
+.np-card h3{font-family:var(--cm-font-head);font-size:25px;font-weight:750;letter-spacing:-.02em;margin:10px 0 0}
+.np-price{margin:12px 0 0;gap:7px}
+.np-amt{font-family:var(--cm-font-head);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--cm-ink)}
+.np-cadence{font-size:13px}
+.np-desc{font-size:13.5px;line-height:1.6;margin:12px 0 0}
+.np-cta{margin-top:18px}
+@media (max-width:860px){.ob-grid{grid-template-columns:1fr;gap:30px}.ob-title{font-size:39px}}
