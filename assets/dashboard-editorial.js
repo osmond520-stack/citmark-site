@@ -704,6 +704,8 @@
   }
   let liveRun = null, runReady = false, runTick = 0;
   let lastRunFact = null, replayTimer = 0;
+  let inflight = [], runPaused = null;
+  const RV_LEAVE_LINE = "You can close this page \u2014 your run keeps going. We\u2019ll notify you when your results are ready.";
   function fmtElapsed(ms) {
     const s = Math.max(0, Math.floor(ms / 1000)),
       m = Math.floor(s / 60),
@@ -866,7 +868,7 @@
     if (!liveRun) return "";
     return `<div class="rv-view" data-rv-page><header class="rv-hero"><div class="rv-headline"><h1 class="rv-title">Running snapshot</h1><span class="rv-time" aria-label="Elapsed time">${
       rvIcon("M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2")
-    }<time data-rv-time role="timer">${rvTime()}</time></span></div><p class="rv-sub" data-rv-intro>${esc(rvIntro(liveRun))}</p></header>${rvStagesHtml()}</div>`;
+    }<time data-rv-time role="timer">${rvTime()}</time></span></div><p class="rv-sub" data-rv-intro>${esc(rvIntro(liveRun))}</p><p class="rv-leave">${RV_LEAVE_LINE}</p></header>${runPaused ? `<div class="rv-paused" role="status"><div><strong>Paused checking</strong><span>${runPaused.why === "unreachable" ? "We could not reach the server to check on this run. The run itself is unaffected." : "No new answers have arrived for a while. Your run is still going on the server."}</span></div>${button("Resume checking", "resumePaused", "", "btn-primary")}</div>` : ""}${rvStagesHtml()}</div>`;
   }
   function rvTick() {
     const time = rvTime();
@@ -932,13 +934,15 @@
     step();
   }
   function runBanner() {
+    if (runPaused && liveRun)
+      return `<div class="run-bar rv-band paused" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>Paused checking</strong><span>${runPaused.why === "unreachable" ? "We could not reach the server. The run itself is unaffected." : "No new answers for a while. Your run is still going."}</span></div></div><div class="run-bar-r">${button("Resume", "resumePaused", "", "btn-outline")}</div></div>`;
     if (runReady)
       return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong>${lastRunFact ? `<span>${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>` : ""}</div></div><div class="run-bar-r">${button("View summary", "viewReady", "", "btn-primary")}</div></div>`;
     if (!pendingRun || !liveRun || (view === "overview" && !current)) return "";
     const m = liveRun;
     const back=count(m.back)&&count(m.total)?`${fmt(m.back)} / ${fmt(m.total)} answers back`
       : m.status==="queued"?"Waiting for a worker":"Successful answer count not available yet";
-    return `<div class="run-bar rv-band" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>${current ? "Re-running · " : ""}${esc(rvStageWord(m))}<span class="mono" data-rv-time>${rvTime(m)}</span></strong><span>${back}${current ? " · Your previous report stays readable." : ""}</span></div></div>${rvTrack(m.back,m.total)}</div>`;
+    return `<div class="run-bar rv-band" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>${current ? "Re-running · " : ""}${esc(rvStageWord(m))}<span class="mono" data-rv-time>${rvTime(m)}</span></strong><span>${back}${current ? " · Your previous report stays readable." : ""}</span><span class="rv-leave-line">${RV_LEAVE_LINE}</span></div></div>${rvTrack(m.back,m.total)}</div>`;
   }
   function openRunDrawer(trigger) {
     if (!liveRun || !pendingRun) return;
@@ -982,7 +986,7 @@
       rb.disabled = false;
     }
     $("banner").innerHTML =
-      (pendingRun || runReady ? runBanner() : "") +
+      (pendingRun || runReady || runPaused ? runBanner() : "") +
       (diag() || plan === permissions.monitoring ? upgrade() : "");
     refreshDraftBadge();
     const group = workspaces.includes(view) ? "inbox" : view;
@@ -1512,6 +1516,12 @@
     );
     assert(Array.isArray(data.runs));
     limitWeeks = data.locked_weeks;
+    inflight = data.runs.filter(
+      (r) =>
+        r.brand_id === brand.id &&
+        safeId(r.run_id) &&
+        ["pending", "running", "queued", "processing"].includes(r.status),
+    );
     const seen = new Set();
     runs = data.runs
       .filter(
@@ -1534,6 +1544,10 @@
     const requested = route.route === "tools-p6" ? null : route.object;
     const idx = requested ? runs.findIndex((r) => r.run_id === requested) : 0;
     if (idx < 0) {
+      if (requested && inflight.some((r) => r.run_id === requested)) {
+        current = null;
+        return;
+      }
       dataError = "This snapshot is unavailable for the current brand.";
       return;
     }
@@ -2115,7 +2129,7 @@
     const m = current,
       b = brand.name,
       reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
-    if (!m && pendingRun) return rvFullView();
+    if (!m && (pendingRun || runPaused)) return rvFullView();
     if (diag() && order?.status === "delivered") return entryFrame04();
     if (!m) return dataError && !order ? retry(dataError) : entryView();
     const p = earlier(),
@@ -3107,6 +3121,16 @@
       })
       .join("")}</div>`;
   }
+  function inflightStrip() {
+    if (!inflight.length) return "";
+    const word = (s) => (["queued", "pending"].includes(s) ? "Queued" : "Running");
+    return `<section class="hist-live" aria-label="In progress">${title("In progress")}${inflight
+      .map(
+        (r) =>
+          `<div class="hist-live-row"><span class="run-pulse"></span><div><strong>${esc(word(r.status))}</strong><span>Started ${esc(stamp(r.started_at))}</span></div>${button("View progress \u2192", "resumeRun", r.run_id, "btn-outline")}</div>`,
+      )
+      .join("")}</section>`;
+  }
   async function historyView(token) {
     const intro = head(
       "History · Evidence archive",
@@ -3121,6 +3145,8 @@
     const pinned = parseRoute().object;
     if (pinned && plan.track) {
       const run = runs.find((r) => r.run_id === pinned);
+      if (!run && inflight.some((r) => r.run_id === pinned))
+        return intro + inflightStrip() + note("This snapshot is still running.");
       if (!run)
         return (
           intro +
@@ -3140,6 +3166,7 @@
     if (!current)
       return (
         intro +
+        inflightStrip() +
         (dataError ? retry(dataError) : note("No completed snapshots yet."))
       );
     let a = earlier(),
@@ -3223,6 +3250,7 @@
       .join("");
     return (
       intro +
+      inflightStrip() +
       kpis +
       selectors +
       (issue ? note(issue) : !a ? comparePrompt() : "") +
@@ -5480,6 +5508,7 @@
   }
 
   async function trackSnapshot(created, id) {
+    if (runPaused && runPaused.id !== id) runPaused = null;
     const brandId = brand.id;
     let lastProgressAt = Date.now(), progressSig = "";
     try {
@@ -5494,8 +5523,21 @@
         clearInterval(runTick);
         runTick = setInterval(rvTick, 1000);
       } else if (dialog.dataset.presentation === "snapshot") close();
-      while (!stopped && brand?.id === brandId && Date.now() - lastProgressAt < 600000) {
-        const result = await api("/snapshots/" + enc(id));
+      let miss = 0;
+      while (!stopped && brand?.id === brandId) {
+        let result;
+        try {
+          result = await api("/snapshots/" + enc(id));
+          miss = 0;
+        } catch {
+          if (stopped || brand?.id !== brandId) return;
+          if (++miss >= 3) {
+            runPaused = { record: created, id, why: "unreachable" };
+            return;
+          }
+          await wait(2000);
+          continue;
+        }
         if (stopped || brand?.id !== brandId) return;
         assert((!result.snapshot_id || result.snapshot_id === id) &&
           brandMatches(result) && (!result.run || brandMatches(result.run)),
@@ -5605,20 +5647,27 @@
           lastProgressAt = Date.now();
         }
         if (liveRun) rvRefresh(result);
+        if (Date.now() - lastProgressAt >= 600000) {
+          runPaused = { record: created, id, why: "quiet" };
+          return;
+        }
         await wait(2000);
       }
-      if (!stopped && brand?.id === brandId)
-        throw failure("No new status was received. Check history before starting again.");
     } finally {
       pendingRun = false;
-      liveRun = null;
-      clearInterval(runTick);
-      if (!stopped) {
-        if (dialog.querySelector("[data-rv-live]")) close();
+      if (runPaused && !stopped && brand?.id === brandId) {
         chrome();
-        // Clear an in-flight takeover even after an interrupted status GET.
-        if (view === "overview" && document.querySelector("[data-rv-page]"))
-          await render();
+        if (view === "overview") await render();
+      } else {
+        liveRun = null;
+        clearInterval(runTick);
+        if (!stopped) {
+          if (dialog.querySelector("[data-rv-live]")) close();
+          chrome();
+          // Clear an in-flight takeover even after an interrupted status GET.
+          if (view === "overview" && document.querySelector("[data-rv-page]"))
+            await render();
+        }
       }
     }
   }
@@ -7618,6 +7667,23 @@
         history.replaceState({}, "", url);
         $("archive").innerHTML = archiveBlock();
         $("archiveSearch").focus();
+        return;
+      }
+      case "resumeRun": {
+        const rec = inflight.find((r) => r.run_id === v);
+        if (rec && !pendingRun) {
+          runPaused = null;
+          startTracking(rec);
+        }
+        await navigate("overview");
+        return;
+      }
+      case "resumePaused": {
+        if (runPaused && !pendingRun) {
+          const rec = runPaused.record;
+          runPaused = null;
+          startTracking(rec);
+        }
         return;
       }
       case "pair":

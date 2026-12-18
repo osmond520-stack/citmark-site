@@ -3188,3 +3188,15 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 
 .rs-retry{margin-top:10px}
+
+/* Async run surfaces: history in-progress rows, paused checking, leave line */
+.hist-live{margin:0 0 18px}
+.hist-live-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--cm-line);border-radius:12px;background:var(--cm-surface);margin-top:8px}
+.hist-live-row>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.hist-live-row strong{font-size:.95rem}
+.hist-live-row span{color:var(--cm-muted);font-size:.85rem}
+.rv-leave{color:var(--cm-muted);margin-top:6px}
+.rv-paused{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--cm-line);border-radius:12px;background:var(--cm-surface);padding:14px 16px;margin:0 0 16px}
+.rv-paused>div{display:flex;flex-direction:column;gap:2px}
+.rv-paused span{color:var(--cm-muted)}
+.run-bar .rv-leave-line{display:block;color:var(--cm-muted);font-size:.85rem;margin-top:2px}
