@@ -604,14 +604,53 @@
       say(fail);
     }
   }
+  const SLIDER_BASE = 40;
+  function placeMarker(el, x, w, animate) {
+    if (!animate) {
+      el.style.transition = "none";
+      el.style.transform = `translateX(${x}px) scaleX(${w / SLIDER_BASE})`;
+      void el.offsetWidth;
+      el.style.transition = "";
+    } else el.style.transform = `translateX(${x}px) scaleX(${w / SLIDER_BASE})`;
+  }
+  function slideMarker(el, x0, w0, x1, w1) {
+    el.style.transition = "none";
+    el.style.transform = `translateX(${x0}px) scaleX(${w0 / SLIDER_BASE})`;
+    void el.offsetWidth;
+    el.style.transition = "";
+    el.style.transform = `translateX(${x1}px) scaleX(${w1 / SLIDER_BASE})`;
+  }
+  const wbMarkerPrev = new Map();
+  function placeTabMarkers() {
+    all(".wb-tabs").forEach((bar) => {
+      const tab = bar.querySelector(".wb-tab.on");
+      let marker = bar.querySelector(".wb-marker");
+      if (!tab) { if (marker) marker.remove(); return; }
+      if (!marker) {
+        marker = document.createElement("span");
+        marker.className = "wb-marker";
+        marker.setAttribute("aria-hidden", "true");
+        bar.append(marker);
+      }
+      const inset = parseFloat(getComputedStyle(tab).paddingLeft) || 0,
+        x = tab.offsetLeft + inset,
+        w = Math.max(0, tab.offsetWidth - inset * 2),
+        key = bar.getAttribute("aria-label") || "tabs",
+        prev = wbMarkerPrev.get(key);
+      if (prev && (prev.x !== x || prev.w !== w)) { slideMarker(marker, prev.x, prev.w, x, w); marker.dataset.placed = "1"; }
+      else if (!marker.dataset.placed) { placeMarker(marker, x, w, false); marker.dataset.placed = "1"; }
+      wbMarkerPrev.set(key, { x, w });
+    });
+  }
   function positionDock() {
     const active = document.querySelector(".dock-item.on"),
       slider = $("dockSlider");
     slider.hidden = !active;
     if (active) {
-      slider.style.width = active.offsetWidth + "px";
-      slider.style.transform = `translateX(${active.offsetLeft}px)`;
+      placeMarker(slider, active.offsetLeft, active.offsetWidth, !!slider.dataset.placed);
+      slider.dataset.placed = "1";
     }
+    placeTabMarkers();
   }
   function canCreate() {
     return (
@@ -3360,16 +3399,43 @@
   pop.popover="auto";
   pop.className="v-pop";
   document.body.append(pop);
+  const motionRM = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let popCloseGen = 0;
+  function closePop() {
+    if (!pop.matches(":popover-open")) return;
+    if (motionRM.matches) { pop.hidePopover(); return; }
+    const gen = ++popCloseGen;
+    pop.classList.add("pop-closing");
+    setTimeout(() => { if (gen === popCloseGen) { pop.classList.remove("pop-closing"); pop.hidePopover(); } }, 150);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pop.matches(":popover-open") && !motionRM.matches) {
+      e.preventDefault();
+      e.stopPropagation();
+      closePop();
+    }
+  }, true);
   function popup(anchor,html,width){
     if(pop.matches(":popover-open")) {
+      if(pop.dataset.anchor===anchor.id) { closePop(); return; }
+      popCloseGen++;
+      pop.classList.remove("pop-closing");
       pop.hidePopover();
-      if(pop.dataset.anchor===anchor.id) return;
     }
     const rect=anchor.getBoundingClientRect();
     pop.dataset.anchor=anchor.id;
     pop.style.cssText="width:"+width+"px;top:"+(rect.bottom+8)+"px;left:"+Math.max(8,Math.min(rect.left,innerWidth-width-8))+"px";
     pop.innerHTML=html;
+    popCloseGen++;
+    pop.classList.remove("pop-closing");
     pop.showPopover();
+    if(!motionRM.matches) {
+      const panelLeft=parseFloat(pop.style.left)||rect.left;
+      pop.style.transformOrigin=Math.round(rect.left+rect.width/2-panelLeft)+"px -8px";
+      pop.classList.remove("pop-closing");
+      pop.classList.add("pop-opening");
+      pop.addEventListener("animationend", () => pop.classList.remove("pop-opening"), { once: true });
+    }
   }
   async function switchBrand(id) {
     const next=brands.find(b=>b.id===id);
@@ -3430,7 +3496,7 @@
     const rows=events().filter(e=>!e.read);
     popup($("bell"),'<small>Notifications</small>'+(rows.length?button("Mark all read","markAll","","")+rows.map(e=>`<button class="event" data-act="readEvent" data-val="${esc(e.key)}">${esc(e.label)} <time>${esc(e.time)}</time></button>`).join(""):note("You're all caught up. New snapshots, wrong-fact alerts, and billing updates appear here."))+goBtn("notifications","Alert settings →",""),340);
   }
-  pop.addEventListener("click",e=>{if(e.target.closest("button,a"))pop.hidePopover()});
+  pop.addEventListener("click",e=>{if(e.target.closest("button,a"))closePop()});
   const menu = [
     ["overview", "Overview"],
     ["questions", "AI Answers"],
@@ -5914,7 +5980,7 @@
     hideFieldTip();
     clearTimeout(llmTimer);
     if (dialog.open) close();
-    if (pop.matches(":popover-open")) pop.hidePopover();
+    if (pop.matches(":popover-open")) closePop();
     chrome();
     clearTimeout(toastTimer);
     $("feedback").classList.remove("dashboard-toast");

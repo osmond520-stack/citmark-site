@@ -816,7 +816,7 @@
       return '<div class="s06-row s06-done"><span class="s06-done-label">' + esc(prob.main) + '</span><span class="s06-badge mono">' + esc(tr("Passed")) + '</span></div>';
     }
     var action = u.state === "generating"
-      ? '<span class="s06-gening mono">' + esc(tr("Generating…")) + '</span><span class="s06-track"><span class="s06-track-in"></span></span>'
+      ? '<button class="btn sm s06-hold" type="button" disabled>' + esc(tr("Generating…")) + '</button>'
       : '<button class="btn sm" type="button" data-s06-gen="' + u.unit_id + '">' + esc(tr("Generate")) + '</button>';
     return '<div class="s06-row"><div class="s06-row-main"><p class="s06-prob">' + esc(prob.main) + '</p>' +
       (prob.coords ? '<p class="s06-coords mono">' + esc(prob.coords) + '</p>' : '') +
@@ -1926,10 +1926,11 @@
     }
 
     var s06gen = target.closest("[data-s06-gen]");
-    if (s06gen) { var gu = s06Unit(s06gen.getAttribute("data-s06-gen")); if (gu) s06Start(gu); return; }
+    if (s06gen) { var gu = s06Unit(s06gen.getAttribute("data-s06-gen")); if (gu) { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) s06Start(gu); else { s06gen.classList.add("s06-pressing"); setTimeout(function () { s06Start(gu); }, 140); } } return; }
     var s06genall = target.closest("[data-s06-genall]");
     if (s06genall) {
       var gname = s06genall.getAttribute("data-s06-genall");
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) s06genall.classList.add("s06-pressing");
       S06P.groups.forEach(function (g) { if (g.group === gname) g.units.forEach(function (u, i) { if (u.state === "pending") setTimeout(function () { s06Start(u); }, i * 220); }); });
       return;
     }
