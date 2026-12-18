@@ -8,7 +8,7 @@
     "Gemini",
     "Google AIO / AI Mode",
     "Perplexity",
-    "DeepSeek"
+    "Bing AI Mode"
   ];
 
   var QUESTIONS = [
@@ -138,7 +138,7 @@
       });
     });
 
-    var pinned = ["Q1|Perplexity|1", "Q11|Perplexity|2", "Q3|ChatGPT|1", "Q9|Google AIO / AI Mode|3", "Q13|DeepSeek|2"];
+    var pinned = ["Q1|Perplexity|1", "Q11|Perplexity|2", "Q3|ChatGPT|1", "Q9|Google AIO / AI Mode|3", "Q13|Bing AI Mode|2"];
     function key(a) { return a.questionId + "|" + a.engine + "|" + a.round; }
     var pinSet = {};
     pinned.forEach(function (k, i) { pinSet[k] = i; });
