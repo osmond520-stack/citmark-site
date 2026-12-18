@@ -312,10 +312,6 @@ a { color: inherit; text-decoration: none; }
 .chart-svg { width: 100%; height: 188px; display: block; }
 
 .ov-2col { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-bottom: 40px; }
-.eng-row {
-  display: grid; grid-template-columns: 152px minmax(0, 1fr) 44px 44px 44px;
-  align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--cm-line);
-}
 .eng-name { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .claude-bar {border-top:1px solid var(--cm-line-strong);padding:12px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;color:var(--cm-muted)}
 .mover-item { padding: 13px 0; border-bottom: 1px solid var(--cm-line); }
@@ -574,8 +570,7 @@ audio{max-width:100%}
 .sec-row h2{margin:0}
 .sec-row{align-items:baseline}
 .ov-2col>*{min-width:0}
-.eng-row{grid-template-columns:144px minmax(20px,1fr) 56px 60px 62px;gap:8px}
-.eng-row .mono,.share-row .mono,.channel-row .mono{font-size:12px;text-align:right}
+.share-row .mono,.channel-row .mono{font-size:12px;text-align:right}
 .share-row.you,.src-mini-row.you{margin-left:0;margin-right:0}
 #share-title,#sources-title{line-height:26px}
 .tag{align-self:center}
@@ -628,8 +623,6 @@ audio{max-width:100%}
 #chart circle:focus-visible{stroke:var(--cm-ink);outline:none}
 #chartReadout{min-height:20px;font-size:12px;color:var(--cm-muted)}
 @media(max-width:1100px){
-.eng-row{grid-template-columns:140px minmax(12px,1fr) 54px 64px}
-.eng-row .delta{grid-column:2/-1}
 .b-name{display:none}
 }
 @media(max-height:630px){.set-nav{position:static}}
@@ -656,7 +649,6 @@ audio{max-width:100%}
  .dock-item .full-lbl{display:none}
  .dock-item .mob-lbl{display:inline}
  .drawer{padding:20px 16px 40px}
- .eng-row{grid-template-columns:124px minmax(20px,1fr) 52px 58px}
  .channel-row,.share-row{grid-template-columns:minmax(0,1fr) minmax(40px,1fr) 76px;gap:8px}
  .editor-desk,.chart-board{padding:16px}
  .editor-desk textarea{min-height:232px}

@@ -2136,15 +2136,7 @@
  ${recSplitPanel(m)}
  ${p ? `<section class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>` : comparePrompt()}
  ${timelineError && p ? retry(timelineError) : ""}
- <div class="ov-2col"><div><div class="kicker">Standard engines · valid answers</div>${title("Performance by engine", guideTip("overview") + goBtn("questions", "Open matrix →", "sec-link"))}
- ${engines
-   .map(([label, key], i) => {
-     const r = m.rows[i],
-       v = rate(r.h, r.n),
-       b = p?.rows[i];
-     return `<div class="eng-row"><span class="eng-name">${swatch(i)}${label}</span>${bar(v, "e-" + key)}<strong class="mono">${pct(v)}</strong><span class="mono">${r.n ? r.h + "/" + r.n : "—"}</span>${b ? `<span class="mono delta">${delta(v, rate(b.h, b.n))}</span>` : ""}</div>`;
-   })
-   .join("")}
+ <div class="ov-2col"><div>
  <div class="claude-bar"><span>Claude (optional) · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
  <div>${
    p
