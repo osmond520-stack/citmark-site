@@ -1131,6 +1131,10 @@
         ...meta,
         ...doc.run,
         runs_charged: doc.runs_charged ?? doc.run.runs_charged,
+        rec: doc.recommendation ?? null,
+        recIntents: new Map(
+          list(doc.questions).map((q) => [q.id, q.intent_key ?? null]),
+        ),
       },
       byQ = new Map(),
       rows = cells(),
@@ -2061,19 +2065,50 @@
   function rsBar(a) {
     return `<div class="rs-bar" aria-hidden="true">${RS_STATES.map(([k]) => `<i class="rs-seg rs-${k}" style="width:${a.n ? (100 * a[k]) / a.n : 0}%"></i>`).join("")}</div>`;
   }
+  const RS_INTENT_ORDER = ["recommend", "scenario", "compare", "switch", "reputation", "price", "brand-direct"];
+  const RS_INTENT_LABEL = { recommend: "Recommendation", scenario: "Scenario", compare: "Comparison", switch: "Switching", reputation: "Reputation", price: "Price", "brand-direct": "Brand-direct" };
+  const RS_SOURCE_NOTE = "Answers are classified as recommended, mentioned only, or not mentioned. Rates are calculated over classified answers.";
+  function rsFailedPanel(R) {
+    return `<section class="rs-panel" aria-label="Answer breakdown">
+      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2></div><p class="rs-sub">${esc(R.retryable ? "Answer classification didn't finish. Retry to see recommendation rates." : "Answer classification didn't finish. Recommendation rates aren't available for this snapshot.")}</p>${R.retryable ? `<div class="rs-retry"><button type="button" class="btn-outline" data-act="retryRec">Retry classification</button></div>` : ""}</div>
+    </section>`;
+  }
+  function rsProgressPanel(R) {
+    return `<section class="rs-panel" aria-label="Answer breakdown">
+      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2></div><p class="rs-sub">Classifying answers… ${fmt(R.classified_n || 0)} / ${fmt(R.total_n || 0)}</p></div>
+    </section>`;
+  }
   function recSplitPanel(m) {
-    const R = m.run && m.run.rec_split;
-    if (!R || R.status !== "done") return "";
+    const R = m.run && m.run.rec;
+    if (!R) return "";
+    if (R.state === "failed") return rsFailedPanel(R);
+    if (R.state === "pending" || R.state === "running") return rsProgressPanel(R);
+    if (R.state !== "done") return "";
+    const C = R.counts || {};
     const pct1 = (x, n) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
     const metric = (label, val, sub, focus) => `<div class="rs-metric${focus ? " rs-focus" : ""}"><div class="rs-ml">${esc(label)}</div><div class="rs-mv">${esc(val)}</div><div class="rs-ms">${esc(sub)}</div></div>`;
-    const engines = R.engines.map((e) => `<li><div class="rs-name"><strong>${esc(e.label)}</strong><span class="mono">${e.n ? "n=" + e.n : "not measured"}</span></div>${rsBar(e)}<div class="rs-mini">${RS_STATES.map(([k, lab]) => `<span><i class="rs-dot rs-${k}"></i>${lab} ${pct1(e[k], e.n)}</span>`).join("")}</div></li>`).join("");
-    const intents = R.intents.map((t) => `<details class="rs-det"><summary class="rs-sum"><strong>${esc(t.label)}</strong><span class="rs-intstat"><b>${pct1(t.recommended, t.n)}</b><span class="mono">n=${t.n}</span></span></summary><div class="rs-tiny"><i style="width:${pct1(t.recommended, t.n)}"></i></div><div class="rs-detail">${t.questions.map((q) => `<div class="rs-qrow"><p>${esc(q.text)}</p><div class="rs-qc"><span class="mono">n=${q.n}</span><span>Recommended ${q.recommended}</span><span>Mentioned only ${q.mentioned_only}</span><span>Not mentioned ${q.not_mentioned}</span></div></div>`).join("")}</div></details>`).join("");
+    const segOf = (k, mo, n) => ({ n: n || 0, recommended: k || 0, mentioned_only: mo || 0, not_mentioned: Math.max(0, (n || 0) - (k || 0) - (mo || 0)) });
+    const T = R.total || null;
+    const engines = RV_ORDER.filter((id) => R.by_engine && Object.hasOwn(R.by_engine, id)).map((id) => {
+      const mi = R.by_engine[id];
+      const e = mi ? segOf(mi.k, mi.mentioned_only_k, mi.n) : segOf(0, 0, 0);
+      return `<li><div class="rs-name"><strong>${esc(RV_LABEL[id] || id)}</strong><span class="mono">${e.n ? "n=" + e.n : "not measured"}</span></div>${rsBar(e)}<div class="rs-mini">${RS_STATES.map(([k, lab]) => `<span><i class="rs-dot rs-${k}"></i>${lab} ${pct1(e[k], e.n)}</span>`).join("")}</div></li>`;
+    }).join("");
+    const textById = new Map((m.questions || []).map((q) => [q.id, q.text]));
+    const intentOf = (qid) => (m.run.recIntents ? m.run.recIntents.get(qid) ?? null : null);
+    const intents = RS_INTENT_ORDER.filter((k) => R.by_intent && Object.hasOwn(R.by_intent, k)).map((k) => {
+      const mi = R.by_intent[k];
+      const t = mi ? segOf(mi.k, mi.mentioned_only_k, mi.n) : segOf(0, 0, 0);
+      const qs = (R.by_question || []).filter((q) => intentOf(q.question_id) === k);
+      return `<details class="rs-det"><summary class="rs-sum"><strong>${esc(RS_INTENT_LABEL[k] || k)}</strong><span class="rs-intstat"><b>${pct1(t.recommended, t.n)}</b><span class="mono">n=${t.n}</span></span></summary><div class="rs-tiny"><i style="width:${pct1(t.recommended, t.n)}"></i></div><div class="rs-detail">${qs.map((q) => `<div class="rs-qrow"><p>${esc(textById.get(q.question_id) || "Question wording unavailable")}</p><div class="rs-qc"><span class="mono">n=${q.n}</span><span>Recommended ${q.recommended}</span><span>Mentioned only ${q.mentioned_only}</span><span>Not mentioned ${q.not_mentioned}</span></div></div>`).join("")}</div></details>`;
+    }).join("");
+    const pooled = segOf(C.recommended, C.mentioned_only, C.classified);
     return `<section class="rs-panel" aria-label="Answer breakdown">
-      <div class="rs-metrics">${metric("Recommendation rate", pct1(R.recommended, R.n), `${fmt(R.recommended)} of ${fmt(R.n)} returned`, true)}${metric("Mention rate", pct1(R.recommended + R.mentioned_only, R.n), `${fmt(R.recommended + R.mentioned_only)} of ${fmt(R.n)} returned`)}${metric("Recommended when mentioned", pct1(R.recommended, R.recommended + R.mentioned_only), `${fmt(R.recommended)} of ${fmt(R.recommended + R.mentioned_only)} mentions`)}</div>
-      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2><span class="mono">n=${R.n}</span></div>${rsBar(R)}<div class="rs-legend">${RS_STATES.map(([k, lab]) => `<div><i class="rs-dot rs-${k}"></i><b>${fmt(R[k])}</b><span>${lab}</span></div>`).join("")}</div></div>
+      <div class="rs-metrics">${metric("Recommendation rate", T ? pct1(T.k, T.n) : "—", `${fmt(T ? T.k : 0)} of ${fmt(T ? T.n : 0)} returned`, true)}${metric("Mention rate", pct1(C.mentioned_total_k, C.classified), `${fmt(C.mentioned_total_k || 0)} of ${fmt(C.classified || 0)} returned`)}${metric("Recommended when mentioned", pct1(C.recommended, C.mentioned_total_k), `${fmt(C.recommended || 0)} of ${fmt(C.mentioned_total_k || 0)} mentions`)}</div>
+      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2><span class="mono">n=${C.classified || 0}</span></div>${rsBar(pooled)}<div class="rs-legend">${RS_STATES.map(([k, lab]) => `<div><i class="rs-dot rs-${k}"></i><b>${fmt(C[k] || 0)}</b><span>${lab}</span></div>`).join("")}</div></div>
       <div class="rs-grid"><div class="rs-box"><div class="rs-sechead"><h2>Breakdown by engine</h2></div><p class="rs-sub">Three answer states, in the order shown above.</p><ul class="rs-eng">${engines}</ul></div>
       <div class="rs-box"><div class="rs-sechead"><h2>Recommendations by intent</h2></div><p class="rs-sub">Expand a row for question-level detail.</p><div class="rs-intents">${intents}</div></div></div>
-      <div class="rs-method"><h3>Definitions and scoring</h3><div class="rs-defs"><div><b>Recommended</b><p>The answer puts the brand forward as a choice — a top pick, a 'best for' label, or a direct recommendation.</p></div><div><b>Mentioned only</b><p>The brand is named, but only as part of a list or a neutral description — never put forward as the choice.</p></div><div><b>Not mentioned</b><p>The brand does not appear in the answer at all.</p></div></div><p class="rs-sub">Source: Phase 1 scoring set, baseline dated 2026-12-10. A model classifies recommendations; its judgments were checked against a sample labeled by humans. The recommendation layer is reported separately from the exact-match mention layer. The mention rate includes Recommended and Mentioned only. Each row uses its own number of returned answers (n) as the denominator. “Recommended when mentioned” is conditional on the 180 answers that mentioned the brand. Percentages are rounded to one decimal place.</p></div>
+      <div class="rs-method"><h3>Definitions and scoring</h3><div class="rs-defs"><div><b>Recommended</b><p>The answer puts the brand forward as a choice — a top pick, a 'best for' label, or a direct recommendation.</p></div><div><b>Mentioned only</b><p>The brand is named, but only as part of a list or a neutral description — never put forward as the choice.</p></div><div><b>Not mentioned</b><p>The brand does not appear in the answer at all.</p></div></div><p class="rs-sub">${esc(RS_SOURCE_NOTE)}</p></div>
     </section>`;
   }
   function dashboard() {
@@ -6686,6 +6721,15 @@
     switch (k) {
       case "close":
         return close();
+      case "retryRec": {
+        const rid = current?.run?.run_id;
+        const meta = runs.find((r) => r.run_id === rid);
+        if (meta) {
+          details.delete(rid);
+          current = await fetchDetail(meta);
+        }
+        return render();
+      }
       case "copySupport":return copy("support@citmark.com", "Email copied.", "Copy failed \u2014 please copy the address manually.");
       case "removeMember":return confirm("Remove member?", "This person will lose workspace access.", "Remove", "deleteMember",v);
       case "deleteMember":

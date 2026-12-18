@@ -3186,3 +3186,5 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   .rs-legend div{font-size:12px}
   .rs-legend b{font-size:14px}
 }
+
+.rs-retry{margin-top:10px}
