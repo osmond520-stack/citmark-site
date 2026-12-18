@@ -2059,14 +2059,14 @@
 
   const RS_STATES = [["recommended", "Recommended"], ["mentioned_only", "Mentioned only"], ["not_mentioned", "Not mentioned"]];
   function rsBar(a) {
-    return `<div class="rs-bar" aria-hidden="true">${RS_STATES.map(([k]) => `<i class="rs-seg rs-${k}" style="width:${(100 * a[k]) / a.n}%"></i>`).join("")}</div>`;
+    return `<div class="rs-bar" aria-hidden="true">${RS_STATES.map(([k]) => `<i class="rs-seg rs-${k}" style="width:${a.n ? (100 * a[k]) / a.n : 0}%"></i>`).join("")}</div>`;
   }
   function recSplitPanel(m) {
     const R = m.run && m.run.rec_split;
     if (!R || R.status !== "done") return "";
-    const pct1 = (x, n) => (100 * x / n).toFixed(1) + "%";
+    const pct1 = (x, n) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
     const metric = (label, val, sub, focus) => `<div class="rs-metric${focus ? " rs-focus" : ""}"><div class="rs-ml">${esc(label)}</div><div class="rs-mv">${esc(val)}</div><div class="rs-ms">${esc(sub)}</div></div>`;
-    const engines = R.engines.map((e) => `<li><div class="rs-name"><strong>${esc(e.label)}</strong><span class="mono">n=${e.n}</span></div>${rsBar(e)}<div class="rs-mini">${RS_STATES.map(([k, lab]) => `<span><i class="rs-dot rs-${k}"></i>${lab} ${pct1(e[k], e.n)}</span>`).join("")}</div></li>`).join("");
+    const engines = R.engines.map((e) => `<li><div class="rs-name"><strong>${esc(e.label)}</strong><span class="mono">${e.n ? "n=" + e.n : "not measured"}</span></div>${rsBar(e)}<div class="rs-mini">${RS_STATES.map(([k, lab]) => `<span><i class="rs-dot rs-${k}"></i>${lab} ${pct1(e[k], e.n)}</span>`).join("")}</div></li>`).join("");
     const intents = R.intents.map((t) => `<details class="rs-det"><summary class="rs-sum"><strong>${esc(t.label)}</strong><span class="rs-intstat"><b>${pct1(t.recommended, t.n)}</b><span class="mono">n=${t.n}</span></span></summary><div class="rs-tiny"><i style="width:${pct1(t.recommended, t.n)}"></i></div><div class="rs-detail">${t.questions.map((q) => `<div class="rs-qrow"><p>${esc(q.text)}</p><div class="rs-qc"><span class="mono">n=${q.n}</span><span>Recommended ${q.recommended}</span><span>Mentioned only ${q.mentioned_only}</span><span>Not mentioned ${q.not_mentioned}</span></div></div>`).join("")}</div></details>`).join("");
     return `<section class="rs-panel" aria-label="Answer breakdown">
       <div class="rs-metrics">${metric("Recommendation rate", pct1(R.recommended, R.n), `${fmt(R.recommended)} of ${fmt(R.n)} returned`, true)}${metric("Mention rate", pct1(R.recommended + R.mentioned_only, R.n), `${fmt(R.recommended + R.mentioned_only)} of ${fmt(R.n)} returned`)}${metric("Recommended when mentioned", pct1(R.recommended, R.recommended + R.mentioned_only), `${fmt(R.recommended)} of ${fmt(R.recommended + R.mentioned_only)} mentions`)}</div>
