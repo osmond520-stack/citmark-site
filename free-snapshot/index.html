@@ -4,26 +4,855 @@
 <meta property="og:description" content="The CitMark free public snapshot shows how a brand appears in AI answers.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/favicon.svg?v=20261214ink" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink">
-<link rel="manifest" href="/site.webmanifest?v=20261214ink">
+<meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://citmark.com/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">
+
+
+
 <title>Free Public AI Visibility Snapshot — CitMark</title>
 <meta name="description" content="The CitMark free public snapshot shows how a brand appears in AI answers.">
 <meta property="og:title" content="Free Public AI Visibility Snapshot — CitMark">
 <meta property="og:url" content="https://citmark.com/free-snapshot/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
-<link rel="canonical" href="https://citmark.com/free-snapshot/">
-<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
-<link rel="stylesheet" href="/assets/citmark-design.css?v=498167b274">
-<link rel="stylesheet" href="/assets/citmark-components.css?v=6a9595ca64">
-<link rel="stylesheet" href="/assets/citmark-public.css?v=20261216auth">
-<link rel="stylesheet" href="/assets/citmark-conversion.css?v=8978658ea3">
-<script src="/assets/citmark-theme.js?v=9b1af66124"></script>
-<script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&amp;render=explicit" defer></script>
-</head>
-<body class="session-ready">
+
+<style>
+/* CitMark shared webfonts - single source for site pages (homepage, signup, success) and the dashboard.
+   Bricolage Grotesque is a variable font: one payload serves weights 500-800.
+   Extracted 2026-11-13 from per-page inline copies (payloads byte-identical). */
+@font-face {
+        font-family: "Bricolage Grotesque";
+        font-style: normal;
+        font-weight: 500 800;
+        font-stretch: 100%;
+        font-display: swap;
+        src: url("@@cma0@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+@font-face {
+        font-family: "IBM Plex Mono";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("@@cma1@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+@font-face {
+        font-family: "IBM Plex Mono";
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url("@@cma2@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+@font-face {
+        font-family: "IBM Plex Mono";
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: url("@@cma3@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("@@cma4@@") format("woff2"); }
+@font-face {
+        font-family: "Instrument Serif";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("@@cma5@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+@font-face {
+        font-family: "Instrument Serif";
+        font-style: italic;
+        font-weight: 400;
+        font-display: swap;
+        src: url("@@cma6@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+@font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url("@@cma7@@") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+</style>
+<style>
+/* Shared visual variables. Include fonts-v2.css before this file. */
+:root {
+  color-scheme: light;
+  --cm-page: #faf9f6;
+  --cm-surface: #fff;
+  --cm-surface-soft: #f6f6f7;
+  --cm-surface-pressed: #ededf0;
+  --cm-ink: #151516;
+  --cm-muted: #56565f;
+  --cm-heading-secondary: #56565f;
+  --cm-line: #dddde2;
+  --cm-line-strong: #b9b9c3;
+  --cm-line-hover: #9e9890;
+  --cm-action: #17171a;
+  --cm-action-text: #fff;
+  --cm-endcap: #f1f1f4;
+  --cm-data-bar: #3d3e49;
+  --cm-rail-active: #f0ede8;
+  --cm-accent: #e8541e;
+  --cm-accent-text: #ad3710;
+  --cm-accent-tint: #fff3ec;
+  --cm-accent-line: #f3dace;
+  --cm-shadow-surface: 0 1px 2px rgb(23 23 34 / 5%), 0 14px 42px -29px rgb(23 23 34 / 22%);
+  --cm-shadow-float: 0 3px 7px rgb(23 23 34 / 5%), 0 35px 80px -48px rgb(23 23 34 / 32%);
+  --cm-font-head: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --cm-font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --cm-font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --cm-radius-sm: .5rem;
+  --cm-radius-md: .875rem;
+  --cm-radius-lg: 1.25rem;
+  --cm-radius-xl: 1.75rem;
+  --cm-radius-pill: 999px;
+  --cm-card-inset: clamp(1rem, 2.5vw, 1.7rem);
+  --cm-focus-width: 2px;
+  --cm-motion-fast: 180ms;
+  --cm-motion-enter: 560ms;
+  --cm-motion-disclosure: 360ms;
+  --cm-motion-pill: 450ms;
+  --cm-motion-price: 400ms;
+  --cm-motion-chart: 420ms;
+  --cm-motion-chart-stagger: 40ms;
+  --cm-motion-stagger: 65ms;
+  --cm-ease-out: cubic-bezier(.2, .75, .2, 1);
+  --cm-ease-in-out: cubic-bezier(.3, 0, .2, 1);
+  --cm-spring-damping: 18;
+  --cm-spring-stiffness: 180;
+}
+
+:root[data-cm-theme="dark"] {
+  color-scheme: dark;
+  --cm-page: #101014;
+  --cm-surface: #18191f;
+  --cm-surface-soft: #13141a;
+  --cm-surface-pressed: #272833;
+  --cm-ink: #f6f6fa;
+  --cm-muted: #b3b3c0;
+  --cm-heading-secondary: #b3b3c0;
+  --cm-line: #333540;
+  --cm-line-strong: #555969;
+  --cm-line-hover: #777d92;
+  --cm-action: #f3f3f7;
+  --cm-action-text: #151516;
+  --cm-endcap: #1b1d26;
+  --cm-data-bar: #bec2d7;
+  --cm-rail-active: #272833;
+  --cm-accent-text: #ff9069;
+  --cm-accent-tint: #302321;
+  --cm-accent-line: #5a392f;
+  --cm-glow-warm: rgb(232 84 30 / 34%);
+  --cm-glow-cool: rgb(138 158 228 / 24%);
+  --cm-edge-light: rgb(255 244 236 / 42%);
+  --cm-shadow-surface: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 42px -29px rgb(0 0 0 / 75%);
+  --cm-shadow-float: 0 5px 12px rgb(0 0 0 / 22%), 0 35px 80px -48px rgb(0 0 0 / 85%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cm-motion-fast: 0ms;
+    --cm-motion-enter: 0ms;
+    --cm-motion-disclosure: 0ms;
+    --cm-motion-pill: 0ms;
+    --cm-motion-price: 0ms;
+    --cm-motion-chart: 0ms;
+    --cm-motion-chart-stagger: 0ms;
+    --cm-motion-stagger: 0ms;
+  }
+}
+
+</style>
+<style>
+/* Layout primitives shared by the preview home, pricing, diagnosis and sample report. */
+.cm-hero {
+  display: grid; justify-items: center; gap: 1.1rem;
+  padding-block: clamp(3rem, 6.5vw, 5.6rem) clamp(2.4rem, 4.5vw, 3.7rem);
+  text-align: center;
+}
+.cm-eyebrow {
+  color: var(--cm-muted); font: 500 .73rem/1.5 var(--cm-font-data);
+  letter-spacing: .095em; text-transform: uppercase;
+}
+.cm-hero h1 {
+  max-width: 18ch; margin: 0; color: var(--cm-ink);
+  font: 700 clamp(2.8rem, 6.55vw, 6.2rem)/.98 var(--cm-font-head);
+  letter-spacing: -.043em; text-wrap: balance;
+}
+.cm-hero h1 em {
+  color: var(--cm-heading-secondary); font-family: inherit;
+  font-style: normal; font-weight: inherit; letter-spacing: -.02em;
+}
+.cm-hero-deck {
+  max-width: 43rem; margin: 0; color: var(--cm-muted);
+  font: 400 clamp(1rem, 1.55vw, 1.16rem)/1.65 var(--cm-font-body);
+  text-wrap: pretty;
+}
+.cm-section { padding-block: clamp(2.8rem, 6.2vw, 5.6rem); }
+.cm-section-title {
+  margin: .4rem 0 .85rem; color: var(--cm-ink);
+  font: 700 clamp(2rem, 3.75vw, 3.5rem)/1.05 var(--cm-font-head); letter-spacing: -.045em;
+}
+.cm-card {
+  min-width: 0; padding: var(--cm-card-inset); background: var(--cm-surface);
+  border: 1px solid var(--cm-line); border-radius: var(--cm-radius-lg); box-shadow: var(--cm-shadow-surface);
+  transition: border-color var(--cm-motion-fast) var(--cm-ease-out);
+}
+@media (hover: hover) { .cm-card:hover { border-color: var(--cm-line-hover); } }
+.cm-grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.cm-grid-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.cm-card-grid { align-items: stretch; }
+.cm-note { color: var(--cm-muted); }
+.cm-accent-panel {
+  padding: .85rem 1rem; border: 1px solid var(--cm-accent-line); border-radius: var(--cm-radius-md);
+  background: var(--cm-accent-tint); color: var(--cm-accent-text);
+}
+.cm-table-scroll { min-width: 0; overflow: auto; }
+.cm-table-scroll table { width: 100%; border-collapse: collapse; text-align: left; font-size: .85rem; }
+.cm-table-scroll th, .cm-table-scroll td { padding: .65rem .8rem; border-bottom: 1px solid var(--cm-line); }
+.cm-table-scroll th { color: var(--cm-ink); }
+.cm-table-scroll thead { background: var(--cm-surface-soft); }
+.cm-table-scroll tr:last-child td, .cm-table-scroll tr:last-child th { border-bottom: 0; }
+.cm-comparison-table { padding: 0; }
+.cm-comparison-table table { table-layout: fixed; }
+.cm-comparison-table th, .cm-comparison-table td {
+  padding: .8rem .55rem; overflow-wrap: anywhere; vertical-align: top;
+}
+.cm-comparison-table th:first-child { padding-inline-start: var(--cm-card-inset); }
+.cm-comparison-table :is(th, td):last-child { padding-inline-end: var(--cm-card-inset); }
+.cm-capsule {
+  display: flex; width: min(100%, 32rem); gap: .35rem; padding: .3rem;
+  border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-pill);
+  background: var(--cm-surface); box-shadow: var(--cm-shadow-surface);
+}
+.cm-capsule:focus-within { border-color: var(--cm-accent); }
+.cm-capsule input {
+  flex: 1; min-width: 0; width: 100%; padding: .5rem .75rem; border: 0;
+  border-radius: var(--cm-radius-pill); background: none; color: var(--cm-ink); font-size: 1rem;
+}
+.cm-capsule input:focus-visible { outline-offset: -2px; }
+.cm-capsule button {
+  flex: none; min-height: 2.75rem; padding: .45rem .85rem; cursor: pointer; white-space: nowrap;
+}
+.cm-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+@media (max-width: 47rem) {
+  .cm-grid-two, .cm-grid-three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 32rem) {
+  .cm-capsule input { padding-inline: .5rem; }
+  .cm-capsule input::placeholder { font-size: .77rem; letter-spacing: -.012em; }
+  .cm-capsule button { gap: .35rem; font-size: .75rem; padding-inline: .62rem; }
+}
+
+.button {
+  display: inline-flex; min-height: 3.05rem; padding: .6rem 1.15rem; gap: .6rem;
+  align-items: center; justify-content: center; border: 1px solid var(--cm-line-strong);
+  border-radius: var(--cm-radius-pill); text-align: center; text-decoration: none;
+  font-size: .85rem; font-weight: 750; line-height: 1.35;
+  transition: transform 180ms cubic-bezier(.16, 1, .3, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 200ms cubic-bezier(.16, 1, .3, 1), color 160ms ease;
+}
+.button > span[aria-hidden="true"] {
+  display: inline-block;
+  transition: transform 180ms cubic-bezier(.16, 1, .3, 1);
+}
+.button-ink { color: var(--cm-action-text); background: var(--cm-action); border-color: var(--cm-action); }
+a.button-ink[href^="/diagnosis/"],
+#growth-cta,
+a.button-ink[href*="tier=growth"],
+.plan.featured .button-ink,
+.cm-ink-band .button-ink {
+  background: var(--cm-accent); border-color: var(--cm-accent); color: #fff;
+}
+.button-outline { background: var(--cm-surface); color: var(--cm-ink); }
+@media (hover: hover) {
+  .button:hover { transform: translateY(-1.5px); }
+  .button:hover > span[aria-hidden="true"] { transform: translate(2.5px, -1px); }
+  .button-ink:hover { box-shadow: 0 8px 20px -6px rgb(20 19 17 / 28%); }
+  a.button-ink[href^="/diagnosis/"]:hover,
+  #growth-cta:hover,
+  a.button-ink[href*="tier=growth"]:hover,
+  .plan.featured .button-ink:hover,
+  .cm-ink-band .button-ink:hover { box-shadow: 0 10px 22px -6px rgb(232 84 30 / 42%); }
+  .button-outline:hover { background: var(--cm-surface-soft); border-color: var(--cm-ink); box-shadow: 0 6px 16px -8px rgb(20 19 17 / 16%); }
+}
+.button:active { transform: translateY(0) scale(.98); box-shadow: none; }
+button.button { cursor: pointer; font-family: var(--cm-font-body); }
+@media (prefers-reduced-motion: reduce) {
+  .button, .button > span[aria-hidden="true"] { transition: none; }
+  .button:hover, .button:active, .button:hover > span[aria-hidden="true"] { transform: none; }
+}
+.disclosure-icon { display: grid; place-items: center; flex: 0 0 1.6rem; height: 1.6rem; border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-pill); }
+.disclosure-icon::before, .disclosure-icon::after { content: ""; grid-area: 1/1; width: .55rem; height: 1px; background: currentColor; }
+.disclosure-icon::after { rotate: 90deg; transition: rotate var(--cm-motion-fast) var(--cm-ease-out); }
+details[open] .disclosure-icon::after { rotate: 0deg; }
+
+/* One pricing rail used by the home and the dedicated pricing page. */
+.billing-toggle {
+  flex: 0 0 auto; padding: 0;
+  margin: 0; border: 0; background: transparent;
+}
+.billing-toggle legend {
+  padding: 0 0 .35rem .2rem; margin: 0;
+  color: var(--cm-muted); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.billing-toggle input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.billing-options {
+  display: inline-flex; gap: .15rem; position: relative; isolation: isolate;
+  padding: .2rem; border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-pill);
+  background: var(--cm-surface);
+}
+.billing-options label { position: relative; z-index: 1; }
+.billing-options label span {
+  display: grid; min-height: 2.35rem; place-items: center; padding: .35rem .9rem; cursor: pointer;
+  border-radius: var(--cm-radius-pill); color: var(--cm-muted); font-size: .8rem; font-weight: 700; white-space: nowrap;
+}
+.billing-toggle input:focus-visible + span { outline: 2px solid var(--cm-ink); outline-offset: 2px; }
+.billing-toggle input:checked + span { background: var(--cm-action); color: var(--cm-action-text); }
+.billing-options[data-pill-ready] input:checked + span { background: transparent; color: var(--cm-ink); }
+.billing-options .motion-pill { background: var(--cm-rail-active); }
+.snapshot-card, .plan {
+  padding: var(--cm-card-inset); background: var(--cm-surface);
+  border: 1px solid var(--cm-line); border-radius: var(--cm-radius-lg); box-shadow: var(--cm-shadow-surface);
+}
+.snapshot-card { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1rem 1.4rem; margin-bottom: .8rem; }
+.snapshot-card p:not(.snapshot-price) { margin-top: .35rem; font-size: .9rem; color: var(--cm-muted); }
+.snapshot-price { font: 700 2.1rem/1 var(--cm-font-head); white-space: nowrap; }
+.snapshot-price small, .plan-price small { font: 650 .8rem/1 var(--cm-font-body); color: var(--cm-muted); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.plan { display: flex; flex-direction: column; }
+.plan-featured { border-color: var(--cm-ink); }
+.plan-title { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; justify-content: space-between; }
+.plan-badge { padding: .2rem .5rem; background: var(--cm-accent-tint); color: var(--cm-accent-text); border-radius: var(--cm-radius-pill); font-size: .67rem; font-weight: 750; }
+.plan .plan-description { margin: .45rem 0 0; font-size: .86rem; color: var(--cm-muted); }
+.plan .plan-price {
+  display: flex; align-items: baseline; align-self: start; flex-wrap: wrap; gap: .28rem;
+  margin: .9rem 0 .4rem; font: 700 clamp(2.75rem, 5vw, 3.6rem)/1.15 var(--cm-font-head);
+  letter-spacing: -.04em;
+}
+.price-digits {
+  display: inline-grid; padding: .08em .06em;
+  line-height: 1.15; letter-spacing: -.04em;
+}
+.plan-price small { letter-spacing: 0; }
+.plan .plan-alternative { min-height: 1.25rem; margin: 0; font-size: .75rem; color: var(--cm-muted); }
+.plan-alternative a { text-underline-offset: .18em; }
+.plan ul { flex: 1; display: grid; align-content: start; gap: .4rem; padding: 1rem 0 1.35rem; list-style: none; font-size: .85rem; }
+.snapshot-card, .plan {
+  transition: border-color var(--cm-motion-fast) var(--cm-ease-out);
+}
+@media (hover: hover) {
+  .snapshot-card:hover, .plan:hover { border-color: var(--cm-line-hover); }
+}
+.plan:focus-within, .snapshot-card:focus-within { border-color: var(--cm-line-hover); }
+.plan li { display: grid; grid-template-columns: 1rem auto; column-gap: .25rem; }
+.plan li::before { content: ""; width: .53rem; height: .32rem; margin: .44rem 0 0 .09rem; border: solid var(--cm-muted); border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+@media (width > 47rem) {
+  .plans { row-gap: 0; }
+  .plan { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+}
+
+.cm-pricing .billing-toggle { margin: 0 0 1rem auto; width: max-content; }
+.comparison { margin-top: .9rem; padding-inline: 1rem; border: 1px solid var(--cm-line); border-radius: var(--cm-radius-md); background: var(--cm-surface); }
+.cm-pricing .cm-table-scroll { margin-bottom: 1rem; }
+.cm-pricing .cm-comparison-table { margin-inline: -1rem; }
+.cm-comparison-table thead th:first-child { width: 27%; }
+.cm-pricing details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 3.5rem; padding: .55rem .2rem; font-weight: 750; cursor: pointer; list-style: none;
+}
+.cm-pricing details > summary::-webkit-details-marker { display: none; }
+@media (max-width: 47rem) {
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  .cm-pricing .billing-toggle { margin-inline: 0 auto; }
+  .snapshot-card { grid-template-columns: minmax(0, 1fr) auto; }
+  .snapshot-card .button { justify-self: start; grid-column: 1/-1; }
+  .plan ul { padding-bottom: 1rem; }
+}
+@media (max-width: 32rem) {
+  .snapshot-price { font-size: 1.75rem; }
+  .snapshot-price small { display: block; text-align: right; margin-top: .25rem; }
+  .cm-comparison-table th, .cm-comparison-table td { padding: .52rem .25rem; font-size: .68rem; }
+}
+
+.motion-pill {
+  position: absolute; z-index: 0; pointer-events: none;
+  border-radius: var(--cm-radius-pill); transform-origin: top left;
+}
+
+.cm-order-card, .cm-order-form { display: grid; align-content: start; gap: .8rem; }
+.cm-order-form { margin-block: .4rem; }
+.cm-order-card .cm-section-title { margin-block: 0; }
+.cm-field-label { font-weight: 750; color: var(--cm-ink); }
+.cm-order-form input {
+  min-width: 0; width: 100%; min-height: 3.05rem; padding: .6rem .9rem;
+  border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-md);
+  background: var(--cm-surface); color: var(--cm-ink); font: inherit; font-size: 1rem;
+}
+.cm-order-form input::placeholder { color: var(--cm-muted); }
+.cm-order-form input:focus-visible { outline: 2px solid var(--cm-accent); outline-offset: 2px; }
+.cm-order-form button:disabled { opacity: .65; cursor: wait; }
+.cm-delivery-checklist ul { display: grid; gap: .7rem; padding-left: 1.2rem; margin-bottom: 1.2rem; }
+.cm-delivery-checklist li::marker { color: var(--cm-accent); }
+.cm-delivery-checklist .cm-note { margin-top: .8rem; }
+.cm-diagnosis-start { padding-bottom: clamp(2.6rem, 5vw, 4.4rem); }
+.cm-endcap { border-top: 1px solid var(--cm-line); }
+.cm-endcap .cm-note + .cm-note, .cm-card .cm-note + .cm-note { margin-top: .65rem; }
+.cm-card .cm-note a, .cm-report-next a { text-decoration: underline; text-underline-offset: .2em; }
+@media (prefers-reduced-motion: reduce) { .button:active { translate: none; } }
+
+.cm-disclosure { border-bottom: 1px solid var(--cm-line); }
+.cm-disclosure > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 3.5rem; padding: .55rem .2rem; font-weight: 750; cursor: pointer; list-style: none;
+}
+.cm-disclosure > summary::-webkit-details-marker { display: none; }
+.cm-disclosure > div > p {
+  padding: 0 .2rem .95rem; color: var(--cm-muted); font-size: .9rem; overflow-wrap: anywhere;
+}
+
+</style>
+<style>
+/* Shared navigation and footer across the homepage and the three public previews. */
+:root[data-cm-page] {
+  --cm-header-height: 4.25rem;
+  scroll-padding-top: calc(var(--cm-header-height) + 1rem);
+}
+:root[data-cm-page] [hidden] { display: none !important; }
+.cm-shell { width: min(100% - 3rem, 73rem); margin-inline: auto; }
+.cm-public-header, .cm-public-footer {
+  color: var(--cm-ink); background: var(--cm-page);
+  font: 400 1rem/1.65 var(--cm-font-body);
+}
+.cm-public-header {
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--cm-line);
+}
+.cm-header-inner, .cm-primary-nav, .cm-header-controls { display: flex; align-items: center; }
+.cm-header-inner { min-height: var(--cm-header-height); justify-content: space-between; gap: .7rem; }
+.cm-wordmark {
+  display: inline-flex; align-items: center;
+  color: var(--cm-ink); font: 750 1.75rem/1 var(--cm-font-head);
+  letter-spacing: -.055em; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+}
+.cm-wordmark span { color: var(--cm-accent); }
+.cm-wordmark .cm-logo { display: block; height: 21px; width: auto; }
+.cm-wordmark .cm-logo-dark { display: none; }
+:root[data-cm-theme="dark"] .cm-wordmark .cm-logo-light { display: none; }
+:root[data-cm-theme="dark"] .cm-wordmark .cm-logo-dark { display: block; }
+.cm-primary-nav { gap: clamp(.85rem, 2.6vw, 2.2rem); }
+.cm-primary-nav > a, .cm-sign-in, .cm-dropdown summary, .cm-drawer-nav > a {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem;
+  color: var(--cm-muted); font: 700 .85rem/1.4 var(--cm-font-body); text-decoration: none;
+}
+.cm-primary-nav > a, .cm-sign-in { white-space: nowrap; }
+.cm-primary-nav > a:hover, .cm-sign-in:hover, .cm-dropdown summary:hover, .cm-drawer-nav > a:hover {
+  color: var(--cm-ink); text-decoration: underline; text-underline-offset: .25rem;
+}
+.cm-primary-nav a[aria-current="page"], .cm-drawer-nav a[aria-current="page"] {
+  color: var(--cm-ink); text-decoration: underline; text-decoration-color: var(--cm-accent);
+  text-underline-offset: .35rem;
+}
+.cm-header-controls { gap: clamp(.45rem, 1.1vw, 1rem); }
+.cm-theme-button, .cm-menu-button, .cm-menu-close {
+  display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; height: 2.75rem; padding: 0;
+  color: var(--cm-ink); background: transparent; border: 1px solid var(--cm-line);
+  border-radius: var(--cm-radius-pill); cursor: pointer; list-style: none;
+  transition: transform 180ms cubic-bezier(.16, 1, .3, 1), background-color 180ms ease, border-color 180ms ease;
+}
+@media (hover: hover) {
+  .cm-theme-button:hover, .cm-menu-button:hover, .cm-menu-close:hover {
+    background: var(--cm-surface-soft); border-color: var(--cm-line-strong); transform: translateY(-1px);
+  }
+}
+.cm-theme-button:active, .cm-menu-button:active, .cm-menu-close:active { transform: translateY(0) scale(.96); }
+.cm-theme-button svg { width: 1.12rem; height: 1.12rem; }
+.cm-sun, [data-cm-theme="dark"] .cm-moon { display: none; }
+[data-cm-theme="dark"] .cm-sun { display: block; }
+.cm-header-cta {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center;
+  padding: .55rem 1.12rem; border: 1px solid var(--cm-action); border-radius: var(--cm-radius-pill);
+  color: var(--cm-action-text); background: var(--cm-action);
+  font-size: .85rem; font-weight: 750; line-height: 1.35; text-decoration: none; white-space: nowrap;
+  transition: transform 180ms cubic-bezier(.16, 1, .3, 1), box-shadow 200ms cubic-bezier(.16, 1, .3, 1), background-color 180ms ease;
+}
+@media (hover: hover) {
+  .cm-header-cta:hover { transform: translateY(-1.5px); box-shadow: 0 8px 20px -6px rgb(20 19 17 / 28%); }
+}
+.cm-header-cta:active { transform: translateY(0) scale(.98); box-shadow: none; }
+.cm-dropdown { position: relative; border: 0; }
+.cm-dropdown > summary { padding: 0; list-style: none; cursor: pointer; }
+.cm-dropdown > summary::-webkit-details-marker { display: none; }
+.cm-chevron {
+  width: .72rem; height: .72rem; flex: none;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cm-dropdown[open] > summary .cm-chevron { transform: rotate(180deg); }
+.cm-dropdown-panel {
+  position: absolute; z-index: 5; left: 0; top: calc(100% + .35rem);
+  display: grid; grid-template-columns: 1fr 1fr; gap: .15rem;
+  width: max-content; max-width: calc(100vw - 2rem); padding: .7rem .45rem .45rem;
+  border: 1px solid var(--cm-line); border-radius: .8rem;
+  background: var(--cm-surface); color: var(--cm-ink);
+  box-shadow: var(--cm-shadow-surface), var(--cm-shadow-float);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(8px) scale(0.985); transform-origin: top center;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1), visibility 220ms;
+}
+.cm-dropdown[open] > .cm-dropdown-panel {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1);
+}
+.cm-primary-nav .cm-dropdown-panel::before {
+  content: ""; position: absolute; z-index: 1; left: .85rem; right: .85rem; top: 0; height: 2px;
+  background: var(--cm-accent); pointer-events: none;
+}
+.cm-primary-nav .cm-dropdown-panel::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: .55rem;
+}
+.cm-primary-nav .cm-dropdown-product .cm-dropdown-panel { min-width: 28.75rem; }
+.cm-primary-nav .cm-dropdown-resources .cm-dropdown-panel { left: auto; right: 0; min-width: 27.5rem; }
+.cm-primary-nav { position: relative; }
+.cm-primary-nav .cm-dropdown { position: static; }
+.cm-primary-nav .cm-dropdown-panel { width: 36rem; }
+.cm-primary-nav .cm-dropdown-product .cm-dropdown-panel, .cm-primary-nav .cm-dropdown-resources .cm-dropdown-panel { min-width: 0; }
+.cm-primary-nav .cm-dropdown-product .cm-dropdown-panel, .cm-primary-nav .cm-dropdown-resources .cm-dropdown-panel { left: 50%; right: auto; margin-left: -18rem; }
+.cm-menu-item {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .65rem;
+  min-height: 3.4rem; padding: .55rem .7rem; border-radius: .55rem;
+  color: inherit; text-decoration: none;
+}
+.cm-menu-copy { display: grid; gap: .12rem; min-width: 0; }
+.cm-menu-title { color: var(--cm-ink); font: 750 .92rem/1.25 var(--cm-font-body); }
+.cm-menu-note { color: var(--cm-muted); font: 450 .78rem/1.35 var(--cm-font-body); }
+.cm-menu-arrow {
+  color: var(--cm-accent); font-weight: 500; opacity: 0; transform: translateX(-6px);
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cm-menu-item:hover, .cm-menu-item:focus-visible { background: #F4F1EA; text-decoration: none; }
+[data-cm-theme="dark"] .cm-menu-item:hover, [data-cm-theme="dark"] .cm-menu-item:focus-visible {
+  background: var(--cm-surface-pressed);
+}
+.cm-menu-item:hover .cm-menu-arrow, .cm-menu-item:focus-visible .cm-menu-arrow { opacity: 1; transform: none; }
+.cm-menu-item[aria-current="page"],
+.cm-primary-nav .cm-menu-item[aria-current="page"] {
+  background: #F4F1EA; text-decoration: none;
+}
+[data-cm-theme="dark"] .cm-menu-item[aria-current="page"],
+[data-cm-theme="dark"] .cm-primary-nav .cm-menu-item[aria-current="page"] {
+  background: var(--cm-surface-pressed);
+}
+.cm-menu-item[aria-current="page"] .cm-menu-title { color: var(--cm-accent-text); text-decoration: none; }
+.cm-menu-button { display: none; width: auto; padding-inline: .85rem; font: 750 .83rem var(--cm-font-body); }
+.cm-mobile-menu {
+  position: fixed; inset: 0 0 0 auto; width: min(24rem, 100%); max-width: 100%; height: 100%;
+  max-height: 100%; margin: 0; padding: 1px 1rem 1rem; overflow: auto;
+  color: var(--cm-ink); background: var(--cm-page); border: 0; box-shadow: var(--cm-shadow-float);
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cm-mobile-menu[open] { transform: translateX(0); }
+html:has(.cm-mobile-menu[open]), body:has(.cm-mobile-menu[open]) { overflow: hidden; }
+.cm-mobile-menu.is-opening, .cm-mobile-menu.is-closing { transform: translateX(100%); }
+.cm-mobile-menu::backdrop {
+  background: rgb(0 0 0 / 0%);
+  transition: background-color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cm-mobile-menu[open]::backdrop { background: rgb(0 0 0 / 40%); }
+.cm-mobile-menu.is-opening::backdrop, .cm-mobile-menu.is-closing::backdrop { background: rgb(0 0 0 / 0%); }
+.cm-drawer-head, .cm-drawer-controls { display: flex; align-items: center; gap: .75rem; }
+.cm-drawer-head { justify-content: space-between; min-height: var(--cm-header-height); border-bottom: 1px solid var(--cm-line); }
+.cm-menu-close { font-size: 1.4rem; }
+.cm-drawer-nav { display: grid; padding-block: .65rem; }
+.cm-drawer-nav > a, .cm-drawer-nav summary { width: 100%; padding-inline: .5rem; border-bottom: 1px solid var(--cm-line); }
+.cm-drawer-nav .cm-dropdown-panel {
+  position: static; left: auto; right: auto; min-width: 0; width: 100%; max-width: none;
+  grid-template-columns: 1fr; margin: 0; padding: .15rem 0 .35rem;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+}
+.cm-drawer-nav .cm-dropdown-panel::before, .cm-drawer-nav .cm-dropdown-panel::after { content: none; }
+.cm-drawer-nav .cm-dropdown:not([open]) > .cm-dropdown-panel { display: none; }
+.cm-drawer-nav .cm-menu-arrow { opacity: 1; transform: none; }
+.cm-drawer-controls { flex-wrap: wrap; padding-block: .75rem; }
+.cm-public-footer { border-top: 1px solid var(--cm-line); padding-block: 1.8rem; }
+.cm-footer-inner { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.cm-footer-inner nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem;
+  font-size: .82rem; color: var(--cm-muted);
+}
+.cm-footer-inner nav a {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  color: inherit; text-decoration: underline; text-underline-offset: .2em;
+}
+.cm-public-header :focus-visible, .cm-public-footer :focus-visible, .cm-skip:focus-visible {
+  outline: var(--cm-focus-width) solid var(--cm-ink); outline-offset: 3px;
+}
+.cm-skip {
+  position: fixed; inset: .75rem auto auto 1rem; z-index: 25; padding: .65rem 1rem;
+  border-radius: var(--cm-radius-sm); background: var(--cm-action); color: var(--cm-action-text);
+  transform: translateY(-175%);
+}
+.cm-skip:focus { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cm-chevron, .cm-dropdown-panel, .cm-menu-arrow, .cm-mobile-menu, .cm-mobile-menu::backdrop { transition: none; }
+}
+
+@media (max-width: 54rem) {
+  .cm-primary-nav, .cm-header-controls { display: none; }
+  .cm-menu-button { display: grid; }
+}
+@media (max-width: 47rem) {
+  .cm-footer-inner { flex-direction: column; align-items: start; }
+}
+@media (max-width: 32rem) {
+  :root[data-cm-page] { --cm-header-height: 3.8rem; }
+  .cm-shell { width: calc(100% - 2rem); }
+}
+
+/* Signed-in chrome (swapped in by citmark-public.js via /auth/chrome). */
+.cm-account {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem;
+  color: var(--cm-muted); font: 700 .85rem/1.4 var(--cm-font-body); text-decoration: none; white-space: nowrap;
+}
+.cm-account:hover { color: var(--cm-ink); }
+.cm-account:hover .cm-account-name { text-decoration: underline; text-underline-offset: .25rem; }
+.cm-avatar {
+  display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem;
+  border: 1px solid var(--cm-accent-line); border-radius: var(--cm-radius-pill);
+  background: var(--cm-accent-tint); color: var(--cm-accent-text);
+  font: 700 .8rem/1 var(--cm-font-head);
+}
+.cm-account-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+
+</style>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: calc(var(--cm-header-height) + 1rem); }
+html:is([data-cm-page="login"], [data-cm-page="signup"], [data-cm-page="claim"]) .buy-link { background: var(--cm-accent); border-color: var(--cm-accent); color: #fff; }
+body { margin: 0; background: var(--cm-page); color: var(--cm-ink); font: 1rem/1.6 var(--cm-font-body); }
+.claim-layout { width: min(100%, 29rem); margin-inline: auto; }
+.claim-card .claim-state, .claim-msg, .resend-note { display: none; }
+.claim-card.mode-form .state-form, .claim-card.mode-expired .state-expired, .claim-card.mode-success .state-success { display: block; }
+.claim-card.mode-success .claim-foot, .claim-card.mode-expired .claim-foot { display: none; }
+.claim-intro { margin: 0 0 1rem; color: var(--cm-muted); }
+.claim-msg.show, .resend-note.show { display: block; margin-top: .7rem; }
+.claim-msg.show { color: var(--cm-conversion-error, #a8261d); }
+.claim-foot { margin-top: 1rem; text-align: center; color: var(--cm-muted); font-size: .9rem; }
+.claim-foot a { color: var(--cm-accent-text); font-weight: 750; }
+.claim-card .state-success .button { margin-top: .4rem; }
+a { color: inherit; text-underline-offset: .2em; }
+h1, h2, h3, p { margin: 0; }
+.conversion-main {
+  --cm-conversion-error: #a8261d;
+  --cm-conversion-good: #14633d;
+  padding-bottom: clamp(2.6rem, 6vw, 5rem);
+}
+[data-cm-theme="dark"] .conversion-main { --cm-conversion-error: #ffa499; --cm-conversion-good: #a7e1b9; }
+.conversion-main .cm-hero { padding-bottom: clamp(1.5rem, 4vw, 3.5rem); }
+.conversion-split {
+  width: min(100%, 60rem); margin-inline: auto;
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1rem, 5vw, 4rem); align-items: start;
+}
+.conversion-details { padding-block: .9rem; }
+.conversion-details p:not(.cm-eyebrow), .conversion-endcap p { color: var(--cm-muted); }
+.conversion-details :is(p, a) + :is(p, a) { margin-top: .75rem; }
+.conversion-details a { display: inline-block; font-weight: 750; }
+.conversion-example { margin: 1.15rem 0 0; padding-top: .85rem; border-top: 1px solid var(--cm-line); }
+.conversion-example figcaption { margin-bottom: .35rem; }
+.conversion-example strong { color: var(--cm-accent-text); }
+.conversion-card h2 { font: 700 clamp(1.35rem, 3vw, 1.8rem)/1.17 var(--cm-font-head); letter-spacing: -.03em; }
+.conversion-card .sub, .conversion-card .hint, .f-fine, .f-hint, .r-loading, .r-domain, .r-line {
+  color: var(--cm-muted); font-size: .85rem;
+}
+.conversion-card :is(.sub, .f-hint, .f-fine) { margin-top: .45rem; }
+.conversion-card :is(.f-field, .fld) { min-width: 0; margin-top: .85rem; }
+.conversion-card label { display: block; font-size: .83rem; font-weight: 750; margin-bottom: .3rem; }
+.conversion-card input:not([type="hidden"]) {
+  width: 100%; min-width: 0; min-height: 2.9rem; padding: .55rem .8rem; font: inherit;
+  color: var(--cm-ink); background: var(--cm-surface); border: 1px solid var(--cm-line-strong); border-radius: var(--cm-radius-sm);
+}
+.conversion-card input::placeholder { color: var(--cm-muted); opacity: 1; }
+.conversion-card :focus-visible { outline: 2px solid var(--cm-accent); outline-offset: 2px; }
+.conversion-card :is(input.invalid, input[aria-invalid="true"]) { border-color: var(--cm-conversion-error); }
+.conversion-card :is(.err, .field-err, .form-err, .ts-hint, .ts-failed, .state) { display: none; }
+.conversion-card :is(.err, .field-err, .form-err, .ts-hint, .auth-card-msg.is-error, .auth-card-pending-msg.is-error) {
+  color: var(--cm-conversion-error); font-size: .85rem;
+}
+.conversion-card :is(.err, .field-err, .ts-hint, .ts-failed, .state).show { display: block; margin-top: .45rem; }
+.conversion-card :is(.state, .ts-failed, .ts-fail), .r-note {
+  margin-top: .7rem; padding: .65rem .85rem; background: var(--cm-surface-soft);
+  border-inline-start: 2px solid var(--cm-line-strong); overflow-wrap: anywhere;
+}
+.conversion-card .state.ok { border-color: var(--cm-conversion-good); }
+.conversion-card .state.err { border-color: var(--cm-conversion-error); }
+.conversion-card button[type="submit"] { width: 100%; margin-top: .8rem; }
+.conversion-card :disabled { cursor: wait; opacity: .67; }
+.conversion-card :is(.ts-wrap, .ts-slot) { margin-top: .85rem; color: var(--cm-muted); font-size: .85rem; }
+.conversion-card #turnstile-widget { max-inline-size: 100%; }
+#compRows .comp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: .4rem; align-items: start; margin-bottom: .45rem; }
+.conversion-card :is(#addCompBtn, .resend-link, .ts-retry, .auth-card-forgot-link, #authCardPendingBack) {
+  border: 0; padding: .3rem 0; background: transparent; color: var(--cm-accent-text);
+  font: inherit; font-size: .85rem; font-weight: 750; text-decoration: underline; cursor: pointer;
+}
+.comp-remove {
+  min-width: 2.75rem; min-height: 2.9rem; border: 1px solid var(--cm-line); border-radius: var(--cm-radius-sm);
+  background: var(--cm-surface-soft); color: var(--cm-ink); font: inherit; cursor: pointer;
+}
+.conversion-section, .report-card { width: min(100%, 60rem); margin: clamp(2rem, 5vw, 4rem) auto 0; }
+.conversion-endcap {
+  width: min(100%, 60rem); margin: clamp(2rem, 5vw, 4rem) auto 0; padding-top: clamp(1.2rem, 3vw, 2.05rem);
+  border-top: 1px solid var(--cm-line); display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.8rem; flex-wrap: wrap;
+}
+.conversion-endcap h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); margin-bottom: .35rem; }
+.report-card { overflow-wrap: anywhere; }
+.report-card .r-score { font: 700 clamp(2.2rem, 5vw, 3.5rem)/1.15 var(--cm-font-head); color: var(--cm-accent); }
+.report-card .r-score span { color: var(--cm-muted); font-size: .5em; }
+.report-foot, .coframe, .report-upgrade { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--cm-line); }
+.report-upgrade p { margin: 0; color: var(--cm-ink); font-size: .95rem; line-height: 1.55; }
+.report-upgrade-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1.1rem; margin-top: .9rem; }
+.report-claim { color: var(--cm-muted); font-size: .86rem; font-weight: 700; text-underline-offset: .2em; }
+.coframe-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .8rem; padding-block: .4rem; }
+.coframe-chip, .coframe-band { font-size: .8rem; }
+.coframe-chip.yes { color: var(--cm-conversion-good); }
+.conversion-card .a-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.a-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .45rem; }
+.a-chips button {
+  border: 1px solid var(--cm-line); border-radius: var(--cm-radius-sm); padding: .4rem .55rem;
+  background: var(--cm-surface-soft); color: var(--cm-ink); font: inherit; font-size: .77rem; text-align: left; cursor: pointer;
+}
+.a-chips button i { display: block; color: var(--cm-muted); font-style: normal; }
+.a-chips button.on { background: var(--cm-accent-tint); border-color: var(--cm-accent-line); }
+.conversion-card .code-field, .ts-fail, .ts-load, .teaser-done, .pause-note { display: none; }
+.conversion-card .code-field.open, .is-loading .ts-load, .is-failed .ts-fail { display: block; }
+.teaser-done { flex-direction: column; gap: .75rem; }
+body.paused .buy-link { display: none; }
+body.paused .pause-note { display: block; }
+
+#authCard .auth-card, .auth-card-foot { width: min(100%, 29rem); margin-inline: auto; }
+#authCard .auth-card { overflow-wrap: anywhere; }
+.auth-card-foot { text-align: center; margin-top: 1rem; color: var(--cm-muted); }
+.auth-card .button { width: 100%; }
+.auth-card-divider { display: flex; align-items: center; gap: .65rem; margin-block: .85rem; color: var(--cm-muted); font-size: .85rem; }
+.auth-card-divider::before, .auth-card-divider::after { content: ""; flex: 1; border-top: 1px solid var(--cm-line); }
+.auth-card :is(.email-intro, .pending-actions) { margin-bottom: .7rem; font-size: .85rem; color: var(--cm-muted); }
+.auth-card .auth-card-msg { margin: .85rem 0 0; font-size: .78rem; line-height: 1.5; text-align: center; color: var(--cm-muted); }
+.auth-card .auth-card-consent {
+  margin: 1rem 0 0; padding-top: .85rem; border-top: 1px solid var(--cm-line);
+  font-size: .74rem; line-height: 1.5; text-align: center; color: var(--cm-muted);
+}
+.capsule-field { position: relative; }
+.auth-card .pw-field input { padding-inline-end: 3rem; }
+.capsule-eye {
+  position: absolute; inset: auto .3rem .2rem auto; display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  color: var(--cm-muted); background: transparent; border: 0; cursor: pointer;
+}
+.capsule-eye .eye-off, .capsule-eye[aria-pressed="true"] .eye-on { display: none; }
+.capsule-eye[aria-pressed="true"] .eye-off { display: block; }
+.auth-card-forgot-row { text-align: end; }
+.auth-card-pending, .auth-card-neutraldone { text-align: center; }
+.auth-card-pending .cm-section-title { margin-top: .5rem; }
+.auth-card-pending .pending-actions { margin-top: .8rem; }
+#authCard :is(.auth-head, .auth-card-consent, .email-intro, .cf-field, .auth-card-pending, .auth-card-neutraldone) { display: none; }
+#authCard.mode-register .head-register, #authCard.mode-reset .auth-card-reset-head,
+#authCard:not(.mode-register, .mode-reset, .mode-pending, .mode-neutraldone) .head-login { display: grid; }
+#authCard.mode-register :is(.auth-card-consent, .email-intro),
+#authCard.mode-pending .auth-card-pending, #authCard.mode-neutraldone .auth-card-neutraldone { display: block; }
+#authCard:is(.mode-register, .mode-reset) :is(.pw-field, .auth-card-forgot-row),
+#authCard:is(.mode-pending, .mode-neutraldone, .mode-reset) :is(.auth-card-oauth-row, .auth-card-divider),
+#authCard:is(.mode-pending, .mode-neutraldone) :is(.auth-head, .auth-card-consent, form, .auth-card-foot) { display: none; }
+#authCard:is(.mode-pending, .mode-neutraldone) { padding-top: clamp(2rem, 5vw, 4rem); }
+.auth-card-demo-toast {
+  position: fixed; z-index: 100; inset: auto 1rem 1rem; width: fit-content; max-width: calc(100% - 2rem); margin-inline: auto;
+  padding: .6rem 1rem; border-radius: var(--cm-radius-pill); background: var(--cm-action);
+  color: var(--cm-action-text); visibility: hidden; pointer-events: none;
+}
+.auth-card-demo-toast.show { visibility: visible; }
+
+#authCard.auth-stage, .claim-card.auth-stage {
+  width: min(100%, 72rem); margin-inline: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px);
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
+  padding-block: clamp(1.5rem, 5vw, 3.5rem);
+}
+#authCard .auth-copy .cm-hero, .claim-card .auth-copy .cm-hero {
+  justify-items: start; text-align: left; padding: 0; gap: .75rem;
+}
+#authCard .auth-copy .cm-hero h1, .claim-card .auth-copy .cm-hero h1 {
+  max-width: 11ch; font-size: clamp(2.7rem, 4.6vw, 4.4rem);
+}
+#authCard .auth-copy .cm-hero-deck, .claim-card .auth-copy .cm-hero-deck { max-width: 34rem; }
+#authCard.auth-stage .auth-card, #authCard.auth-stage .auth-card-foot, .claim-card form.conversion-card { width: 100%; margin-inline: 0; }
+#authCard .auth-card, .claim-card form.conversion-card {
+  padding: clamp(1.2rem, 2vw, 1.65rem); border-radius: 1.15rem;
+  box-shadow: 0 1px 2px rgb(23 23 34 / 5%), 0 22px 50px -30px rgb(23 23 34 / 32%);
+}
+html:is([data-cm-page="login"], [data-cm-page="signup"], [data-cm-page="claim"]) :is(.auth-card, .claim-card) button.button-ink,
+html[data-cm-page="claim"] .state-success .button {
+  background: #141311; border-color: #141311; color: #fff;
+}
+.auth-points, .claim-card .deck-form, .claim-card .deck-expired, .claim-card .deck-success { display: none; list-style: none; margin: 1.4rem 0 0; padding: 0; }
+#authCard.mode-register .points-register,
+#authCard.mode-reset .points-reset,
+#authCard.mode-pending .points-pending,
+#authCard.mode-neutraldone .points-neutral,
+#authCard:not(.mode-register, .mode-reset, .mode-pending, .mode-neutraldone) .points-login { display: block; }
+.auth-points li {
+  display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .7rem; align-items: baseline;
+  padding-block: .8rem; border-top: 1px solid var(--cm-line); color: var(--cm-ink); font-size: .95rem;
+}
+.auth-points li:last-child { border-bottom: 1px solid var(--cm-line); }
+.auth-points span { color: var(--cm-accent); font: 650 .82rem/1 var(--cm-font-data); }
+#authCard.mode-pending .head-pending, #authCard.mode-neutraldone .head-neutral { display: grid; }
+.claim-card.mode-loading .deck-form, .claim-card.mode-form .deck-form,
+.claim-card.mode-loading .points-form, .claim-card.mode-form .points-form,
+.claim-card.mode-expired .deck-expired, .claim-card.mode-expired .points-expired,
+.claim-card.mode-success .deck-success, .claim-card.mode-success .points-success { display: block; }
+.claim-card form .claim-intro { margin: .75rem 0 0; text-align: center; color: var(--cm-muted); font-size: .78rem; }
+@media (max-width: 60rem) {
+  #authCard.auth-stage, .claim-card.auth-stage { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+.claim-card form .claim-intro { margin: .75rem 0 0; text-align: center; font-size: .78rem; }
+@media (max-width: 47rem) {
+  .conversion-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 30rem) {
+  .conversion-card .a-two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+</style>
+
+
+
+<style>.conversion-split>.conversion-details{grid-column:1;grid-row:1}.conversion-split>#snapForm{grid-column:2;grid-row:1}.preview-local-result{padding:.75rem;margin-top:.8rem}.preview-rival{margin:.5rem 0}.preview-invalid{outline:2px solid var(--cm-accent);outline-offset:1px}@media(max-width:47rem){.conversion-split>#snapForm{grid-column:1;grid-row:1}.conversion-split>.conversion-details{grid-column:1;grid-row:2}}</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"></head>
+<body class="session-ready"><header class="cm-public-header"><div class="cm-shell cm-header-inner">
+    <a class="cm-wordmark" href="/" aria-label="CitMark home"><img class="cm-logo cm-logo-light" src="@@cma8@@" alt="CitMark" width="117" height="21" decoding="async"><img class="cm-logo cm-logo-dark" src="@@cma9@@" alt="CitMark" width="117" height="21" decoding="async"></a>
+    <nav class="cm-primary-nav" aria-label="Primary"><details class="cm-dropdown cm-dropdown-product"><summary>Product<svg class="cm-chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.25 4.25 6 8l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <div class="cm-dropdown-panel"><a class="cm-menu-item" href="/product/"><span class="cm-menu-copy"><span class="cm-menu-title">Overview</span><span class="cm-menu-note">What each plan includes</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/monitoring/"><span class="cm-menu-copy"><span class="cm-menu-title">Monitoring</span><span class="cm-menu-note">The measurement every fix starts from.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/win-citations/"><span class="cm-menu-copy"><span class="cm-menu-title">Win Citations</span><span class="cm-menu-note">The sources behind those answers.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/fix-a-bad-mention/"><span class="cm-menu-copy"><span class="cm-menu-title">Fix a Bad Mention</span><span class="cm-menu-note">Corrections written from what the answers got wrong.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/ai-readiness/"><span class="cm-menu-copy"><span class="cm-menu-title">AI Readiness</span><span class="cm-menu-note">Re-tests that prove the fix landed.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/sample-report/"><span class="cm-menu-copy"><span class="cm-menu-title">Sample Report</span><span class="cm-menu-note">See a finished report</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a></div></details><a href="/pricing/">Pricing</a><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/">Leaderboard</a><details class="cm-dropdown cm-dropdown-resources"><summary>Resources<svg class="cm-chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.25 4.25 6 8l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <div class="cm-dropdown-panel"><a class="cm-menu-item" href="/compare/"><span class="cm-menu-copy"><span class="cm-menu-title">Compare vs. Rivals</span><span class="cm-menu-note">How CitMark compares with rival AI-visibility tools.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/guides/"><span class="cm-menu-copy"><span class="cm-menu-title">GEO Guides</span><span class="cm-menu-note">Plain notes on GEO</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/free-snapshot/" aria-current="page"><span class="cm-menu-copy"><span class="cm-menu-title">Free Snapshot</span><span class="cm-menu-note">A short free check</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/methodology/"><span class="cm-menu-copy"><span class="cm-menu-title">Methodology</span><span class="cm-menu-note">How the score is built</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/faq/"><span class="cm-menu-copy"><span class="cm-menu-title">FAQ</span><span class="cm-menu-note">Short answers, no pitch</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/partners/"><span class="cm-menu-copy"><span class="cm-menu-title">Affiliate Program</span><span class="cm-menu-note">Earn 50% on $29 diagnosis + 20% recurring.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a></div></details></nav>
+    <div class="cm-header-controls"><button class="cm-theme-button" type="button" data-cm-theme-toggle aria-label="Dark mode" aria-pressed="false">
+  <svg class="cm-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15.1A8.6 8.6 0 0 1 8.9 4 8.7 8.7 0 1 0 20 15.1Z"/></svg>
+  <svg class="cm-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+</button><a class="cm-sign-in" href="/login/">Sign in</a>
+  <a class="cm-header-cta" href="/free-snapshot/">Free snapshot</a></div>
+    <button class="cm-menu-button" type="button" aria-controls="cm-mobile-menu" aria-expanded="false">Menu</button>
+  </div>
+  <dialog class="cm-mobile-menu" id="cm-mobile-menu" aria-label="Site menu">
+    <div class="cm-drawer-head"><a class="cm-wordmark" href="/" aria-label="CitMark home"><img class="cm-logo cm-logo-light" src="@@cma8@@" alt="CitMark" width="117" height="21" decoding="async"><img class="cm-logo cm-logo-dark" src="@@cma9@@" alt="CitMark" width="117" height="21" decoding="async"></a><button class="cm-menu-close" type="button" aria-label="Close menu" autofocus>×</button></div>
+    <nav class="cm-drawer-nav" aria-label="Primary"><details class="cm-dropdown cm-dropdown-product"><summary>Product<svg class="cm-chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.25 4.25 6 8l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <div class="cm-dropdown-panel"><a class="cm-menu-item" href="/product/"><span class="cm-menu-copy"><span class="cm-menu-title">Overview</span><span class="cm-menu-note">What each plan includes</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/monitoring/"><span class="cm-menu-copy"><span class="cm-menu-title">Monitoring</span><span class="cm-menu-note">The measurement every fix starts from.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/win-citations/"><span class="cm-menu-copy"><span class="cm-menu-title">Win Citations</span><span class="cm-menu-note">The sources behind those answers.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/fix-a-bad-mention/"><span class="cm-menu-copy"><span class="cm-menu-title">Fix a Bad Mention</span><span class="cm-menu-note">Corrections written from what the answers got wrong.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/product/ai-readiness/"><span class="cm-menu-copy"><span class="cm-menu-title">AI Readiness</span><span class="cm-menu-note">Re-tests that prove the fix landed.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/sample-report/"><span class="cm-menu-copy"><span class="cm-menu-title">Sample Report</span><span class="cm-menu-note">See a finished report</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a></div></details><a href="/pricing/">Pricing</a><a href="/ai-visibility-leaderboard/cross-border-consumer-brands/">Leaderboard</a><details class="cm-dropdown cm-dropdown-resources"><summary>Resources<svg class="cm-chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.25 4.25 6 8l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <div class="cm-dropdown-panel"><a class="cm-menu-item" href="/compare/"><span class="cm-menu-copy"><span class="cm-menu-title">Compare vs. Rivals</span><span class="cm-menu-note">How CitMark compares with rival AI-visibility tools.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/guides/"><span class="cm-menu-copy"><span class="cm-menu-title">GEO Guides</span><span class="cm-menu-note">Plain notes on GEO</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/free-snapshot/" aria-current="page"><span class="cm-menu-copy"><span class="cm-menu-title">Free Snapshot</span><span class="cm-menu-note">A short free check</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/methodology/"><span class="cm-menu-copy"><span class="cm-menu-title">Methodology</span><span class="cm-menu-note">How the score is built</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/faq/"><span class="cm-menu-copy"><span class="cm-menu-title">FAQ</span><span class="cm-menu-note">Short answers, no pitch</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a><a class="cm-menu-item" href="/partners/"><span class="cm-menu-copy"><span class="cm-menu-title">Affiliate Program</span><span class="cm-menu-note">Earn 50% on $29 diagnosis + 20% recurring.</span></span><span class="cm-menu-arrow" aria-hidden="true">→</span></a></div></details></nav>
+    <div class="cm-drawer-controls"><button class="cm-theme-button" type="button" data-cm-theme-toggle aria-label="Dark mode" aria-pressed="false">
+  <svg class="cm-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15.1A8.6 8.6 0 0 1 8.9 4 8.7 8.7 0 1 0 20 15.1Z"/></svg>
+  <svg class="cm-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+</button><a class="cm-sign-in" href="/login/">Sign in</a>
+  <a class="cm-header-cta" href="/free-snapshot/">Free snapshot</a></div>
+  </dialog></header>
 <main class="cm-shell conversion-main" id="main">
   <header class="cm-hero ">
     <p class="cm-eyebrow">Free public snapshot</p>
@@ -31,28 +860,28 @@
     <p class="cm-hero-deck">Get an emailed snapshot of who ChatGPT, Perplexity, and Gemini mention when buyers ask about your category.</p>
   </header>
   <div class="conversion-split">
-    <aside class="conversion-details">
-      <p class="cm-eyebrow">What we check</p>
-      <h2 class="cm-section-title">3 questions × 3 engines</h2>
-      <p>See whether each answer names your brand, who appears alongside you, and how your brand scored. Add up to three rivals for a side-by-side check.</p>
-      <p>No account or card required.</p>
-    </aside>
-    <form class="cm-card conversion-card snap-form" id="snapForm" novalidate>
+    
+    <form autocomplete="off" class="cm-card conversion-card snap-form" id="snapForm" novalidate>
       <h2>Run your free snapshot</h2>
       <p class="sub">One email = one report. We email the snapshot to this address, plus one follow-up question about it — nothing else.</p>
       <div class="f-field"><label for="brandName">Brand name</label><input id="brandName" name="brand" type="text" autocomplete="organization" placeholder="e.g. TrailWeave" maxlength="100"><div class="err" id="errBrand">Please enter your brand name.</div></div>
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
-      <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the free public snapshot fair.</div></div>
+      <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><p class="f-hint" style="margin:.45rem 0 0">No account or card required.</p><div class="err" id="errEmail">Please enter a valid email address.</div></div>
+      
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="button button-ink" id="submitBtn" type="submit">Get my free snapshot</button>
-      <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free public snapshot fair.</p>
+      <p class="f-fine">Local preview only. Nothing is submitted.</p><p class="f-fine">Rate-limited to one snapshot per email per day, to keep the free public snapshot fair.</p>
       <div class="state ok" id="stateOk" role="status"></div>
       <div class="state err" id="stateErr" role="alert"></div>
       <div class="state ok" id="stateDropped" role="status"></div>
       <div class="state" id="stateWait" role="status"></div>
-    </form>
+    </form><aside class="conversion-details">
+      <p class="cm-eyebrow">What we check</p>
+      <h2 class="cm-section-title">3 questions × 3 engines</h2>
+      <p>See whether each answer names your brand, who appears alongside you, and how your brand scored. Add up to three rivals for a side-by-side check.</p>
+      <p>No account or card required.</p>
+    </aside>
   </div>
   <section class="cm-card report-card" id="reportPanel" aria-label="Snapshot report" hidden>
     <div class="r-loading" id="reportBody">Loading your report…</div>
@@ -70,662 +899,41 @@
     <a class="button button-ink buy-link" href="/diagnosis/">$29 Deep Diagnosis <span aria-hidden="true">↗</span></a>
   </section>
 </main>
+
 <script>
-"use strict";
-/* =====================================================================
-   Free snapshot form + Cloudflare Turnstile (Managed) — widget restored
-   2026-10-28 (Tao Yu restart decision; the 2025-10-25 decision A removal
-   is superseded). Site key is public by design; the secret NEVER appears
-   here — it lives only in the backend environment.
-   Backend endpoint (single switch point): POST /snapshots/free on the
-   Cloud Run API (absolute URL below; the page is on citmark.com, the API
-   is cross-origin, so the backend allows CORS for citmark.com).
-   Current enforcement posture: the backend flag CITMARK_TURNSTILE_ENFORCED
-   is still OFF, so this page never blocks a submission on the widget —
-   the token is attached when the check succeeds and the form submits
-   either way. Gating arrives only with the later enforced flip.
-   Abuse guard also lives on the backend: P-013 limits (email 24h×1,
-   IP 24h×3, successes counted, over limit 429).
-   ===================================================================== */
-var SNAPSHOT_API_URL = "/snapshots/free";
-
-var form = document.getElementById("snapForm");
-var submitBtn = document.getElementById("submitBtn");
-
-/* ---------------- Turnstile (restored 2026-10-28) ----------------
-   Enforcement is ON (incident fix 2026-10-31): the submit handler
-   requires a non-empty token before sending, and error responses are
-   presented by their detail (verification gate / verification failed /
-   rate limit), never as one blanket failure. */
-var TURNSTILE_SITEKEY = "0x4AAAAAAFjvaQNvLskXz3cB";
-var widgetId = null;
-var currentToken = "";
-var tokenInput = document.getElementById("turnstileToken");
-
-function setToken(token) {
-  currentToken = token || "";
-  tokenInput.value = currentToken;
-  document.getElementById("tsHint").classList.remove("show");
-}
-
-function onTurnstileCallback(token) {
-  /* Verification passed — token is single-use and short-lived. */
-  setToken(token);
-}
-
-function onTurnstileExpired() {
-  /* Token expired — clear it and offer a fresh check. Never submit stale tokens. */
-  setToken("");
-  if (widgetId !== null && window.turnstile) {
-    try { window.turnstile.reset(widgetId); } catch (e) { /* widget gone */ }
-  }
-  document.getElementById("tsHint").textContent = "Verification expired — a fresh check is ready above.";
-  document.getElementById("tsHint").classList.add("show");
-}
-
-function onTurnstileError() {
-  setToken("");
-  document.getElementById("tsFailed").textContent = "Verification hit an error. Please try again and complete the check before submitting.";
-  document.getElementById("tsFailed").classList.add("show");
-}
-
-/* Called by the Turnstile script (onload param) once the API is ready. */
-function onloadTurnstileCallback() {
-  document.getElementById("tsLoading").style.display = "none";
-  try {
-    widgetId = window.turnstile.render("#turnstile-widget", {
-      sitekey: TURNSTILE_SITEKEY,
-      callback: onTurnstileCallback,
-      "expired-callback": onTurnstileExpired,
-      "error-callback": onTurnstileError,
-      theme: document.documentElement.dataset.cmTheme === "dark" ? "dark" : "light",
-      language: "en",
-      size: window.matchMedia("(max-width: 26rem)").matches ? "compact" : "normal"
-    });
-  } catch (e) {
-    document.getElementById("tsFailed").classList.add("show");
-  }
-}
-
-/* Graceful degradation: if the Cloudflare script never arrives, say so
-   plainly. The form stays submittable — no silent failure, no dead form. */
-setTimeout(function () {
-  if (widgetId === null) {
-    document.getElementById("tsLoading").style.display = "none";
-    document.getElementById("tsFailed").classList.add("show");
-  }
-}, 10000);
-
-/* ---------------- validation ---------------- */
-function cleanDomain(raw) {
-  var d = (raw || "").trim().toLowerCase();
-  d = d.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].split("?")[0];
-  return d;
-}
-function validDomain(d) {
-  return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(d)
-    && d.length <= 253;
-}
-// The homepage passes a search value only; the visitor still reviews and submits the full form.
-(function prefillFromHomepage() {
-  var query = landingQuery();
-  var value = query && (query.get("prefill") || "").trim();
-  if (!value || query.has("r") || query.has("verify") || query.has("verified")) return;
-  var domain = cleanDomain(value);
-  var isDomain = validDomain(domain) && !/\s/.test(value);
-  var field = document.getElementById(isDomain ? "domain" : "brandName");
-  if (!field.value) field.value = (isDomain ? domain : value).slice(0, field.maxLength);
-})();
-function validEmail(e) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
-}
-function markInvalid(inputId, errId, bad) {
-  var input = document.getElementById(inputId);
-  input.classList.toggle("invalid", bad);
-  document.getElementById(errId).classList.toggle("show", bad);
-  if (bad) {
-    input.setAttribute("aria-invalid", "true");
-    input.setAttribute("aria-describedby", errId);
-  } else {
-    input.removeAttribute("aria-invalid");
-    input.removeAttribute("aria-describedby");
-  }
-  return !bad;
-}
-function validate() {
-  var ok = true;
-  var brand = document.getElementById("brandName").value.trim();
-  var domain = cleanDomain(document.getElementById("domain").value);
-  var email = document.getElementById("email").value.trim();
-  document.getElementById("domain").value = domain;
-  ok = markInvalid("brandName", "errBrand", brand.length === 0) && ok;
-  ok = markInvalid("domain", "errDomain", !validDomain(domain)) && ok;
-  ok = markInvalid("email", "errEmail", !validEmail(email)) && ok;
-  return ok ? { brand: brand, domain: domain, email: email } : null;
-}
-
-/* ---------------- submit ---------------- */
-form.addEventListener("submit", function (ev) {
-  ev.preventDefault();
-  document.getElementById("stateOk").classList.remove("show");
-  document.getElementById("stateErr").classList.remove("show");
-  document.getElementById("stateDropped").classList.remove("show");
-  var values = validate();
-  if (values && !validateCompetitors()) return;
-  if (!values) {
-    form.querySelector('input[aria-invalid="true"]').focus();
-    return;
-  }
-  if (!currentToken) {
-    var hint = document.getElementById("tsHint");
-    hint.textContent = "Please complete the verification check above first — it only takes a moment.";
-    hint.classList.add("show");
-    var w = document.getElementById("turnstile-widget");
-    if (w && w.scrollIntoView) w.scrollIntoView({ block: "center", behavior: "smooth" });
-    return;
-  }
-  var payload = {
-    brand: { name: values.brand, domain: values.domain },
-    email: values.email,
-    competitors: collectCompetitors(),
-    via: readVia(),
-    turnstile_token: currentToken
-  };
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Running your snapshot…";
-  showSubmitWait(values);
-  fetch(SNAPSHOT_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  }).then(function (r) {
-    if (!r.ok) {
-      return r.json().then(function (body) {
-        var e = new Error("HTTP " + r.status);
-        e.status = r.status;
-        e.detail = body && body.detail;
-        e.limit = body && body.limit;
-        e.verificationSent = body ? body.verification_sent : undefined;
-        throw e;
-      }, function () {
-        var e2 = new Error("HTTP " + r.status);
-        e2.status = r.status;
-        throw e2;
-      });
-    }
-    return r.json();
-  }).then(function (body) {
-    if (body && (body.detail === "email_verification_required" || body.status === "email_verification_required")) {
-      showGate(values.email, body.verification_sent);
-      showDropped(body.dropped);
-      form.reset();
-      clearCompetitorRows();
-      return;
-    }
-    document.getElementById("stateOk").innerHTML =
-      "<b>Done</b> — your report is on its way to " + escapeHtml(values.email) + ".";
-    document.getElementById("stateOk").classList.add("show");
-    showDropped(body && body.dropped);
-    form.reset();
-    clearCompetitorRows();
-  }).catch(function (err) {
-    var detail = ((err && err.detail) || "").toString();
-    if (detail === "email_verification_required") {
-      showGate(values.email, err.verificationSent);
-      return;
-    }
-    var copy;
-    if (err && err.status === 429) {
-      if (err.limit === "email_24h") {
-        copy = "<b>One snapshot per email per day.</b> This email already has a snapshot today — please try again later or use another email.";
-      } else if (err.limit === "ip_24h") {
-        copy = "You've reached today's free snapshot limit for this network (3 per day). Please try again later.";
-      } else {
-        copy = "<b>Could not submit.</b> Please check your connection and try again.";
-      }
-    } else if (/verif|turnstile|captcha/i.test(detail)) {
-      copy = "<b>Verification didn't go through.</b> Please complete the check again, then resubmit.";
-    } else {
-      copy = "<b>Could not submit.</b> Please check your connection and try again.";
-    }
-    document.getElementById("stateErr").innerHTML = copy;
-    document.getElementById("stateErr").classList.add("show");
-  }).finally(function () {
-    hideSubmitWait();
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Get my free snapshot";
-    /* Tokens are single-use: refresh after an attempt (best effort). */
-    if (widgetId !== null && window.turnstile) {
-      try { window.turnstile.reset(widgetId); } catch (e) {}
-    }
-    setToken("");
-  });
+const name=document.documentElement.dataset.cmPage;const routeMap={"/free-snapshot/": "free-snapshot", "/compare/": "compare", "/methodology/": "methodology", "/compare/peec/": "compare/peec", "/compare/otterly/": "compare/otterly", "/compare/profound/": "compare/profound", "/compare/scrunch/": "compare/scrunch", "/guides/": "guides", "/faq/": "faq", "/partners/": "partners", "/guides/what-is-geo/": "guides/what-is-geo", "/guides/geo-vs-seo/": "guides/geo-vs-seo", "/guides/best-ai-visibility-tools/": "guides/best-ai-visibility-tools", "/guides/check-if-chatgpt-mentions-your-brand/": "guides/check-if-chatgpt-mentions-your-brand", "/guides/check-if-chatgpt-recommends-your-brand/": "guides/check-if-chatgpt-recommends-your-brand", "/guides/how-ai-search-picks-brands/": "guides/how-ai-search-picks-brands", "/guides/how-to-measure-ai-search-visibility-accurately/": "guides/how-to-measure-ai-search-visibility-accurately"};
+const themeBtn=()=>document.querySelector('.cm-header-controls [data-cm-theme-toggle]');
+function theme(mode){document.documentElement.dataset.cmTheme=mode;document.querySelectorAll('[data-cm-theme-toggle]').forEach(b=>{b.hidden=false;b.setAttribute('aria-pressed',String(mode==='dark'));b.setAttribute('aria-label',mode==='dark'?'Light mode':'Dark mode')});}
+document.querySelectorAll('[data-cm-theme-toggle]').forEach(b=>b.addEventListener('click',()=>{theme(document.documentElement.dataset.cmTheme==='dark'?'light':'dark');}));
+const drawer=document.getElementById('cm-mobile-menu');
+document.querySelector('.cm-menu-button')?.addEventListener('click',()=>{drawer?.showModal();document.querySelector('.cm-menu-button')?.setAttribute('aria-expanded','true');});
+document.querySelector('.cm-menu-close')?.addEventListener('click',()=>drawer?.close());
+drawer?.addEventListener('close',()=>document.querySelector('.cm-menu-button')?.setAttribute('aria-expanded','false'));
+const UR='https://citmark.com';
+function known(path){return routeMap[path.endsWith('/')?path:path+'/'];}
+document.querySelectorAll('a[href]').forEach(a=>{
+ const ref=a.getAttribute('href');
+ if(!ref)return;if(ref.startsWith('#')){a.addEventListener('click',e=>{const id=decodeURIComponent(ref.slice(1)),target=document.getElementById(id);if(target){e.preventDefault();target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}});return;}
+ const u=new URL(ref,UR);
+ if(u.origin===UR&&known(u.pathname)){a.addEventListener('click',e=>{e.preventDefault();drawer?.close();const current=new URL(a.getAttribute('href'),UR);parent.postMessage({type:'citmark-route',page:known(current.pathname)},'*');});}
+ else{a.href=u.href;if(u.protocol==='https:'){a.target='_blank';a.rel='noopener noreferrer';}}
 });
 
-function showGate(email, verificationSent) {
-  if (verificationSent === true) {
-    document.getElementById("stateOk").innerHTML =
-      "<b>One more step — verify your email.</b> We sent a verification link to " +
-      escapeHtml(email) + ". Click it to start your snapshot. The link expires in 24 hours.";
-    document.getElementById("stateOk").classList.add("show");
-    return;
-  }
-  document.getElementById("stateErr").innerHTML =
-    "<b>We couldn't send the verification email just now</b> — please wait a moment and submit again.";
-  document.getElementById("stateErr").classList.add("show");
-}
-
-
-/* ============ Landing resume (frozen contract 2026-10-31, incl. section 5 cookie delivery) ============
-   Delivery: verify 302 lands here cookie-first (citmark_resume, JS-readable);
-   ?verified=1 = verified-no-pending signal; ?verify=invalid = bad link.
-   Page states: starting / done / run_failed / pool_full / link_invalid / verified.
-   Landing copy finalized by product 2026-10-31 (seven sentences verbatim, incl. poll-timeout). */
-var RESUME_API_URL = "/snapshots/free/resume";
-var RESUME_STATUS_URL = RESUME_API_URL + "/status";
-function landingQuery() {
-  try { return new URLSearchParams(window.location.search); } catch (e) { return null; }
-}
-function landingCookieHandle() {
-  var m = document.cookie.match(/(?:^|; )citmark_resume=([^;]*)/);
-  return m ? decodeURIComponent(m[1]) : null;
-}
-function landingClearCookie() {
-  document.cookie = "citmark_resume=; Path=/; Max-Age=0; SameSite=Lax; Secure";
-}
-function landingStore(key, val) {
-  try { if (val === null) { sessionStorage.removeItem(key); } else { sessionStorage.setItem(key, val); } } catch (e) {}
-}
-function landingRead(key) { try { return sessionStorage.getItem(key); } catch (e) { return null; } }
-function landingShow(box, html) {
-  var other = box === "stateOk" ? "stateErr" : "stateOk";
-  document.getElementById(other).classList.remove("show");
-  var el = document.getElementById(box);
-  el.innerHTML = html;
-  el.classList.add("show");
-  if (el.scrollIntoView) { try { el.scrollIntoView({ block: "center" }); } catch (e) {} }
-}
-function landingDone(brand, email) {
-  landingStore("citmark_resume_handle", null);
-  var msg = "<b>Snapshot requested.</b> We are running the check";
-  if (brand) { msg += " for " + escapeHtml(brand); }
-  msg += email ? " \u2014 your report is on its way to " + escapeHtml(email) + "." : " \u2014 your report is on its way.";
-  landingShow("stateOk", msg);
-}
-var waitBrand = null, waitEmail = null;
-function landingComplete(handle, partial) {
-  waitStop();
-  var savedHandle = handle || landingRead("citmark_resume_handle");
-  landingStore("citmark_resume_handle", null);
-  landingStore("citmark_resume_claimed", null);
-  landingStore("citmark_resume_pooled", null);
-  landingStore("citmark_resume_brand", null);
-  landingStore("citmark_resume_email", null);
-  var render = function () {
-    var html;
-    if (waitBrand && waitEmail) { html = "<b>Your snapshot is ready.</b> We sent the report for " + escapeHtml(waitBrand) + " to " + escapeHtml(waitEmail) + "."; }
-    else if (waitBrand) { html = "<b>Your snapshot is ready.</b> We sent the report for " + escapeHtml(waitBrand) + "."; }
-    else { html = "<b>Your snapshot is ready.</b>"; }
-    if (partial) html += "<div class=\"wait-elapsed\">Some data is missing from this run.</div>";
-    landingShow("stateOk", html);
-  };
-  if ((waitBrand && waitEmail) || !savedHandle) { render(); return; }
-  fetch(REPORT_API_URL + "?" + REPORT_PARAM + "=" + encodeURIComponent(savedHandle), { method: "GET" })
-    .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
-    .then(function (body) {
-      if (body) {
-        if (!waitBrand) { waitBrand = body.brand_name || body.brand_domain || null; }
-        if (!waitEmail) { waitEmail = body.email || null; }
-      }
-      render();
-    }, render);
-}
-function landingInvalid() {
-  landingStore("citmark_resume_handle", null);
-  landingShow("stateErr", "That verification link can't be used \u2014 it may have expired or already been used. You can submit the form again from here.");
-}
-function landingHandleInvalid() {
-  landingStore("citmark_resume_handle", null);
-  landingStore("citmark_resume_claimed", null);
-  landingShow("stateErr", "That start session timed out. Your email is verified, so submit the form and your snapshot will run.");
-}
-function landingFailed() {
-  landingStore("citmark_resume_handle", null);
-  landingShow("stateErr", "Your email is verified \u2014 but starting your snapshot failed on our side. Submit the form once more and it will run.");
-}
-function landingPool(body) {
-  var html = "Today's free runs are used up \u2014 new runs open tomorrow.";
-  if (body && body.exit === "plans") { html += " <a href=\"/pricing\">See plans</a>."; }
-  landingShow("stateErr", html);
-}
-/* Run-phase waiting face (snapshot contract v1, 2026-11-07): resume/status
-   returns the unified projection {status: queued|running|partial|done|failed,
-   queue_position (queued only), submitted_at, failure_reason (failed only)}.
-   eta is always null, so elapsed is computed from submitted_at. The frozen
-   claim-phase sentences and the 2.5s x 48 cadence are unchanged. */
-var WAIT_TIMEOUT = "Your email is verified \u2014 your snapshot is taking longer than usual to start, so this page has stopped waiting. If it completes, your report will arrive as normal; if nothing shows up, submit the form once more and it will run right away.";
-var waitTimer = null, waitBase = null, waitFaceKey = null;
-function waitStop() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } waitFaceKey = null; }
-function waitElapsedText() {
-  if (!waitBase) return "0:00";
-  var sec = Math.max(0, Math.floor((Date.now() - waitBase) / 1000));
-  var m = Math.floor(sec / 60), s2 = sec % 60;
-  return m + ":" + (s2 < 10 ? "0" : "") + s2;
-}
-function waitShow(body) {
-  if (waitBase === null) {
-    var t = body.submitted_at ? Date.parse(body.submitted_at) : NaN;
-    waitBase = isNaN(t) ? Date.now() : t;
-  }
-  var key = body.status + "|" + (body.queue_position || "");
-  if (key !== waitFaceKey) {
-    waitFaceKey = key;
-    var html;
-    if (body.status === "queued") {
-      html = "<b>You're in the queue.</b>" + (body.queue_position ? " You are number " + body.queue_position + " in line." : "") + "<div class=\"wait-elapsed\">Waiting <span id=\"waitElapsed\">" + waitElapsedText() + "</span></div>";
-    } else {
-      html = "<b>Running your snapshot.</b><div class=\"wait-elapsed\">Elapsed <span id=\"waitElapsed\">" + waitElapsedText() + "</span></div>";
-    }
-    landingShow("stateOk", html);
-  }
-  var el = document.getElementById("waitElapsed");
-  if (el) el.textContent = waitElapsedText();
-  if (!waitTimer) waitTimer = setInterval(function () { var e2 = document.getElementById("waitElapsed"); if (e2) e2.textContent = waitElapsedText(); }, 1000);
-}
-function landingFailedReason(body) {
-  waitStop();
-  if (body && body.failure_reason === "pool_exhausted") { landingPool(null); return; }
-  landingFailed();
-}
-function pollResumeStatus(handle, tries) {
-  if (!waitBrand) { waitBrand = landingRead("citmark_resume_brand"); }
-  if (!waitEmail) { waitEmail = landingRead("citmark_resume_email"); }
-  fetch(RESUME_STATUS_URL + "?handle=" + encodeURIComponent(handle), { method: "GET" })
-    .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }, function () { return { ok: r.ok, body: null }; }); })
-    .then(function (res) {
-      if (!res.ok) { waitStop(); landingHandleInvalid(); return; }
-      var st = res.body && res.body.status;
-      if (st === "done") { landingComplete(handle, false); return; }
-      if (st === "partial") { landingComplete(handle, true); return; }
-      if (st === "failed") { landingFailedReason(res.body); return; }
-      if (st === "queued" && landingRead("citmark_resume_pooled")) { pollPoolStatus(handle, 240); return; }
-      if (st === "queued" && !landingRead("citmark_resume_claimed")) { postResume(handle); return; }
-      if (st === "queued" || st === "running") {
-        waitShow(res.body);
-        if (tries > 0) { setTimeout(function () { pollResumeStatus(handle, tries - 1); }, 2500); return; }
-        waitStop(); landingShow("stateOk", WAIT_TIMEOUT); return;
-      }
-      if (tries > 0) { setTimeout(function () { pollResumeStatus(handle, tries - 1); }, 2500); return; }
-      waitStop(); landingShow("stateOk", WAIT_TIMEOUT);
-    })
-    .catch(function () {
-      if (tries > 0) { setTimeout(function () { pollResumeStatus(handle, tries - 1); }, 2500); return; }
-      waitStop(); landingFailed();
-    });
-}
-function pollPoolStatus(handle, tries) {
-  if (!waitBrand) { waitBrand = landingRead("citmark_resume_brand"); }
-  if (!waitEmail) { waitEmail = landingRead("citmark_resume_email"); }
-  fetch(RESUME_STATUS_URL + "?handle=" + encodeURIComponent(handle), { method: "GET" })
-    .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }, function () { return { ok: r.ok, body: null }; }); })
-    .then(function (res) {
-      if (!res.ok) { waitStop(); landingHandleInvalid(); return; }
-      var st = res.body && res.body.status;
-      if (st === "done") { landingComplete(handle, false); return; }
-      if (st === "partial") { landingComplete(handle, true); return; }
-      if (st === "failed") { landingFailedReason(res.body); return; }
-      if (st === "running") { pollResumeStatus(handle, 48); return; }
-      if (tries > 0) { setTimeout(function () { pollPoolStatus(handle, tries - 1); }, 15000); return; }
-      waitStop();
-    })
-    .catch(function () {
-      if (tries > 0) { setTimeout(function () { pollPoolStatus(handle, tries - 1); }, 15000); return; }
-    });
-}
-function postResume(handle) {
-  landingStore("citmark_resume_claimed", "1");
-  landingShow("stateOk", "Your email is verified \u2014 starting your snapshot now. Keep this page open; it starts automatically.");
-  var sent = fetch(RESUME_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ resume_handle: handle })
-  });
-  landingClearCookie();
-  sent.then(function (r) {
-    return r.json().then(function (body) { return { status: r.status, body: body }; }, function () { return { status: r.status, body: null }; });
-  }).then(function (res) {
-    var body = res.body || {};
-    if (res.status === 201) { waitBrand = body.brand_name || body.brand_domain || null; waitEmail = body.email || null; if (waitBrand) { landingStore("citmark_resume_brand", waitBrand); } if (waitEmail) { landingStore("citmark_resume_email", waitEmail); } landingDone(waitBrand, waitEmail); pollResumeStatus(handle, 48); return; }
-    if (res.status === 409) { pollResumeStatus(handle, 48); return; }
-    if (res.status === 502) { landingStore("citmark_resume_claimed", null); landingFailed(); return; }
-    if (res.status === 429) { if (body.detail === "daily_free_pool_exhausted") { landingStore("citmark_resume_pooled", "1"); landingPool(body); pollPoolStatus(handle, 240); } else { pollResumeStatus(handle, 48); } return; }
-    if (res.status === 400) { landingHandleInvalid(); return; }
-    landingStore("citmark_resume_claimed", null); landingFailed();
-  }).catch(function () { landingStore("citmark_resume_claimed", null); landingFailed(); });
-}
-
-/* ============ Report-handle landing (supplement YI, frozen 2026-11-03) ============
-   Email report CTA lands here with ?r=<handle>; the handle is single-use
-   (burned by the first successful read) and expires after 7 days.
-   GET the report JSON once \u2014 never auto-retry \u2014 and render the five
-   fields. score.note, when present, is rendered verbatim (section 7).
-   Burned / expired / unknown handles return the same 404 and land on the
-   invalid state, whose way forward is the form on this page (re-verify
-   the same email for a fresh report link). */
-var REPORT_API_URL = "/snapshots/free/report";
-var REPORT_PARAM = "r";
-function reportShowInvalid() {
-  var panel = document.getElementById("reportPanel");
-  if (panel) { panel.hidden = true; }
-  landingShow("stateErr", "<b>This report link is no longer valid.</b> Report links can be opened once and expire after 7 days. Submit the form on this page with the same email and verify it \u2014 we'll send you a fresh link to your report.");
-}
-function reportShowLoadError() {
-  var panel = document.getElementById("reportPanel");
-  if (panel) { panel.hidden = true; }
-  landingShow("stateErr", "<b>We couldn't open your report just now.</b> Refresh the page to try again.");
-}
-function renderReport(body) {
-  var panel = document.getElementById("reportPanel");
-  var el = document.getElementById("reportBody");
-  if (!panel || !el || !body) { reportShowLoadError(); return; }
-  var sc = body.score || {};
-  var html = "";
-  var brand = body.brand_name || body.brand_domain || "Your brand";
-  html += "<h2>" + escapeHtml(brand) + "</h2>";
-  if (body.brand_domain) { html += "<div class=\"r-domain\">" + escapeHtml(body.brand_domain) + "</div>"; }
-  if (typeof sc.value === "number") {
-    html += "<div class=\"r-score\">" + sc.value.toFixed(1) + " <span>/ 100</span></div>";
-    if (typeof sc.ci_low === "number" && typeof sc.ci_high === "number") {
-      html += "<div class=\"r-line\">95% confidence interval: " + sc.ci_low.toFixed(1) + "\u2013" + sc.ci_high.toFixed(1) + "</div>";
-    }
-    if (typeof sc.hits === "number" && typeof sc.n_valid === "number") {
-      html += "<div class=\"r-line\">Mentioned in " + sc.hits + " of " + sc.n_valid + " valid answers.</div>";
-    }
-  }
-  var frame = (body.frame && Array.isArray(body.frame.competitors)) ? body.frame.competitors : [];
-  if (frame.length) {
-    html += "<div class=\"coframe\"><h3>Same check, side by side</h3>";
-    frame.forEach(function (c) {
-      var cs = c.score || {};
-      html += "<div class=\"coframe-row\"><span class=\"coframe-name\">" + escapeHtml(c.name || c.domain || "") + "</span>"
-        + "<span class=\"coframe-chip" + (c.mentioned ? " yes" : "") + "\">" + (c.mentioned ? "Mentioned" : "Not mentioned") + "</span>";
-      if (typeof cs.value === "number" && typeof cs.ci_low === "number" && typeof cs.ci_high === "number") {
-        html += "<span class=\"coframe-band\">" + cs.value.toFixed(1) + " (95% CI " + cs.ci_low.toFixed(1) + "\u2013" + cs.ci_high.toFixed(1) + ")</span>";
-      }
-      html += "</div>";
-    });
-    html += "</div>";
-  }
-  if (typeof sc.note === "string" && sc.note) {
-    html += "<div class=\"r-note\">" + escapeHtml(sc.note) + "</div>";
-  }
-  var via = readVia();
-  var brandParam = body.brand_name ? String(body.brand_name) : "";
-  var domainParam = body.brand_domain ? String(body.brand_domain) : "";
-  var diagnosisQuery = [];
-  if (brandParam) diagnosisQuery.push("brand=" + encodeURIComponent(brandParam));
-  if (domainParam) diagnosisQuery.push("domain=" + encodeURIComponent(domainParam));
-  if (via) diagnosisQuery.push("via=" + encodeURIComponent(via));
-  var diagnosisHref = "/diagnosis/" + (diagnosisQuery.length ? "?" + diagnosisQuery.join("&") : "");
-  var signupHref = "/signup/" + (via ? "?via=" + encodeURIComponent(via) : "");
-  html += "<aside class=\"report-upgrade\"><p>Nine answers leave a wide interval, and this snapshot does not list source URLs. A $29 Deep Diagnosis runs all 225 checks, links every claim to the exact answer, and gives a 3-step fix list. The full $29 applies once toward Growth within 30 days.</p><div class=\"report-upgrade-actions\"><a class=\"button button-ink\" href=\"" + diagnosisHref + "\">$29 Deep Diagnosis <span aria-hidden=\"true\">↗</span></a><a class=\"report-claim\" href=\"" + signupHref + "\">Claim this brand</a></div></aside>";
-  el.innerHTML = html;
-  panel.hidden = false;
-  if (panel.scrollIntoView) { try { panel.scrollIntoView({ block: "center" }); } catch (e) {} }
-}
-(function initReport() {
-  var q = landingQuery();
-  var handle = q ? q.get("r") : null;
-  if (!handle) { return; }
-  window.__citmarkReportMode = true;
-  var panel = document.getElementById("reportPanel");
-  if (panel) { panel.hidden = false; }
-  fetch(REPORT_API_URL + "?" + REPORT_PARAM + "=" + encodeURIComponent(handle), { method: "GET" })
-    .then(function (r) {
-      if (r.status === 404) { reportShowInvalid(); return null; }
-      if (!r.ok) { reportShowLoadError(); return null; }
-      return r.json();
-    })
-    .then(function (body) { if (body) { renderReport(body); } })
-    .catch(function () { reportShowLoadError(); });
-})();
-
-(function initLanding() {
-  if (window.__citmarkReportMode) { return; }
-  var q = landingQuery();
-  if (q && q.get("verify") === "invalid") { landingInvalid(); return; }
-  if (q && q.get("verified") === "1") {
-    landingShow("stateOk", "Your email is verified. Submit the form and your snapshot will start right away.");
-    return;
-  }
-  var handle = landingCookieHandle();
-  if (handle) {
-    landingStore("citmark_resume_handle", handle);
-    landingStore("citmark_resume_claimed", null);
-    postResume(handle);
-    return;
-  }
-  var stored = landingRead("citmark_resume_handle");
-  if (stored) { pollResumeStatus(stored, 48); }
-})();
-
-/* ---- submit waiting face (PD dingzi 2026-11-21): the direct POST blocks
-   until the run finishes (about a minute per brand); show the eta sentence
-   plus a live elapsed timer for the whole wait, hide it when it settles. */
-var submitWaitTimer = null, submitWaitBase = null;
-function submitElapsedText() {
-  if (!submitWaitBase) return "0:00";
-  var sec = Math.max(0, Math.floor((Date.now() - submitWaitBase) / 1000));
-  var m = Math.floor(sec / 60), s2 = sec % 60;
-  return m + ":" + (s2 < 10 ? "0" : "") + s2;
-}
-function showSubmitWait(values) {
-  var brands = 1 + collectCompetitors().length;
-  var eta = brands === 1 ? "about 1 minute" : "about " + brands + " minutes";
-  var el = document.getElementById("stateWait");
-  el.innerHTML = "<b>Running your snapshot.</b> This takes " + eta +
-    " — you can leave this page; your report will be emailed to " +
-    escapeHtml(values.email) + "." +
-    "<div class=\"wait-elapsed\">Elapsed <span id=\"submitElapsed\">0:00</span></div>";
-  el.classList.add("show");
-  submitWaitBase = Date.now();
-  if (submitWaitTimer) clearInterval(submitWaitTimer);
-  submitWaitTimer = setInterval(function () {
-    var e2 = document.getElementById("submitElapsed");
-    if (e2) e2.textContent = submitElapsedText();
-  }, 1000);
-}
-function hideSubmitWait() {
-  if (submitWaitTimer) { clearInterval(submitWaitTimer); submitWaitTimer = null; }
-  submitWaitBase = null;
-  document.getElementById("stateWait").classList.remove("show");
-}
-
-/* ---- competitors (co-frame, dingxing f77fcf6b; contract frozen 2026-11-21) ---- */
-function readVia() {
-  var q = landingQuery();
-  var v = q ? (q.get("via") || "") : "";
-  return v.trim().slice(0, 64);
-}
-function competitorRows() { return Array.prototype.slice.call(document.querySelectorAll("#compRows .comp-row")); }
-function clearCompetitorRows() { document.getElementById("compRows").innerHTML = ""; syncCompBtn(); }
-function syncCompBtn() {
-  var b = document.getElementById("addCompBtn");
-  if (b) b.style.display = competitorRows().length >= 3 ? "none" : "";
-}
-function checkCompDup() {
-  var seen = {}, dup = false;
-  var own = cleanDomain(document.getElementById("domain").value);
-  if (own) seen[own] = true;
-  competitorRows().forEach(function (row) {
-    var inp = row.querySelector(".comp-domain");
-    var d = cleanDomain(inp.value);
-    inp.classList.toggle("invalid", !!d && !!seen[d]);
-    if (d && seen[d]) dup = true;
-    if (d) seen[d] = true;
-  });
-  var err = document.getElementById("errComp");
-  err.textContent = dup ? "That domain is already in this check — duplicates are not run or counted." : "";
-  err.classList.toggle("show", dup);
-  return !dup;
-}
-function validateCompetitors() {
-  var ok = checkCompDup();
-  competitorRows().forEach(function (row) {
-    var nameInp = row.querySelector(".comp-name");
-    var domInp = row.querySelector(".comp-domain");
-    var name = nameInp.value.trim();
-    var dom = cleanDomain(domInp.value);
-    domInp.value = dom;
-    var badDom = (name.length > 0 || dom.length > 0) && !validDomain(dom);
-    var badName = dom.length > 0 && name.length === 0;
-    if (badDom) { domInp.classList.add("invalid"); ok = false; }
-    if (badName) { nameInp.classList.add("invalid"); ok = false; } else { nameInp.classList.remove("invalid"); }
-  });
-  return ok;
-}
-function collectCompetitors() {
-  var out = [];
-  competitorRows().forEach(function (row) {
-    var name = row.querySelector(".comp-name").value.trim();
-    var dom = cleanDomain(row.querySelector(".comp-domain").value);
-    if (name && dom) out.push({ name: name, domain: dom });
-  });
-  return out.slice(0, 3);
-}
-function showDropped(dropped) {
-  if (!Array.isArray(dropped) || !dropped.length) return;
-  var parts = dropped.map(function (d) {
-    var label = escapeHtml(d.name || d.domain || "");
-    var why = d.reason === "own_domain" ? "same as your domain" : "listed twice";
-    return label + " (" + why + ")";
-  });
-  var el = document.getElementById("stateDropped");
-  el.innerHTML = "<b>Not run:</b> " + parts.join(", ") + " — duplicates are not run or counted.";
-  el.classList.add("show");
-}
-(function initCompetitors() {
-  var addBtn = document.getElementById("addCompBtn");
-  if (!addBtn) return;
-  document.getElementById("domain").addEventListener("input", checkCompDup);
-  addBtn.addEventListener("click", function () {
-    if (competitorRows().length >= 3) return;
-    var div = document.createElement("div");
-    div.className = "comp-row";
-    div.innerHTML = '<input class="comp-name" type="text" placeholder="Competitor name" maxlength="100" />'
-      + '<input class="comp-domain" type="text" inputmode="url" placeholder="competitor.com" maxlength="253" />'
-      + '<button type="button" class="comp-remove" aria-label="Remove competitor">×</button>';
-    div.querySelector(".comp-remove").addEventListener("click", function () { div.remove(); syncCompBtn(); checkCompDup(); });
-    div.querySelector(".comp-domain").addEventListener("input", checkCompDup);
-    document.getElementById("compRows").appendChild(div);
-    syncCompBtn();
-  });
-})();
-
-function escapeHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-</script>
-</body>
+const form=document.getElementById('snapForm');const add=document.getElementById('addCompBtn');let next=0;
+form.addEventListener('submit',e=>{
+ e.preventDefault();const pending=[...form.querySelectorAll('.preview-invalid')];pending.forEach(i=>{i.classList.remove('preview-invalid');i.removeAttribute('aria-invalid')});
+ const domain=(v)=>/^(?:https?:\/\/)?(?:[a-z\d-]+\.)+[a-z]{2,}(?:[/?#].*)?$/i.test(v.trim());
+ const b=form.querySelector('#brandName'), d=form.querySelector('#domain'), em=form.querySelector('#email');
+ const errs=[[b,!b.value.trim(),'Enter your brand name.'],[d,!domain(d.value),'Enter a valid website.'],[em,!em.value.trim()||!em.validity.valid,'Enter a valid work email.'],...[...form.querySelectorAll('.preview-rival input')].map(i=>[i,i.value.trim()&&!domain(i.value),'Check the competitor website.'])].filter(x=>x[1]);
+ let box=document.getElementById('preview-form-result');
+ if(!box){box=document.createElement('p');box.id='preview-form-result';box.className='cm-accent-panel preview-local-result';box.setAttribute('role','status');form.querySelector('#submitBtn').after(box);}
+ if(errs.length){errs.forEach(([inp])=>{inp.classList.add('preview-invalid');inp.setAttribute('aria-invalid','true')});box.textContent=errs.map(x=>x[2]).join(' ');errs[0][0].focus();}
+ else{box.textContent='Preview validation passed. No snapshot was run, and no email was sent.';}
+});
+add.addEventListener('click',()=>{
+ const group=document.getElementById('compRows');if(group.children.length>=3)return;
+ next++;const row=document.createElement('div');const id='preview-competitor-'+next;row.className='preview-rival';row.innerHTML='<label for="'+id+'" style="display:block">Competitor website</label><input id="'+id+'" type="text" placeholder="competitor.com"><button type="button" class="cm-p1-free" style="margin-top:.35rem">Remove competitor</button>';
+ row.querySelector('button').addEventListener('click',()=>{row.remove();add.disabled=false;add.focus();});group.append(row);add.disabled=group.children.length>=3;row.querySelector('input').focus();
+});
+</script></body>
 </html>
