@@ -1051,7 +1051,7 @@
     ["Perplexity", "pplx", "PPLX"],
     ["Gemini", "gem", "GEM"],
     ["Google AIO", "aio", "AIO"],
-    ["DeepSeek", "ds", "DS"],
+    ["Bing AI Mode", "bing", "BING"],
   ];
   const seat = (k) =>
     new Map([
@@ -1060,7 +1060,7 @@
       ["gemini", 2],
       ["aio", 3],
       ["ai_mode", 3],
-      ["deepseek", 4],
+      ["bing_aimode", 4],
       ["claude", 5],
     ]).get(k);
   const cells = () =>
