@@ -5,9 +5,9 @@
     "price_change_requires": "owner-approved PR"
   },
   "engines": {
-    "public_claim": ["ChatGPT", "Gemini", "Google AIO / AI Mode", "Perplexity", "DeepSeek"],
+    "public_claim": ["ChatGPT", "Gemini", "Google AIO / AI Mode", "Perplexity", "Bing AI Mode"],
     "public_claim_count": 5,
-    "_status": "pending_owner: backend issue #222 lists AI Mode as a separate engine and omits DeepSeek"
+    "_status": "regenerated from composition.json (md5 513ebf8e, 2026-12-19 composition: Bing AI Mode standard, Meta AI in, Sonnet out)"
   },
   "formulas": {
     "public_snapshot": {
