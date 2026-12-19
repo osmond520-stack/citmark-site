@@ -604,6 +604,12 @@
       say(fail);
     }
   }
+  function placeDockSlider(el, x, w, animate) {
+    if (!animate) el.style.transition = "none";
+    el.style.width = w + "px";
+    el.style.transform = `translateX(${x}px)`;
+    if (!animate) { void el.offsetWidth; el.style.transition = ""; }
+  }
   const SLIDER_BASE = 40;
   function placeMarker(el, x, w, animate) {
     if (!animate) {
@@ -647,7 +653,7 @@
       slider = $("dockSlider");
     slider.hidden = !active;
     if (active) {
-      placeMarker(slider, active.offsetLeft, active.offsetWidth, !!slider.dataset.placed);
+      placeDockSlider(slider, active.offsetLeft, active.offsetWidth, !!slider.dataset.placed);
       slider.dataset.placed = "1";
     }
     placeTabMarkers();
