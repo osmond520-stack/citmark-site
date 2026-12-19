@@ -761,8 +761,10 @@
   const RV_LABEL = { chatgpt: "ChatGPT", gemini: "Gemini", aio: "Google AIO / AI Mode", perplexity: "Perplexity", bing_aimode: "Bing AI Mode", deepseek: "DeepSeek", grok_web: "Grok", meta_ai: "Meta AI", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
   let RV_ADDON = new Set(["grok_web", "deepseek", "meta_ai", "claude"]);
   const RV_STD_DISPLAY = ["chatgpt", "gemini", "aio", "perplexity", "bing_aimode"];
+  let lastEngineConfig = null;
   function noteEngineCatalog(config) {
     if (!config) return;
+    lastEngineConfig = config;
     const availS = Array.isArray(config.available_standard_engines) ? config.available_standard_engines : [];
     const availE = Array.isArray(config.available_extended_engines) ? config.available_extended_engines.map(e => e?.engine).filter(Boolean) : [];
     if (availS.length) RV_ORDER = [...RV_STD_DISPLAY.filter(id => availS.includes(id)), ...availE];
@@ -5289,7 +5291,7 @@
     const questions = draft.questions.filter(q => q.checked).length;
     const rounds = questions * snapshotRounds;
     const standard = rounds * draft.standard.size;
-    const addons = brandAddons.filter(([id]) => draft.extended.has(id))
+    const addons = addonRows(lastEngineConfig).filter(([id]) => draft.extended.has(id))
       .map(([, , multiplier, , label]) => ({ label, runs: rounds * multiplier }));
     return { questions, standard, addons, runs: standard + addons.reduce((total, addon) => total + addon.runs, 0) };
   }
@@ -7146,7 +7148,7 @@
             (!Array.isArray(config.available_standard_engines) || config.available_standard_engines.includes(v)));
           assert(!enabled || current.length > 1, "Keep at least one standard engine selected.");
         } else {
-          assert(brandCanUseAddons(config) && brandAddons.some(([id]) => id === v) &&
+          assert(brandCanUseAddons(config) && addonRows(config).some(([id]) => id === v) &&
             config.available_extended_engines.some(item => item?.engine === v && (item.configured === true || enabled)),
             "This optional engine is unavailable.");
         }
