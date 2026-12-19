@@ -73,8 +73,10 @@ function mountHeader(main) {
   const drawer = header.querySelector(".cm-mobile-menu");
   const menuButton = header.querySelector(".cm-menu-button");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let drawerScroll;
   function openDrawer() {
     if (drawer.open) return;
+    drawerScroll = { left: window.scrollX, top: window.scrollY };
     drawer.showModal();
     menuButton.setAttribute("aria-expanded", "true");
     if (reduceMotion.matches) return;
@@ -109,7 +111,11 @@ function mountHeader(main) {
   });
   drawer.addEventListener("close", () => {
     menuButton.setAttribute("aria-expanded", "false");
-    if (menuButton.offsetWidth) menuButton.focus();
+    if (menuButton.offsetWidth) menuButton.focus({ preventScroll: true });
+    if (drawerScroll) {
+      window.scrollTo({ ...drawerScroll, behavior: "instant" });
+      drawerScroll = undefined;
+    }
   });
   const desktop = window.matchMedia("(width > 54rem)");
   desktop.addEventListener?.("change", () => {

@@ -26,6 +26,10 @@
 <link rel="stylesheet" href="/assets/citmark-offers.css?v=270f0bb0ae">
 <link rel="stylesheet" href="/assets/citmark-editorial.css?v=f4c53d5c5e">
 <script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
+<style>
+[data-cm-page="diagnosis"] #toast { position: static; inset: auto; margin: 0; max-width: 100%; text-align: start; }
+[data-cm-page="diagnosis"] #diagnosis-title { text-wrap: balance; }
+</style>
 </head>
 <body>
 <main id="top" class="cm-offer">
@@ -40,7 +44,7 @@
     <article class="cm-delivery-checklist cm-editorial-delivery">
       <h2 class="cm-section-title">Your 225-run report</h2>
       <ul>
-        <li><strong>All 5 standard engines</strong> — 15 buyer questions × 5 engines × 3 rounds = 225 runs (ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, DeepSeek).</li>
+        <li><strong>All 5 standard engines</strong> — 15 buyer questions × 5 engines × 3 rounds = 225 runs (ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, Bing AI Mode).</li>
         <li><strong>Competitor rankings</strong> that show who gets named where you don’t.</li>
         <li><strong>Top 3 cited source domains</strong> with the answers behind them.</li>
         <li><strong>3–5 minute voice briefing</strong> in English and Chinese.</li>
@@ -60,6 +64,7 @@
         <button class="button button-ink" type="submit">Get the diagnosis — $29</button>
       </form>
       <p class="cm-checkout-error" id="err-hero" role="alert"></p>
+      <div class="cm-checkout-toast" id="toast" hidden role="status"></div>
       <p class="cm-accent-panel" id="checkout-pause" role="status" hidden><strong>Orders paused</strong> · New orders will reopen when a slot is available.</p>
       <p class="cm-note">Card, Alipay, Apple Pay or Google Pay via Creem. No auto-renewal.</p>
     </article>
@@ -84,7 +89,7 @@
           <div>
             <p class="cm-note">Covers all 5 standard engines (15 questions × 5 engines × 3 rounds = 225 runs) and top 3 cited source domains — one measured snapshot, a bilingual briefing, and a prioritized fix list.</p>
             <h4>What it doesn’t include</h4>
-            <p class="cm-note">Optional add-on engines (Claude Haiku), ongoing monitoring, a live consultation, publishing, or a ranking guarantee. Full source URLs are included in Growth and Team.</p>
+            <p class="cm-note">Optional add-on engines (Grok, DeepSeek, Meta AI, Claude Haiku), ongoing monitoring, a live consultation, publishing, or a ranking guarantee. Full source URLs are included in Growth and Team.</p>
           </div>
         </article>
         <article class="cm-editorial-row">
@@ -134,7 +139,6 @@
     <button class="button button-outline" type="button" id="wxCloseBtn">Close</button>
   </div>
 </div>
-<div class="cm-checkout-toast" id="toast" hidden role="status"></div>
 <script src="/assets/attribution.js?v=bfb92106bf"></script>
 <script>
 var CHECKOUT_URL = "/billing/checkout/diagnosis";
