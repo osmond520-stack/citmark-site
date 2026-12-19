@@ -2910,9 +2910,6 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief #suggestions{max-height:min(300px,34dvh)}
 .runbrief #questionList,.runbrief #suggestions{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:linear-gradient(var(--cm-surface) 30%,transparent) top/100% 16px,linear-gradient(transparent,var(--cm-surface) 70%) bottom/100% 16px,radial-gradient(farthest-side at 50% 0,rgb(9 10 14/16%),transparent) top/100% 9px,radial-gradient(farthest-side at 50% 100%,rgb(9 10 14/16%),transparent) bottom/100% 9px;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll}
 .runbrief #intentFilters{flex:none;background:var(--cm-surface);padding-block:.3rem;padding-inline:var(--pad);margin:0}
-@media(max-width:600px){
-.runbrief #intentFilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-}
 .cat-item.cat-child{padding-left:22px}
 .cat-item.cat-child{padding-left:22px}
 
