@@ -2392,6 +2392,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .redaction input{max-width:21rem;display:block}
 .runbrief .edit-footer{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap;margin-top:.45rem}
 .runbrief .edit-footer .primary{min-height:37px;font-size:.84rem}
+.runbrief .edit-cancel{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cm-line);border-radius:8px;font-weight:650;font-size:.84rem;min-height:37px;padding:.42rem .8rem;white-space:nowrap;background:transparent;color:inherit}
 .runbrief .edit-footer .context{flex:1 1 8rem}
 .runbrief .category-options{max-height:180px;overflow:auto;display:flex;flex-wrap:wrap;align-content:start;gap:5px;padding:3px 3px 7px;margin-top:.25rem;scrollbar-gutter:stable}
 .runbrief .choice{border:1px solid var(--cm-line-strong);border-radius:5px;padding:.35rem .62rem;min-height:32px;text-align:left;font-size:.82rem}

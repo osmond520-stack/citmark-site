@@ -8109,7 +8109,7 @@ function lineEditor(){
  ta.oninput=update;
  ta.onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();if(!save.disabled)save.click();}};
  const pick=el("select");pick.setAttribute("aria-label","Question intent");for(const [key,label] of [["","Unlabeled"],...Object.entries(INTENTS)]){const option=el("option",label);option.value=key;pick.append(option);}pick.value=draft.lineEdit.intent??draft.questions[edit.index]?.intent??"";pick.onchange=()=>{draft.lineEdit.intent=pick.value;persist();};
- const footer=el("div",null,"edit-footer");footer.append(state,btn("Cancel",cancelEdit,"text-link"),save);
+ const footer=el("div",null,"edit-footer");footer.append(state,btn("Cancel",cancelEdit,"edit-cancel"),save);
  wrap.append(ta,pick,footer);update();return wrap;
 }
 function removeAt(index, fromBank=false){
