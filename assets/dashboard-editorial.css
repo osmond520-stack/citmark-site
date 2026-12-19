@@ -3266,3 +3266,27 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   @keyframes cmPopGrow { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
   .v-pop.pop-closing { transition: transform var(--dur-fast) var(--cm-ease-in-out), opacity var(--dur-fast) var(--cm-ease-in-out); transform: scale(.96) translateY(-4px); opacity: 0; }
 }
+
+/* AI Answers in-flight form (freeze 2026-12-19): static pending cells, in-place fill. */
+.aaf{padding:14px}
+.aaf-band{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.aaf-big{font-family:var(--cm-font-head);font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.aaf-band-r{display:flex;align-items:center;gap:10px}
+.aaf-sofar{color:var(--cm-muted);font-size:12.5px}
+.aaf-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--cm-line);border-radius:999px;background:var(--cm-card-inset);color:var(--cm-muted);font-family:var(--cm-font-data);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.aaf-chip.aaf-live{color:var(--cm-ink)}
+.aaf-chip.aaf-v-recommended{color:var(--cm-accent-text);border-color:var(--cm-accent-line)}
+.aaf-classifying{margin-top:8px;color:var(--cm-muted);font-size:12.5px}
+.aaf-group{margin-top:18px}
+.aaf-ghead{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px}
+.aaf-gcount{margin-left:auto;color:var(--cm-muted);font-family:var(--cm-font-data);font-size:11px;font-weight:500}
+.aaf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px;align-items:start}
+.aaf-cell{height:136px;overflow:hidden;border:1px solid var(--cm-line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.aaf-cell.pending{background:var(--cm-card-inset)}
+.aaf-chead{display:flex;align-items:center;justify-content:space-between;gap:8px;height:22px;flex:none}
+.aaf-coord{font-family:var(--cm-font-data);font-size:10.5px;letter-spacing:.06em;color:var(--cm-muted)}
+.aaf-cbody{margin-top:8px;font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.aaf-wait{color:var(--cm-muted);font-size:12.5px}
+.aaf-fail{color:var(--cm-red,#ff8c88);font-size:12.5px}
+.aa-fly .aa-sheet-head{flex-wrap:wrap;row-gap:2px}
+.aa-fly .aa-sheet-head h2{white-space:nowrap}

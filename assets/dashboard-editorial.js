@@ -833,6 +833,8 @@
     }).slice(0,2);
     return {status:rvStatus(record),start:previous.start ?? rawStart, questions:knownQuestions,
       rounds:knownRounds,rows:nextRows,parts,split,total,back,failed,pending,
+      id: record?.snapshot_id || record?.run_id || previous.id || null,
+      rec: record?.run?.rec || record?.rec || previous.rec || null,
       clips: incoming.length ? incoming : previous.clips || []};
   }
   function rvTime(model = liveRun) {
@@ -2130,6 +2132,121 @@
     );
   }
 
+  // AI Answers in-flight form (spec: Answers\u9875\u5728\u98de\u5f62\u6001\u5b9a\u683c-20261219).
+  // First run: replaces the empty state. Re-run: appended under the readable
+  // report. Cells are keyed (engine, question, round) and fill in place.
+  let flyRows = null, flyTimer = 0, flySig = "";
+  const FLY_SHORT = { chatgpt: "GPT", perplexity: "PPLX", gemini: "GEM", aio: "AIO", bing_aimode: "BING", grok_web: "GROK", deepseek: "DEEPSEEK", meta_ai: "META", claude: "HAIKU" };
+  const FLY_VERDICT = { recommended: "Recommended", mentioned_only: "Mentioned only", not_mentioned: "Not mentioned" };
+  function flyVerdictOf(row) {
+    const r = row?.rec;
+    const k = typeof r === "string" ? r : r?.state || r?.verdict || "";
+    return Object.hasOwn(FLY_VERDICT, k) ? k : "";
+  }
+  function flyCellState(m, byKey, engine, part, q, r, per) {
+    const row = (byKey.get(engine + "|Q" + q) || [])[r - 1] || null;
+    if (row) {
+      if (/^(ok|success)$/.test(row.status)) return { state: "returned", text: row.text, verdict: flyVerdictOf(row) };
+      if (/^(error|dead_letter|failed)$/.test(row.status)) return { state: "failed", text: "", verdict: "" };
+      return { state: "pending", text: "", verdict: "" };
+    }
+    // No row for this cell: fall back to the engine's counts, net of the rows
+    // already placed, so a cell is never double-counted as returned/failed.
+    let okRows = 0, failRows = 0, covered = 0;
+    for (let qq = 1; qq <= (m.questions || 0); qq++) {
+      const list = byKey.get(engine + "|Q" + qq) || [];
+      covered += list.length;
+      for (const x of list) {
+        if (/^(ok|success)$/.test(x.status)) okRows++;
+        else if (/^(error|dead_letter|failed)$/.test(x.status)) failRows++;
+      }
+    }
+    const idx = (q - 1) * m.rounds + (r - 1);
+    const extraReturned = Math.max(0, (part?.returned || 0) - okRows);
+    const extraFailed = Math.max(0, (part?.failed || 0) - failRows);
+    if (idx >= covered && idx < covered + extraReturned) return { state: "returned", text: "", verdict: "" };
+    if (extraFailed && idx >= per - extraFailed) return { state: "failed", text: "", verdict: "" };
+    return { state: "pending", text: "", verdict: "" };
+  }
+  function flySection() {
+    const m = liveRun;
+    if (!m) return "";
+    const byKey = new Map();
+    for (const row of flyRows || []) {
+      const key = row.engine + "|" + row.slot;
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(row);
+    }
+    const pct = m.total ? Math.round((100 * (m.back || 0)) / m.total) : 0;
+    const rec = m.rec;
+    const groups = m.rows.map((engine) => {
+      const part = m.split ? m.parts[engine] : null;
+      const per = m.questions && m.rounds ? m.questions * m.rounds : part?.total || 0;
+      const cells = [];
+      for (let q = 1; q <= (m.questions || 0); q++)
+        for (let r = 1; r <= (m.rounds || 0); r++) {
+          const c = flyCellState(m, byKey, engine, part, q, r, per);
+          const chip = c.state === "returned"
+            ? (c.verdict ? `<span class="aaf-chip aaf-v-${c.verdict}">${FLY_VERDICT[c.verdict]}</span>` : '<span class="aaf-chip">Classifying</span>')
+            : "";
+          const body = c.state === "failed"
+            ? '<span class="aaf-fail">No answer returned</span>'
+            : c.state === "pending"
+              ? '<span class="aaf-wait">Awaiting answer</span>'
+              : (c.text ? esc(c.text) : "");
+          cells.push(`<div class="aaf-cell ${c.state}"><div class="aaf-chead"><span class="aaf-coord">${FLY_SHORT[engine] || esc(RV_LABEL[engine] || engine)} \u00b7 Q${q} \u00b7 R${r}</span>${chip}</div><div class="aaf-cbody">${body}</div></div>`);
+        }
+      return `<div class="aaf-group"><div class="aaf-ghead">${rvEngineLogo(engine)}<span>${esc(RV_LABEL[engine] || engine)}</span>${part ? `<span class="aaf-gcount">${fmt(part.returned || 0)} / ${fmt(per)} answers back</span>` : ""}</div><div class="aaf-grid">${cells.join("")}</div></div>`;
+    }).join("");
+    return `<section class="aaf" aria-label="Answers in flight">
+      <div class="aaf-band"><div class="aaf-big">${pct}%</div><div class="aaf-band-r"><span class="aaf-sofar">of ${fmt(m.back || 0)} so far</span><span class="aaf-chip aaf-live">In flight</span></div></div>
+      ${rec && (rec.classified_n != null || rec.total_n != null) ? `<p class="aaf-classifying">Classifying answers\u2026 ${fmt(rec.classified_n || 0)} / ${fmt(rec.total_n || 0)}</p>` : ""}
+      ${groups}
+    </section>`;
+  }
+  function answersInFlightSection() {
+    flyStart();
+    return `<div data-aaf-wrap>${flySection()}</div>`;
+  }
+  function answersInFlight() {
+    flyStart();
+    const m = liveRun;
+    return (
+      `<article class="aa aa-fly">` +
+      `<header><p class="kicker">AI Answers \u00b7 ${esc(String(brand.name || "").toUpperCase())}</p><h1>Read the original AI answers.</h1><p class="sub">Compare the original answers to the same buyer question across the engines you choose.</p></header>` +
+      (order ? orderStatus() : dataError ? retry(dataError) : "") +
+      `<section class="aa-sheet" aria-labelledby="aa-heading">` +
+      `<header class="aa-sheet-head"><h2 id="aa-heading">Answer workspace</h2><span class="aa-status">${esc(rvStageWord(m))} \u00b7 ${fmt(m.back || 0)} / ${fmt(m.total || 0)} answers back</span></header>` +
+      `<div data-aaf-wrap>${flySection()}</div>` +
+      `<footer class="aa-sheet-foot">Each selected engine is asked each selected question in 3 rounds.</footer></section></article>`
+    );
+  }
+  async function flyPoll() {
+    const m = liveRun;
+    if (!pendingRun || !m?.id || view !== "questions" || stopped) { flyStop(); return; }
+    try {
+      const raw = await api("/snapshots/" + enc(m.id) + "/answers");
+      const rows = Array.isArray(raw) ? raw : list(raw?.answers);
+      flyRows = rows.map((a) => ({
+        engine: rvEngine(a?.engine), slot: str(a?.slot), status: str(a?.status),
+        text: str(a?.answer_text), rec: a?.recommendation ?? null,
+      })).filter((x) => x.engine && x.slot);
+    } catch { /* keep the last rows; the run poll owns error surfacing */ }
+    const sig = JSON.stringify([m.status, m.back, m.total, m.parts, m.rec, flyRows]);
+    if (sig === flySig) return;
+    flySig = sig;
+    for (const el of all("[data-aaf-wrap]")) el.innerHTML = flySection();
+  }
+  function flyStart() {
+    if (flyTimer) return;
+    flyTimer = setInterval(() => { void flyPoll(); }, 4000);
+    void flyPoll();
+  }
+  function flyStop() {
+    if (flyTimer) clearInterval(flyTimer);
+    flyTimer = 0; flyRows = null; flySig = "";
+  }
+
   const RS_STATES = [["recommended", "Recommended"], ["mentioned_only", "Mentioned only"], ["not_mentioned", "Not mentioned"]];
   function rsBar(a) {
     return `<div class="rs-bar" aria-hidden="true">${RS_STATES.map(([k]) => `<i class="rs-seg rs-${k}" style="width:${a.n ? (100 * a[k]) / a.n : 0}%"></i>`).join("")}</div>`;
@@ -2300,7 +2417,7 @@
       : goBtn("facts", "Correct in Brand Facts →", "btn-subtle");
   function matrix() {
     const qs = questions();
-    if (!qs.length) return answersEmpty();
+    if (!qs.length) return pendingRun && liveRun ? answersInFlight() : answersEmpty();
     const rows = qs.map((q, index) => {
       if (!matches(q, filter)) return "";
       const cells = engines.map(([name, , short], engineIndex) => {
@@ -6044,7 +6161,7 @@
         else {
           const archiveBar = plan === permissions.none ? noPlanBanner() : "";
           if (view === "overview") body = archiveBar + dashboard();
-          else if (view === "questions") body = archiveBar + matrix() + customQuestionsSection();
+          else if (view === "questions") body = archiveBar + matrix() + (pendingRun && liveRun && current ? answersInFlightSection() : "") + customQuestionsSection();
           else if (view === "competitors") body = archiveBar + await rivals(token, sourcesRead);
           else if (workspaces.includes(view)) body = archiveBar + await studio(token);
           else if (view === "tools-p6") body = archiveBar + await historyView(token);
