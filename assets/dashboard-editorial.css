@@ -3268,3 +3268,19 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 /* Overview two-phase gate: reserve the trajectory plot height while the backfill is pending. */
 .chart-board.ov-pending #plot{min-height:200px}
+
+/* In-flight batch banner (Answers): state machine + aggregate counts only. */
+.flight{border:1px solid var(--line,#333540);border-radius:16px;padding:18px 20px;margin:0 0 18px;background:var(--surface,#18191f)}
+.flight-steps{display:flex;gap:0;list-style:none;margin:0 0 14px;padding:0;flex-wrap:wrap}
+.flight-steps li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted,#b3b3c0);padding-right:14px;white-space:nowrap}
+.flight-steps li i{width:9px;height:9px;border-radius:50%;background:transparent;border:2px solid var(--line-strong,#555969);flex:none}
+.flight-steps li.active{color:var(--ink,#f6f6fa);font-weight:650}
+.flight-steps li.active i{background:var(--accent,#e8541e);border-color:var(--accent,#e8541e)}
+.flight-steps li.done{color:var(--muted,#b3b3c0)}
+.flight-steps li.done i{background:var(--ok,#57d99a);border-color:var(--ok,#57d99a)}
+.flight-count{display:flex;align-items:baseline;gap:7px;font-variant-numeric:tabular-nums}
+.flight-count b{font-size:40px;font-weight:750;letter-spacing:-.02em;line-height:1}
+.flight-count .of,.flight-count>span{font-size:19px;color:var(--muted,#b3b3c0)}
+.flight-count .flight-lab{font-size:14px;margin-left:6px}
+.flight-sub{margin:9px 0 0;font-size:13.5px;color:var(--muted,#b3b3c0)}
+.flight-fail{color:#ff9d8a}

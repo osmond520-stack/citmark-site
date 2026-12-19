@@ -943,6 +943,7 @@
     if (intro) intro.textContent = rvIntro(liveRun);
     const band = document.querySelector(".rv-band");
     if (band) band.outerHTML = runBanner();
+    paintFlight();
     rvTick();
   }
   async function rvReplay() {
@@ -2188,6 +2189,31 @@
     await navigate("brand-edit");
     $("brandCategorySearch")?.focus();
   }
+  function flightPhase() {
+    if (!liveRun || !liveRun.total) return "";
+    return liveRun.back >= liveRun.total ? "scoring" : "asking";
+  }
+  function flightBanner() {
+    if (!liveRun || !liveRun.total) return "";
+    const phase = flightPhase();
+    if (!phase) return "";
+    const steps = ["Asking the engines", "Scoring answers", "Report ready"];
+    const active = phase === "scoring" ? 1 : 0;
+    const stepsHtml = steps.map((label, i) =>
+      `<li class="${i < active ? "done" : i === active ? "active" : ""}"><i></i>${label}</li>`).join("");
+    const pending = Math.max(0, liveRun.total - liveRun.back - liveRun.failed);
+    const sub = phase === "scoring"
+      ? `Scoring ${liveRun.back} returned answers.`
+      : `${pending} pending${liveRun.failed ? ` \u00b7 <span class="flight-fail">${liveRun.failed} failed</span>` : ""} \u00b7 ${liveRun.rows.length} engines \u00b7 ${liveRun.rounds} rounds \u00b7 <span data-rv-time>${rvTime()}</span>`;
+    return `<section class="flight" data-flight aria-label="Snapshot in progress">
+      <ol class="flight-steps">${stepsHtml}</ol>
+      <div class="flight-count"><b>${liveRun.back}</b><span class="of">/</span><span>${liveRun.total}</span><span class="flight-lab">answers back</span></div>
+      <p class="flight-sub">${sub}</p>
+    </section>`;
+  }
+  function paintFlight() {
+    for (const el of all("[data-flight]")) el.outerHTML = flightBanner();
+  }
   function answersEmpty() {
     const primary =
       plan.track && editable()
@@ -2196,9 +2222,10 @@
     return (
       `<article class="aa">` +
       `<header><p class="kicker">AI Answers \u00b7 ${esc(String(brand.name || "").toUpperCase())}</p><h1>Read the original AI answers.</h1><p class="sub">Compare the original answers to the same buyer question across the engines you choose.</p></header>` +
+      flightBanner() +
       (order ? orderStatus() : dataError ? retry(dataError) : "") +
       `<section class="aa-sheet" aria-labelledby="aa-heading">` +
-      `<header class="aa-sheet-head"><h2 id="aa-heading">Answer workspace</h2><span class="aa-status">No snapshot yet</span></header>` +
+      `<header class="aa-sheet-head"><h2 id="aa-heading">Answer workspace</h2><span class="aa-status">${flightPhase() ? "Snapshot running" : "No snapshot yet"}</span></header>` +
       `<div class="aa-split">` +
       `<section class="aa-proof" aria-labelledby="aa-label"><h3 class="aa-label" id="aa-label">What you\u2019ll see here</h3><ol>` +
       `<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-width="1.9"/></svg><div><strong>Buyer questions</strong><p>Choose a question your snapshot asked.</p></div></li>` +
@@ -2390,6 +2417,7 @@
         <div><h1 class="page-title">AI Answers</h1><p class="page-sub">${esc(guides.questions[0])}</p></div>
         ${pageHelpButton()}
       </header>
+      ${flightBanner()}
       <div class="filters" role="group" aria-label="Filter questions">${filters.map(([key,label]) =>
         button(`${label} (${qs.filter(q => matches(q,key)).length})`, "filter", key,
           "chip " + (filter === key ? "active" : ""), "aria-pressed=" + (filter === key)),
