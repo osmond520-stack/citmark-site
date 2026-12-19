@@ -19,42 +19,34 @@
 <link rel="stylesheet" href="/assets/citmark-public.css?v=20261216auth">
 <link rel="stylesheet" href="/assets/citmark-p1.css?v=0c38841bd0">
 <link rel="stylesheet" href="/assets/citmark-docs.css?v=a894595ed6">
+<link rel="stylesheet" href="/assets/citmark-tool-workspace.css?v=2f84fec35d">
 <script src="/assets/citmark-theme.js?v=9b1af66124"></script>
 <script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
 <script type="module" src="/assets/citmark-p1.js?v=2e3fb0604b"></script>
-<style>
-main p, main li, main pre, main code {overflow-wrap:anywhere}
-main pre {white-space:pre-wrap;background:var(--cm-surface);border:1px solid var(--cm-line);border-radius:var(--cm-radius-sm);padding:14px;font-size:13px}
-main textarea {width:100%;min-height:220px;font:14px/1.5 var(--cm-font-data);padding:12px;border:1px solid var(--cm-line-strong);border-radius:var(--cm-radius-sm);background:var(--cm-surface);color:var(--cm-ink)}
-@media (max-width:900px) {main textarea {font-size:16px}}
-.tool-row {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
-.result {margin-top:22px}
-.result li {padding:12px 0;border-top:1px solid var(--cm-line-strong)}
-.btn{display:inline-flex;min-height:2.75rem;align-items:center;justify-content:center;padding:.55rem 1.12rem;border:1px solid var(--cm-action);border-radius:var(--cm-radius-pill);color:var(--cm-action-text);background:var(--cm-action);font-size:.85rem;font-weight:750;line-height:1.35;text-decoration:none;white-space:nowrap;cursor:pointer}
-</style>
 </head>
 <body>
-<main class="cm-shell cm-p1 cm-docs" id="top">
-<section class="cm-hero" aria-labelledby="page-title">
-<p class="cm-eyebrow">— Free tool</p>
-<h1 id="page-title">See if robots.txt blocks the AI crawlers</h1>
-<p class="cm-hero-deck">Paste a robots.txt file. The check runs in your browser and reports whether GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is disallowed at the root.</p>
+<main class="cm-shell cm-tool-workspace" id="top">
+<section class="cm-hero tool-hero" aria-labelledby="page-title">
+  <p class="cm-eyebrow tool-kicker">— Free tool</p>
+  <h1 id="page-title">See if robots.txt <span class="tool-title-tail">blocks the AI crawlers</span></h1>
+  <p class="cm-hero-deck tool-deck">Paste a robots.txt file. The check runs in your browser and reports whether GPTBot, OAI-SearchBot, PerplexityBot, Google-Extended, or ClaudeBot is disallowed at the root.</p>
 </section>
-<div class="cm-doc-body">
-<section class="cm-card cm-doc-part">
-<h2 class="cm-section-title">Paste the file</h2>
+<div class="tool-work tool-robots">
+  <section class="cm-card tool-pane tool-input"><h2 class="cm-section-title">Paste the file</h2>
     <p>A specific group wins over <code>User-agent: *</code>. An empty Disallow does not block. Disallow of a single folder does not count as blocking the whole site. Nothing is uploaded.</p>
     <label for="robots">robots.txt</label>
     <textarea id="robots" spellcheck="false" aria-label="robots.txt"></textarea>
-    <div class="tool-row"><button class="btn" id="check" type="button">Check crawlers</button><span id="status" role="status"></span></div>
-    <div class="result" id="result"></div>
-</section>
-<section class="cm-card cm-doc-part">
+    <div class="tool-row"><button class="button button-ink" id="check" type="button">Check crawlers</button><span id="status" role="status"></span></div>
+  </section>
+  <div class="tool-rail">
+    <div class="result" id="result" aria-live="polite"></div>
+    <section class="tool-notes">
 <h2 class="cm-section-title">A robots file is not a measurement</h2>
     <p>Opening or closing a crawler does not tell you whether ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, or DeepSeek names the brand. The file you pasted is not that measurement. A $29 deep diagnosis asks 15 buyer questions across those five engines, three rounds each, and shows Top 3 source domains. Full source URLs belong to Growth and Team, not to this checker and not to Monitoring.</p>
     <p>Every claim links to the exact AI answer. This page only reads the text you pasted.</p>
-    <p style="margin-top:18px"><a class="btn" href="/diagnosis/">Start a diagnosis</a></p>
+    <p class="tool-cta"><a class="button button-ink" href="/diagnosis/">Start a diagnosis</a></p>
 </section>
+  </div>
 </div>
 </main>
 <script type="module">
