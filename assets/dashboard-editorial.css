@@ -95,7 +95,7 @@
  --cm-accent-hover:#d34614;
  --cm-green:#1d8252; --cm-red:#b13628; --cm-amber:#855710;
  --cm-green-soft:rgb(29 130 82 / 10%); --cm-red-soft:rgb(196 62 47 / 10%); --cm-amber-soft:rgb(166 110 18 / 10%);
- --e-gpt:#74a88e; --e-pplx:#6e97b8; --e-gem:#9c8cc4; --e-aio:#c89b63; --e-ds:#c86d5b;
+ --e-gpt:#74a88e; --e-pplx:#6e97b8; --e-gem:#9c8cc4; --e-aio:#c89b63; --e-ds:#c86d5b; --e-bing:#63968f;
 }
 :root[data-cm-theme="dark"] {
  --cm-accent-hover:#f3622c; --cm-green:#4ebe86; --cm-red:#f47c6e; --cm-amber:#e2a94b;
@@ -779,7 +779,7 @@ audio{max-width:100%}
 .run-bar-l>div>span{display:block;font-size:12.5px;color:var(--cm-muted)}
 .run-bar-r{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
 .run-bar-r a,.run-bar-r button{white-space:nowrap;flex-shrink:0}
-:root{--e-grok:#c9c9d1;--e-claude:#d97757;--e-sonnet:#a34e2c}
+:root{--e-grok:#c9c9d1;--e-claude:#d97757;--e-meta:#5b84c4}
 .rv-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
 .rv-track{display:block;min-width:0;height:6px;border-radius:99px;background:var(--cm-line);overflow:hidden}
 .rv-band .rv-track{flex:1 1 120px;min-width:90px}
@@ -2329,7 +2329,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 /* Run Snapshot brief (V09) — scoped landing of the frozen brief stylesheet.
    Tokens resolve to the dashboard's own --cm-* values; only brief-local
    engine hues are declared here. */
-.runbrief{--e-gpt:#74a88e;--e-pplx:#6e97b8;--e-gem:#9c8cc4;--e-aio:#c89b63;--e-ds:#c86d5b}
+.runbrief{--e-gpt:#74a88e;--e-pplx:#6e97b8;--e-gem:#9c8cc4;--e-aio:#c89b63;--e-ds:#c86d5b;--e-bing:#63968f}
 .runbrief button, .runbrief input, .runbrief textarea{font:inherit;color:inherit}
 .runbrief button{border:0;background:none;padding:0;cursor:pointer}
 .runbrief button:disabled{cursor:not-allowed}
@@ -2757,6 +2757,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .engine-token.engine-chip[aria-pressed=true], .runbrief .inline-adds .choice[aria-pressed=true]{border-color:var(--cm-accent-line);background:var(--cm-accent-tint)}
 .runbrief .engine-token.engine-chip:hover:not(:disabled), .runbrief .inline-adds .choice:hover:not(:disabled){border-color:var(--cm-accent-text)}
 .runbrief .inline-adds .addon-multiplier{font-family:var(--cm-font-data);font-size:.72rem;color:var(--cm-muted);line-height:1}
+.runbrief .inline-adds .addon-grade{font-family:var(--cm-font-data);font-size:.72rem;color:var(--cm-accent-text);line-height:1;border:1px solid var(--cm-border);border-radius:999px;padding:.05rem .35rem}
 .runbrief .inline-adds [aria-pressed=true] .addon-multiplier{color:var(--cm-accent-text)}
 @media(max-width:600px){
 .runbrief .paper{--pad:15px}
