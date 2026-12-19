@@ -5978,7 +5978,7 @@
           : "recommends rivals.",
       sub = brand
         ? `${brand.name} (${brand.domain || "domain ready"}) is set up. Pick a plan below to run buyer questions across 5 AI engines × 3 rounds — 10 questions on Monitoring, 15 on Growth, 20 on Team (150, 225 or 300 standard runs) — and turn gaps into English fixes.`
-        : "Set up your brand and pick a plan to run real buyer questions across ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.";
+        : "Set up your brand and pick a plan to run real buyer questions across ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and Bing AI Mode.";
     const plans = onboardingPlans();
     return (
       head(eyebrow, h1, h1Em, sub) +
@@ -5988,7 +5988,7 @@
       `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="How CitMark works">` +
-      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test real buyer questions across 5 AI engines × 3 rounds — ChatGPT, Perplexity, Gemini, Google AI Overviews, and DeepSeek.</p></div></div>` +
+      `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test real buyer questions across 5 AI engines × 3 rounds — ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and Bing AI Mode.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">02</span><div><strong>Pinpoint missed answers & cited rivals</strong><p>Read every verbatim answer side by side, see which competitors get picked, and spot the third-party domains AI cites.</p></div></div>` +
       `<div class="np-step"><span class="mono np-idx">03</span><div><strong>Ship English fixes & re-test</strong><p>Use ready-to-publish English copy, outreach pitches, and llms.txt checks, then verify changes in your next snapshot.</p></div></div>` +
       `</div>` +
@@ -6498,7 +6498,7 @@
       ctx.font = '400 19px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
       ctx.fillStyle = muted;
       const subLine = shareOpts.hideTotal
-        ? `Tracked across ChatGPT, Perplexity, Gemini, Google AI Overviews & DeepSeek.`
+        ? `Tracked across ChatGPT, Gemini, Google AIO / AI Mode, Perplexity & Bing AI Mode.`
         : `Overall 5-engine mention rate moved from ${pct(d.p.value)} to ${pct(d.m.value)} across ${d.m.questions.length} buyer questions.`;
       wrapCanvasText(ctx, subLine, padX, 386, 760, 28, 2);
 
@@ -6646,7 +6646,7 @@
         ctx.font = '400 22px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
         ctx.fillStyle = muted;
         ctx.fillText(
-          `${d.m.questions.length} buyer questions checked across ChatGPT, Perplexity, Gemini, Google AIO & DeepSeek.`,
+          `${d.m.questions.length} buyer questions checked across ChatGPT, Gemini, Google AIO / AI Mode, Perplexity & Bing AI Mode.`,
           padX,
           258,
         );
