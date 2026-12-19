@@ -296,7 +296,7 @@
       if (p.startsWith(teamPath()+"/members/"))
         return plan.team && owner() && ["PATCH","DELETE"].includes(method) && safeId(p.split("/").pop());
       if (p === teamPath() + "/settings")
-        return plan.studio && (read || owner() || claudePermission === true);
+        return plan.studio && (read || owner());
       if (p === teamPath() + "/api-keys")
         return plan.team && (read || editable());
       if (p.startsWith(teamPath() + "/api-keys/"))
