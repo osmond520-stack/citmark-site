@@ -1,6 +1,6 @@
 # CitMark
 
-> CitMark is AI visibility measurement for small, independent brands. It asks ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek the questions your buyers ask, records whether your brand is mentioned, whether your pages are cited as sources, and which competitors appear instead — then returns a plain-English report with what to fix. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. Every plan measures those five engines; Google AIO / AI Mode is one seat. CitMark is operated by Tao Yu.
+> CitMark is AI visibility measurement for small, independent brands. It asks ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · Bing AI Mode the questions your buyers ask, records whether your brand is mentioned, whether your pages are cited as sources, and which competitors appear instead — then returns a plain-English report with what to fix. You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. Every plan measures those five engines; Google AIO / AI Mode is one seat. CitMark is operated by Tao Yu.
 
 ## Product
 
@@ -26,10 +26,10 @@ Source of truth: the pricing page (https://citmark.com/pricing/).
 - Monitoring ($49/month): 3,000 runs a month, with a Top 3 source preview.
 - Growth ($99/month): 6,000 runs a month, with full source URLs, monthly voice and English rewrite drafts.
 - Growth · 90 days ($249 per 90 days, $83/mo · Save $48): the same benefits as Growth, for 90 days, with 6,000 runs/mo.
-- Team ($299/month, by request): 3–5 brands, 15,000 runs/mo, team member roles (Owner / Editor / Viewer), full source URLs, and English rewrites.
+- Team ($299/month, by request): Up to 5 brands, 15,000 runs/mo, team member roles (Owner / Editor / Viewer), full source URLs, and English rewrites.
 - Subscriber run packs, one-off, for paying subscribers only: $19 / 1,000 · $55 / 3,000 · $89 / 5,000 · $175 / 10,000 runs. Valid for 12 months while your subscription is active, used only after your monthly pool, and refundable before any pack run is used.
 - Not charged per seat.
-- Every paid plan measures the same five standard engines at 1× runs ($0 engine surcharges): ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · DeepSeek. Google AIO / AI Mode is one seat. Optional add-on engines (currently Claude Haiku at 8× runs from your shared run pool) are available on Growth and Team only.
+- Every paid plan measures the same five standard engines at 1× runs ($0 engine surcharges): ChatGPT · Gemini · Google AIO / AI Mode · Perplexity · Bing AI Mode. Google AIO / AI Mode is one seat. Optional add-on engines (Grok, DeepSeek, Meta AI, Claude Haiku; Haiku uses 8× runs from your shared run pool) are available on Growth and Team only.
 - You set the frequency. Weekly prompt figures are capacity across five engines, not automatic daily checks. All runs draw from one shared pool. API and MCP access are under construction and not available today.
 - Subscriptions: cancel anytime. Full refund within 48 hours of first activation if usage is below the plan's threshold (Monitoring 150 runs · Growth 300 runs · Growth · 90 days 300 runs · Team 750 runs); the same thresholds apply within 7 days of an auto-renewal if you forgot to cancel. Add-on packs are refundable until runs start to be deducted. The $29 deep diagnosis is refundable before delivery, and within 7 days after delivery only for an objective error such as a mis-identified brand. Full terms: https://citmark.com/terms/
 

@@ -74,6 +74,19 @@
 <link rel="stylesheet" href="/assets/citmark-editorial.css?v=f4c53d5c5e">
 <script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
 <script type="module" src="/assets/citmark-plans.js?v=da2e1974ca"></script>
+<style>
+@media (width < 768px) {
+  [data-cm-page="pricing"] .cm-comparison-table { overflow-x: auto; }
+  [data-cm-page="pricing"] .cm-comparison-table table { table-layout: auto; }
+  [data-cm-page="pricing"] .cm-comparison-table :is(th, td) { overflow-wrap: normal; word-break: normal; hyphens: none; }
+  [data-cm-page="pricing"] .cm-comparison-table tbody tr:first-child td:not(:nth-child(2)) { white-space: nowrap; }
+  [data-cm-page="pricing"] .cm-comparison-table thead th:first-child { width: auto; }
+  [data-cm-page="pricing"] .cm-comparison-table :is(th, td) { padding-inline: .18rem; }
+  [data-cm-page="pricing"] .cm-comparison-table th:first-child,
+  [data-cm-page="pricing"] .cm-comparison-table :is(th, td):last-child { padding-inline: .18rem; }
+  [data-cm-page="pricing"] .cm-comparison-table th[scope="row"] { min-width: 4.35rem; text-wrap: balance; }
+}
+</style>
 </head>
 <body>
 <main id="pricing-main" class="cm-offer">
