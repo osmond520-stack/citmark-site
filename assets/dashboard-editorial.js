@@ -3682,7 +3682,7 @@
     const addons = brandAddons.filter(([id]) => config.available_extended_engines.some(item =>
       item?.engine === id && (item.configured === true || eff.extended_engines.includes(id))));
     return heading + `<div class="br-engine-card">
-      <div class="br-eng-head"><span>Standard 5 Engines · 1×${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
+      <div class="br-eng-head"><span>Standard 5 Engines${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
       <div class="br-std" role="group" aria-label="Standard engines">
         ${brandStandardEngines.filter(([id]) => available.includes(id)).map(([id, label]) => {
           const enabled = eff.standard_engines.includes(id);
@@ -3698,7 +3698,7 @@
           const enabled = eff.extended_engines.includes(id);
           const configured = config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
           return `<div class="br-addon"><div class="br-addon-copy">
-            <strong>${esc(label)}</strong><span class="br-mult">${mult}× runs</span>
+            <strong>${esc(label)}</strong>${mult > 1 ? `<span class="br-mult">+${mult * snapshotRounds} runs per question</span>` : ""}
             <p>${esc(configured ? description : "Temporarily unavailable. Turn it off to run without it.")}</p></div>
             ${settingsSwitch(label, "brandToggleAddon", id, enabled, editable() && (configured || enabled))}
           </div>`;
@@ -5252,7 +5252,7 @@
       if (!configured) setup.extended.delete(id);
       return `<label class="rs-addon" ${eligible && !configured ? 'title="Unavailable for this workspace"' : ""}>
         <input type="checkbox" data-snapshot-addon="${id}" ${setup.extended.has(id) ? "checked" : ""} ${configured ? "" : "disabled"}>
-        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span><span class="rs-mult">${multiplier}×</span>
+        <span>${name.replace(" (Web)", id === "grok_web" ? " (Web)" : "")}</span>${multiplier > 1 ? `<span class="rs-mult">+${multiplier * snapshotRounds} runs per question</span>` : ""}
       </label>`;
     }).join("");
     $("snapshotEngines").innerHTML = `<div class="rs-chip-group">${standard}</div>
