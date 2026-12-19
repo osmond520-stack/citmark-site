@@ -751,9 +751,17 @@
       r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
-  const RV_ORDER = ["chatgpt", "gemini", "aio", "perplexity", "bing_aimode", "grok_web", "deepseek", "meta_ai", "claude"];
-  const RV_LABEL = { chatgpt: "ChatGPT", gemini: "Gemini", aio: "Google AIO / AI Mode", perplexity: "Perplexity", bing_aimode: "Bing AI Mode", deepseek: "DeepSeek", grok_web: "Grok", meta_ai: "Meta AI", claude: "Claude Haiku" };
-  const RV_ADDON = new Set(["grok_web", "deepseek", "meta_ai", "claude"]);
+  let RV_ORDER = ["chatgpt", "gemini", "aio", "perplexity", "bing_aimode", "grok_web", "deepseek", "meta_ai", "claude"];
+  const RV_LABEL = { chatgpt: "ChatGPT", gemini: "Gemini", aio: "Google AIO / AI Mode", perplexity: "Perplexity", bing_aimode: "Bing AI Mode", deepseek: "DeepSeek", grok_web: "Grok", meta_ai: "Meta AI", claude: "Claude Haiku", claude_sonnet: "Claude Sonnet" };
+  let RV_ADDON = new Set(["grok_web", "deepseek", "meta_ai", "claude"]);
+  const RV_STD_DISPLAY = ["chatgpt", "gemini", "aio", "perplexity", "bing_aimode"];
+  function noteEngineCatalog(config) {
+    if (!config) return;
+    const availS = Array.isArray(config.available_standard_engines) ? config.available_standard_engines : [];
+    const availE = Array.isArray(config.available_extended_engines) ? config.available_extended_engines.map(e => e?.engine).filter(Boolean) : [];
+    if (availS.length) RV_ORDER = [...RV_STD_DISPLAY.filter(id => availS.includes(id)), ...availE];
+    if (availE.length) RV_ADDON = new Set(availE);
+  }
   const RV_ACTIVE = new Set(["pending", "queued", "running", "processing", "scoring", "finalizing"]);
   const RV_COMPLETE = new Set(["done", "complete", "completed", "partial"]);
   const rvStatus = (v) => str(v?.queue_status || v?.status || v?.run?.status ||
@@ -3566,13 +3574,19 @@
     ["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["aio", "Google AIO / AI Mode"],
     ["perplexity", "Perplexity"], ["bing_aimode", "Bing AI Mode"],
   ];
-  const brandAddons = [
-    ["grok_web", "Grok (Web)", 1, "Live web and X coverage for fast-moving product discussions.", "Grok"],
-    ["deepseek", "DeepSeek", 1, "DeepSeek answers, shown separately from your standard score.", "DeepSeek"],
-    ["meta_ai", "Meta AI", 1, "Meta AI answers (grade B2), shown separately from your standard score.", "Meta AI"],
-    ["claude", "Claude Haiku (Web)", 8, "Fast Claude web answers, shown separately from your standard score.", "Claude"],
-    
+  const addonDesc = { grok_web: "Live web and X coverage for fast-moving product discussions.", deepseek: "DeepSeek answers, shown separately from your standard score.", meta_ai: "Meta AI answers, shown separately from your standard score.", claude: "Fast Claude web answers, shown separately from your standard score." };
+  const addonShort = { grok_web: "Grok", deepseek: "DeepSeek", meta_ai: "Meta AI", claude: "Claude" };
+  const brandAddonsFallback = [
+    ["grok_web", "Grok (Web)", 1, addonDesc.grok_web, "Grok"],
+    ["deepseek", "DeepSeek", 1, addonDesc.deepseek, "DeepSeek"],
+    ["meta_ai", "Meta AI", 1, addonDesc.meta_ai, "Meta AI"],
+    ["claude", "Claude Haiku (Web)", 8, addonDesc.claude, "Claude"],
   ];
+  function addonRows(config) {
+    const entries = Array.isArray(config?.available_extended_engines) ? config.available_extended_engines : null;
+    if (!entries) return brandAddonsFallback;
+    return entries.filter(e => e && typeof e.engine === "string").map(e => [e.engine, e.label || addonShort[e.engine] || e.engine, Number.isFinite(e.multiplier) ? e.multiplier : 1, addonDesc[e.engine] || "", addonShort[e.engine] || e.label || e.engine]);
+  }
   const brandRunDays = [
     ["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"],
     ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"],
@@ -3639,7 +3653,7 @@
   function validBrandEngines(data, brandId) {
     return data?.brand_id === brandId &&
       Array.isArray(data.standard_engines) && data.standard_engines.length > 0 &&
-      data.standard_engines.every(id => brandStandardEngines.some(([key]) => key === id)) &&
+      Array.isArray(data.available_standard_engines) && data.standard_engines.every(id => data.available_standard_engines.includes(id)) &&
       Array.isArray(data.extended_engines) && Array.isArray(data.available_extended_engines) &&
       typeof data.can_enable_extended === "boolean";
   }
@@ -3659,7 +3673,7 @@
     const standard = config.standard_engines.length;
     const perQuestion = snapshotQuestionLimit() * snapshotRounds;
     const base = standard * perQuestion;
-    const addons = brandCanUseAddons(config) ? brandAddons.filter(([id]) => config.extended_engines.includes(id)) : [];
+    const addons = brandCanUseAddons(config) ? addonRows(config).filter(([id]) => config.extended_engines.includes(id)) : [];
     const total = addons.reduce((cost, [, , multiplier]) => cost + perQuestion * multiplier, base);
     const formula = `${base} standard (${standard}/5)` + addons.map(([, , mult, , name]) => ` + ${perQuestion * mult} ${name}`).join("");
     return { formula: formula + " = " + fmt(total) + "\u00a0runs", total };
@@ -3679,7 +3693,7 @@
     const draft = brandEnginesDraft;
     const eff = draft ? { ...config, standard_engines: draft.standard_engines, extended_engines: draft.extended_engines } : config;
     const available = config.available_standard_engines || brandStandardEngines.map(([id]) => id);
-    const addons = brandAddons.filter(([id]) => config.available_extended_engines.some(item =>
+    const addons = addonRows(config).filter(([id]) => config.available_extended_engines.some(item =>
       item?.engine === id && (item.configured === true || eff.extended_engines.includes(id))));
     return heading + `<div class="br-engine-card">
       <div class="br-eng-head"><span>Standard 5 Engines${editable() ? " (Toggle Any)" : ""}</span><span class="br-included">$0 Extra · Included</span></div>
@@ -4623,6 +4637,7 @@
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
           cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
         };
+        noteEngineCatalog(brandSettings.engines);
         brandEnginesDraft = null; brandCadenceStop = undefined;
         return editBrand();
       }
@@ -4638,6 +4653,7 @@
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
           cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
         };
+        noteEngineCatalog(brandSettings.engines);
         brandEnginesDraft = null; brandCadenceStop = undefined;
         return enginesPage();
       }
@@ -5247,7 +5263,7 @@
       <input type="checkbox" data-snapshot-standard="${id}" ${setup.standard.has(id) ? "checked" : ""}>
       <span class="rs-engine-name">${id === "aio" ? "Google AIO" : name}</span>
     </label>`).join("");
-    const addons = brandAddons.map(([id, name, multiplier]) => {
+    const addons = addonRows(config).map(([id, name, multiplier]) => {
       const configured = eligible && config.available_extended_engines.some(item => item?.engine === id && item.configured === true);
       if (!configured) setup.extended.delete(id);
       return `<label class="rs-addon" ${eligible && !configured ? 'title="Unavailable for this workspace"' : ""}>
@@ -5489,6 +5505,7 @@
         if (!stillOpen()) return;
         const config = validBrandEngines(data, brandId) ? data : null;
         if (config) {
+          noteEngineCatalog(config);
           draft.standard = new Set(config.standard_engines);
           draft.extended = new Set(config.extended_engines);
         }
@@ -7944,8 +7961,13 @@ const questionIntent=q=>intentKey(q?.intent??q?.intent_key);
 const intentChipLabel=k=>k==="unlabeled"?"Unlabeled":(INTENTS[k]??k);
 const MAX_VISIBLE=10;
 const PLANS={monitoring:{name:"Monitoring",limit:10},growth:{name:"Growth",limit:15},pro:{name:"Pro",limit:15},team:{name:"Team",limit:20}};
-const STANDARD=[["chatgpt","ChatGPT","--e-gpt"],["gemini","Gemini","--e-gem"],["aio","Google AIO / AI Mode","--e-aio"],["perplexity","Perplexity","--e-pplx"],["bing_aimode","Bing AI Mode","--e-bing"]];
-const EXTRAS=[["grok_web","Grok",3],["deepseek","DeepSeek",3],["meta_ai","Meta AI",3,"B2"],["claude","Claude Haiku",24]];
+const STD_DISPLAY=[["chatgpt","ChatGPT","--e-gpt"],["gemini","Gemini","--e-gem"],["aio","Google AIO / AI Mode","--e-aio"],["perplexity","Perplexity","--e-pplx"],["bing_aimode","Bing AI Mode","--e-bing"]];
+let STANDARD=STD_DISPLAY;
+const EXTRAS_FALLBACK=[["grok_web","Grok",3],["deepseek","DeepSeek",3],["meta_ai","Meta AI",3,"B2"],["claude","Claude Haiku",24]];
+const EXT_SHORT={grok_web:"Grok",deepseek:"DeepSeek",meta_ai:"Meta AI",claude:"Claude Haiku"};
+const EXT_ORDER=["grok_web","deepseek","meta_ai","claude"];
+let EXTRAS=EXTRAS_FALLBACK;
+let stdNotes={};
 const CATEGORIES={saas:"SaaS & Software",consumer_electronics:"Consumer Electronics & Accessories",computers:"Computers & Accessories",gaming:"Gaming & Esports",audio:"Audio & Headphones",portable_power:"Portable Power",cleaning_appliances:"Cleaning Appliances",home_appliances:"Home & Kitchen Appliances",home_living:"Home, Furniture & Decor",garden_outdoor:"Garden & Yard",tools:"Tools & Home Improvement",beauty:"Beauty & Personal Care",makeup:"Makeup",health_wellness:"Health & Wellness",fashion:"Fashion & Apparel",jewelry_watches:"Jewelry & Watches",food_beverage:"Food & Beverage",baby_kids:"Baby & Kids",pets:"Pet Supplies",sports_outdoors:"Sports & Outdoors",luggage_travel:"Luggage & Travel",automotive:"Automotive & Accessories",toys_games:"Toys & Games",office_business:"Office & Business",ai_visibility:"AI Visibility",generic:"General question bank"};
 const ROUNDS=3;
 const $=id=>root.querySelector("#"+CSS.escape(id));
@@ -7958,8 +7980,8 @@ let brand=null, plan=null, allowExtras=false;
 const name=(x)=>typeof x==="string"?x:"";
 const normalize=(x)=>x.trim().toLowerCase();
 const usable=(x)=>typeof x==="string"&&x.trim().length>0;
-const standardIds=new Set(STANDARD.map(e=>e[0]));
-const extraIds=new Set(EXTRAS.map(e=>e[0]));
+let standardIds=new Set(STANDARD.map(e=>e[0]));
+let extraIds=new Set(EXTRAS.map(e=>e[0]));
 let configured=new Set();
 const cleanCat=(key)=>Object.hasOwn(CATEGORIES,key)?key:"";
 let saved=[];
@@ -7975,7 +7997,13 @@ function seed(hostIn, hooksIn){
  const tierKey=({teams:"team",starter:"monitoring"})[wanted]??wanted;
  plan=Object.hasOwn(PLANS,tierKey)?PLANS[tierKey]:null;
  allowExtras=tierKey==="growth"||tierKey==="team";
- configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons:[]).filter(id=>extraIds.has(id)));
+ const availStd=Array.isArray(bridge.availableStandard)?bridge.availableStandard:null;
+STANDARD=availStd?STD_DISPLAY.filter(([id])=>availStd.includes(id)):STD_DISPLAY;
+stdNotes=(bridge.standardNotes&&typeof bridge.standardNotes==="object")?bridge.standardNotes:{};
+const availExtras=Array.isArray(bridge.availableExtras)?bridge.availableExtras:null;
+EXTRAS=availExtras?availExtras.filter(e=>e&&e.configured===true).map(e=>[e.engine,EXT_SHORT[e.engine]||e.label||e.engine,3*(Number.isFinite(e.multiplier)?e.multiplier:1),e.grade||undefined]).sort((a,b)=>{const ia=EXT_ORDER.indexOf(a[0]),ib=EXT_ORDER.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib)}):EXTRAS_FALLBACK;
+standardIds=new Set(STANDARD.map(e=>e[0]));extraIds=new Set(EXTRAS.map(e=>e[0]));
+configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons:[]).filter(id=>extraIds.has(id)));
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
  const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
@@ -8144,7 +8172,7 @@ $("savedMore").onclick=()=>{savedMore=!savedMore;drawSaved();};
 function drawEngines(){
  const avail=STANDARD.map(([id,label,clr])=>{
   const node=btn(label,()=>{draft.standard=addList(draft.standard,id);launchError="";refresh();focusSoon("engine-"+id)},"engine-token engine-chip");
-  node.id="engine-"+id;node.setAttribute("aria-pressed",String(draft.standard.includes(id)));drawEngineInk(node,id,label,draft.standard.includes(id));node.disabled=draft.standard.length===1&&draft.standard.includes(id);if(node.disabled)node.title="Keep at least one standard engine";return node;
+  node.id="engine-"+id;node.setAttribute("aria-pressed",String(draft.standard.includes(id)));drawEngineInk(node,id,label,draft.standard.includes(id));const sg=stdNotes[id]?.grade;if(sg){const sb=el("small",sg,"addon-grade");if(stdNotes[id].measurement_note)sb.title=stdNotes[id].measurement_note;node.append(sb);}node.disabled=draft.standard.length===1&&draft.standard.includes(id);if(node.disabled)node.title="Keep at least one standard engine";return node;
  });
  $("engineStrip").replaceChildren(...avail);
  $("addonStrip").hidden=!allowExtras;
@@ -8384,7 +8412,7 @@ return { open, close };
         .then(() => savedSnapshotQuestions())
         .catch(() => []),
       optional(api(brandPath() + "/engines")).then((data) => {
-        if (validBrandEngines(data, brandId)) config = data;
+        if (validBrandEngines(data, brandId)) { config = data; noteEngineCatalog(data); }
       }),
       balanceRead,
     ]);
@@ -8410,6 +8438,9 @@ return { open, close };
             .filter((item) => item?.configured === true)
             .map((item) => item.engine)
         : [],
+      availableStandard: config ? [...config.available_standard_engines] : null,
+      standardNotes: config?.standard_engine_notes || {},
+      availableExtras: config ? config.available_extended_engines : null,
       runsBalance: billingRuns(),
       canRun: true,
       categoryKeys: visibleCategoryKeys,
