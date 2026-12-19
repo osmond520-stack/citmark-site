@@ -133,6 +133,7 @@
     preview = "",
     archive = "",
     pendingRun = false,
+    backfillPending = false,
     guideTimer;
   const draftsEdited = new Map(),
     details = new Map(),
@@ -268,6 +269,9 @@
     const p = path.split("?")[0],
       read = method === "GET";
     if (p === "/auth/me") return read;
+    // /brands fires alongside /auth/me at boot; the session cookie stays
+    // the authority (an unauthenticated read still 401s inside api()).
+    if (p === "/brands" && read) return true;
     if (p === "/auth/login-history") return read && !!identity;
     if (!identity || stopped) return false;
     if (
@@ -279,7 +283,6 @@
       ].includes(p)
     )
       return true;
-    if (p === "/brands" && read) return true;
     if (p === "/brands/category-keys") return read;
     if (p === "/brands" || p === "/brands/suggest-name")
       return editable() && canCreate();
@@ -1608,14 +1611,28 @@
     }
     current = await fetchDetail(runs[idx]);
     emit("dashboard:snapshot", { run: current.run, count: current.runs });
+    // Phase 1 ends here: the current report is enough to render the body.
+    // The timeline/comparison backfill (phase 2) runs behind it and fills
+    // its cells in place when it lands; it never gates the body.
     const end = byTime(current);
-    if (
-      !current.complete ||
-      !num(end) ||
-      !str(current.run.question_set_hash) ||
-      runs.length < 2
-    )
-      return;
+    backfillPending = !!(
+      current.complete &&
+      num(end) &&
+      str(current.run.question_set_hash) &&
+      runs.length >= 2
+    );
+    if (backfillPending) void runBackfill(idx, end);
+  }
+
+  let backfillEpoch = 0;
+  async function runBackfill(idx, end) {
+    const bfEpoch = ++backfillEpoch,
+      bfBrand = brand.id,
+      bfRun = current.run.run_id;
+    const stale = () =>
+      bfEpoch !== backfillEpoch ||
+      brand?.id !== bfBrand ||
+      current?.run?.run_id !== bfRun;
     try {
       const [bp, series] = await Promise.all([
         api(
@@ -1629,6 +1646,7 @@
       assert(
         Array.isArray(bp?.breakpoints ?? bp) && Array.isArray(series?.points),
       );
+      if (stale()) return;
       breaks = bp.breakpoints ?? bp;
       withheld = new Set(
         series.points
@@ -1648,23 +1666,24 @@
                 current.run.question_set_hash) &&
             !withheld.has(r.run_id),
         );
-      if (withheld.has(current.run.run_id)) return;
-      for (let i = 0; i < candidates.length && !stopped; i += 4) {
-        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map(fetchDetail));
-        if (stopped) return;
-        if (batch.some(result => result.status === "rejected"))
-          timelineError = "Some history is unavailable. Refresh to retry.";
-        for (const m of batch.map(settledValue))
-          if (
-            m && validPair(m, current) &&
-            (!earlier() || byTime(m) < byTime(past[0]))
-          )
-            past.unshift(m);
+      if (!withheld.has(current.run.run_id)) {
+        for (let i = 0; i < candidates.length && !stopped; i += 4) {
+          const batch = await Promise.allSettled(candidates.slice(i, i + 4).map(fetchDetail));
+          if (stopped || stale()) return;
+          if (batch.some(result => result.status === "rejected"))
+            timelineError = "Some history is unavailable. Refresh to retry.";
+          for (const m of batch.map(settledValue))
+            if (
+              m && validPair(m, current) &&
+              (!earlier() || byTime(m) < byTime(past[0]))
+            )
+              past.unshift(m);
+        }
       }
     } catch {
       timelineError = "Some history is unavailable. Refresh to retry.";
     }
-    if (earlier()) {
+    if (!stale() && earlier()) {
       try {
         diff = await loadComparison(earlier(), current);
         changes = diff.filter((r) => r.flip);
@@ -1672,7 +1691,70 @@
         comparisonError = "Comparison unavailable. Refresh to retry.";
       }
     }
+    if (stale()) return;
+    backfillPending = false;
+    refillOverview();
   }
+
+  // Phase-2 refill: swap only the backfill-dependent cells of the Overview
+  // body. The body itself is never re-rendered, so scroll and focus stay.
+  function refillOverview() {
+    if (view !== "overview" || !current || dialog.open) return;
+    const m = current, p = earlier();
+    const cmp = $("ovCompare");
+    if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : "";
+    const kick = $("ovKicker");
+    if (kick) kick.textContent = p ? "snapshot" : "baseline report";
+    const pv = $("ovPrev");
+    if (pv) {
+      const prevTone = p
+        ? m.value > p.value
+          ? "delta-up"
+          : m.value < p.value
+            ? "delta-down"
+            : ""
+        : "";
+      pv.innerHTML = p
+        ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> \u00b7 `
+        : "";
+    }
+    const tl = document.querySelector("[data-ov-timeline]");
+    if (tl) tl.outerHTML = ovTimelineSeg(m);
+    const mv = document.querySelector("[data-ov-movers]");
+    if (mv) mv.outerHTML = ovMoversSeg(m);
+    chart();
+  }
+
+  function ovTimelineSeg(m) {
+    const p = earlier();
+    const board = (cls) =>
+      `<section class="chart-board${cls}"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>`;
+    return `<div data-ov-timeline>${p ? board("") : backfillPending ? board(" ov-pending") : comparePrompt()}
+ ${timelineError && p ? retry(timelineError) : ""}</div>`;
+  }
+
+  function ovMoversSeg(m) {
+    const p = earlier();
+    return `<div data-ov-movers>${p
+      ? `<div class="kicker">Since ${date(p.run.started_at)}</div>${title("Question movers", goBtn("tools-p6", "Timeline \u2192", "sec-link"))}${
+          changes
+            ?.slice(0, 5)
+            .map(
+              (r) =>
+                `<div class="mover-item"><div class="mover-top">${tag(r.flip.toUpperCase(), r.flip === "Gained" ? "green" : "red")}${engines[seat(r.engine)][0]}</div><div class="mover-q">${esc(r.text)}</div></div>`,
+            )
+            .join("") ||
+          (diff?.length
+            ? note("No mention changes observed.")
+            : retry(comparisonError || "No comparable answers returned."))
+        }`
+      : title("Snapshot coverage") +
+        note(
+          `${m.questions.filter((q) => q.n === 5).length} questions have results from all five standard engines.`,
+        ) +
+        goBtn("questions", "Inspect answers \u2192")}</div>`;
+  }
+
   function quota() {
     if (!quotaRead) {
       quotaRead = optional(api("/billing/points")).then(data => {
@@ -2231,37 +2313,17 @@
       lastRunFact && lastRunFact.runId === m.run.run_id
         ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return. It's excluded from the count, not retried silently." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return. They're excluded from the count, not retried silently."}</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
         : "";
-    return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
- <div class="cover-head"><div><div class="kicker">5-engine mention rate · ${p ? "snapshot" : "baseline report"}</div>
+    return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}</span>${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
+ <div class="cover-head"><div><div class="kicker">5-engine mention rate · <span id="ovKicker">${p ? "snapshot" : "baseline report"}</span></div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate: Not measured"}</h1>
  <p class="cover-sub">${esc(guides.overview[0])}</p>
- <div class="cover-sub">${prev}${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
+ <div class="cover-sub"><span id="ovPrev">${prev}</span>${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
  <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div>${pageHelpButton()}</div>
  ${recSplitPanel(m)}
- ${p ? `<section class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong><div class="seg">${[30, 90].map((n) => button(n + " days", "range", n, range === n ? "on" : "", "aria-pressed=" + (range === n))).join("")}</div></div><div id="plot"></div></section>` : comparePrompt()}
- ${timelineError && p ? retry(timelineError) : ""}
+ ${ovTimelineSeg(m)}
  <div class="ov-2col"><div>
  <div class="claude-bar"><span>Claude (optional) · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
- <div>${
-   p
-     ? `<div class="kicker">Since ${date(p.run.started_at)}</div>${title("Question movers", goBtn("tools-p6", "Timeline →", "sec-link"))}${
-         changes
-           ?.slice(0, 5)
-           .map(
-             (r) =>
-               `<div class="mover-item"><div class="mover-top">${tag(r.flip.toUpperCase(), r.flip === "Gained" ? "green" : "red")}${engines[seat(r.engine)][0]}</div><div class="mover-q">${esc(r.text)}</div></div>`,
-           )
-           .join("") ||
-         (diff?.length
-           ? note("No mention changes observed.")
-           : retry(comparisonError || "No comparable answers returned."))
-       }`
-     : title("Snapshot coverage") +
-       note(
-         `${m.questions.filter((q) => q.n === 5).length} questions have results from all five standard engines.`,
-       ) +
-       goBtn("questions", "Inspect answers →")
- }</div></div>
+ ${ovMoversSeg(m)}</div>
  <div class="ov-2col"><div>${title("Brand Share", goBtn("competitors", "Rivals →", "sec-link"), "share-title")}${race()}</div><div>${title("Top Cited Sources", goBtn("competitors", "View sources →", "sec-link"), "sources-title")}${sources(m)}</div></div>
  <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div>
  ${
@@ -6178,15 +6240,18 @@
   }
   async function boot() {
     try {
-      identity = await api("/auth/me");
+      // Identity and the brand list are independent session reads: fire
+      // both together. Only brand-dependent work waits for brandRead.
+      const meRead = api("/auth/me");
+      const brandRead = optional(api("/brands"));
+      identity = await meRead;
       assert(safeId(identity.user_id), "Session identity unavailable.");
       initCrisp();
       role = String(identity.role || identity.team_role || identity.membership_role || "").toLowerCase();
       plan = permissions[tierOf(identity)];
       view = parseRoute().route;
 
-      // Only identity is a prerequisite for workspace-level reads.
-      const brandRead = optional(api("/brands"));
+      // (brandRead fired above, alongside /auth/me.)
       void readBillingView();
       if (plan.track) void quota();
       const memberLoad = plan.team && safeId(identity.team_id)

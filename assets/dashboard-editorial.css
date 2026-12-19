@@ -3266,3 +3266,5 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   @keyframes cmPopGrow { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
   .v-pop.pop-closing { transition: transform var(--dur-fast) var(--cm-ease-in-out), opacity var(--dur-fast) var(--cm-ease-in-out); transform: scale(.96) translateY(-4px); opacity: 0; }
 }
+/* Overview two-phase gate: reserve the trajectory plot height while the backfill is pending. */
+.chart-board.ov-pending #plot{min-height:200px}
