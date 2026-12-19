@@ -205,8 +205,8 @@ a { color: inherit; text-decoration: none; }
   max-width: 100%;
 }
 .dock-slider {
-  position: absolute; top: 6px; bottom: 6px; left: 0; width: 40px; border-radius: 999px;
-  background: #faf9f6; z-index: 0; transform-origin: left center;
+  position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 999px;
+  background: #faf9f6; z-index: 0;
 }
 .dock-item {
   position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
@@ -3262,7 +3262,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 /* ===== Motion v1.1 （增补 808897c2): sliding markers, growing menus ===== */
 .wb-marker { position: absolute; bottom: -1px; left: 0; width: 40px; height: 2px; border-radius: 2px; background: var(--cm-accent); transform-origin: left center; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .dock-slider { transition: transform var(--dur-base) var(--cm-ease-in-out); }
+  .dock-slider { transition: transform var(--dur-base) var(--cm-ease-in-out), width var(--dur-base) var(--cm-ease-in-out); }
   .wb-marker { transition: transform var(--dur-base) var(--cm-ease-in-out); }
   .v-pop.pop-opening { animation: cmPopGrow var(--dur-base) var(--ease-spring); }
   @keyframes cmPopGrow { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
