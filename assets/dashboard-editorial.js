@@ -679,7 +679,7 @@
       : null;
   }
   const runsPerPoint = 5; // /billing/view points.balance is a ledger point count.
-  let liveBilling, billingRead, quotaRead, snapshotLoad, draftLoad, diagnosisLoad;
+  let liveBilling, billingRead, quotaRead, snapshotLoad, draftLoad, diagnosisLoad, diagnosisLoadFailed;
 
   function billingRuns() {
     const points = liveBilling?.points;
@@ -3550,7 +3550,7 @@
   async function switchBrand(id) {
     const next=brands.find(b=>b.id===id);
     assert(plan.team && next);
-    assert(!pendingRun && !pendingRequests && $("view").dataset.ready==="true","Wait for the current request to finish.");
+    if (pendingRun || pendingRequests || $("view").dataset.ready!=="true") return;
     epoch++;
     clearTimeout(llmTimer);
     clearTimeout(guideTimer);
@@ -3580,7 +3580,7 @@
   }
   function account() {
     const add=plan.team ? button("+ Add brand","newBrand","","",canCreate()&&editable()?"":"disabled") : offerButton("team");
-    popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+(plan.team?"":'<span class="brand-pop-note">Your plan covers 1 brand. Switching between brands is available on Team.</span>')+add+
+    popup($("brandBtn"),`<small class="brand-pop-heading">Brands · Switch in place${plan.team ? `<span>${brands.length}/5 used</span>` : ""}</small>`+brands.map(b=>`<button data-act="brand" data-val="${esc(b.id)}" ${!plan.team||pendingRun||inflight.length||b.id===brand?.id?"disabled":""}>${avatar(b,24)}<span class="brand-pop-name"><strong>${esc(b.name)}</strong><span>${esc(b.domain || "")}</span></span>${b.id===brand?.id?'<i class="brand-pop-current" aria-label="Current brand"></i>':""}</button>`).join("")+(plan.team?"":'<span class="brand-pop-note">Your plan covers 1 brand. Switching between brands is available on Team.</span>')+add+
       '<small>Workspace</small>'+`<button type="button" class="billing-nav-link" data-go="plan">${billingNavContent()}</button>`+goBtn("brand-edit","Workspace Settings","")+
       '<small>Account</small><span>'+esc(identity.email||"")+'</span>'+button("Sign out","logout","",""),268);
   }
@@ -4205,6 +4205,8 @@
       team: "Start Team →",
       "growth-90": "Start Growth quarterly →",
     };
+    if (diagnosisCreditActive() && ["growth", "growth-90"].includes(key) && !voucher?.code && !safeId(order?.order_id))
+      return button(labels[key], "offer", key, cls, "disabled");
     return button(labels[key], "offer", key, cls);
   }
 
@@ -4213,9 +4215,10 @@
       Object.hasOwn(offers, key),
     );
     if (!canStartSubscription()) return navigate("plan");
+    if (diagnosisLoadFailed && ["growth", "growth-90"].includes(key)) return say("Your diagnosis credit couldn\u2019t be loaded. Refresh to try again.");
     const useCredit = diagnosisCreditActive() && ["growth", "growth-90"].includes(key);
     if (useCredit && !voucher.code) {
-      assert(safeId(order?.order_id), "The diagnosis credit could not be loaded. Refresh before starting checkout.");
+      if (!safeId(order?.order_id)) return say("Your diagnosis credit couldn\u2019t be loaded. Refresh to try again.");
       return location.assign("/report/?order_id=" + enc(order.order_id));
     }
     const checkout = await post("/billing/checkout", {
@@ -5640,8 +5643,8 @@
     const status = rvStatus(record);
     assert(str(id) && safeId(id) && brandMatches(record) &&
       (RV_ACTIVE.has(status) || RV_COMPLETE.has(status)),
-      "The server did not confirm a snapshot. Check history before retrying.");
-    assert(!pendingRun, "Another snapshot is already being tracked.");
+      "Your snapshot wasn\u2019t confirmed. Check History before you retry.");
+    if (pendingRun) return;
     // Validate the receipt synchronously. Polling failures after this point
     // are status errors, never submission errors or a reason to re-POST.
     void trackSnapshot(record, id).catch((err) => say(err.message));
@@ -6280,7 +6283,7 @@
       const meRead = api("/auth/me");
       const brandRead = optional(api("/brands"));
       identity = await meRead;
-      assert(safeId(identity.user_id), "Session identity unavailable.");
+      assert(safeId(identity.user_id), "We couldn\u2019t load your account. Refresh to try again.");
       initCrisp();
       role = String(identity.role || identity.team_role || identity.membership_role || "").toLowerCase();
       plan = permissions[tierOf(identity)];
@@ -6308,7 +6311,8 @@
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
       if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
-        diagnosisLoad = diagnosisReport().catch(error => { dataError = error.message; });
+        diagnosisLoadFailed = false;
+        diagnosisLoad = diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
       if (brand && (plan.track || plan === permissions.none)) {
         snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
            .then(() => {
@@ -7501,7 +7505,7 @@
         el.textContent = "Preparing…";
         try {
         const [data, history] = await Promise.all([api("/brands"), api(historyPath + "?brand=" + enc(exportBrandId) + "&limit=50")]);
-        assert(Array.isArray(history?.runs), "Snapshot history unavailable. Try again.");
+        if (!Array.isArray(history?.runs)) return;
         if (epoch !== token || stopped || brand?.id !== exportBrandId) return;
         const exportData = {
           exported_at: new Date().toISOString(),
