@@ -1793,7 +1793,9 @@
       ? retry(timelineError)
       : note(
           "Run a 2nd snapshot to compare. Use the same question set and engine coverage.",
-        );
+        ) + (plan.track && editable()
+          ? `<div class="actions">${button("Re-run last snapshot →", "retest", "", "btn-primary")}</div>`
+          : "");
   const swatch = (i) =>
     `<i class="swatch" style="background:var(--e-${engines[i][1]})"></i>`;
   const bar = (value, color) =>
@@ -7471,6 +7473,9 @@
       case "run":
         if (diag()) return offer("growth");
         return openRunBrief(el);
+      case "retest":
+        if (diag()) return offer("growth");
+        return openRunBrief(el, { retest: true });
       case "snapshotSuggest": {
         say("");
         const category = brand?.category_key || "";
@@ -8213,7 +8218,21 @@ const cleanBalance=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const fmt=v=>Number(v).toLocaleString("en-US");
 let stable=null;
 let draft=null, expanded=false, launching=false, launchError="", requestEpoch=0, editPane=null, seq=0;
+let savedCfg=null, retestCfg=null, retestOn=false;
 let pristine=true, filledFor=null; let intentFilter="";
+function applyCfg(cfg){
+ stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:plan?cfg.questions.slice(0,plan.limit):cfg.questions.slice(),standard:[...new Set(cfg.standard)],extra:[...new Set(cfg.extra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
+ draft={...stable,questions:[...stable.questions]};
+}
+function buildRetestCfg(){
+ const rt=bridge&&bridge.retest; if(!rt||!Array.isArray(rt.questions))return null;
+ const qs=rt.questions.flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:[]);
+ const engs=Array.isArray(rt.engines)?rt.engines:[];
+ const std=engs.filter(id=>standardIds.has(id));
+ const ext=allowExtras?engs.filter(id=>configured.has(id)):[];
+ if(!qs.length||!std.length)return null;
+ return {questions:qs,standard:std,extra:ext,label:typeof rt.label==="string"?rt.label:""};
+}
 function seed(hostIn, hooksIn){
  bridge=hostIn; hooks=hooksIn||{};
  brand=bridge.brand;
@@ -8231,8 +8250,10 @@ configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
  const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
  const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
- stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:plan?saved.slice(0,plan.limit):saved.slice(),standard:[...new Set(selStd)],extra:[...new Set(selExtra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
- draft={...stable,questions:[...stable.questions]};
+ savedCfg={questions:saved,standard:selStd,extra:selExtra};
+ applyCfg(savedCfg);
+ retestCfg=buildRetestCfg(); retestOn=false;
+ if(retestCfg&&bridge.startRetest){applyCfg(retestCfg);retestOn=true;filledFor=draft.category;}
  expanded=false; launching=false; launchError=""; gateState=null; requestEpoch++; editPane=null; seq=0;
  bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false; pristine=true; filledFor=null; intentFilter="";
  $("brand").textContent=name(brand.name)||"Brand";
@@ -8392,6 +8413,16 @@ function drawSaved(){
  }
 }
 $("savedMore").onclick=()=>{savedMore=!savedMore;drawSaved();};
+function drawRetest(){
+ const row=$("retestRow");if(!row)return;
+ if(!retestCfg){row.hidden=true;return;}
+ row.hidden=false;
+ const btn=$("retestBtn"), state=$("retestState");
+ if(btn)btn.textContent=retestOn?"Use my saved setup":"Re-run last snapshot";
+ if(state)state.textContent=retestOn?("Last snapshot's questions & engines"+(retestCfg.label?" · "+retestCfg.label:"")):(retestCfg.label?("Last snapshot · "+retestCfg.label):"");
+}
+const retestBtnEl=$("retestBtn");
+if(retestBtnEl)retestBtnEl.onclick=()=>{if(!retestCfg||!savedCfg)return;retestOn=!retestOn;applyCfg(retestOn?retestCfg:savedCfg);filledFor=draft.category;launchError="";refresh();};
 
 function drawEngines(){
  const avail=STANDARD.map(([id,label,clr])=>{
@@ -8450,7 +8481,7 @@ function drawIntentFilters(){
 }
 function refresh(){
  if(gateState&&gateState.print!==gatePrint())gateState=null;
- drawGate();drawIntentFilters();drawQuestions();drawSaved();drawCategory();drawEngines();drawBank();estimate();persist();}
+ drawRetest();drawGate();drawIntentFilters();drawQuestions();drawSaved();drawCategory();drawEngines();drawBank();estimate();persist();}
 $("readAll").onclick=()=>{if(expanded&&draft.lineEdit?.index>=MAX_VISIBLE){focusSoon("questionInput");return;}expanded=!expanded;drawQuestions();};
 $("writeQuestion").onclick=()=>openEdit(-1);
 $("bankMore").onclick=()=>{bankOpen=!bankOpen;bankMore=bankOpen;drawBank();if(bankOpen&&(!bankData||bankData.state==="idle"))loadBank();};
@@ -8625,13 +8656,14 @@ return { open, close };
 
   const runBrief = createRunBrief();
 
-  async function openRunBrief(source) {
+  async function openRunBrief(source, opts = {}) {
     assert(plan.track && editable() && !pendingRun);
     if (!brand) return navigate("brands-new");
     const brandId = brand.id;
     const balanceRead = readBillingView();
     let config = null;
-    const [savedSet] = await Promise.all([
+    const lastRow = (runs || []).find(r => r && r.status === "done" && str(r.run_id || r.snapshot_id) && (!r.brand_id || r.brand_id === brandId));
+    const [savedSet, , , retestDoc] = await Promise.all([
       Promise.resolve(snapshotLoad)
         .then(() => savedSnapshotQuestions())
         .catch(() => []),
@@ -8639,7 +8671,18 @@ return { open, close };
         if (validBrandEngines(data, brandId)) { config = data; noteEngineCatalog(data); }
       }),
       balanceRead,
+      lastRow ? optional(api("/snapshots/history/" + enc(lastRow.run_id || lastRow.snapshot_id))) : Promise.resolve(null),
     ]);
+    const ansText = {};
+    for (const a of (retestDoc?.answers || [])) {
+      const k = a?.question_id || a?.slot;
+      if (k && a?.question_text && !ansText[k]) ansText[k] = a.question_text;
+    }
+    const retestQs = (retestDoc?.questions || [])
+      .map(q => ({ id: q?.id || "", text: q?.text || ansText[q?.id] || "", source: q?.source, segment: q?.segment }))
+      .filter(q => q.text);
+    const retestEngs = Array.isArray(retestDoc?.run?.engines) ? retestDoc.run.engines
+      : (Array.isArray(lastRow?.engines) ? lastRow.engines : []);
     if (!brand || brand.id !== brandId || stopped) return;
     const host = {
       brand: {
@@ -8666,6 +8709,8 @@ return { open, close };
       standardNotes: config?.standard_engine_notes || {},
       availableExtras: config ? config.available_extended_engines : null,
       runsBalance: billingRuns(),
+      retest: retestQs.length ? { questions: retestQs, engines: retestEngs, label: lastRow?.started_at ? date(lastRow.started_at) : "" } : null,
+      startRetest: !!(opts && opts.retest),
       canRun: true,
       categoryKeys: visibleCategoryKeys,
       request: (path, method = "GET") => api(path, method),

@@ -2348,6 +2348,10 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .kicker span{width:6px;height:6px;border-radius:50%;background:var(--cm-accent)}
 .runbrief .mast h1{font:700 clamp(2.25rem,5vw,3.65rem)/.98 var(--cm-font-head);margin:.48rem 44px .6rem 0;letter-spacing:-.057em}
 .runbrief .provenance{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;color:var(--cm-muted);font-size:.88rem}
+.runbrief .retest-row{display:flex;align-items:center;gap:.6rem;margin:16px 0 0;flex-wrap:wrap}
+.runbrief .retest-row[hidden]{display:none}
+.runbrief .retest-btn{padding:6px 12px;border:1px solid var(--cm-line-strong);border-radius:999px;background:var(--cm-surface);color:var(--cm-ink);font:600 .82rem var(--cm-font-data);cursor:pointer}
+.runbrief .retest-state{color:var(--cm-muted);font-size:.82rem}
 .runbrief .provenance #tier{font-weight:700;color:var(--cm-ink)}
 .runbrief .provenance .slash{color:var(--cm-line-strong)}
 .runbrief .mode{margin-left:auto;font:500 .68rem/1.4 var(--cm-font-data);text-transform:uppercase;letter-spacing:.07em;color:var(--cm-heading-secondary)}
