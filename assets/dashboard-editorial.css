@@ -3622,3 +3622,105 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .edov .eng-list { margin-bottom: 22px; }
 .edov.split.breakdown.solo { grid-template-columns: minmax(0, 1fr); }
 .edov .actions { display: block; }
+/* Dashboard Settings: scoped to the four reviewed Settings sections. */
+#chapter:is([data-settings-chapter="plan"],[data-settings-chapter="engines"],[data-settings-chapter="notifications"],[data-settings-chapter="developer"]) {
+  --settings-gap: 14px;
+  --settings-pad: clamp(14px, 2vw, 20px);
+}
+#chapter:is([data-settings-chapter="plan"],[data-settings-chapter="engines"],[data-settings-chapter="notifications"],[data-settings-chapter="developer"]) .page-title {
+  font-size: clamp(27px, 3vw, 34px);
+  letter-spacing: -.045em;
+}
+#chapter[data-settings-chapter="plan"] .settings-plan-grid,
+#chapter[data-settings-chapter="developer"] .settings-dev-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  gap: var(--settings-gap);
+}
+#chapter[data-settings-chapter="developer"] .settings-dev-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#chapter[data-settings-chapter="plan"] .settings-plan-grid:not(:has(.settings-balance-card)) { grid-template-columns:1fr; }
+#chapter[data-settings-chapter="plan"] .settings-plan-grid .plan-card { min-width:0; padding:var(--settings-pad); margin:0; border-radius:15px; }
+#chapter[data-settings-chapter="plan"] .settings-current-plan .plan-top { margin:8px 0 12px; flex-wrap:wrap; justify-content:start; }
+#chapter[data-settings-chapter="plan"] .settings-plan-link,
+#chapter[data-settings-chapter="plan"] .settings-balance-primary {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+#chapter[data-settings-chapter="plan"] .settings-plan-link { padding:9px 0; border-top:1px solid var(--cm-line); font-size:13px; }
+#chapter[data-settings-chapter="plan"] .settings-balance-primary { margin:9px 0; }
+#chapter[data-settings-chapter="plan"] .settings-balance-primary > div:last-child { text-align:right; }
+#chapter[data-settings-chapter="plan"] .settings-balance-primary > div:first-child .kpi-val { font-size:clamp(30px,4vw,44px); line-height:1.1; letter-spacing:-.06em; }
+#chapter[data-settings-chapter="plan"] .settings-balance-meta { color:var(--cm-muted); font-size:12px; margin-top:10px; }
+#chapter[data-settings-chapter="plan"] .expiry-strip { margin-top:10px; flex-wrap:wrap; }
+#chapter[data-settings-chapter="plan"] .pack-track{ display:none; }
+#chapter[data-settings-chapter="plan"] .pack-stops { gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+#chapter[data-settings-chapter="plan"] .pack-stop { padding:8px; border:1px solid var(--cm-line); border-radius:8px; align-items:flex-start; }
+#chapter[data-settings-chapter="plan"] .pack-stop:has(input:checked) { border-color:var(--cm-accent); background:var(--cm-accent-tint); }
+#chapter[data-settings-chapter="plan"] .pack-dot { display:none; }
+#chapter[data-settings-chapter="plan"] .settings-pack-message { color:var(--cm-muted); font-size:12px; text-align:right; margin:0; }
+#chapter[data-settings-chapter="plan"] .settings-plan-picker { display:flex; flex-direction:column; gap:var(--settings-gap); }
+#chapter[data-settings-chapter="plan"] .settings-diagnosis-slot > .settings-diagnosis { margin:0; }
+#chapter[data-settings-chapter="plan"] .settings-subscription-panel { border:1px solid var(--cm-line-strong); background:var(--cm-surface); padding:var(--settings-pad); border-radius:15px; }
+#chapter[data-settings-chapter="plan"] .settings-pricing-head { margin-top:0; flex-wrap:wrap; gap:10px; }
+#chapter[data-settings-chapter="plan"] .settings-pricing-grid { gap:8px; }
+#chapter[data-settings-chapter="plan"] .settings-pricing-card { min-width:0; border-radius:9px; padding:12px; }
+#chapter[data-settings-chapter="plan"] .settings-pricing-card :is(.btn-primary,.btn-outline){ max-width:100%; white-space:normal; }
+#chapter[data-settings-chapter="engines"] .br-engine-card,
+#chapter[data-settings-chapter="engines"] .br-sched-card { padding:var(--settings-pad); border-radius:15px; }
+#chapter[data-settings-chapter="engines"] .br-addons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#chapter[data-settings-chapter="engines"] .br-addon { min-width:0; border:1px solid var(--cm-line); border-radius:9px; padding:9px 10px; background:var(--cm-page); }
+#chapter[data-settings-chapter="engines"] .br-addon-copy { min-width:0; line-height:1.45; }
+#chapter[data-settings-chapter="engines"] .br-addon-copy p { color:var(--cm-muted); }
+#chapter[data-settings-chapter="engines"] .br-addon-head { justify-content:space-between; gap:8px; }
+#chapter[data-settings-chapter="engines"] .br-estimate { display:grid; gap:6px; margin-top:12px; }
+#chapter[data-settings-chapter="engines"] .br-estimate .mono { font-size:clamp(13px,2vw,16px); }
+#chapter[data-settings-chapter="engines"] .cd-labels { gap:8px; align-items:stretch; }
+#chapter[data-settings-chapter="engines"] .cd-labels .cd-slbl { min-width:0; min-height:44px; padding:6px 7px; text-align:left; border:1px solid var(--cm-line); border-radius:8px; }
+#chapter[data-settings-chapter="engines"] .cd-labels .cd-slbl.on { border-color:var(--cm-accent); background:var(--cm-accent-tint); }
+#chapter[data-settings-chapter="notifications"] .block,
+#chapter[data-settings-chapter="developer"] .settings-dev-card,
+#chapter[data-settings-chapter="developer"] .settings-dev-note {
+ border:1px solid var(--cm-line); border-radius:15px; background:var(--cm-surface); padding:var(--settings-pad); min-width:0;
+}
+#chapter[data-settings-chapter="notifications"] #part-security > .block + .block,
+#chapter[data-settings-chapter="developer"] .settings-dev-note { margin-top:var(--settings-gap); }
+#chapter[data-settings-chapter="notifications"] #part-notifications + #part-security,
+#chapter[data-settings-chapter="notifications"] #part-security + #part-help { margin-top:var(--settings-gap); padding:0; border-top:0; }
+#chapter[data-settings-chapter="notifications"] :is(.settings-account-access,.settings-account-data,.settings-account-danger) { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+#chapter[data-settings-chapter="notifications"] .settings-account-activity { margin-top:13px; padding-top:12px; border-top:1px solid var(--cm-line); }
+#chapter[data-settings-chapter="notifications"] .settings-account-activity h3 { font-size:14px; margin:0 0 6px; }
+#chapter[data-settings-chapter="notifications"] .settings-account-danger { border-color:color-mix(in srgb,var(--cm-accent) 29%,var(--cm-line)); }
+#chapter[data-settings-chapter="notifications"] :is(.settings-account-data,.settings-account-danger) .block-title { margin:0 0 4px; }
+#chapter[data-settings-chapter="notifications"] .settings-account-danger .rec-note { margin-top:5px; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card { display:flex; flex-direction:column; gap:6px; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card .sec-title { margin:0; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card .api-list { margin:8px 0 0; padding:0; border:0; border-top:1px solid var(--cm-line); border-radius:0; background:transparent; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card :is(.api-empty,.lock-strip) { padding:10px 0; background:transparent; border:0; min-width:0; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card .api-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; padding:8px 0; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card .api-key-cell { grid-column:1 / -1; grid-row:2; min-width:0; max-width:100%; }
+#chapter[data-settings-chapter="developer"] .settings-dev-card code { white-space:normal; overflow-wrap:anywhere; }
+#chapter[data-settings-chapter="developer"] .settings-dev-action { margin-top:auto; display:flex; justify-content:flex-end; }
+#chapter[data-settings-chapter="developer"] .settings-dev-note h2 { font-size:14px; margin:0 0 4px; }
+#chapter[data-settings-chapter="developer"] .settings-dev-note .api-security-note { margin:0; }
+@media(max-width:690px) {
+  #chapter:is([data-settings-chapter="plan"],[data-settings-chapter="developer"]) :is(.settings-plan-grid,.settings-dev-grid),
+  #chapter[data-settings-chapter="engines"] .br-addons { grid-template-columns:minmax(0,1fr); }
+  #chapter[data-settings-chapter="plan"] .pack-stops { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #chapter[data-settings-chapter="plan"] .settings-plan-picker .settings-subscription-panel { order:-1; }
+  #chapter[data-settings-chapter="plan"] .settings-pricing-grid { display:grid; grid-template-columns:minmax(0,1fr); }
+  #chapter[data-settings-chapter="plan"] .settings-pricing-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; }
+  #chapter[data-settings-chapter="plan"] .settings-pricing-card :is(h3,.settings-popular,.settings-tier-price,.settings-tier-note,ul,.btn-primary,.btn-outline) { margin-block:0; }
+  #chapter[data-settings-chapter="plan"] .settings-pricing-card :is(.settings-popular,.settings-tier-note,ul) { grid-column:1/-1; }
+  #chapter[data-settings-chapter="plan"] .settings-pricing-card :is(.btn-primary,.btn-outline) { grid-column:1/-1; justify-self:start; }
+  #chapter[data-settings-chapter="plan"] .settings-pricing-card .settings-tier-price { justify-self:end; }
+  #chapter[data-settings-chapter="plan"] .settings-pack-message { text-align:left; }
+}
+@media(min-width:850px) {
+  #chapter[data-settings-chapter="notifications"]:has(>#part-notifications):has(>#part-security) {
+    display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:var(--settings-gap); align-items:stretch;
+  }
+  #chapter[data-settings-chapter="notifications"] > :is(header,#part-help) { grid-column:1/-1; }
+  #chapter[data-settings-chapter="notifications"]:has(>#part-notifications) #part-security { display:contents; }
+  #chapter[data-settings-chapter="notifications"] #part-notifications > .block { height:100%; }
+  #chapter[data-settings-chapter="notifications"] #part-security > :is(.settings-account-data,.settings-account-danger) { grid-column:1/-1; margin:0; }
+  #chapter[data-settings-chapter="notifications"] #part-security + #part-help { margin:0; }
+}

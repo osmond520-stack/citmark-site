@@ -3896,7 +3896,7 @@
   }
 
   function brandEngineSection(config) {
-    const heading = brandSectionHead("AI Engines", "Overview baseline stays of the 5 standard engines.");
+    const heading = brandSectionHead("AI Engines", "Per snapshot · The five standard engines define the Overview baseline.");
     if (!config) return heading + note("Engine settings are temporarily unavailable. You can still run snapshots from the top bar.");
     const draft = brandEnginesDraft;
     const eff = draft ? { ...config, standard_engines: draft.standard_engines, extended_engines: draft.extended_engines } : config;
@@ -3914,7 +3914,9 @@
           </button>`;
         }).join("")}
       </div>
-      <div class="br-eng-head br-addon-head"><span>Optional Add-On Pool · Growth &amp; Team</span></div>
+      <div class="br-eng-head br-addon-head"><span>Optional engines · Growth &amp; Team</span>
+        ${brandCanUseAddons(config) && addons.length ? `<span>${addons.filter(([id]) => eff.extended_engines.includes(id)).length} selected</span>` : ""}
+      </div>
       ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
         ${addons.map(([id, label, mult, description]) => {
           const enabled = eff.extended_engines.includes(id);
@@ -3930,10 +3932,10 @@
       </div>` : note("Optional engines are temporarily unavailable.")}
       ${note("Changes apply to your next run. The run in progress keeps its engine set.")}
       <div class="br-estimate" aria-live="polite">
-        <span>Estimated cost per full snapshot (${snapshotQuestionLimit()} questions × 3 rounds)</span>
+        <span>Runs per snapshot (${snapshotQuestionLimit()} questions × 3 rounds)</span>
         <span class="mono">${esc(brandEstimate(eff).formula)}</span>
       </div>
-      ${editable() ? `<div class="br-card-foot">${button("Save", "brandSaveEngines", "", "br-btn", enginesDirty() ? "" : "disabled")}</div>` : ""}
+      ${editable() ? `<div class="br-card-foot">${button("Save engine selection", "brandSaveEngines", "", "br-btn", enginesDirty() ? "" : "disabled")}</div>` : ""}
     </div>`;
   }
 
@@ -3997,7 +3999,7 @@
       </div>`}
       <div class="cd-foot">
         ${stop !== "manual" && editable() ? button("Pause auto-run", "brandPauseCadence", "", "br-remove") : "<span></span>"}
-        ${editable() ? button("Save", "brandSaveCadence", "", "br-btn", dirty ? "" : "disabled") : ""}
+        ${editable() ? button("Save schedule", "brandSaveCadence", "", "br-btn", dirty ? "" : "disabled") : ""}
       </div>
     </div>`;
   }
@@ -4101,16 +4103,18 @@
     const batches = lots.filter(lot => lot.expires_at).map(lot =>
       `<span><span class="mono">${fmt(lot.standard_runs_remaining)} runs</span> · ${esc(date(lot.expires_at))}</span>`,
     );
-    const stats = [
-      ["Remaining", available ? fmt(balance()) : "—", true],
-      ["Used this cycle", available && monthly.length ? fmt(Math.max(0, allowance - base)) : "—", true],
-      ["Next reset", reset ? date(reset) : "—", false],
-    ];
+    const remaining = available ? fmt(balance()) : "—";
+    const used = available && monthly.length ? fmt(Math.max(0, allowance - base)) : "—";
     return `<div class="bar-head">
       <span class="bar-label">Run balance
         ${fieldTip("Run balance", "Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.", "q-icon")}
       </span>
-      <span class="bar-legend">
+      </div>
+      <div class="settings-balance-primary">
+        <div><div class="kpi-lbl">Runs remaining</div><div class="kpi-val mono-num">${esc(remaining)}</div></div>
+        <div><div class="kpi-lbl">Next reset</div><div class="kpi-val">${reset ? esc(date(reset)) : "—"}</div></div>
+      </div>
+      <div class="bar-head"><span class="bar-legend">
         <span><i class="leg-dot" aria-hidden="true"></i>Monthly pool (${available && monthly.length ? fmt(base) : "—"})</span>
         <span><i class="leg-dot is-rollover" aria-hidden="true"></i>Rollover packs (${available ? fmt(extras) : "—"})</span>
       </span>
@@ -4119,9 +4123,7 @@
         <div class="seg-monthly" style="width:${100 * base / scale}%"></div>
         <div class="seg-rollover" style="width:${100 * extras / scale}%"></div>
       </div>
-      <div class="kpi-row">${stats.map(([label, value, mono]) => `<div>
-        <div class="kpi-lbl">${label}</div><div class="kpi-val${mono ? " mono-num" : ""}">${esc(value)}</div>
-      </div>`).join("")}</div>
+      <div class="settings-balance-meta"><span>Used this cycle: <b>${esc(used)}</b></span></div>
       <div class="expiry-strip">
         <span>Expiring batches: ${batches.length ? batches.join(" · ") : available ? "None scheduled" : "Unavailable"}</span>
         ${plan.runs ? `<span class="mono">${fmt(plan.runs)} / mo included</span>` : ""}
@@ -4185,7 +4187,7 @@
     const choices = packChoices();
     const pack = choices[selectedPack];
     const purchase = packPurchase(pack);
-    return billingSectionHead("One-time run packs", "Valid for 12 months · Used after your monthly pool") +
+    return billingSectionHead("One-time run packs", "Run packs are valid for 12 months.") +
       `<section class="pack-card" aria-label="One-time run packs">
         <div class="pack-top" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
         <div class="pack-slider">
@@ -4204,6 +4206,7 @@
           <button type="button" class="pack-buy" data-act="topup" data-val="${esc(pack.sku || "")}" ${purchase.disabled ? "disabled" : ""} title="${esc(purchase.title)}">
             <span class="pack-buy-label">${packBuyLabel(pack)}</span> <span class="pack-buy-arrow" aria-hidden="true">→</span>
           </button>
+          <p class="settings-pack-message" aria-live="polite"${purchase.disabled ? "" : " hidden"}>${esc(purchase.title)}</p>
         </div>
       </section>`;
   }
@@ -4220,6 +4223,9 @@
     button.dataset.val = pack.sku || "";
     button.disabled = purchase.disabled;
     button.title = purchase.title;
+    const message = card.querySelector(".settings-pack-message");
+    message.hidden = !purchase.disabled;
+    message.textContent = purchase.title;
     button.querySelector(".pack-buy-label").textContent = packBuyLabel(pack);
   }
   let pricingCycle = "monthly";
@@ -4248,10 +4254,10 @@
           <h2>Deep Diagnosis — $29 once</h2><p>15 questions × 5 engines × 3 rounds (225 runs). Credit the $29 toward Growth within 30 days.</p></div>
           <a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
         </section>`;
-    return `${diagnosisStrip}
-      <div class="settings-pricing-head"><h2>Ongoing AI visibility plans</h2>
+    return `<div class="settings-plan-picker"><div class="settings-diagnosis-slot">${diagnosisStrip}</div>
+      <section class="settings-subscription-panel"><div class="settings-pricing-head"><h2>Ongoing AI visibility plans</h2>
       <div class="seg" role="group" aria-label="Billing cycle">${["monthly","quarterly"].map(cycle =>
-        button(cycle === "monthly" ? "Monthly" : "Quarterly · Save $48", "pricingCycle", cycle,
+        button(cycle === "monthly" ? "Monthly" : "Growth quarterly · Save $48", "pricingCycle", cycle,
           cycle === pricingCycle ? "on" : "", 'aria-pressed="' + (cycle === pricingCycle) + '"'),
       ).join("")}</div></div>
       <div class="settings-pricing-grid">${cards.map(([name, price, unit, perks, key, subtitle]) => {
@@ -4259,11 +4265,11 @@
         return `<article class="settings-pricing-card${featured ? " featured" : ""}">
           ${featured ? '<div class="kicker settings-popular">Most popular</div>' : ""}
           <h3>${name}</h3><div class="settings-tier-price"><strong>${price}</strong> ${unit}</div>
-          ${featured ? '<p class="settings-tier-note">or $249 / 90 days ($83/mo) · Save $48</p>' : `<p class="settings-tier-note">${esc(subtitle)}</p>`}
+          ${featured ? `<p class="settings-tier-note">${quarterly ? "$83/mo equivalent · Save $48" : "or $249 / 90 days ($83/mo) · Save $48"}</p>` : `<p class="settings-tier-note">${esc(subtitle)}</p>`}
           <ul>${perks.map(perk => `<li>${perk}</li>`).join("")}</ul>
           ${offerButton(key, featured ? "btn-primary" : "btn-outline")}
         </article>`;
-      }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($19 / 1,000 runs · $55 / 3,000 runs) unlock on active subscriptions. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p>`;
+      }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($19 / 1,000 runs · $55 / 3,000 runs) unlock on active subscriptions. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p></section></div>`;
   }
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
@@ -4280,17 +4286,19 @@
     const statusLabel = cancelling
       ? (num(timestamp(end)) ? "Cancels " + date(end) : "Cancellation scheduled")
       : active ? "Active" : status.replaceAll("_", " ") || "No subscription";
-    return `<section class="plan-card">
-      <div class="plan-top">
+    return `<div class="settings-plan-grid">${plan.track ? `<section class="plan-card settings-balance-card">${planBalance()}</section>` : ""}
+      <section class="plan-card settings-current-plan">
+      <div class="kicker">Current plan</div><div class="plan-top">
         <div class="plan-id">
           <span class="plan-name">${esc(plan.name)}</span>
           ${price ? `<span class="plan-price">${esc(price)}</span>` : ""}
           <span class="status-pill${active ? " is-active" : ""}">${esc(statusLabel)}</span>
         </div>
-        <a class="btn-ghost" href="${esc(manageUrl)}">Manage billing →</a>
       </div>
-      ${plan.track ? planBalance() : note("Manage your billing before starting a new subscription.")}
-    </section>${plan.track ? packs() : ""}`;
+      <div class="settings-plan-link"><span>Subscription</span><a class="btn-ghost" href="${esc(manageUrl)}">Manage billing →</a></div>
+      <div class="settings-plan-link"><span>Billing history</span><a class="btn-ghost" href="#part-billing" data-act="settingsInvoices">View invoices ↓</a></div>
+      ${plan.track ? "" : note("Manage your billing before starting a new subscription.")}
+    </section></div>${plan.track ? packs() : ""}`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
@@ -4402,32 +4410,48 @@
   }
   async function notifications() {
     const token = epoch;
-    const data = plan.track ? await optional(api("/notifications/prefs")) : null;
+    const [data, alerts] = await Promise.all([plan.track ? optional(api("/notifications/prefs")) : null, optional(api("/notifications?limit=3"))]);
     if (token !== epoch) return "";
     prefs = data;
-    if (!plan.track) return accountBlock("Email Alerts", `<p class="account-alert-note">Email alerts come with Monitoring. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>`);
+    const activity = `<div class="settings-account-activity"><h3>Recent alerts</h3>${accountAlerts(alerts)}</div>`;
+    if (!plan.track) return accountBlock("Email Alerts", `<p class="account-alert-note">Email alerts come with Monitoring. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>${activity}`);
     const options = [["email_negative", "Negative Mentions", "Email me when a new snapshot finds AI answers saying something negative about this brand."]];
     if (plan.studio) options.push(["email_changes", plan.team ? "Daily Change Digest" : "Daily Visibility Digest", plan.team ? "One email a day across your brands when your score drops, a tracked question stops naming you, or a rival moves ahead." : "One email a day when your visibility score drops in a new snapshot."]);
     const rows = options.map(([key, label, description]) => accountRow(label, description,
       button("", "pref", key, "switch", `role="switch" aria-label="${esc(label)}" aria-describedby="account-pref-${key}" aria-checked="${data?.[key] === true}" ${typeof data?.[key] === "boolean" ? "" : "disabled"}`), false, "account-pref-" + key)).join("");
     const message = options.some(([key]) => typeof data?.[key] !== "boolean") ? `<p class="account-alert-note">Email settings didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>` : "";
     const upgrade = !plan.studio ? `<p class="account-alert-note">Daily digests come with Growth and above. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>` : "";
-    return accountBlock("Email Alerts", `${rows}${upgrade}${message}`);
+    return accountBlock("Email Alerts", `${rows}${upgrade}${message}${activity}`);
   }
   function accountBlock(label, content) { return `<div class="block"><h2 class="block-title">${esc(label)}</h2>${content}</div>`; }
   function accountRow(label, description, action, mono = false, descriptionId = "") {
     return `<div class="account-row"><div><div class="r-title">${esc(label)}</div><div class="r-sub${mono ? " mono" : ""}"${descriptionId ? ` id="${esc(descriptionId)}"` : ""}>${esc(description)}</div></div>${action}</div>`;
   }
+  function accountEventTime(value) {
+    const d = new Date(value);
+    return value && !isNaN(d) ? esc(d.toLocaleString(undefined, {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})) : "—";
+  }
+  function accountAlerts(data) {
+    const rows = Array.isArray(data?.notifications) ? data.notifications.slice(0,3) : null;
+    return rows ? (rows.map(r => `<div class="rec"><span>${r.read_at ? "" : '<i class="dot"></i>'}${plan.team && r.brand_name ? esc(r.brand_name) + " · " : ""}${esc(r.title || "Alert")}</span><time>${accountEventTime(r.created_at)}</time></div>`).join("") || '<p class="rec-note">No alerts yet.</p>') : `<p class="rec-note">Recent alerts didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>`;
+  }
   async function security() {
     const token = epoch;
-    const [logins, alerts] = await Promise.allSettled([api("/auth/login-history?limit=3"), api("/notifications?limit=3")]);
+    const standalone = view.startsWith("security-");
+    const [login, alerts] = await Promise.all([
+      optional(api("/auth/login-history?limit=3")),
+      standalone ? optional(api("/notifications?limit=3")) : null
+    ]);
     if (token !== epoch) return "";
-    const when = value => { const d = new Date(value); return value && !isNaN(d) ? esc(d.toLocaleString(undefined, {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})) : "—"; };
-    const loginRows = logins.status === "fulfilled" && Array.isArray(logins.value?.rows) ? logins.value.rows.slice(0,3) : null;
-    const alertRows = alerts.status === "fulfilled" && Array.isArray(alerts.value?.notifications) ? alerts.value.notifications.slice(0,3) : null;
-    const loginHtml = loginRows ? (loginRows.map(r => `<div class="rec"><span>${r.success ? "Signed in" : "Failed attempt"}${r.ip ? " · " + esc(r.ip) : ""}</span><time>${when(r.at)}</time></div>`).join("") || '<p class="rec-note">No sign-ins recorded yet.</p>') : '<p class="rec-note">Sign-in history unavailable right now.</p>';
-    const alertHtml = alertRows ? (alertRows.map(r => `<div class="rec"><span>${r.read_at ? "" : '<i class="dot"></i>'}${plan.team && r.brand_name ? esc(r.brand_name) + " · " : ""}${esc(r.title || "Alert")}</span><time>${when(r.created_at)}</time></div>`).join("") || '<p class="rec-note">No alerts yet.</p>') : `<p class="rec-note">Recent alerts didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>`;
-    return `<div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Login &amp; Security</h2><p class="r-sub mono" style="font-size:13.5px;color:var(--cm-ink)">${esc(identity.email || "—")}</p>${button("Send Reset Link", "passwordPrompt", "", "btn-ghost act-btn")}</div><div class="block"><h2 class="block-title">Brand Data</h2><p class="r-sub" style="margin-top:0">Download this brand's profile, rivals, and up to 50 recent snapshots as JSON.${brands.length > 1 ? ' Switch brands at the top to export another one.' : ''}</p>${button("Export JSON", "exportWorkspace", "", "btn-ghost act-btn", brand ? "" : "disabled")}</div></div></div><div class="pair-wrap"><div class="pair"><div class="block"><h2 class="block-title">Recent Sign-Ins</h2>${loginHtml}<p class="rec-note">Password sign-ins and failed attempts only.</p></div><div class="block"><h2 class="block-title">Recent Alerts</h2>${alertHtml}</div></div></div><div class="block"><div class="del-band"><div><h2 class="block-title" style="margin-bottom:6px">Delete account</h2><p class="r-sub" style="margin-top:0">Deleting your account cannot be undone.</p></div>${button("Delete account", "deleteAccountPrompt", "", "btn-danger")}</div></div>`;
+    const rows = Array.isArray(login?.rows) ? login.rows.slice(0,3) : null;
+    const loginHtml = rows ? (rows.map(r => `<div class="rec"><span>${r.success ? "Signed in" : "Failed attempt"}${r.ip ? " · " + esc(r.ip) : ""}</span><time>${accountEventTime(r.at)}</time></div>`).join("") || '<p class="rec-note">No sign-ins recorded yet.</p>') : '<p class="rec-note">Sign-in history unavailable right now.</p>';
+    return `<div class="block settings-account-security"><h2 class="block-title">Login &amp; Security</h2>
+      <div class="settings-account-access"><div><div class="r-title">Sign-in email</div><p class="r-sub mono">${esc(identity.email || "—")}</p></div>${button("Send Reset Link", "passwordPrompt", "", "btn-ghost act-btn")}</div>
+      <div class="settings-account-activity"><h3>Recent sign-ins</h3>${loginHtml}<p class="rec-note">Password sign-ins and failed attempts only.</p></div>
+      ${standalone ? `<div class="settings-account-activity"><h3>Recent alerts</h3>${accountAlerts(alerts)}</div>` : ""}
+    </div>
+    <div class="block settings-account-data"><div><span class="kicker">Current brand</span><h2 class="block-title">Brand Data</h2><p class="r-sub">Download this brand's profile, rivals, and up to 50 recent snapshots as JSON.${brands.length > 1 ? ' Switch brands at the top to export another one.' : ''}</p></div>${button("Export JSON", "exportWorkspace", "", "btn-ghost act-btn", brand ? "" : "disabled")}</div>
+    <div class="block settings-account-danger"><div><h2 class="block-title">Delete account</h2><p class="r-sub">Request permanent deletion of your account and its data, not just the current brand.</p></div><div>${button("Delete account", "deleteAccountPrompt", "", "btn-danger")}<p class="rec-note">Confirmation required · handled by support</p></div></div>`;
   }
   function helpAndSupport() {
     return `<section class="help-strip" aria-label="Help & Support">
@@ -4487,12 +4511,9 @@
 
   function renderDeveloperSection() {
     if (!plan.team) {
-      return `<section class="lock-strip">
-        <span>API access unlocks on <b>Team ($299/mo)</b> — pull snapshot JSON into your own scripts or BI tools.</span>
-        ${offerButton("team", "btn-ghost nowrap")}
-      </section>
-      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>
-      ${renderMcpSection()}`;
+      return developerCards(`<div class="kicker">REST API</div><h2 class="sec-title">API keys</h2>
+        <p class="api-zone-note">Pull snapshot JSON into your own scripts or BI tools.</p>
+        <section class="lock-strip"><span>API access unlocks on <b>Team ($299/mo)</b>.</span>${offerButton("team", "btn-ghost nowrap")}</section>`);
     }
     const ready = apiKeysState.status === "ready";
     const canCreateKey = ready && editable();
@@ -4516,16 +4537,15 @@
         ${editable() && safeId(k.id) ? `<button type="button" class="revoke-link" data-act="revokeApiKeyPrompt" data-val="${esc(k.id)}">Revoke</button>` : "<span></span>"}
       </div>`).join("");
     }
-    return `<div class="sec-head">
-        <h2 class="sec-title">API Keys ${guideTip("developer")}</h2>
-        <button type="button" class="btn-primary nowrap" data-act="createApiKeyPrompt" ${canCreateKey ? "" : `disabled title="${esc(disabledTitle)}"`}>Create API key</button>
-      </div>
-      <p class="api-zone-note">For direct calls to the CitMark REST API.</p>
+    return developerCards(`<div class="kicker">REST API</div><h2 class="sec-title">API keys ${guideTip("developer")}</h2>
+      <p class="api-zone-note">Pull snapshot JSON into your own scripts or BI tools.</p>
       <section class="api-list">${body}</section>
-      <p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p>
-      ${renderMcpSection()}`;
+      <div class="settings-dev-action"><button type="button" class="btn-primary nowrap" data-act="createApiKeyPrompt" ${canCreateKey ? "" : `disabled title="${esc(disabledTitle)}"`}>Create API key</button></div>`);
   }
 
+  function developerCards(apiCard) {
+    return `<div class="settings-dev-grid"><section class="settings-dev-card">${apiCard}</section><section class="settings-dev-card">${renderMcpSection()}</section></div><div class="settings-dev-note"><h2>Keep API keys private</h2><p class="api-security-note">${esc(API_KEY_LEAK_WARNING)}</p></div>`;
+  }
   function refreshDeveloperPart() {
     const part = $("part-developer");
     if (part) part.innerHTML = renderDeveloperSection();
@@ -4673,12 +4693,10 @@
 
   function renderMcpSection() {
     if (!mcpEligible()) {
-      return `<div class="api-zone"><div class="sec-head">
-        <h2 class="sec-title">MCP Tokens</h2>
-        <button type="button" class="btn-primary nowrap" disabled title="MCP tokens are available on Growth and Team.">Create token</button>
-      </div>
-      <p class="api-zone-note">For connecting MCP clients to your CitMark workspace.</p>
-      <section class="api-list"><div class="api-empty"><span>MCP tokens are available on Growth and Team.</span><button type="button" class="btn-ghost nowrap" data-go="plan">Upgrade</button></div></section></div>`;
+      return `<div class="kicker">MCP client</div><h2 class="sec-title">MCP tokens</h2>
+      <p class="api-zone-note">Connect an MCP client to this workspace.</p>
+      <section class="api-list"><div class="api-empty"><span>MCP tokens are available on Growth and Team.</span><button type="button" class="btn-ghost nowrap" data-go="plan">Upgrade</button></div></section>
+      <div class="settings-dev-action"><button type="button" class="btn-primary nowrap" disabled title="MCP tokens are available on Growth and Team.">Create token</button></div>`;
     }
     const ready = mcpTokensState.status === "ready";
     const canCreate = ready && editable();
@@ -4702,12 +4720,10 @@
         ${editable() && safeId(t.id) ? `<button type="button" class="revoke-link" data-act="revokeMcpTokenPrompt" data-val="${esc(t.id)}">Revoke</button>` : "<span></span>"}
       </div>`).join("");
     }
-    return `<div class="api-zone"><div class="sec-head">
-        <h2 class="sec-title">MCP Tokens</h2>
-        <button type="button" class="btn-primary nowrap" data-act="createMcpTokenPrompt" ${canCreate ? "" : `disabled title="${esc(disabledTitle)}"`}>Create token</button>
-      </div>
-      <p class="api-zone-note">For connecting MCP clients to your CitMark workspace.</p>
-      <section class="api-list">${body}</section></div>`;
+    return `<div class="kicker">MCP client</div><h2 class="sec-title">MCP tokens</h2>
+      <p class="api-zone-note">Connect an MCP client to this workspace.</p>
+      <section class="api-list">${body}</section>
+      <div class="settings-dev-action"><button type="button" class="btn-primary nowrap" data-act="createMcpTokenPrompt" ${canCreate ? "" : `disabled title="${esc(disabledTitle)}"`}>Create token</button></div>`;
   }
 
   async function loadMcpTokens() {
@@ -4948,7 +4964,7 @@
     engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Haiku adds 360 runs to each full snapshot.","engines","Review engines"],
     plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","One full snapshot: Monitoring 10 × 5 × 3 = 150 runs · Growth 15 × 5 × 3 = 225 · Team 20 × 5 × 3 = 300.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
-    developer:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
+    developer:["Manage API keys and MCP tokens for your CitMark workspace.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
     connections:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
     notifications:["Choose which email alerts you get, see recent activity, and manage your login.","Choose which alert emails you want.|Send a reset link to your login email.|Export the current brand’s data as JSON.","Review recent sign-ins and alerts from your account."]
   };
@@ -7580,6 +7596,13 @@
           switches.forEach(control => control.removeAttribute("aria-disabled"));
           el.removeAttribute("aria-busy");
         }
+        return;
+      }
+      case "settingsInvoices": {
+        const target = $("part-billing");
+        const heading = target?.querySelector("h2");
+        if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+        target?.scrollIntoView({ block: "start" });
         return;
       }
       case "retryAccount":
