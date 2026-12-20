@@ -1,0 +1,2 @@
+/* Keep route focus on main without outlining the entire scroll region. */
+.app > main.main[tabindex="-1"]:focus-visible { outline: none; }
