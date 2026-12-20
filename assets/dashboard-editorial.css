@@ -3268,3 +3268,20 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 /* Overview two-phase gate: reserve the trajectory plot height while the backfill is pending. */
 .chart-board.ov-pending #plot{min-height:200px}
+
+/* Shared customer snapshot state; existing result pages remain intact. */
+.cm-run-first .rv-hero{margin-bottom:1.5rem}
+.cm-run-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:1rem}
+.cm-run-card{min-width:0;padding:var(--cm-card-inset);border:1px solid var(--cm-line-strong);border-radius:var(--cm-radius-md);background:var(--cm-surface)}
+.cm-run-card h2{font-family:var(--cm-font-head);margin:0;font-size:1rem;letter-spacing:-.02em}
+.cm-run-main h2{font-size:clamp(1.45rem,3vw,2rem);margin-top:1.3rem}
+.cm-run-main p{color:var(--cm-muted);margin:.7rem 0 0;line-height:1.6}
+.cm-run-chip{display:inline-flex;align-items:center;gap:.45rem;border-radius:var(--cm-radius-pill);border:1px solid var(--cm-accent-line);color:var(--cm-accent-text);padding:.3rem .6rem;font-size:.72rem}
+.cm-run-chip::before{content:"";width:.4rem;height:.4rem;border-radius:50%;background:var(--cm-accent)}
+.cm-run-stages{list-style:none;padding:0;margin:.75rem 0 0}
+.cm-run-stages li{display:flex;gap:.65rem;align-items:center;padding:.7rem 0;color:var(--cm-muted);font-size:.8rem}
+.cm-run-stages li+li{border-top:1px solid var(--cm-line)}
+.cm-run-stages li>span{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border:1px solid var(--cm-line);border-radius:50%;font:.65rem var(--cm-font-data)}
+.cm-run-stages li[aria-current=step]{color:var(--cm-ink)}
+.cm-run-stages li[aria-current=step]>span{color:var(--cm-accent-text);background:var(--cm-accent-tint);border-color:var(--cm-accent-line)}
+@media(max-width:760px){.cm-run-grid{grid-template-columns:minmax(0,1fr)}}
