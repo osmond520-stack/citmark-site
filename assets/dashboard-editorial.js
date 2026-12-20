@@ -2388,8 +2388,18 @@
     if (!current && rvWaitingState()) return rvFullView("AI Answers");
     const qs = questions();
     if (!qs.length) return answersEmpty();
-    const rvNow = current ? rvRead(current.run) : null;
-    const gapFact = rvNow && rvNow.total != null && rvNow.back != null && rvNow.back < rvNow.total ? { back: rvNow.back, total: rvNow.total } : null;
+    // Count from the loaded report itself: served documents carry no
+    // progress block and no question_count/rounds fields, so derive
+    // returned/expected from what the document does carry - valid answers
+    // per cell, the question set, the run's engine list, and the deepest
+    // per-cell record count (the run's rounds).
+    let factBack = 0, factRounds = 0;
+    for (const q of qs) for (const c of q.cells) { factBack += c.n || 0; factRounds = Math.max(factRounds, c.answers?.length || 0); }
+    const runShape = current?.run;
+    const factQuestions = runShape?.recIntents?.size || qs.length;
+    const factTotal = runShape && factQuestions > 0 && Array.isArray(runShape.engines) && runShape.engines.length && factRounds > 0
+      ? factQuestions * runShape.engines.length * factRounds : null;
+    const gapFact = factTotal && factBack < factTotal ? { back: factBack, total: factTotal } : null;
     const rows = qs.map((q, index) => {
       if (!matches(q, filter)) return "";
       const cells = engines.map(([name, , short], engineIndex) => {
