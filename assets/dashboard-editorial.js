@@ -124,6 +124,8 @@
     inboxCount,
     diff,
     changes,
+    ovActions = null,
+    ovActionsFor = "",
     timelineError = "",
     dataError = "",
     limitWeeks,
@@ -1218,6 +1220,7 @@
         ...doc.run,
         runs_charged: doc.runs_charged ?? doc.run.runs_charged,
         rec: doc.recommendation ?? null,
+        competitor_share: doc.competitor_share ?? null,
         recIntents: new Map(
           list(doc.questions).map((q) => [q.id, q.intent_key ?? null]),
         ),
@@ -1646,6 +1649,7 @@
       runs.length >= 2
     );
     if (backfillPending) void runBackfill(idx, end);
+    void loadOvActions();
   }
 
   let backfillEpoch = 0;
@@ -1726,27 +1730,20 @@
     if (view !== "overview" || !current || dialog.open) return;
     const m = current, p = earlier();
     const cmp = $("ovCompare");
-    if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : "";
-    const kick = $("ovKicker");
-    if (kick) kick.textContent = p ? "snapshot" : "baseline report";
+    if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : "";
     const pv = $("ovPrev");
-    if (pv) {
-      const prevTone = p
-        ? m.value > p.value
-          ? "delta-up"
-          : m.value < p.value
-            ? "delta-down"
-            : ""
-        : "";
-      pv.innerHTML = p
-        ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> \u00b7 `
-        : "";
-    }
+    if (pv) pv.textContent = p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "Missing answers are excluded.";
+    const fx = $("ovFixesVal");
+    if (fx) { const open = edovOpenActions(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
     const tl = document.querySelector("[data-ov-timeline]");
-    if (tl) tl.outerHTML = ovTimelineSeg(m);
+    if (tl) tl.innerHTML = edovTrajSeg(m);
     const mv = document.querySelector("[data-ov-movers]");
-    if (mv) mv.outerHTML = ovMoversSeg(m);
-    chart();
+    if (mv) mv.innerHTML = edovMoversInner(m);
+    const eg = document.querySelector("[data-ov-engines]");
+    if (eg) eg.innerHTML = edovEngRows(m, p);
+    const aq = document.querySelector("[data-ov-actions]");
+    if (aq) aq.innerHTML = edovActionsInner();
+    edovDrawTraj();
   }
 
   function ovTimelineSeg(m) {
@@ -2286,6 +2283,150 @@
       <div class="rs-method"><h3>Definitions and scoring</h3><div class="rs-defs"><div><b>Recommended</b><p>The answer puts the brand forward as a choice — a top pick, a 'best for' label, or a direct recommendation.</p></div><div><b>Mentioned only</b><p>The brand is named, but only as part of a list or a neutral description — never put forward as the choice.</p></div><div><b>Not mentioned</b><p>The brand does not appear in the answer at all.</p></div></div><p class="rs-sub">${esc(RS_SOURCE_NOTE)}</p></div>
     </section>`;
   }
+  // ---- Overview editorial (v4 bundle fidelity landing) ----
+  let edovDays = 30;
+  const edovRowById = (m, id) => {
+    const row = m.rows[seat(id)];
+    return row ? { n: row.n, h: row.h, value: rate(row.h, row.n) } : { n: 0, h: 0, value: null };
+  };
+  function edovDeck(m, p) {
+    return `${fmt(m.h)} mentions in ${fmt(m.n)} valid answers across ${m.questions.length} buyer questions. <span id="ovPrev">${p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "Missing answers are excluded."}</span>`;
+  }
+  function edovTrajSeg(m) {
+    if (earlier()) return `<section id="edovTrajPlate" class="plate"></section>`;
+    if (backfillPending) return `<section class="plate"><div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div></div></section>`;
+    return "";
+  }
+  function edovTrajSvg(points, events, days) {
+    const newest = points.at(-1);
+    const start = Date.parse(newest.run.started_at) - days * 86400000;
+    const visible = points.filter((p) => Date.parse(p.run.started_at) >= start);
+    const controls = `<div class="seg">${[30, 90].map((d) => `<button data-days="${d}" aria-pressed="${days === d}" class="${days === d ? "on" : ""}">${d} days</button>`).join("")}</div>`;
+    const header = `<div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div>${controls}</div>`;
+    if (visible.length < 2) return header + "<p>Fewer than two comparable snapshots in this window.</p>";
+    const plate = $("edovTrajPlate");
+    const width = Math.max(240, (plate ? plate.clientWidth : 600) - (innerWidth <= 740 ? 28 : 60));
+    const min = Date.parse(visible[0].run.started_at);
+    const max = Date.parse(newest.run.started_at);
+    const x = (stamp) => 42 + ((width - 76) * (Date.parse(stamp) - min)) / (max - min);
+    const y = (value) => 154 - 1.24 * value;
+    const line = visible.map((p) => `${x(p.run.started_at)},${y(p.value)}`).join(" ");
+    const event = events.filter((a) => a.status === "done" && a.done_at && Date.parse(a.done_at) >= min && Date.parse(a.done_at) <= max)
+      .sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
+    const mark = event ? `<path stroke="var(--accent)" stroke-dasharray="4 4" d="M${x(event.done_at)} 18V155"/><text style="fill:var(--accent-text)" x="${Math.min(width - 155, x(event.done_at))}" y="12">Action completed · ${date(event.done_at)}</text>` : "";
+    return header + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} 185" role="group" aria-label="Mention rate by snapshot">
+      <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      ${[0, 25, 50, 75, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}%</text><path stroke="var(--line-strong)" stroke-dasharray="3 4" d="M42 ${y(v)}H${width - 34}"/>`).join("")}
+      ${mark}<polygon points="42,154 ${line} ${width - 34},154" fill="url(#wash)"/>
+      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>
+      ${visible.map((p, i) => {
+        const cx = x(p.run.started_at);
+        const label = `${date(p.run.started_at)} · ${pct(p.value)} · ${p.h}/${p.n}`;
+        return `<circle class="pt-hit" tabindex="0" aria-label="${label}" cx="${cx}" cy="${y(p.value)}" r="5" stroke="var(--surface)" stroke-width="2" fill="var(--accent)"/>` +
+          (i === 0 || i === visible.length - 1 || (cx - x(visible[i - 1].run.started_at) > 75 && cx < width - 110) ? `<text text-anchor="middle" x="${cx}" y="179">${date(p.run.started_at)}</text>` : "");
+      }).join("")}</svg>`;
+  }
+  function edovDrawTraj() {
+    const plate = $("edovTrajPlate");
+    if (!plate || !current || !earlier()) return;
+    const points = [...past, current];
+    const events = ovActions && ovActionsFor === brand.id ? ovActions : [];
+    plate.innerHTML = edovTrajSvg(points, events, edovDays);
+    plate.onclick = (event) => {
+      if (event.target.dataset.days) {
+        edovDays = Number(event.target.dataset.days);
+        edovDrawTraj();
+        plate.querySelector(".on")?.focus({ preventScroll: true });
+      }
+    };
+    const tip = (event) => {
+      const box = plate.querySelector(".chart-tooltip");
+      if (!box) return;
+      const point = event.target.closest(".pt-hit");
+      box.classList.toggle("show", !!point);
+      if (!point) return;
+      const rect = point.getBoundingClientRect(), base = plate.getBoundingClientRect();
+      box.textContent = point.getAttribute("aria-label");
+      const half = box.offsetWidth / 2 + 4;
+      box.style.left = `${Math.max(half, Math.min(base.width - half, rect.left - base.left + rect.width / 2))}px`;
+      box.style.top = `${rect.top - base.top}px`;
+    };
+    for (const type of ["pointerover", "focusin", "pointerdown"]) plate.addEventListener(type, tip);
+    for (const type of ["pointerleave", "focusout"]) plate.addEventListener(type, () => plate.querySelector(".chart-tooltip")?.classList.remove("show"));
+  }
+  function edovMoversInner(m) {
+    const p = earlier();
+    if (!p) {
+      if (backfillPending) return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2></div></div>`;
+      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : "Some engines have no valid answers. Review the report before comparing results."}</p>${goBtn("questions", "View evidence →", "act-btn")}</div>`;
+    }
+    const items = (changes || []).slice(0, 3).map((r) =>
+      `<button type="button" class="mover" data-go="tools-p6"><span class="mover-top"><span class="m-tag mono ${r.flip === "Gained" ? "won" : "lost"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span class="m-eng mono">${esc(engines[seat(r.engine)]?.[0] || "")}</span></span><span class="m-q">${esc(r.text)}</span></button>`).join("");
+    return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2>${goBtn("tools-p6", "Compare →", "ctx-link")}</div>
+      ${diff ? items || '<p class="m-meta">No changes in brand mentions.</p>' : notice(comparisonError || "Comparison unavailable.")}</div>`;
+  }
+  const EDOV_COLORS = { chatgpt: "--e-gpt", gemini: "--e-gem", aio: "--e-aio", perplexity: "--e-pplx", bing_aimode: "--e-bing" };
+  function edovEngRows(m, p) {
+    const rows = brandStandardEngines.map(([id, name], i) => {
+      const varName = EDOV_COLORS[id] || "--e-gpt";
+      const row = edovRowById(m, id);
+      return `<div class="eng-row" title="${name} · ${row.n ? `${row.h} mentions in ${row.n} valid answers` : "No valid answers"}">
+        <span class="eng-name"><i class="swatch" style="background:var(${varName})"></i>${name}</span>
+        <div class="e-track"><div class="e-fill" style="background:var(${varName});width:${row.value ? row.value * 100 : 0}%;--delay:${i * 55}ms"></div></div>
+        <span class="e-pct mono">${pct(row.value)}</span><span class="e-cnt mono">${row.n ? `${row.h}/${row.n}` : "—"}</span>
+        <span class="e-d mono">${p ? delta(row.value, edovRowById(p, id).value) : ""}</span></div>`;
+    }).join("");
+    const ext = [];
+    if (list(m.run.engines).includes("claude")) {
+      const c = m.rows[5];
+      if (c) ext.push(`<div class="opt-note"><span>Claude (Optional) · Excluded from the standard rate and run count</span><b>${pct(rate(c.h, c.n))} · ${c.h}/${c.n}</b></div>`);
+    }
+    return `<div class="eng-list">${rows}</div>${ext.join("")}`;
+  }
+  function edovShareRow(name, share, you) {
+    return `<div class="comp-row ${you ? "you" : ""}"><span>${esc(name)}</span><div class="c-track"><div class="c-fill ${you ? "you" : ""}" style="--delay:150ms;width:${share ? share * 100 : 0}%"></div></div><b class="mono">${pct(share == null ? null : share * 100)}</b></div>`;
+  }
+  function edovBreakdown(m) {
+    const cs = m.run.competitor_share;
+    const site = (m.run.brand_domain || "").toLowerCase().replace(/^www[.]/, "");
+    const own = m.sources.find((s) => s.domain === site || s.domain === "www." + site);
+    const external = m.sources.filter((s) => s !== own).slice(0, 3);
+    const sourcesHalf = `<div><div class="sec-title-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Sources →", "ctx-link")}</div>
+        ${external.map((s) => `<div class="comp-row source"><span>${esc(s.domain)}</span><b class="mono">${fmt(s.count)}</b></div>`).join("")}
+        <div class="comp-row source you"><span>${esc(own?.domain || site || "Your domain")}</span><b class="mono">${own ? fmt(own.count) : "—"}</b></div></div>`;
+    if (!cs || cs.state !== "done") return `<section class="split breakdown solo">${sourcesHalf}</section>`;
+    const shareHalf = `<div><div class="sec-title-row"><h2>Brand Share</h2>${goBtn("competitors", "Rivals →", "ctx-link")}</div>
+        <p class="cover-deck">Your brand appeared in ${fmt(m.h)} of ${fmt(m.n)} valid answers.</p>
+        ${edovShareRow(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}
+        ${list(cs.competitors).map((c) => edovShareRow(c.name, c.share, false)).join("")}</div>`;
+    return `<section class="split breakdown">${shareHalf}${sourcesHalf}</section>`;
+  }
+  function edovActionLabel(a) {
+    const title = String(a.title || "");
+    if (/track|next snapshot/i.test(title)) return "+ Track next snapshot";
+    if (a.kind === "fix") return "Open correction draft →";
+    if (a.kind === "content") return /guide/i.test(title) ? "Open buyer guide draft →" : "Open content draft →";
+    if (a.kind === "technical") return "Open technical check →";
+    return "Review action →";
+  }
+  async function loadOvActions() {
+    const forBrand = brand.id;
+    const doc = await optional(api("/impact/actions?brand_domain=" + enc(brand.domain)));
+    if (brand?.id !== forBrand) return;
+    ovActions = doc ? list(doc.actions) : [];
+    ovActionsFor = forBrand;
+    refillOverview();
+  }
+  function edovOpenActions() {
+    if (!ovActions || ovActionsFor !== brand.id) return null;
+    return ovActions.filter((a) => a.status === "planned");
+  }
+  function edovActionsInner() {
+    const open = edovOpenActions();
+    if (!open) return "";
+    return open.slice(0, 3).map((a, i) => `<div class="act"><span class="act-n">0${i + 1}</span><div class="act-t">${esc(a.title)}</div>${goBtn("inbox", edovActionLabel(a), "act-btn")}</div>`).join("") ||
+      `<div class="act"><span class="act-n">01</span><div class="act-t">Find pages that need a clearer answer</div>${goBtn("tools", "Page checkup →", "act-btn hot")}</div>`;
+  }
   function dashboard() {
     const m = current,
       b = brand.name,
@@ -2293,62 +2434,26 @@
     if (!m && rvWaitingState()) return rvFullView("Overview");
     if (diag() && order?.status === "delivered") return entryFrame04();
     if (!m) return dataError && !order ? retry(dataError) : entryView();
-    const p = earlier(),
-      c = m.rows[5],
-      q = m.questions.length;
-    const kpi = (a, v, t) =>
-      `<div><div class="ck-lbl">${esc(a)}</div><div class="ck-val">${esc(v)}</div><div class="ck-sub">${esc(t)}</div></div>`;
-    const top = m.rivals[0];
-    const queue = diag()
-      ? list(report?.fixes)
-          .slice(0, 3)
-          .map(
-            (f, i) =>
-              `<div class="act-row"><span class="act-num">0${i + 1}</span><div><b>${esc(f.title)}</b><p>${esc(f.body)}</p></div>${i === 0 ? goBtn("inbox", "Preview fix") : ""}</div>`,
-          )
-          .join("") || note("No directions supplied.")
-      : plan.studio
-        ? waiting()
-            .map(
-              (d, i) =>
-                `<div class="act-row"><span class="act-num">${String(i + 1).padStart(2, "0")}</span><div><b>${esc(draftName(d))}</b><p>${esc(d.claim_excerpt || d.brand_name)}</p></div>${button("Open fix →", "draft", d.draft_id, "btn-subtle")}</div>`,
-            )
-            .join("") ||
-          (draftList && !(inboxCount > 0)
-            ? !p || !m.h
-              ? `<div class="act-row"><span class="act-num">01</span><div><b>Read who AI named instead</b><p>Inspect verbatim answers across all 5 engines to see which rivals currently own your buyer questions.</p></div>${goBtn("questions", "Open AI Answers →", "btn-subtle")}</div>` +
-                `<div class="act-row"><span class="act-num">02</span><div><b>Run Site Health &amp; llms.txt check</b><p>Verify AI crawlers can read your site and generate a clean llms.txt file right away.</p></div>${goBtn("tools", "Open Site Health →", "btn-subtle")}</div>` +
-                `<div class="act-row"><span class="act-num">03</span><div><b>${!domainsSet() ? "Add 1–3 rival domains &amp; Brand Facts" : "Add verified Brand Facts"}</b><p>${!domainsSet() ? "Add competitors and key product facts so CitMark can map citation gaps and draft English fixes before your next re-test." : "Give CitMark verified product specs, pricing, and proof points before your next re-test."}</p></div>${!domainsSet() ? competitorButton("Add rivals →", "btn-subtle") : goBtn("facts", "Add Brand Facts →", "btn-subtle")}</div>`
-              : note("No drafts waiting.")
-            : retry("Drafts unavailable."))
-        : lock("English fixes");
-    const prevTone = p
-      ? m.value > p.value
-        ? "delta-up"
-        : m.value < p.value
-          ? "delta-down"
-          : ""
-      : "";
-    const prev = p
-      ? `<strong class="${prevTone}">${delta(m.value, p.value)} vs ${date(p.run.started_at)}</strong> · `
-      : "";
-    const standard = `${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines`;
+    const p = earlier();
+    const cs = m.run.competitor_share;
+    const top = cs && cs.state === "done" && list(cs.competitors).length ? list(cs.competitors)[0] : m.rivals[0];
+    const open = edovOpenActions();
     const rvFact =
       lastRunFact && lastRunFact.runId === m.run.run_id
-        ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return. It's excluded from the count, not retried silently." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return. They're excluded from the count, not retried silently."}</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
+        ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return."} Answers that don't come back aren't counted. We retry automatically where a retry can help.</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
         : "";
-    return `${rvFact}<div class="ctx-bar mono"><span>${avatar(brand,28)}${report ? "Delivered" : "Measured"} ${date(m.run.started_at, true)} · ${num(m.runs) ? fmt(m.runs) + " standard runs" : fmt(m.n) + " valid answers"} · ${standard}${num(m.run.runs_charged) ? " · " + fmt(m.run.runs_charged) + " runs charged" : ""}</span><div class="ctx-links"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "") : ""}</span>${goBtn("questions", q + "×5 Radar Matrix", "")}${button("Share card", "shareCard", "", "")}${report ? link(reportUrl, "Full report") : button("Export brief", "brief", "", "")}</div></div>
- <div class="cover-head"><div><div class="kicker">5-engine mention rate · <span id="ovKicker">${p ? "snapshot" : "baseline report"}</span></div>
- <h1 class="cover-title">${esc(m.run.brand_name || b)} ${num(m.value) ? `is named in <em>${pct(m.value)}</em> of buyer answers.` : "· Mention rate: Not measured"}</h1>
- <p class="cover-sub">${esc(guides.overview[0])}</p>
- <div class="cover-sub"><span id="ovPrev">${prev}</span>${q} buyer questions · ${fmt(m.h)} of ${fmt(m.n)} valid standard answers. Optional Claude excluded.${m.runs > m.n ? ` ${m.runs - m.n} unscored.` : ""}</div></div>
- <div class="cover-kpis">${kpi("Mentions", m.n ? fmt(m.h) + " / " + fmt(m.n) : "—", standard)}${plan.studio ? kpi("Fixes ready", draftList ? waiting().length + " open" : "—", "Needs review") : kpi("Questions", String(q), "Tracked in this report")}${kpi("Top rival", top?.name || "—", top ? pct(top.value) + " mentioned" : "Rate unavailable")}</div>${pageHelpButton()}</div>
+    return `${rvFact}<div class="edov">
+ <div class="ctx-bar"><div class="ctx-left mono"><span><i class="pulse"></i>Measured ${date(m.run.started_at)}</span><span>This snapshot: ${fmt(m.runs ?? m.n)} runs · ${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines measured</span></div>
+ <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${pageHelpButton()}</div></div>
+ <section class="cover"><div><div class="cover-eyebrow mono">${m.complete ? "5-Engine Mention Rate" : "Mention rate · Partial coverage"} · Baseline report</div>
+ <h1>${esc(m.run.brand_name || b)} ${m.value == null ? "has no valid answers yet." : `is named in <span class="serif-em">${pct(m.value)}</span> of buyer answers.`}</h1>
+ <p class="cover-deck">${edovDeck(m, p)}</p></div>
+ <div class="cover-kpis"><div><div class="ck-label mono">Mentions</div><div class="ck-val">${m.n ? fmt(m.h) + " / " + fmt(m.n) : "—"}</div></div><div><div class="ck-label mono">Fixes ready</div><div class="ck-val" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div><div><div class="ck-label mono">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div></div></div></section>
  ${recSplitPanel(m)}
- ${ovTimelineSeg(m)}
- <div class="ov-2col"><div>
- <div class="claude-bar"><span>Claude (optional) · excluded from totals</span><strong class="mono">${c.n ? pct(rate(c.h, c.n)) + " · " + c.h + "/" + c.n : "No valid data"}</strong></div></div>
- ${ovMoversSeg(m)}</div>
- <div class="ov-2col"><div>${title("Brand Share", goBtn("competitors", "Rivals →", "sec-link"), "share-title")}${race()}</div><div>${title("Top Cited Sources", goBtn("competitors", "View sources →", "sec-link"), "sources-title")}${sources(m)}</div></div>
+ <div data-ov-timeline>${edovTrajSeg(m)}</div>
+ <section class="split"><div><div class="sec-kicker mono">5 standard engines</div><div class="sec-title-row"><h2>Performance by engine</h2>${goBtn("questions", "AI answers →", "ctx-link")}</div><div data-ov-engines>${edovEngRows(m, p)}</div></div>
+ <div data-ov-movers>${edovMoversInner(m)}</div></section>
+ ${edovBreakdown(m)}
  <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div>
  ${
    report
@@ -2364,7 +2469,8 @@
        }</div>`
      : ""
  }
- <div class="kicker">Action queue</div>${title("Next steps", goBtn("inbox", "Fix & Rewrite →", "sec-link"))}<div id="ovActionQueue">${queue}</div>`;
+ <div class="sec-kicker mono">Action queue</div><div class="sec-title-row"><h2>Next steps</h2>${goBtn("inbox", "Fix & Rewrite →", "ctx-link")}</div>
+ <div class="actions" data-ov-actions>${edovActionsInner()}</div></div>`;
   }
 
   const questions = () => current?.questions || [];
