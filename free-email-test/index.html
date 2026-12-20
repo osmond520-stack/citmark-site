@@ -7,16 +7,16 @@
 <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink">
 <link rel="manifest" href="/site.webmanifest?v=20261214ink">
-<title>Free email test — Three questions, three engines — CitMark</title>
+<title>Free email test — One question, five AI engines — CitMark</title>
 <meta name="description" content="Pick one high-intent buying question. CitMark runs 1 question across 5 AI engines, 3 rounds each — 15 checks — and emails you where your brand lands. Free, and it does not start the $29 diagnosis.">
 <link rel="canonical" href="https://citmark.com/free-email-test/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free email test — Three questions, three engines — CitMark">
+<meta property="og:title" content="Free email test — One question, five AI engines — CitMark">
 <meta property="og:description" content="Pick one high-intent buying question. CitMark runs 1 question across 5 AI engines, 3 rounds each — 15 checks — and emails you where your brand lands. Free, and it does not start the $29 diagnosis.">
 <meta property="og:url" content="https://citmark.com/free-email-test/">
 <meta property="og:image" content="https://citmark.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free email test — Three questions, three engines — CitMark">
+<meta name="twitter:title" content="Free email test — One question, five AI engines — CitMark">
 <meta name="twitter:description" content="Pick one high-intent buying question. CitMark runs 1 question across 5 AI engines, 3 rounds each — 15 checks — and emails you where your brand lands. Free, and it does not start the $29 diagnosis.">
 <link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
 <link rel="stylesheet" href="/assets/citmark-design.css?v=498167b274">
@@ -96,7 +96,7 @@
    </form>
    <div class="cm-card conversion-card teaser-done" id="teaserDone" aria-live="polite">
     <h2>Email test requested.</h2>
-    <p id="teaserDoneText">Your question is running — 3 questions × 3 engines × 3 rounds. The result will be emailed to you.</p>
+    <p id="teaserDoneText">Your question is running — 1 question × 5 AI engines × 3 rounds. The result will be emailed to you.</p>
     <p class="mono" id="teaserDoneMeta"></p>
     <p>Want the full picture? The $29 diagnosis runs all 15 questions — 225 measured runs — and adds rival rankings, Top 3 source domains, a bilingual briefing, and a fix list. Apply the full $29 once toward Growth within 30 days.</p>
     <p><a class="button button-ink buy-link" href="/diagnosis/#buy">$29 Deep Diagnosis</a></p>
@@ -353,7 +353,7 @@ function submitTeaser(brand, domain, question, email, code, token, submitBtn) {
     if (fromSample.slot) submittedTrack.slot = fromSample.slot;
     trackEvent("teaser_submitted", submittedTrack);
     document.getElementById("teaserDoneText").textContent =
-      "\u201C" + question + "\u201D for " + brand + " (" + domain + ") is running — 3 questions × 3 engines × 3 rounds. The result will be emailed to " + email + ".";
+      "\u201C" + question + "\u201D for " + brand + " (" + domain + ") is running — 1 question × 5 AI engines × 3 rounds. The result will be emailed to " + email + ".";
     document.getElementById("teaserDoneMeta").textContent =
       "Email test ID " + teaserId;
     teaserForm.style.display = "none";
