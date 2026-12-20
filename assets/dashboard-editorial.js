@@ -2510,7 +2510,7 @@
     }).join("");
     return `<div class="answers-spec">
       <header class="settings-page-head page-head">
-        <div><h1 class="page-title">AI Answers</h1><p class="page-sub">${esc(guides.questions[0])}</p></div>
+        <div><h1 class="page-title">Scan every gap, <em>inspect word for word.</em></h1><p class="page-sub">Full-width coverage matrix across 5 standard engines. Click any row to slide open verbatim AI answers and launch a fix on the spot.</p></div>
         ${pageHelpButton()}
       </header>
       ${recBlock()}
@@ -2610,24 +2610,31 @@
     for (const url of urls) {
       const d = host(url);
       const key = within(d, domain(brand.domain))
-        ? "Own site"
+        ? "Own site pages"
         : within(d, "reddit.com")
-          ? "Reddit"
+          ? "Reddit threads"
           : within(d, "youtube.com") || d === "youtu.be"
-            ? "YouTube"
-            : "Review sites / other";
+            ? "YouTube reviews"
+            : "Review sites";
       groups.set(key, (groups.get(key) || 0) + 1);
     }
+    const order = ["Review sites", "Reddit threads", "YouTube reviews", "Own site pages"];
+    const colors = { "Review sites": "cm-amber", "Reddit threads": "e-pplx", "YouTube reviews": "e-aio", "Own site pages": "cm-accent" };
+    const present = order.filter((k) => groups.has(k));
+    const max = Math.max(...present.map((k) => groups.get(k)));
+    const footNames = { "Review sites": "review sites", "Reddit threads": "Reddit", "YouTube reviews": "YouTube", "Own site pages": "own site" };
+    const footOrder = ["Review sites", "Reddit threads", "Own site pages", "YouTube reviews"];
+    const foot = footOrder.filter((k) => groups.has(k)).map((k) => `${groups.get(k)} ${footNames[k]}`).join(" · ");
     return (
       title("Channel gap breakdown") +
-      [...groups.entries()]
+      present
         .map(
-          ([k, n], i) =>
-            `<div class="channel-row"><span>${k}</span>${bar((n * 100) / urls.size, ["e-pplx", "e-aio", "e-gpt", "e-ds"][i])}<span class="mono" data-total="${n}">${n} ${n === 1 ? "URL" : "URLs"}</span></div>`,
+          (k) =>
+            `<div class="channel-row"><span>${k}</span>${bar((groups.get(k) * 100) / max, colors[k])}<span class="mono" data-total="${groups.get(k)}">${groups.get(k)} ${groups.get(k) === 1 ? "cite" : "cites"}</span></div>`,
         )
         .join("") +
       note(
-        `${urls.size} unique cited URLs from Win Citations. Other domains include unclassified sites.`,
+        `Grouped from the ${urls.size} cited URLs below (${foot}).`,
       )
     );
   }
@@ -2701,7 +2708,7 @@
         guides.competitors[0],
         competitorButton("Manage rival domains"),
       ) +
-      `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Citation mix ${guideTip("competitors")}</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
+      `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Where rivals beat you · citation mix</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
  <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
    unavailable ||
    `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
@@ -2717,7 +2724,7 @@
      .filter(brandMatches)
      .map((r) => row(r.source_domain || r.domain, "No gap recorded"))
      .join("")}`
- }</section>${ok && current ? `<section class="ledger-sec">${title("Cited domains · snapshot")}${sources(current, true)}</section>` : ""}`
+ }</section>`
     );
   }
   async function sourceDrawer(i, source) {
@@ -2824,8 +2831,7 @@
     );
   }
   function log() {
-    if (!earlier()) return comparePrompt();
-    return `<section class="ledger-sec" id="publishedLog">${title("Published fixes & observed changes", guideTip("inbox") + goBtn("tools-p6", "Timeline →", "sec-link"))}${
+    const section = `<section class="ledger-sec" id="publishedLog"><div class="kicker">Shipped fixes log · observed snapshots</div>${title("Published fixes & observed changes", goBtn("tools-p6", "View timeline proof →", "sec-link"))}<div class="ledger-row head"><span>Published</span><span>Fix shipped</span><span>Target page</span><span>Before → After</span><span>Proof</span></div>${
       used()
         .map((d) => {
           const t = timestamp(publishedDate(d)),
@@ -2834,13 +2840,17 @@
           const pair = [before, next].map((m) =>
             m?.questions.find((q) => corresponds(d, q)),
           );
-          const observation = pair.every((q) => q?.n === 5)
-            ? pair.map((q) => q.h + "/5").join(" → ")
-            : "—";
-          return `<div class="ledger-row"><span class="mono">${date(publishedDate(d), true)}</span><strong>${esc(draftName(d))}</strong><span>${next ? "Observed " + date(next.run.started_at) : "No later observation"}</span><span class="mono">${observation}</span>${before && next ? button("View diff", "compare", before.run.run_id + "|" + next.run.run_id) : goBtn("tools-p6", "Timeline")}</div>`;
+          const target = d.target_url || d.target || "";
+          const evidence = pair.every((q) => q?.n === 5)
+            ? `<span class="tag tag-green mono">${pair.map((q) => q.h + "/5").join(" → ")}</span>`
+            : next
+              ? `<span class="tag tag-green mono">Observed ${date(next.run.started_at)}</span>`
+              : "—";
+          return `<div class="ledger-row"><span class="mono">${date(publishedDate(d), true)}</span><strong>${esc(draftName(d))}</strong><span class="mono">${esc(target) || "—"}</span>${evidence}${before && next ? button("View diff", "compare", before.run.run_id + "|" + next.run.run_id) : goBtn("tools-p6", "Timeline")}</div>`;
         })
         .join("") || note("No published fixes recorded.")
     }${button("Activity & weekly feed", "activity")}</section>`;
+    return earlier() ? section : comparePrompt() + section;
   }
   let copyDoc;
   async function studio(token) {
@@ -2933,7 +2943,7 @@
       data.has_unconfirmed || facts.some((f) => f.status !== "confirmed");
     return (
       title(
-        "Official brand facts",
+        "Official confirmed brand facts",
         editable()
           ? button("+ Add official fact", "editFact", "", "btn-primary")
           : "",
@@ -2948,6 +2958,7 @@
                 date(data.baseline.confirmed_at, true),
             )
           : "") +
+      `<p class="page-sub">Every snapshot checks AI answers against these verified specs and creates a correction draft whenever an engine repeats outdated numbers.</p>` +
       (facts
         .map(
           (f, i) =>
