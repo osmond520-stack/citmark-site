@@ -2317,9 +2317,9 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 [data-settings-chapter="notifications"] .pair .rec-note { margin-top: auto; margin-bottom: 0; }
 [data-settings-chapter="notifications"] .pair .block > .rec:last-child { margin-top: auto; }
 [data-settings-chapter="notifications"] .pair-wrap { border-bottom: 1px solid var(--cm-line); padding-bottom: 22px; margin-bottom: 22px; }
-[data-settings-chapter="notifications"] .rec { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; }
+[data-settings-chapter="notifications"] .rec { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; }
 [data-settings-chapter="notifications"] .rec + .rec { border-top: 1px solid var(--cm-line); }
-[data-settings-chapter="notifications"] .rec span { font-size: 13.5px; color: var(--cm-ink); }
+[data-settings-chapter="notifications"] .rec span { font-size: 13.5px; color: var(--cm-ink); min-width: 0; overflow-wrap: anywhere; }
 [data-settings-chapter="notifications"] .rec time { font: 500 12px var(--cm-font-data); color: var(--cm-muted); white-space: nowrap; }
 [data-settings-chapter="notifications"] .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cm-accent); margin-right: 8px; vertical-align: 2px; }
 [data-settings-chapter="notifications"] .rec-note { font-size: 12.5px; color: var(--cm-muted); margin-top: 10px; }
