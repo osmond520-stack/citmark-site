@@ -8340,10 +8340,11 @@ function applyCfg(cfg){
  stable={category:cleanCat(brand.category_key),intentPending:!!brand.category_intent_pending,questions:plan?cfg.questions.slice(0,plan.limit):cfg.questions.slice(),standard:[...new Set(cfg.standard)],extra:[...new Set(cfg.extra)],balance:cleanBalance(bridge.runsBalance),lineEdit:null,edited:false};
  draft={...stable,questions:[...stable.questions]};
 }
+const normEngineId=(id)=>{const k=String(id??"").trim().toLowerCase();return {ai_mode:"aio",google_aio:"aio","google aio":"aio",google_ai_mode:"aio","google ai mode":"aio","ai mode":"aio",grok:"grok_web",claude_haiku:"claude",haiku:"claude"}[k]||k;};
 function buildRetestCfg(){
  const rt=bridge&&bridge.retest; if(!rt||!Array.isArray(rt.questions))return null;
  const qs=rt.questions.flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:[]);
- const engs=Array.isArray(rt.engines)?rt.engines:[];
+ const engs=[...new Set((Array.isArray(rt.engines)?rt.engines:[]).map(normEngineId))];
  const std=engs.filter(id=>standardIds.has(id));
  const ext=allowExtras?engs.filter(id=>configured.has(id)):[];
  if(!qs.length||!std.length)return null;
@@ -8364,8 +8365,8 @@ EXTRAS=availExtras?availExtras.filter(e=>e&&e.configured===true).map(e=>[e.engin
 standardIds=new Set(STANDARD.map(e=>e[0]));extraIds=new Set(EXTRAS.map(e=>e[0]));
 configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons:[]).filter(id=>extraIds.has(id)));
  saved=(Array.isArray(brand.saved_questions)?brand.saved_questions:[]).flatMap(q=>usable(q?.text)?[{id:name(q.id),text:q.text,intent:intentKey(q.intent??q.intent_key),source:typeof q.source==="string"?q.source:undefined,segment:typeof q.segment==="string"?q.segment:undefined}]:usable(q)?[{id:"",text:q}]:[]);
- const selStd=Array.isArray(bridge.standardEngines)?bridge.standardEngines.filter(id=>standardIds.has(id)):[...standardIds];
- const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?bridge.extendedEngines.filter(id=>configured.has(id)):[];
+ const selStd=Array.isArray(bridge.standardEngines)?[...new Set(bridge.standardEngines.map(normEngineId))].filter(id=>standardIds.has(id)):[...standardIds];
+ const selExtra=allowExtras&&Array.isArray(bridge.extendedEngines)?[...new Set(bridge.extendedEngines.map(normEngineId))].filter(id=>configured.has(id)):[];
  savedCfg={questions:saved,standard:selStd,extra:selExtra};
  applyCfg(savedCfg);
  retestCfg=buildRetestCfg(); retestOn=false;
@@ -8529,11 +8530,16 @@ function drawSaved(){
  }
 }
 $("savedMore").onclick=()=>{savedMore=!savedMore;drawSaved();};
+const RETEST_UNAVAILABLE_NOTE="Last snapshot's setup can't be reused — this run uses your saved setup.";
 function drawRetest(){
  const row=$("retestRow");if(!row)return;
- if(!retestCfg){row.hidden=true;return;}
- row.hidden=false;
  const btn=$("retestBtn"), state=$("retestState");
+ if(!retestCfg){
+  if(bridge&&bridge.retest){row.hidden=false;if(btn){btn.textContent="Re-run last snapshot";btn.disabled=true;}if(state)state.innerHTML=(bridge.retest.label?("Last snapshot · "+esc(bridge.retest.label)):"Last snapshot")+"<span class=\"retest-sub\">"+RETEST_UNAVAILABLE_NOTE+"</span>";return;}
+  row.hidden=true;return;
+ }
+ row.hidden=false;
+ if(btn)btn.disabled=false;
  if(btn)btn.textContent=retestOn?"Use my saved setup":"Re-run last snapshot";
  if(state)state.textContent=retestOn?("Last snapshot's questions & engines"+(retestCfg.label?" · "+retestCfg.label:"")):(retestCfg.label?("Last snapshot · "+retestCfg.label):"");
 }
