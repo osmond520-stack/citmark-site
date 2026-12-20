@@ -2388,17 +2388,19 @@
     if (!current && rvWaitingState()) return rvFullView("AI Answers");
     const qs = questions();
     if (!qs.length) return answersEmpty();
+    const rvNow = current ? rvRead(current.run) : null;
+    const gapFact = rvNow && rvNow.total != null && rvNow.back != null && rvNow.back < rvNow.total ? { back: rvNow.back, total: rvNow.total } : null;
     const rows = qs.map((q, index) => {
       if (!matches(q, filter)) return "";
       const cells = engines.map(([name, , short], engineIndex) => {
         const cell = q.cells[engineIndex];
-        const state = !cell.n ? "Unavailable" : cell.wrong ? "Wrong fact" : cell.h ? "Mentioned" : "Not mentioned";
+        const state = !cell.n ? "not measured" : cell.wrong ? "Wrong fact" : cell.h ? "Mentioned" : "Not mentioned";
         const dot = !cell.n ? '<span class="dot-na">—</span>' :
           `<span class="${cell.wrong ? "dot-wrong" : cell.h ? "dot-hit" : "dot-miss"}"></span>`;
         return `<div class="eng-cell" data-short="${short}" title="${esc(name + " · " + state)}"
           aria-label="${esc(name + " · " + state)}">${dot}</div>`;
       }).join("");
-      const summary = q.n < 5 ? `${q.n}/5 read` : q.h ? `${q.h}/5 engines mentioned your brand` : "0/5 engines";
+      const summary = q.n < 5 ? `${q.n}/5 read` + (gapFact ? " · not measured" : "") : q.h ? `${q.h}/5 engines mentioned your brand` : "0/5 engines";
       const score = q.n === 5 ? `<b>${20 * q.h}%</b> (${q.h}/5)` : esc(q.score);
       const fix = q.wrong || q.gap || (q.n < 5 && q.h === 0) ?
         button(q.wrong ? "Fix fact →" : "Draft fix →", "fix", index, "btn-sm-accent") : "";
@@ -2419,6 +2421,7 @@
         button(`${label} (${qs.filter(q => matches(q,key)).length})`, "filter", key,
           "chip " + (filter === key ? "active" : ""), "aria-pressed=" + (filter === key)),
       ).join("")}</div>
+      ${gapFact ? `<div class="rv-fact"><span class="rv-fact-line">${gapFact.back === 0 ? `0 of ${fmt(gapFact.total)} — not measured` : `${fmt(gapFact.back)} of ${fmt(gapFact.total)} answers returned.`}</span><span class="rv-fact-note">${gapFact.back === 0 ? "" : gapFact.total - gapFact.back === 1 ? "1 answer didn't return. " : fmt(gapFact.total - gapFact.back) + " answers didn't return. "}Answers that don't come back aren't counted. We retry automatically where a retry can help.</span></div>` : ""}
       <section class="matrix" aria-label="AI answer coverage">
         <div class="m-head"><div>Buyer question</div>
           ${engines.map(([name,,short]) => `<div class="eng" title="${esc(name)}">${short}</div>`).join("")}
@@ -2437,7 +2440,7 @@
           state = c.wrong
             ? "Wrong fact"
             : !c.n
-              ? "Unavailable"
+              ? "not measured"
               : c.h
                 ? "Mentioned"
                 : "Not mentioned";
@@ -2456,10 +2459,10 @@
                 plan.studio ||
                 allowedSources(current).some((s) => s.domain === d),
             );
-            return `<div class="answer">${body || snippet ? `${snippet ? tag("Excerpt") : ""}<p class="quote ans-quote">${highlights(body || snippet)}</p>` : note(a.status === "ok" ? "Verbatim text unavailable." : "No valid answer recorded.")}<div class="actions">${domains.map((d) => (d.length > 34 ? `<span class="mono small">${esc(d)}</span>` : `<span class="cite-pill ${within(d, domain(brand.domain)) ? "own" : ""}">${esc(d)}</span>`)).join("")}</div></div>`;
+            return `<div class="answer">${body || snippet ? `${snippet ? tag("Excerpt") : ""}<p class="quote ans-quote">${highlights(body || snippet)}</p>` : note(a.status === "ok" ? "Verbatim text unavailable." : "No answer returned")}<div class="actions">${domains.map((d) => (d.length > 34 ? `<span class="mono small">${esc(d)}</span>` : `<span class="cite-pill ${within(d, domain(brand.domain)) ? "own" : ""}">${esc(d)}</span>`)).join("")}</div></div>`;
           })
           .join("");
-        return `<article class="ans-block"><div class="ans-top"><span class="eng-name">${swatch(j)}${name}</span>${tag(state, c.wrong ? "red" : c.h ? "green" : "muted")}</div>${answers || note("Verbatim answer unavailable.")}<div class="ans-foot">${goFix(q)}${matchDraft(q) ? goBtn("facts", "Correct in Brand Facts →") : ""}</div></article>`;
+        return `<article class="ans-block"><div class="ans-top"><span class="eng-name">${swatch(j)}${name}</span>${tag(state, c.wrong ? "red" : c.h ? "green" : "muted")}</div>${answers || note("not measured")}<div class="ans-foot">${goFix(q)}${matchDraft(q) ? goBtn("facts", "Correct in Brand Facts →") : ""}</div></article>`;
       })
       .join("");
     open("Standard engines · " + q.score, q.text, cards, source);
