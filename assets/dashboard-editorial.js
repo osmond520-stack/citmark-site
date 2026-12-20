@@ -3812,6 +3812,7 @@
       </div>` : !plan.studio ? `<div class="br-upgrade">
         <span>Optional engines are available on Growth and Team.</span>${goBtn("plan", "View Growth →", "br-btn")}
       </div>` : note("Optional engines are temporarily unavailable.")}
+      ${note("Changes apply to your next run. The run in progress keeps its engine set.")}
       <div class="br-estimate" aria-live="polite">
         <span>Estimated cost per full snapshot (${snapshotQuestionLimit()} questions × 3 rounds)</span>
         <span class="mono">${esc(brandEstimate(eff).formula)}</span>
