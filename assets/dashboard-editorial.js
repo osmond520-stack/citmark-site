@@ -2349,6 +2349,7 @@
     const event = events.filter((a) => a.status === "done" && a.done_at && Date.parse(a.done_at) >= min && Date.parse(a.done_at) <= max)
       .sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
     const mark = event ? `<path stroke="var(--accent)" stroke-dasharray="4 4" d="M${x(event.done_at)} 18V155"/><text style="fill:var(--accent-text)" x="${Math.min(width - 155, x(event.done_at))}" y="12">Action completed · ${date(event.done_at)}</text>` : "";
+    const loneVals = segs.filter((s) => s.length === 1).map((s) => { const p = s[0]; return `<text class="traj-val" text-anchor="middle" x="${x(p.run.started_at)}" y="${y(p.value) - 12}">${pct(p.value)}</text>`; }).join("");
     const noteObjs = trajBreaks(visible).map((n) => ({ ...n, x: Math.max(70, Math.min(width - 70, x(n.at))) }));
     const noteRows = [];
     for (const n of noteObjs) {
@@ -2360,7 +2361,7 @@
     return header + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} ${noteObjs.length ? 196 : 185}" role="group" aria-label="Mention rate by snapshot">
       <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${[0, 25, 50, 75, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}%</text><path stroke="var(--line-strong)" stroke-dasharray="3 4" d="M42 ${y(v)}H${width - 34}"/>`).join("")}
-      ${mark}${notes}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
+      ${mark}${loneVals}${notes}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
       ${real.map((p, i) => {
         const cx = x(p.run.started_at);
         const label = `${date(p.run.started_at)} · ${pct(p.value)} · ${p.h}/${p.n}`;
@@ -2396,11 +2397,25 @@
     for (const type of ["pointerover", "focusin", "pointerdown"]) plate.addEventListener(type, tip);
     for (const type of ["pointerleave", "focusout"]) plate.addEventListener(type, () => plate.querySelector(".chart-tooltip")?.classList.remove("show"));
   }
+  function loneCause() {
+    if (!current) return null;
+    const prevs = trajPast.filter((x) => !x.gap);
+    if (!prevs.length) return null;
+    const a = prevs.at(-1), b = current;
+    const ak = enginesKey(a.run), bk = enginesKey(b.run);
+    if (ak !== null && bk !== null && ak !== bk) return "engine set";
+    const ah = hashKey(a.run), bh = hashKey(b.run);
+    if (ah !== null && bh !== null && ah !== bh) return "question set";
+    if (a.run.mix_version !== b.run.mix_version) return "run format";
+    if (breaks.some((s) => s.date > a.run.started_at.slice(0, 10) && s.date <= b.run.started_at.slice(0, 10))) return "run format";
+    return null;
+  }
   function edovMoversInner(m) {
     const p = earlier();
     if (!p) {
       if (backfillPending) return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2></div></div>`;
-      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : "Some engines have no valid answers. Review the report before comparing results."}</p>${goBtn("questions", "View evidence →", "act-btn")}</div>`;
+      const cause = loneCause();
+      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : "Some engines have no valid answers. Review the report before comparing results."}</p>${cause ? `<p class="cover-deck">Earlier runs used a different ${cause}, so they aren't connected to this one.</p>` : ""}${goBtn("questions", "View evidence →", "act-btn")}</div>`;
     }
     const items = (changes || []).slice(0, 3).map((r) =>
       `<button type="button" class="mover" data-go="tools-p6"><span class="mover-top"><span class="m-tag mono ${r.flip === "Gained" ? "won" : "lost"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span class="m-eng mono">${esc(engines[seat(r.engine)]?.[0] || "")}</span></span><span class="m-q">${esc(r.text)}</span></button>`).join("");
