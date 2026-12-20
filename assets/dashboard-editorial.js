@@ -2233,56 +2233,6 @@
     );
   }
 
-  const RS_STATES = [["recommended", "Recommended"], ["mentioned_only", "Mentioned only"], ["not_mentioned", "Not mentioned"]];
-  function rsBar(a) {
-    return `<div class="rs-bar" aria-hidden="true">${RS_STATES.map(([k]) => `<i class="rs-seg rs-${k}" style="width:${a.n ? (100 * a[k]) / a.n : 0}%"></i>`).join("")}</div>`;
-  }
-  const RS_INTENT_ORDER = ["recommend", "scenario", "compare", "switch", "reputation", "price", "brand-direct"];
-  const RS_INTENT_LABEL = { recommend: "Recommendation", scenario: "Scenario", compare: "Comparison", switch: "Switching", reputation: "Reputation", price: "Price", "brand-direct": "Brand-direct" };
-  const RS_SOURCE_NOTE = "Answers are classified as recommended, mentioned only, or not mentioned. Rates are calculated over classified answers.";
-  function rsFailedPanel(R) {
-    return `<section class="rs-panel" aria-label="Answer breakdown">
-      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2></div><p class="rs-sub">${esc(R.retryable ? "Answer classification didn't finish. Retry to see recommendation rates." : "Answer classification didn't finish. Recommendation rates aren't available for this snapshot.")}</p>${R.retryable ? `<div class="rs-retry"><button type="button" class="btn-outline" data-act="retryRec">Retry classification</button></div>` : ""}</div>
-    </section>`;
-  }
-  function rsProgressPanel(R) {
-    return `<section class="rs-panel" aria-label="Answer breakdown">
-      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2></div><p class="rs-sub">Classifying answers… ${fmt(R.classified_n || 0)} / ${fmt(R.total_n || 0)}</p></div>
-    </section>`;
-  }
-  function recSplitPanel(m) {
-    const R = m.run && m.run.rec;
-    if (!R) return "";
-    if (R.state === "failed") return rsFailedPanel(R);
-    if (R.state === "pending" || R.state === "running") return rsProgressPanel(R);
-    if (R.state !== "done") return "";
-    const C = R.counts || {};
-    const pct1 = (x, n) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
-    const metric = (label, val, sub, focus) => `<div class="rs-metric${focus ? " rs-focus" : ""}"><div class="rs-ml">${esc(label)}</div><div class="rs-mv">${esc(val)}</div><div class="rs-ms">${esc(sub)}</div></div>`;
-    const segOf = (k, mo, n) => ({ n: n || 0, recommended: k || 0, mentioned_only: mo || 0, not_mentioned: Math.max(0, (n || 0) - (k || 0) - (mo || 0)) });
-    const T = R.total || null;
-    const engines = RV_ORDER.filter((id) => R.by_engine && Object.hasOwn(R.by_engine, id)).map((id) => {
-      const mi = R.by_engine[id];
-      const e = mi ? segOf(mi.k, mi.mentioned_only_k, mi.n) : segOf(0, 0, 0);
-      return `<li><div class="rs-name"><strong>${esc(RV_LABEL[id] || id)}</strong><span class="mono">${e.n ? "n=" + e.n : "not measured"}</span></div>${rsBar(e)}<div class="rs-mini">${RS_STATES.map(([k, lab]) => `<span><i class="rs-dot rs-${k}"></i>${lab} ${pct1(e[k], e.n)}</span>`).join("")}</div></li>`;
-    }).join("");
-    const textById = new Map((m.questions || []).map((q) => [q.id, q.text]));
-    const intentOf = (qid) => (m.run.recIntents ? m.run.recIntents.get(qid) ?? null : null);
-    const intents = RS_INTENT_ORDER.filter((k) => R.by_intent && Object.hasOwn(R.by_intent, k)).map((k) => {
-      const mi = R.by_intent[k];
-      const t = mi ? segOf(mi.k, mi.mentioned_only_k, mi.n) : segOf(0, 0, 0);
-      const qs = (R.by_question || []).filter((q) => intentOf(q.question_id) === k);
-      return `<details class="rs-det"><summary class="rs-sum"><strong>${esc(RS_INTENT_LABEL[k] || k)}</strong><span class="rs-intstat"><b>${pct1(t.recommended, t.n)}</b><span class="mono">n=${t.n}</span></span></summary><div class="rs-tiny"><i style="width:${pct1(t.recommended, t.n)}"></i></div><div class="rs-detail">${qs.map((q) => `<div class="rs-qrow"><p>${esc(textById.get(q.question_id) || "Question wording unavailable")}</p><div class="rs-qc"><span class="mono">n=${q.n}</span><span>Recommended ${q.recommended}</span><span>Mentioned only ${q.mentioned_only}</span><span>Not mentioned ${q.not_mentioned}</span></div></div>`).join("")}</div></details>`;
-    }).join("");
-    const pooled = segOf(C.recommended, C.mentioned_only, C.classified);
-    return `<section class="rs-panel" aria-label="Answer breakdown">
-      <div class="rs-metrics">${metric("Recommendation rate", T ? pct1(T.k, T.n) : "—", `${fmt(T ? T.k : 0)} of ${fmt(T ? T.n : 0)} returned`, true)}${metric("Mention rate", pct1(C.mentioned_total_k, C.classified), `${fmt(C.mentioned_total_k || 0)} of ${fmt(C.classified || 0)} returned`)}${metric("Recommended when mentioned", pct1(C.recommended, C.mentioned_total_k), `${fmt(C.recommended || 0)} of ${fmt(C.mentioned_total_k || 0)} mentions`)}</div>
-      <div class="rs-mix"><div class="rs-sechead"><h2>Answer breakdown</h2><span class="mono">n=${C.classified || 0}</span></div>${rsBar(pooled)}<div class="rs-legend">${RS_STATES.map(([k, lab]) => `<div><i class="rs-dot rs-${k}"></i><b>${fmt(C[k] || 0)}</b><span>${lab}</span></div>`).join("")}</div></div>
-      <div class="rs-grid"><div class="rs-box"><div class="rs-sechead"><h2>Breakdown by engine</h2></div><p class="rs-sub">Three answer states, in the order shown above.</p><ul class="rs-eng">${engines}</ul></div>
-      <div class="rs-box"><div class="rs-sechead"><h2>Recommendations by intent</h2></div><p class="rs-sub">Expand a row for question-level detail.</p><div class="rs-intents">${intents}</div></div></div>
-      <div class="rs-method"><h3>Definitions and scoring</h3><div class="rs-defs"><div><b>Recommended</b><p>The answer puts the brand forward as a choice — a top pick, a 'best for' label, or a direct recommendation.</p></div><div><b>Mentioned only</b><p>The brand is named, but only as part of a list or a neutral description — never put forward as the choice.</p></div><div><b>Not mentioned</b><p>The brand does not appear in the answer at all.</p></div></div><p class="rs-sub">${esc(RS_SOURCE_NOTE)}</p></div>
-    </section>`;
-  }
   // ---- Overview editorial (v4 bundle fidelity landing) ----
   let edovDays = 30;
   const edovRowById = (m, id) => {
@@ -2449,7 +2399,6 @@
  <h1>${esc(m.run.brand_name || b)} ${m.value == null ? "has no valid answers yet." : `is named in <span class="serif-em">${pct(m.value)}</span> of buyer answers.`}</h1>
  <p class="cover-deck">${edovDeck(m, p)}</p></div>
  <div class="cover-kpis"><div><div class="ck-label mono">Mentions</div><div class="ck-val">${m.n ? fmt(m.h) + " / " + fmt(m.n) : "—"}</div></div><div><div class="ck-label mono">Fixes ready</div><div class="ck-val" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div><div><div class="ck-label mono">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div></div></div></section>
- ${recSplitPanel(m)}
  <div data-ov-timeline>${edovTrajSeg(m)}</div>
  <section class="split"><div><div class="sec-kicker mono">5 standard engines</div><div class="sec-title-row"><h2>Performance by engine</h2>${goBtn("questions", "AI answers →", "ctx-link")}</div><div data-ov-engines>${edovEngRows(m, p)}</div></div>
  <div data-ov-movers>${edovMoversInner(m)}</div></section>
@@ -2506,6 +2455,34 @@
     const factTotal = runShape && factQuestions > 0 && Array.isArray(runShape.engines) && runShape.engines.length && factRounds > 0
       ? factQuestions * runShape.engines.length * factRounds : null;
     const gapFact = factTotal && factBack < factTotal ? { back: factBack, total: factTotal } : null;
+    const R = current?.run?.rec ?? null;
+    const recByQ = new Map(list(R?.by_question).map((e) => [e.question_id, e]));
+    const recTally = (q) => {
+      const e = R && R.state === "done" ? recByQ.get(q.id) : null;
+      if (!e || !e.n) return "";
+      return `<span class="aa-rec-q">Recommended ${fmt(e.recommended || 0)} · Mentioned only ${fmt(e.mentioned_only || 0)} · Not mentioned ${fmt(e.not_mentioned || 0)}</span>`;
+    };
+    const recBlock = () => {
+      if (!R) return "";
+      if (R.state === "pending" || R.state === "running")
+        return `<p class="aa-rec-note">Recommendation breakdown in progress — ${fmt(R.classified_n || 0)} of ${fmt(R.total_n || 0)} answers classified.</p>`;
+      if (R.state === "failed")
+        return `<p class="aa-rec-note">The recommendation breakdown couldn't be completed for this snapshot.</p>`;
+      if (R.state !== "done") return "";
+      const C = R.counts || {};
+      const n = C.classified || 0;
+      const rc = C.recommended || 0, mo = C.mentioned_only || 0;
+      const nm = Math.max(0, n - rc - mo);
+      const T = R.total || null;
+      const pcts = (x) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
+      const seg3 = (x, cls) => `<i class="aa-rec-seg ${cls}" style="width:${n ? 100 * x / n : 0}%"></i>`;
+      return `<section class="aa-rec" aria-label="Answer breakdown">
+        <div class="aa-rec-head"><h2>Answer breakdown</h2><span class="mono">n=${fmt(n)} returned answers</span></div>
+        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${T && T.n ? (100 * T.k / T.n).toFixed(1) + "%" : "—"}</b><span class="mono">${T ? `${fmt(T.k || 0)} of ${fmt(T.n || 0)} returned` : ""}</span></div>
+        <div class="aa-rec-bar">${seg3(rc, "is-rec")}${seg3(mo, "is-mo")}${seg3(nm, "is-nm")}</div>
+        <div class="aa-rec-legend"><span><i class="aa-rec-dot is-rec"></i>Recommended <b>${fmt(rc)}</b> · ${pcts(rc)}</span><span><i class="aa-rec-dot is-mo"></i>Mentioned only <b>${fmt(mo)}</b> · ${pcts(mo)}</span><span><i class="aa-rec-dot is-nm"></i>Not mentioned <b>${fmt(nm)}</b> · ${pcts(nm)}</span></div>
+      </section>`;
+    };
     const rows = qs.map((q, index) => {
       if (!matches(q, filter)) return "";
       const cells = engines.map(([name, , short], engineIndex) => {
@@ -2523,7 +2500,7 @@
       return `<div class="m-row" tabindex="0" role="group" aria-label="Inspect question ${index + 1}" data-act="inspect" data-val="${index}">
         <div class="q-cell"><div class="q-text">${esc(q.text)}</div>
           <div class="q-meta"><span class="${q.h ? "q-mentioned" : "tag-miss"}">${esc(summary)}</span>
-          ${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}</div>
+          ${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}${recTally(q)}</div>
         </div>${cells}<div class="score-cell">${score}</div>
         <div class="act-cell">${fix}${button("Inspect", "inspect", index, "btn-sm-ghost")}</div>
       </div>`;
@@ -2533,6 +2510,7 @@
         <div><h1 class="page-title">AI Answers</h1><p class="page-sub">${esc(guides.questions[0])}</p></div>
         ${pageHelpButton()}
       </header>
+      ${recBlock()}
       <div class="filters" role="group" aria-label="Filter questions">${filters.map(([key,label]) =>
         button(`${label} (${qs.filter(q => matches(q,key)).length})`, "filter", key,
           "chip " + (filter === key ? "active" : ""), "aria-pressed=" + (filter === key)),
