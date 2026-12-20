@@ -1793,7 +1793,7 @@
       ? retry(timelineError)
       : note(
           "Run a 2nd snapshot to compare. Use the same question set and engine coverage.",
-        );
+        ) + `<div class="actions">${runButton()}</div>`;
   const swatch = (i) =>
     `<i class="swatch" style="background:var(--e-${engines[i][1]})"></i>`;
   const bar = (value, color) =>
