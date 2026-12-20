@@ -2793,12 +2793,6 @@
     );
   }
   function studioHeader() {
-    const dated = used().filter((d) => num(timestamp(publishedDate(d))));
-    const ready =
-      dated.length === used().length && current && num(byTime(current))
-        ? dated.filter((d) => timestamp(publishedDate(d)) > byTime(current))
-            .length
-        : null;
     return (
       head(
         "Fix & Rewrite · English copy studio",
@@ -2806,27 +2800,6 @@
         "then re-test.",
         guides.inbox[0],
       ) +
-      (draftList
-        ? funnel([
-            [waiting().length, "Needs review"],
-            [used().length, "Published"],
-            [ready, "Ready to re-test"],
-            [
-              diff?.length
-                ? (() => {
-                    const gained = changes.filter(
-                      (d) => d.flip === "Gained",
-                    ).length;
-                    return gained > 0 ? "+" + gained : gained;
-                  })()
-                : null,
-              "Mentions gained · observed",
-              diff?.length && changes.some((d) => d.flip === "Gained")
-                ? "green"
-                : "",
-            ],
-          ])
-        : "") +
       `<nav class="wb-tabs" aria-label="Writing studio">${workspaces.map((k, i) => goBtn(k, ["Drafts & Fixes", "Site Health & llms.txt", "Brand Facts"][i], "wb-tab " + (view === k ? "on" : ""))).join("")}</nav>`
     );
   }

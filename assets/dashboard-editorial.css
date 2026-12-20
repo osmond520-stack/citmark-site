@@ -452,7 +452,7 @@ a { color: inherit; text-decoration: none; }
   border-left: 2px solid transparent; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
 }
 .q-rail-item:hover { background: var(--cm-surface-soft); }
-.q-rail-item.on { background: var(--cm-accent-tint); border-left-color: var(--cm-accent); }
+.q-rail-item.on { border-left-color: var(--cm-accent); }
 .editor-desk {
   background: var(--cm-surface); border: 1px solid var(--cm-line);
   border-radius: 14px; padding: 20px 22px; box-shadow: var(--cm-shadow-surface);
