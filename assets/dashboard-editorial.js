@@ -2315,7 +2315,7 @@
     const items = (changes || []).slice(0, 3).map((r) =>
       `<button type="button" class="mover" data-go="tools-p6"><span class="mover-top"><span class="m-tag mono ${r.flip === "Gained" ? "won" : "lost"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span class="m-eng mono">${esc(engines[seat(r.engine)]?.[0] || "")}</span></span><span class="m-q">${esc(r.text)}</span></button>`).join("");
     return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2>${goBtn("tools-p6", "Compare →", "ctx-link")}</div>
-      ${diff ? items || '<p class="m-meta">No changes in brand mentions.</p>' : notice(comparisonError || "Comparison unavailable.")}</div>`;
+      ${diff ? items || '<p class="m-meta">No changes in brand mentions.</p>' : note(comparisonError || "Comparison unavailable.")}</div>`;
   }
   const EDOV_COLORS = { chatgpt: "--e-gpt", gemini: "--e-gem", aio: "--e-aio", perplexity: "--e-pplx", bing_aimode: "--e-bing" };
   function edovEngRows(m, p) {
