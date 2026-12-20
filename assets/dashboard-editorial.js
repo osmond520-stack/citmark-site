@@ -2328,6 +2328,7 @@
   function edovTrajSeg(m) {
     if (earlier() || trajSeries().filter((p) => !p.gap).length >= 2) return `<section id="edovTrajPlate" class="plate"></section>`;
     if (backfillPending) return `<section class="plate"><div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div></div></section>`;
+    if (trajSeries().filter((p) => !p.gap).length === 1) return `<section id="edovTrajPlate" class="plate"></section>`;
     return "";
   }
   function edovTrajSvg(points, events, days) {
@@ -2337,11 +2338,12 @@
     const real = visible.filter((p) => !p.gap);
     const controls = `<div class="seg">${[30, 90].map((d) => `<button data-days="${d}" aria-pressed="${days === d}" class="${days === d ? "on" : ""}">${d} days</button>`).join("")}</div>`;
     const header = `<div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div>${controls}</div>`;
-    if (real.length < 2) return header + "<p>Fewer than two comparable snapshots in this window.</p>";
+    const seriesReal = points.filter((p) => !p.gap).length;
+    if (real.length < 2 && seriesReal >= 2) return header + "<p>Fewer than two comparable snapshots in this window.</p>";
     const plate = $("edovTrajPlate");
     const width = Math.max(240, (plate ? plate.clientWidth : 600) - (innerWidth <= 740 ? 28 : 60));
-    const min = Date.parse(real[0].run.started_at);
-    const max = Date.parse(real.at(-1).run.started_at);
+    const min = seriesReal === 1 ? start : Date.parse(real[0].run.started_at);
+    const max = seriesReal === 1 ? Date.parse(newest.run.started_at) : Date.parse(real.at(-1).run.started_at);
     const x = (stamp) => 42 + ((width - 76) * (Date.parse(stamp) - min)) / (max - min);
     const y = (value) => 154 - 1.24 * value;
     const segs = trajSegments(visible).filter((s) => s.length);
@@ -2358,7 +2360,7 @@
     }
     const notes = noteRows.map((row, ri) => row.map((n) => `<text class="traj-note" text-anchor="middle" x="${n.x}" y="${169 + ri * 11}">${n.label}</text>`).join("")).join("");
     const dateY = noteObjs.length ? 190 : 179;
-    return header + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} ${noteObjs.length ? 196 : 185}" role="group" aria-label="Mention rate by snapshot">
+    return header + (seriesReal === 1 ? "<p>Run a 2nd snapshot to compare</p>" : "") + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} ${noteObjs.length ? 196 : 185}" role="group" aria-label="Mention rate by snapshot">
       <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${[0, 25, 50, 75, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}%</text><path stroke="var(--line-strong)" stroke-dasharray="3 4" d="M42 ${y(v)}H${width - 34}"/>`).join("")}
       ${mark}${loneVals}${notes}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
