@@ -2472,13 +2472,14 @@
       const C = R.counts || {};
       const n = C.classified || 0;
       const rc = C.recommended || 0, mo = C.mentioned_only || 0;
+      const mt = C.mentioned_total_k || (rc + mo);
       const nm = Math.max(0, n - rc - mo);
-      const T = R.total || null;
       const pcts = (x) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
       const seg3 = (x, cls) => `<i class="aa-rec-seg ${cls}" style="width:${n ? 100 * x / n : 0}%"></i>`;
       return `<section class="aa-rec" aria-label="Answer breakdown">
         <div class="aa-rec-head"><h2>Answer breakdown</h2><span class="mono">n=${fmt(n)} returned answers</span></div>
-        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${T && T.n ? (100 * T.k / T.n).toFixed(1) + "%" : "—"}</b><span class="mono">${T ? `${fmt(T.k || 0)} of ${fmt(T.n || 0)} returned` : ""}</span></div>
+        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${pcts(rc)}</b><span class="mono">${fmt(rc)} of ${fmt(n)} returned</span></div>
+        <div class="aa-rec-rate"><span>Recommended when mentioned</span><b>${mt ? (100 * rc / mt).toFixed(1) + "%" : "—"}</b><span class="mono">${fmt(rc)} of ${fmt(mt)} mentions</span></div>
         <div class="aa-rec-bar">${seg3(rc, "is-rec")}${seg3(mo, "is-mo")}${seg3(nm, "is-nm")}</div>
         <div class="aa-rec-legend"><span><i class="aa-rec-dot is-rec"></i>Recommended <b>${fmt(rc)}</b> · ${pcts(rc)}</span><span><i class="aa-rec-dot is-mo"></i>Mentioned only <b>${fmt(mo)}</b> · ${pcts(mo)}</span><span><i class="aa-rec-dot is-nm"></i>Not mentioned <b>${fmt(nm)}</b> · ${pcts(nm)}</span></div>
       </section>`;
