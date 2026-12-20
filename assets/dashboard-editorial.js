@@ -1198,7 +1198,7 @@
           .map((a) =>
             a.status === "ok" && a.answer_text
               ? `<div class="cq-answer"><p class="cq-engine">${esc(engineName(a.engine))}</p><p class="cq-text">${esc(a.answer_text)}</p></div>`
-              : `<div class="cq-answer"><p class="cq-engine">${esc(engineName(a.engine))}</p><p class="cq-text cq-na">Unavailable</p></div>`,
+              : `<div class="cq-answer"><p class="cq-engine">${esc(engineName(a.engine))}</p><p class="cq-text cq-na">No answer returned</p></div>`,
           )
           .join("");
         return `<article class="cq-item"><h3 class="cq-q">${esc(q.text)}${flags ? " " + flags : ""}</h3>${answers}</article>`;
