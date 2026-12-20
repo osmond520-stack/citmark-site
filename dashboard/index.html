@@ -10,14 +10,14 @@
     <link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink" />
     <link rel="manifest" href="/site.webmanifest?v=20261214ink" />
-    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=d914fac5d" />
+    <link rel="stylesheet" href="/assets/dashboard-editorial.css?v=dc3030b65" />
     <script>
       try {
         if (localStorage.getItem("citmark-theme") === "light")
           document.documentElement.dataset.cmTheme = "light";
       } catch {}
     </script>
-    <script defer src="/assets/dashboard-editorial.js?v=fca3e6df9"></script>
+    <script defer src="/assets/dashboard-editorial.js?v=5eefffeeb"></script>
   </head>
   <body class="app">
     <header class="topbar" hidden>
@@ -155,7 +155,8 @@
         <path class="accent-flow" d="M 498 -43 C 333 -63 203 12 215 113 S 372 192 492 108" />
       </svg>
     </header>
-    <div id="intentFilters" class="intent-filters" role="group" aria-label="Filter by intent" hidden></div>
+    <div id="retestRow" class="retest-row" hidden><button type="button" id="retestBtn" class="retest-btn"></button><span id="retestState" class="retest-state"></span></div>
+    <div id="intentFilters"<div id="intentFilters" class="intent-filters" role="group" aria-label="Filter by intent" hidden></div>
     <div class="document">
       <p class="lede">This snapshot will ask <strong id="questionTotal">your buyer questions</strong> in <strong>3 rounds</strong>.</p>
       <p class="context intent-mix" id="intentMix"></p>
