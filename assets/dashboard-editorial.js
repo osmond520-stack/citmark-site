@@ -1525,6 +1525,38 @@
     a.run.evidence_sufficient !== false &&
     b.run.evidence_sufficient !== false;
   const earlier = () => past.at(-1);
+  // Trajectory series: loose same-hash runs in time order, withheld runs
+  // as gap markers, current last (a gap when its evidence is withheld).
+  function trajSeries() {
+    const pts = [...trajPast];
+    if (current)
+      pts.push(withheld.has(current.run.run_id)
+        ? { gap: true, run: { run_id: current.run.run_id, started_at: current.run.started_at, question_set_hash: current.run.question_set_hash, mix_version: current.run.mix_version ?? null } }
+        : current);
+    return pts;
+  }
+  // Segments split at gaps, at breakpoints, and at mix_version changes:
+  // the line never connects across any of them.
+  function trajSegments(points) {
+    const segs = [];
+    let run = [];
+    const flush = () => { if (run.length) segs.push(run); run = []; };
+    for (const p of points) {
+      if (p.gap) { flush(); continue; }
+      const prev = run.at(-1);
+      if (prev) {
+        const broken = breaks.some(
+          (s) =>
+            s.date > prev.run.started_at.slice(0, 10) &&
+            s.date <= p.run.started_at.slice(0, 10),
+        );
+        if (broken || prev.run.mix_version !== p.run.mix_version) flush();
+      }
+      run.push(p);
+    }
+    flush();
+    return segs;
+  }
   function unpackDiff(data) {
     assert(Array.isArray(data?.questions));
     const out = [];
@@ -1582,6 +1614,7 @@
   let breaks = [],
     withheld = new Set(),
     verified = false;
+  let trajPast = [];
   function validPair(a, b) {
     return (
       verified &&
@@ -1643,7 +1676,6 @@
     // its cells in place when it lands; it never gates the body.
     const end = byTime(current);
     backfillPending = !!(
-      current.complete &&
       num(end) &&
       str(current.run.question_set_hash) &&
       runs.length >= 2
@@ -1692,22 +1724,32 @@
             (!(str(r.question_set_hash) || str(r.question_set_version)) ||
               (str(r.question_set_hash) || str(r.question_set_version)) ===
                 current.run.question_set_hash) &&
-            !withheld.has(r.run_id),
+            true,
         );
-      if (!withheld.has(current.run.run_id)) {
-        for (let i = 0; i < candidates.length && !stopped; i += 4) {
-          const batch = await Promise.allSettled(candidates.slice(i, i + 4).map(fetchDetail));
-          if (stopped || stale()) return;
-          if (batch.some(result => result.status === "rejected"))
-            timelineError = "Some history is unavailable. Refresh to retry.";
-          for (const m of batch.map(settledValue))
-            if (
-              m && validPair(m, current) &&
-              (!earlier() || byTime(m) < byTime(past[0]))
-            )
-              past.unshift(m);
+      // Trajectory series (SPEC §74 caliber): every same-hash candidate
+      // enters on its own valid cells; withheld runs enter as gaps.
+      // The strict pair list (past / movers / diff) is unchanged.
+      trajPast = candidates
+        .filter((r) => withheld.has(r.run_id))
+        .map((r) => ({ gap: true, run: { run_id: r.run_id, started_at: r.started_at, question_set_hash: current.run.question_set_hash, mix_version: r.mix_version ?? null } }));
+      for (let i = 0; i < candidates.length && !stopped; i += 4) {
+        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map((r) => withheld.has(r.run_id) ? Promise.resolve(null) : fetchDetail(r)));
+        if (stopped || stale()) return;
+        if (batch.some(result => result.status === "rejected"))
+          timelineError = "Some history is unavailable. Refresh to retry.";
+        for (const m of batch.map(settledValue)) {
+          if (!m) continue;
+          if (!withheld.has(m.run.run_id) && !trajPast.some((p) => p.run.run_id === m.run.run_id))
+            trajPast.push(m);
+          if (
+            !withheld.has(current.run.run_id) &&
+            m && validPair(m, current) &&
+            (!earlier() || byTime(m) < byTime(past[0]))
+          )
+            past.unshift(m);
         }
       }
+      trajPast.sort((a, b) => byTime(a) - byTime(b));
     } catch {
       timelineError = "Some history is unavailable. Refresh to retry.";
     }
@@ -2245,7 +2287,7 @@
     return `${fmt(m.h)} mentions in ${fmt(m.n)} valid answers across ${m.questions.length} buyer questions. <span id="ovPrev">${p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "Missing answers are excluded."}</span>`;
   }
   function edovTrajSeg(m) {
-    if (earlier()) return `<section id="edovTrajPlate" class="plate"></section>`;
+    if (earlier() || trajSeries().filter((p) => !p.gap).length >= 2) return `<section id="edovTrajPlate" class="plate"></section>`;
     if (backfillPending) return `<section class="plate"><div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div></div></section>`;
     return "";
   }
@@ -2253,35 +2295,36 @@
     const newest = points.at(-1);
     const start = Date.parse(newest.run.started_at) - days * 86400000;
     const visible = points.filter((p) => Date.parse(p.run.started_at) >= start);
+    const real = visible.filter((p) => !p.gap);
     const controls = `<div class="seg">${[30, 90].map((d) => `<button data-days="${d}" aria-pressed="${days === d}" class="${days === d ? "on" : ""}">${d} days</button>`).join("")}</div>`;
     const header = `<div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div>${controls}</div>`;
-    if (visible.length < 2) return header + "<p>Fewer than two comparable snapshots in this window.</p>";
+    if (real.length < 2) return header + "<p>Fewer than two comparable snapshots in this window.</p>";
     const plate = $("edovTrajPlate");
     const width = Math.max(240, (plate ? plate.clientWidth : 600) - (innerWidth <= 740 ? 28 : 60));
-    const min = Date.parse(visible[0].run.started_at);
-    const max = Date.parse(newest.run.started_at);
+    const min = Date.parse(real[0].run.started_at);
+    const max = Date.parse(real.at(-1).run.started_at);
     const x = (stamp) => 42 + ((width - 76) * (Date.parse(stamp) - min)) / (max - min);
     const y = (value) => 154 - 1.24 * value;
-    const line = visible.map((p) => `${x(p.run.started_at)},${y(p.value)}`).join(" ");
+    const segs = trajSegments(visible).filter((s) => s.length);
+    const segLine = (s) => s.map((p) => `${x(p.run.started_at)},${y(p.value)}`).join(" ");
     const event = events.filter((a) => a.status === "done" && a.done_at && Date.parse(a.done_at) >= min && Date.parse(a.done_at) <= max)
       .sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
     const mark = event ? `<path stroke="var(--accent)" stroke-dasharray="4 4" d="M${x(event.done_at)} 18V155"/><text style="fill:var(--accent-text)" x="${Math.min(width - 155, x(event.done_at))}" y="12">Action completed · ${date(event.done_at)}</text>` : "";
     return header + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} 185" role="group" aria-label="Mention rate by snapshot">
       <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${[0, 25, 50, 75, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}%</text><path stroke="var(--line-strong)" stroke-dasharray="3 4" d="M42 ${y(v)}H${width - 34}"/>`).join("")}
-      ${mark}<polygon points="42,154 ${line} ${width - 34},154" fill="url(#wash)"/>
-      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>
-      ${visible.map((p, i) => {
+      ${mark}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
+      ${real.map((p, i) => {
         const cx = x(p.run.started_at);
         const label = `${date(p.run.started_at)} · ${pct(p.value)} · ${p.h}/${p.n}`;
         return `<circle class="pt-hit" tabindex="0" aria-label="${label}" cx="${cx}" cy="${y(p.value)}" r="5" stroke="var(--surface)" stroke-width="2" fill="var(--accent)"/>` +
-          (i === 0 || i === visible.length - 1 || (cx - x(visible[i - 1].run.started_at) > 75 && cx < width - 110) ? `<text text-anchor="middle" x="${cx}" y="179">${date(p.run.started_at)}</text>` : "");
+          (i === 0 || i === real.length - 1 || (cx - x(real[i - 1].run.started_at) > 75 && cx < width - 110) ? `<text text-anchor="middle" x="${cx}" y="179">${date(p.run.started_at)}</text>` : "");
       }).join("")}</svg>`;
   }
   function edovDrawTraj() {
     const plate = $("edovTrajPlate");
-    if (!plate || !current || !earlier()) return;
-    const points = [...past, current];
+    if (!plate || !current) return;
+    const points = trajSeries();
     const events = ovActions && ovActionsFor === brand.id ? ovActions : [];
     plate.innerHTML = edovTrajSvg(points, events, edovDays);
     plate.onclick = (event) => {
