@@ -931,11 +931,38 @@
     if (["queued", "pending"].includes(model.status)) return [0, "Snapshot accepted"];
     return [1, "Collecting AI answers"];
   }
+  function rvCustomerRead(record) {
+    const status = rvStatus(record);
+    const progress = record?.progress;
+    const valid = rvValidCount(progress);
+    const n = (value) => count(value) && value > 0 ? value : null;
+    const engines = [...new Set([...list(record.engines), ...list(record.run?.engines),
+      ...list(record.standard_engines), ...list(record.extended_engines)].map(rvEngine))];
+    return { status, done: valid ? progress.done : null, total: valid ? progress.total : null,
+      questions: n(record.question_count ?? record.run?.question_count),
+      engineCount: engines.length || null, rounds: n(record.rounds ?? record.run?.rounds) };
+  }
+  function rvCustomerSteps(step) {
+    return `<ol class="cm-run-stages">${["Snapshot accepted", "Collect AI answers", "Score the snapshot"].map((name,i) => `<li${i === step ? ' aria-current="step"' : ""}><span aria-hidden="true">${i < step ? "✓" : i === step ? "●" : "○"}</span><strong>${name}</strong></li>`).join("")}</ol>`;
+  }
+  function rvCustomerMeter(step) {
+    const {done,total} = liveRun;
+    return step === 1 && count(done) && count(total) && total > 0
+      ? `<div class="cm-run-aggregate"><p><strong>${fmt(done)} of ${fmt(total)}</strong> checks processed</p><progress aria-label="Checks processed" value="${done}" max="${total}"></progress></div>`
+      : "";
+  }
+  function rvCustomerSentence(step) {
+    return step === 2 ? "Your results will appear when scoring finishes."
+      : "You can leave this page and return for your results.";
+  }
   function rvFullView(page = "Overview") {
     if (!rvWaitingState()) return "";
     const [step, phase] = rvCustomerPhase(liveRun);
-    const steps = ["Snapshot accepted", "Collect AI answers", "Score the snapshot"];
-    return `<div class="rv-view cm-run-first" data-rv-page data-cm-run-page="${esc(page)}"><header class="rv-hero"><h1 class="rv-title">${esc(page)}</h1></header><div class="cm-run-grid"><section class="cm-run-card cm-run-main" aria-label="Snapshot status"><span class="cm-run-chip">In progress</span><h2>${esc(phase)}</h2><p>You can leave this page and return for your results.</p></section><section class="cm-run-card"><h2>What happens next</h2><ol class="cm-run-stages">${steps.map((name,i) => `<li${i === step ? ' aria-current="step"' : ""}><span aria-hidden="true">${i < step ? "✓" : "0" + (i+1)}</span><strong>${name}</strong></li>`).join("")}</ol></section></div></div>`;
+    const {questions,engineCount,rounds} = liveRun;
+    const empty = step === 2 ? "" : page === "Overview"
+      ? `<div class="cm-run-empty-kpis" aria-label="Results pending">${["Mention rate","Recommendation rate","Top rival"].map(k => `<div class="cm-run-card"><h3>${k}</h3><span aria-label="Not available yet">—</span></div>`).join("")}</div>`
+      : `<section class="cm-run-card cm-run-empty"><h2>Results will appear here</h2>${questions && engineCount && rounds ? `<p>${fmt(questions)} questions · ${fmt(engineCount)} engines · ${fmt(rounds)} rounds</p>` : ""}</section>`;
+    return `<div class="rv-view cm-run-first" data-rv-page data-cm-run-page="${esc(page)}"><header class="rv-hero"><h1 class="rv-title">${esc(page)}</h1></header><div class="cm-run-grid"><section class="cm-run-card cm-run-main" aria-label="Snapshot status"><span class="cm-run-chip">In progress</span><h2>${esc(phase)}</h2><p>${rvCustomerSentence(step)}</p>${rvCustomerMeter(step)}</section><section class="cm-run-card"><h2>What happens next</h2>${rvCustomerSteps(step)}</section></div>${empty}</div>`;
   }
   function rvTick() {
     const time = rvTime();
@@ -943,17 +970,12 @@
   }
   function rvRefresh(record) {
     const before = liveRun;
-    liveRun = rvRead(record, before);
+    const read = rvCustomerRead(record);
+    liveRun = {...read, questions: read.questions ?? before?.questions, engineCount: read.engineCount ?? before?.engineCount, rounds: read.rounds ?? before?.rounds};
     if (JSON.stringify(before) === JSON.stringify(liveRun)) return;
-    // The full screen and an open progress drawer can coexist. Update both,
-    // including zeroes, without replacing interactive elements or focus.
-    for (const el of all("[data-rv-live]")) el.outerHTML = rvStagesHtml();
-    const intro = document.querySelector("[data-rv-intro]");
-    if (intro) intro.textContent = rvIntro(liveRun);
     const waiting = document.querySelector("[data-cm-run-page]");
     if (waiting) waiting.outerHTML = rvFullView(waiting.dataset.cmRunPage);
     $("banner").innerHTML = runBanner() + (diag() || plan === permissions.monitoring ? upgrade() : "");
-    rvTick();
   }
   async function rvReplay() {
     // Historical replay uses stored rows only. It never borrows live state.
@@ -1002,12 +1024,11 @@
     step();
   }
   function runBanner() {
-    if (runPaused && liveRun)
-      return `<div class="run-bar rv-band paused" role="status"><div class="run-bar-l"><span class="run-pulse"></span><div><strong>Paused checking</strong><span>${runPaused.why === "unreachable" ? "We could not reach the server. The run itself is unaffected." : "No new answers for a while. Your run is still going."}</span></div></div><div class="run-bar-r">${button("Resume", "resumePaused", "", "btn-outline")}</div></div>`;
     if (runReady)
       return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong>${lastRunFact ? `<span>${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>` : ""}</div></div><div class="run-bar-r">${button("View summary", "viewReady", "", "btn-primary")}</div></div>`;
     if (!rvWaitingState() || (!current && ["overview", "questions"].includes(view))) return "";
-    return `<div class="run-bar rv-band" role="status"><div class="run-bar-l"><span class="run-pulse" aria-hidden="true"></span><div><strong>New snapshot in progress</strong>${current ? "<span>Your previous results remain available.</span>" : ""}</div></div></div>`;
+    const [step, phase] = rvCustomerPhase(liveRun);
+    return `<div class="run-bar rv-band cm-run-strip" role="status"><div class="run-bar-l"><span class="run-pulse" aria-hidden="true"></span><div><strong>${esc(phase)}</strong><span>${current ? "Your previous results remain available." : rvCustomerSentence(step)}</span></div></div>${rvCustomerSteps(step)}${rvCustomerMeter(step)}</div>`;
   }
   function openRunDrawer() {
     // Keep the existing action hook; the customer now sees status in-page.
@@ -1581,7 +1602,7 @@
       (r) =>
         r.brand_id === brand.id &&
         safeId(r.run_id) &&
-        ["pending", "running", "queued", "processing"].includes(r.status),
+        RV_ACTIVE.has(rvStatus(r)),
     );
     const seen = new Set();
     runs = data.runs
@@ -5658,12 +5679,24 @@
   }
 
   async function trackSnapshot(created, id) {
+    pendingRun = true;
     if (runPaused && runPaused.id !== id) runPaused = null;
     const brandId = brand.id;
-    let lastProgressAt = Date.now(), progressSig = "";
+
     try {
-      if (RV_ACTIVE.has(rvStatus(created))) {
-        liveRun = rvRead(created);
+      let first;
+      do {
+        try { first = await api("/snapshots/" + enc(id)); }
+        catch (error) {
+          if (stopped || brand?.id !== brandId) return;
+          await wait(2000);
+        }
+      } while (!first && !stopped && brand?.id === brandId);
+      if (!first || stopped || brand?.id !== brandId) return;
+      assert((!first.snapshot_id || first.snapshot_id === id) && brandMatches(first) &&
+        (!first.run || brandMatches(first.run)), "The returned status belongs to a different snapshot. Check history.");
+      if (RV_ACTIVE.has(rvStatus(first))) {
+        liveRun = rvCustomerRead({...created, ...first, status:rvStatus(first), queue_status:rvStatus(first)});
         pendingRun = true;
         runReady = false;
         lastRunFact = null;
@@ -5671,20 +5704,18 @@
         chrome();
         if (!current && ["overview", "questions"].includes(view)) await render();
         clearInterval(runTick);
-        runTick = setInterval(rvTick, 1000);
+
       } else if (dialog.dataset.presentation === "snapshot") close();
-      let miss = 0;
+
       while (!stopped && brand?.id === brandId) {
         let result;
         try {
-          result = await api("/snapshots/" + enc(id));
-          miss = 0;
+          result = first || await api("/snapshots/" + enc(id));
+          first = null;
+
         } catch {
           if (stopped || brand?.id !== brandId) return;
-          if (++miss >= 3) {
-            runPaused = { record: created, id, why: "unreachable" };
-            return;
-          }
+
           await wait(2000);
           continue;
         }
@@ -5791,16 +5822,7 @@
         assert(RV_ACTIVE.has(status),
           Object.hasOwn(errors, result.failure_reason) ? errors[result.failure_reason]
             : "The snapshot stopped without a report. Check history.");
-        const sig = JSON.stringify([status, result.progress]);
-        if (sig !== progressSig) {
-          progressSig = sig;
-          lastProgressAt = Date.now();
-        }
         if (liveRun) rvRefresh(result);
-        if (Date.now() - lastProgressAt >= 600000) {
-          runPaused = { record: created, id, why: "quiet" };
-          return;
-        }
         await wait(2000);
       }
     } finally {
@@ -5829,7 +5851,7 @@
       (r) =>
         r.brand_id === brand.id &&
         safeId(r.run_id) &&
-        ["pending", "running", "queued", "processing"].includes(r.status),
+        RV_ACTIVE.has(rvStatus(r)),
     );
     if (!live || resumeAttemptedFor === live.run_id) return;
     resumeAttemptedFor = live.run_id;
