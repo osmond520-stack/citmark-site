@@ -1517,6 +1517,8 @@
     Array.isArray(run?.engines) && run.engines.length
       ? [...new Set(run.engines)].sort().join(",")
       : null;
+  const hashKey = (run) =>
+    str(run?.question_set_hash) || str(run?.question_set_version) || null;
   const comparable = (a, b) =>
     a?.complete &&
     b?.complete &&
@@ -1557,12 +1559,45 @@
             s.date <= p.run.started_at.slice(0, 10),
         );
         const pk = enginesKey(prev.run), ck = enginesKey(p.run);
-        if (broken || prev.run.mix_version !== p.run.mix_version || pk === null || ck === null || pk !== ck) flush();
+        const ph = hashKey(prev.run), ch = hashKey(p.run);
+        if (broken || prev.run.mix_version !== p.run.mix_version || pk === null || ck === null || pk !== ck || ph === null || ch === null || ph !== ch) flush();
       }
       run.push(p);
     }
     flush();
     return segs;
+  }
+  function trajBreaks(points) {
+    const out = [];
+    const realIdx = [];
+    points.forEach((p, i) => { if (!p.gap) realIdx.push(i); });
+    for (let k = 1; k < realIdx.length; k++) {
+      const a = points[realIdx[k - 1]], b = points[realIdx[k]];
+      const gapBetween = realIdx[k] - realIdx[k - 1] > 1;
+      const broken = breaks.some(
+        (s) =>
+          s.date > a.run.started_at.slice(0, 10) &&
+          s.date <= b.run.started_at.slice(0, 10),
+      );
+      const ak = enginesKey(a.run), bk = enginesKey(b.run);
+      const ah = hashKey(a.run), bh = hashKey(b.run);
+      const separated =
+        gapBetween || broken ||
+        a.run.mix_version !== b.run.mix_version ||
+        ak === null || bk === null || ak !== bk ||
+        ah === null || bh === null || ah !== bh;
+      if (!separated) continue;
+      let label = null;
+      if (ak !== null && bk !== null && ak !== bk) label = "Engine set changed";
+      else if (ah !== null && bh !== null && ah !== bh) label = "Question set changed";
+      else if (a.run.mix_version !== b.run.mix_version || broken) label = "Run format changed";
+      if (label)
+        out.push({
+          at: new Date((Date.parse(a.run.started_at) + Date.parse(b.run.started_at)) / 2).toISOString(),
+          label,
+        });
+    }
+    return out;
   }
   function unpackDiff(data) {
     assert(Array.isArray(data?.questions));
@@ -1728,17 +1763,14 @@
           (r) =>
             num(timestamp(r.started_at)) &&
             end - timestamp(r.started_at) <= 90 * 86400000 &&
-            (!(str(r.question_set_hash) || str(r.question_set_version)) ||
-              (str(r.question_set_hash) || str(r.question_set_version)) ===
-                current.run.question_set_hash) &&
             true,
         );
-      // Trajectory series (SPEC §74 caliber): every same-hash candidate
+      // Trajectory series (SPEC §74 caliber): every candidate
       // enters on its own valid cells; withheld runs enter as gaps.
       // The strict pair list (past / movers / diff) is unchanged.
       trajPast = candidates
         .filter((r) => withheld.has(r.run_id))
-        .map((r) => ({ gap: true, run: { run_id: r.run_id, started_at: r.started_at, question_set_hash: current.run.question_set_hash, mix_version: r.mix_version ?? null, engines: Array.isArray(r.engines) ? r.engines : null } }));
+        .map((r) => ({ gap: true, run: { run_id: r.run_id, started_at: r.started_at, question_set_hash: str(r.question_set_hash) || str(r.question_set_version) || null, mix_version: r.mix_version ?? null, engines: Array.isArray(r.engines) ? r.engines : null } }));
       for (let i = 0; i < candidates.length && !stopped; i += 4) {
         const batch = await Promise.allSettled(candidates.slice(i, i + 4).map((r) => withheld.has(r.run_id) ? Promise.resolve(null) : fetchDetail(r)));
         if (stopped || stale()) return;
@@ -2317,15 +2349,23 @@
     const event = events.filter((a) => a.status === "done" && a.done_at && Date.parse(a.done_at) >= min && Date.parse(a.done_at) <= max)
       .sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
     const mark = event ? `<path stroke="var(--accent)" stroke-dasharray="4 4" d="M${x(event.done_at)} 18V155"/><text style="fill:var(--accent-text)" x="${Math.min(width - 155, x(event.done_at))}" y="12">Action completed · ${date(event.done_at)}</text>` : "";
-    return header + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} 185" role="group" aria-label="Mention rate by snapshot">
+    const noteObjs = trajBreaks(visible).map((n) => ({ ...n, x: Math.max(70, Math.min(width - 70, x(n.at))) }));
+    const noteRows = [];
+    for (const n of noteObjs) {
+      const r = noteRows.findIndex((row) => row.every((m) => Math.abs(m.x - n.x) >= 104));
+      if (r < 0) noteRows.push([n]); else noteRows[r].push(n);
+    }
+    const notes = noteRows.map((row, ri) => row.map((n) => `<text class="traj-note" text-anchor="middle" x="${n.x}" y="${169 + ri * 11}">${n.label}</text>`).join("")).join("");
+    const dateY = noteObjs.length ? 190 : 179;
+    return header + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} ${noteObjs.length ? 196 : 185}" role="group" aria-label="Mention rate by snapshot">
       <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${[0, 25, 50, 75, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}%</text><path stroke="var(--line-strong)" stroke-dasharray="3 4" d="M42 ${y(v)}H${width - 34}"/>`).join("")}
-      ${mark}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
+      ${mark}${notes}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
       ${real.map((p, i) => {
         const cx = x(p.run.started_at);
         const label = `${date(p.run.started_at)} · ${pct(p.value)} · ${p.h}/${p.n}`;
         return `<circle class="pt-hit" tabindex="0" aria-label="${label}" cx="${cx}" cy="${y(p.value)}" r="5" stroke="var(--surface)" stroke-width="2" fill="var(--accent)"/>` +
-          (i === 0 || i === real.length - 1 || (cx - x(real[i - 1].run.started_at) > 75 && cx < width - 110) ? `<text text-anchor="middle" x="${cx}" y="179">${date(p.run.started_at)}</text>` : "");
+          (i === 0 || i === real.length - 1 || (cx - x(real[i - 1].run.started_at) > 75 && cx < width - 110) ? `<text text-anchor="middle" x="${cx}" y="${dateY}">${date(p.run.started_at)}</text>` : "");
       }).join("")}</svg>`;
   }
   function edovDrawTraj() {
