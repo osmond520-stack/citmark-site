@@ -3327,6 +3327,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .edov .plate .chart-tooltip{position: absolute; pointer-events: none;}
 .edov .plate svg{display: block; width: 100%; overflow: visible;}
 .edov .plate text{font: 11px "JetBrains Mono", monospace; fill: var(--muted);}
+.edov .plate text.traj-note{font-size:8.5px;letter-spacing:.05em}
 .edov .baseline .plate{margin-bottom: 20px;}
 .edov .baseline .plate audio{display: block;}
 .edov #editorial .plate{background: #FFFFFF !important; break-inside: avoid;}
