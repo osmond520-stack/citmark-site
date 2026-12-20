@@ -679,7 +679,7 @@
       : null;
   }
   const runsPerPoint = 5; // /billing/view points.balance is a ledger point count.
-  let liveBilling, billingRead, quotaRead, snapshotLoad, draftLoad, diagnosisLoad;
+  let liveBilling, billingRead, quotaRead, snapshotLoad, draftLoad, diagnosisLoad, diagnosisLoadFailed;
 
   function billingRuns() {
     const points = liveBilling?.points;
@@ -4215,6 +4215,7 @@
       Object.hasOwn(offers, key),
     );
     if (!canStartSubscription()) return navigate("plan");
+    if (diagnosisLoadFailed && ["growth", "growth-90"].includes(key)) return say("Your diagnosis credit couldn\u2019t be loaded. Refresh to try again.");
     const useCredit = diagnosisCreditActive() && ["growth", "growth-90"].includes(key);
     if (useCredit && !voucher.code) {
       if (!safeId(order?.order_id)) return say("Your diagnosis credit couldn\u2019t be loaded. Refresh to try again.");
@@ -6310,7 +6311,8 @@
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
       if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
-        diagnosisLoad = diagnosisReport().catch(error => { dataError = error.message; });
+        diagnosisLoadFailed = false;
+        diagnosisLoad = diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
       if (brand && (plan.track || plan === permissions.none)) {
         snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
            .then(() => {
