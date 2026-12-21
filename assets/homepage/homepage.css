@@ -210,6 +210,8 @@ button { color: inherit; }
   .use-cases article { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
 }
 .pricing-heading { margin-bottom: 1.8rem; }
+.home-promise { margin: -.9rem 0 1.7rem; font-size: .98rem; }
+.home-promise a { color: var(--cm-accent-text); font-weight: 600; text-underline-offset: .2em; }
 .snapshot-card p.home-pricing-step, .plan .home-pricing-step {
   color: var(--cm-accent-text); font-weight: 750; line-height: 1.4;
 }
