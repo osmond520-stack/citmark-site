@@ -2509,7 +2509,8 @@
   function edovActionsInner() {
     const open = edovOpenActions();
     if (!open) return "";
-    return open.slice(0, 3).map((a, i) => `<div class="act"><span class="act-n">0${i + 1}</span><div class="act-t">${esc(a.title)}</div>${goBtn("inbox", edovActionLabel(a), "act-btn")}</div>`).join("");
+    return open.slice(0, 3).map((a, i) => `<div class="act"><span class="act-n">0${i + 1}</span><div class="act-t">${esc(a.title)}</div>${goBtn("inbox", edovActionLabel(a), "act-btn")}</div>`).join("") ||
+      `<div class="act"><span class="act-n">01</span><div class="act-t">Find pages that need a clearer answer</div>${goBtn("tools", "Page checkup →", "act-btn hot")}</div>`;
   }
   function dashboard() {
     const m = current,
@@ -2522,10 +2523,13 @@
     const cs = m.run.competitor_share;
     const top = cs && cs.state === "done" && list(cs.competitors).length ? list(cs.competitors)[0] : m.rivals[0];
     const open = edovOpenActions();
-    const replay = lastRunFact?.runId === m.run.run_id ? button("Replay this run", "replayRun", "", "ctx-link") : "";
-    return `<div class="edov">
+    const rvFact =
+      lastRunFact && lastRunFact.runId === m.run.run_id
+        ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return."} Answers that don't come back aren't counted. We retry automatically where a retry can help.</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
+        : "";
+    return `${rvFact}<div class="edov">
  <div class="ctx-bar"><div class="ctx-left mono"><span><i class="pulse"></i>Measured ${date(m.run.started_at)}</span><span>This snapshot: ${fmt(m.runs ?? m.n)} runs · ${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines measured</span></div>
- <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${replay}${pageHelpButton()}</div></div>
+ <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${pageHelpButton()}</div></div>
  <section class="cover"><div><div class="cover-eyebrow mono">${m.complete ? "5-Engine Mention Rate" : "Mention rate · Partial coverage"} · Baseline report</div>
  <h1>${esc(m.run.brand_name || b)} ${m.value == null ? "has no valid answers yet." : `is named in <span class="serif-em">${pct(m.value)}</span> of buyer answers.`}</h1>
  <p class="cover-deck">${edovDeck(m, p)}</p></div>
@@ -2534,6 +2538,21 @@
  <section class="split"><div><div class="sec-kicker mono">5 standard engines</div><div class="sec-title-row"><h2>Performance by engine</h2>${goBtn("questions", "AI answers →", "ctx-link")}</div><div data-ov-engines>${edovEngRows(m, p)}</div></div>
  <div data-ov-movers>${edovMoversInner(m)}</div></section>
  ${edovBreakdown(m)}
+ <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div>
+ ${
+   report
+     ? `<div class="set-block">${title("Voice briefing")}${
+         ["en", "zh"]
+           .map((l) => {
+             const url = cleanUrl(report.voice?.tracks?.[l]?.url, true);
+             return url
+               ? `<label>${l === "en" ? "English" : "Chinese"}<audio controls preload="none" src="${esc(url)}"></audio></label>`
+               : "";
+           })
+           .join("") || note("Audio unavailable.")
+       }</div>`
+     : ""
+ }
  <div class="sec-kicker mono">Action queue</div><div class="sec-title-row"><h2>Next steps</h2>${goBtn("inbox", "Fix & Rewrite →", "ctx-link")}</div>
  <div class="actions" data-ov-actions>${edovActionsInner()}</div></div>`;
   }
