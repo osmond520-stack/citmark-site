@@ -1531,6 +1531,72 @@
     }
     return details.get(key);
   }
+  const scorePoints = new Map();
+  // Score-sourced trajectory point: for landed runs whose detail document
+  // carries no usable answers array, the rate comes from the document's own
+  // score projection — standard-seat by_engine sums first (the header
+  // caliber); the all-engine headline value only when by_engine is absent,
+  // and that caliber change is itself a segment boundary (caliber field).
+  // The sentinel signature keeps these points out of movers pairing, which
+  // stays answers-only.
+  function scorePoint(doc, meta) {
+    if (doc?.run?.brand_id !== brand.id || doc.run.run_id !== meta.run_id) return null;
+    const sc = doc.score;
+    if (!sc || typeof sc.value !== "number") return null;
+    const run = {
+      ...meta,
+      ...doc.run,
+      runs_charged: doc.runs_charged ?? doc.run.runs_charged,
+    };
+    const metaHash = str(meta.question_set_hash) || str(meta.question_set_version),
+      docHash = str(doc.run.question_set_hash) || str(doc.run.question_set_version);
+    run.question_set_hash =
+      metaHash && docHash && metaHash !== docHash
+        ? null
+        : docHash || metaHash || null;
+    let h = 0, n = 0;
+    const be = sc.by_engine && typeof sc.by_engine === "object" ? sc.by_engine : null;
+    if (be)
+      for (const [k, v] of Object.entries(be)) {
+        const i = seat(rvEngine(k));
+        if (i === undefined || i >= 5) continue;
+        if (typeof v?.hits === "number" && typeof v?.n_valid === "number") {
+          h += v.hits;
+          n += v.n_valid;
+        }
+      }
+    let value, caliber;
+    if (n > 0) { value = rate(h, n); caliber = "std"; }
+    else {
+      h = num(sc.hits);
+      n = num(sc.n_valid);
+      value = sc.value;
+      caliber = "headline";
+    }
+    if (!(n > 0)) return null;
+    return {
+      run, value, h, n,
+      complete: true,
+      signature: "score:" + run.run_id,
+      caliber,
+      scoreSourced: true,
+    };
+  }
+  async function fetchPoint(meta) {
+    const key = meta.run_id;
+    assert(safeId(key));
+    if (details.has(key)) return details.get(key);
+    if (scorePoints.has(key)) return scorePoints.get(key);
+    const doc = await api(historyPath + "/" + enc(key));
+    let point = null, err = null;
+    try { point = measure(doc, meta); } catch (e) { err = e; }
+    if (!point || !(point.n > 0)) {
+      const sp = scorePoint(doc, meta);
+      if (sp) { scorePoints.set(key, sp); return sp; }
+    }
+    if (point) { details.set(key, point); return point; }
+    throw err || new Error("Snapshot unavailable for this brand.");
+  }
   const byTime = (x) => timestamp(x.run.started_at);
   const enginesKey = (run) =>
     Array.isArray(run?.engines) && run.engines.length
@@ -1579,7 +1645,7 @@
         );
         const pk = enginesKey(prev.run), ck = enginesKey(p.run);
         const ph = hashKey(prev.run), ch = hashKey(p.run);
-        if (broken || prev.run.mix_version !== p.run.mix_version || pk === null || ck === null || pk !== ck || ph === null || ch === null || ph !== ch) flush();
+        if (broken || prev.run.mix_version !== p.run.mix_version || pk === null || ck === null || pk !== ck || ph === null || ch === null || ph !== ch || (prev.caliber || "std") !== (p.caliber || "std")) flush();
       }
       run.push(p);
     }
@@ -1604,7 +1670,8 @@
         gapBetween || broken ||
         a.run.mix_version !== b.run.mix_version ||
         ak === null || bk === null || ak !== bk ||
-        ah === null || bh === null || ah !== bh;
+        ah === null || bh === null || ah !== bh ||
+        (a.caliber || "std") !== (b.caliber || "std");
       if (!separated) continue;
       let label = null;
       if (ak !== null && bk !== null && ak !== bk) label = "Engine set changed";
@@ -1798,7 +1865,7 @@
         .filter((r) => withheld.has(r.run_id))
         .map((r) => ({ gap: true, run: { run_id: r.run_id, started_at: r.started_at, question_set_hash: str(r.question_set_hash) || str(r.question_set_version) || null, mix_version: r.mix_version ?? null, engines: Array.isArray(r.engines) ? r.engines : null } }));
       for (let i = 0; i < candidates.length && !stopped; i += 4) {
-        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map((r) => withheld.has(r.run_id) ? Promise.resolve(null) : fetchDetail(r)));
+        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map((r) => withheld.has(r.run_id) ? Promise.resolve(null) : fetchPoint(r)));
         if (stopped || stale()) return;
         if (batch.some(result => result.status === "rejected"))
           timelineError = "Some history is unavailable. Refresh to retry.";
