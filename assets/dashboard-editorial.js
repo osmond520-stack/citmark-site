@@ -2522,7 +2522,7 @@
     if (!p) {
       if (backfillPending) return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2></div></div>`;
       const cause = loneCause();
-      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : "Some engines have no valid answers. Review the report before comparing results."}</p>${cause ? `<p class="cover-deck">Earlier runs used a different ${cause}, so they aren't connected to this one.</p>` : ""}${(edovOpenActions() || []).filter(a => m.complete ? /track|next snapshot/i.test(a.title || "") : a.kind === "technical").slice(0, 3).map(a => goBtn("inbox", edovActionLabel(a), "act-btn")).join("")}</div>`;
+      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : (m.rows.slice(0, 5).some(row => !row.n) ? "Some engines have no valid answers. Review the report before comparing results." : "Some planned answers did not return. Review coverage before comparing results.")}</p>${cause ? `<p class="cover-deck">Earlier runs used a different ${cause}, so they aren't connected to this one.</p>` : ""}${(edovOpenActions() || []).filter(a => m.complete ? /track|next snapshot/i.test(a.title || "") : a.kind === "technical").slice(0, 3).map(a => goBtn("inbox", edovActionLabel(a), "act-btn")).join("")}</div>`;
     }
     const items = (changes || []).slice(0, 3).map((r) =>
       `<button type="button" class="mover" data-go="tools-p6"><span class="mover-top"><span class="m-tag mono ${r.flip === "Gained" ? "won" : "lost"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span class="m-eng mono">${esc(engines[seat(r.engine)]?.[0] || "")}</span></span><span class="m-q">${esc(r.text)}</span></button>`).join("");
@@ -2536,7 +2536,7 @@
       const row = edovRowById(m, id);
       return `<div class="eng-row" title="${name} · ${row.n ? `${row.h} mentions in ${row.n} valid answers` : "No valid answers"}">
         <span class="eng-name"><i class="swatch" style="background:var(${varName})"></i>${name}</span>
-        <div class="e-track"><div class="e-fill" style="background:var(${varName});width:${row.value ? row.value * 100 : 0}%;--delay:${i * 55}ms"></div></div>
+        <div class="e-track"><div class="e-fill" style="background:var(${varName});width:${row.value ?? 0}%;--delay:${i * 55}ms"></div></div>
         <span class="e-pct mono">${pct(row.value)}</span><span class="e-cnt mono">${row.n ? `${row.h}/${row.n}` : "—"}</span>
         <span class="e-d mono">${p ? delta(row.value, edovRowById(p, id).value) : ""}</span></div>`;
     }).join("");
@@ -2643,6 +2643,7 @@
     ["all", "All questions"],
     ["gap", "Priority gaps"],
     ["wrong", "Wrong facts"],
+    ["strong", "Strong coverage"],
     ["mentioned", "Mentioned"],
   ];
   const matches = (q, k) => k === "all" || (k === "mentioned" ? q.h > 0 : q[k] === true);
@@ -2655,11 +2656,32 @@
           "btn-subtle",
         )
       : goBtn("facts", "Correct in Brand Facts →", "btn-subtle");
+  function answersPatternDiagnosis(qs) {
+    const traced = qs.map((q, i) => ({ q, i }));
+    const priced = traced.filter(({ q }) =>
+      /(?:\b(?:under|below|less than|up to|no more than)\b\s*(?:(?:USD|GBP|EUR)\s*|[$£€]\s*)\d|\bprice cap\b)/i.test(q.text) && q.n === 5 && q.h === 0);
+    const wrong = traced.filter(({ q }) => q.wrong);
+    const next = traced.filter(({ q }) => q.n > 0 && !q.wrong)
+      .sort((a, b) => Number(b.q.gap) - Number(a.q.gap) || a.q.h / a.q.n - b.q.h / b.q.n || a.i - b.i)[0];
+    const countLabel = (n) => `${fmt(n)} question${n === 1 ? "" : "s"}`;
+    const inspectEvidence = (entry, label) => entry ? button(label, "inspect", entry.i, "btn-subtle") : "";
+    const rows = [
+      ["Price-cap visibility", priced.length ? `${countLabel(priced.length)} with a price cap had 0 of 5 standard engines mention your brand.`
+        : "No fully measured price-cap questions had zero brand mentions.", inspectEvidence(priced[0], "Inspect a price-cap question →")],
+      ["Wrong facts flagged", wrong.length ? `${countLabel(wrong.length)} with at least one answer flagged for a wrong fact. Review the original answer before correcting it.`
+        : "No wrong facts were flagged in the measured answers.", inspectEvidence(wrong[0], "Inspect a flagged answer →")],
+      ["Suggested next question", next ? `Recheck “${next.q.text}” (${fmt(next.q.h)} of ${fmt(next.q.n)} measured standard engines mentioned your brand).`
+        : "No measured question is available to suggest for a recheck.",
+        next && plan.track && editable() && !pendingRun ? button("Review next snapshot →", "run", "", "btn-subtle")
+          : inspectEvidence(next, "Inspect the question →")],
+    ];
+    return `<section class="aa-pattern-grid" aria-label="Question pattern diagnosis">${rows.map(([title, desc, cta], i) =>
+      `<div><span class="mono aa-pattern-num">0${i + 1}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p>${cta}</div>`).join("")}</section>`;
+  }
   function matrix() {
     if (!current && rvWaitingState()) return rvFullView("AI Answers");
     const qs = questions();
     if (!qs.length) return answersEmpty();
-    // Count from the loaded report itself: served documents carry no
     // Count source is the run's canonical progress block (contract shape:
     // top-level on the document, mirrored on the run head). No derivation
     // from the answers grid - one source, read as written.
@@ -2694,6 +2716,7 @@
       const seg3 = (x, cls) => `<i class="aa-rec-seg ${cls}" style="width:${n ? 100 * x / n : 0}%"></i>`;
       return `<section class="aa-rec" aria-label="Answer breakdown">
         <div class="aa-rec-head"><h2>Answer breakdown</h2><span class="mono">n=${fmt(n)} returned answers</span></div>
+        <p class="aa-rec-note">All measured engines, including any optional engines. This also applies to each question’s recommendation counts. The mention dots and /5 scores cover the five standard engines only.</p>
         <div class="aa-rec-rate"><span>Recommendation rate</span><b>${pcts(rc)}</b><span class="mono">${n ? `${fmt(rc)} of ${fmt(n)} returned` : ""}</span></div>
         ${classified < n ? `<p class="aa-rec-note">${fmt(classified)} of ${fmt(n)} returned answers classified.</p>` : ""}
         <div class="aa-rec-rate"><span>Recommended when mentioned</span><b>${mt ? (100 * rc / mt).toFixed(1) + "%" : "—"}</b><span class="mono">${fmt(rc)} of ${fmt(mt)} mentions</span></div>
@@ -2741,6 +2764,7 @@
         </div>
         ${rows || note("No questions match this filter.")}
       </section>
+      ${answersPatternDiagnosis(qs)}
     </div>`;
   }
   function inspect(i, source, qs = questions()) {
@@ -2854,7 +2878,7 @@
     );
   }
   async function rivals(token, sourcesRead) {
-    if (!current && rvWaitingState())
+    if (!current && (rvWaitingState() || inflight.length))
       return head("Rivals & Sources", "Rivals and citations", "", "", competitorButton("Manage rival domains")) +
         note("Rival rankings and cited sources will appear after your first snapshot is ready.");
     const data = await sourcesRead;
@@ -2862,7 +2886,7 @@
     const ok =
       data &&
       brandMatches(data) &&
-      data.run_id &&
+      current?.run.run_id === data.run_id &&
       data.reason !== "no_snapshots";
     colData = ok
       ? list(data.opportunities).filter(
@@ -2913,8 +2937,9 @@
       : !data || !brandMatches(data)
         ? retry("Win Citations unavailable.")
         : !ok
-          ? note("No snapshot available for outreach.")
+          ? current ? note("No outreach data for this snapshot.") : note("No snapshot available for outreach.")
           : "";
+    const citationMix = ok ? channelBreakdown(data) : current?.sources.length ? title("Top Cited Sources") + sources(current) : "";
     return (
       head(
         "Rivals & Sources · Win citations",
@@ -2923,7 +2948,7 @@
         guides.competitors[0],
         competitorButton("Manage rival domains"),
       ) +
-      `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Where rivals beat you · citation mix</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
+      `<div class="${citationMix ? "ov-2col" : ""}"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section>${citationMix ? `<section><div class="kicker">Where rivals beat you · citation mix</div>${citationMix}</section>` : ""}</div>
  <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
    unavailable ||
    `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
