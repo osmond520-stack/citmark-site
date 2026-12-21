@@ -6426,8 +6426,8 @@
       `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
       `<div class="ob-band"><div class="ob-panel-head"><h2>First check</h2><span class="ob-badge mono">${{ classifying: "SETTING CATEGORY", classified: "READY", fallback: "GENERAL BANK", review: "CORRECTION IN REVIEW" }[entryCatState().state]}</span></div>${categoryControlInner(true, { note: "ob-card-sub", wrap: "field", save: "btn-primary", plain: "btn-outline" })}${entryCatState().state !== "classifying" ? `<div class="ob-scope"><span class="mono">Run scope</span><p><b>15 questions × 5 engines × 3 rounds</b> · ${esc(entryCatState().label)}</p></div>` : ""}</div>` +
       `<div class="np-try">` +
-      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 3 questions free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 3 buyer questions across ChatGPT, Perplexity and Gemini × 3 rounds · 27 runs total.</p>` +
       `</div>` +
       `<div class="np-plans-head"><div><p class="eyebrow">Plans &amp; one-time check</p><h2>Pick how you want to start</h2></div></div>` +
       `<div class="np-plans">${plans
@@ -6465,8 +6465,8 @@
       head(eyebrow, h1, h1Em, sub) +
       (order ? orderStatus() : "") +
       `<div class="np-try">` +
-      `<div class="np-try-act">${link("/free-snapshot/", "Try 1 question free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
-      `<p class="np-try-note">Test 1 buyer question across 5 AI engines × 3 rounds for free, or inspect a full sample report before choosing a plan.</p>` +
+      `<div class="np-try-act">${link("/free-snapshot/", "Try 3 questions free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
+      `<p class="np-try-note">Test 3 buyer questions across ChatGPT, Perplexity and Gemini × 3 rounds · 27 runs total.</p>` +
       `</div>` +
       `<div class="np-steps" aria-label="How CitMark works">` +
       `<div class="np-step"><span class="mono np-idx">01</span><div><strong>Query 5 AI engines × 3 rounds</strong><p>We test real buyer questions across 5 AI engines × 3 rounds — ChatGPT, Gemini, Google AIO / AI Mode, Perplexity, and Bing AI Mode.</p></div></div>` +
