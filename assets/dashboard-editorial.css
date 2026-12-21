@@ -3655,3 +3655,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   #chapter[data-settings-chapter="notifications"] #part-security > :is(.settings-account-data,.settings-account-danger) { grid-column:1/-1; margin:0; }
   #chapter[data-settings-chapter="notifications"] #part-security + #part-help { margin:0; }
 }
+
+/* Snapshot v4: keep the first-run result preview and three tallies readable. */
+.cm-run-first > .cm-run-empty > h2 { margin-block:12px 8px; }
+.answers-spec .aa-rec-q { overflow-wrap:anywhere; }
