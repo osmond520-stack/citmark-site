@@ -6422,7 +6422,7 @@
     const plans = onboardingPlans();
     return (
       `<div class="ob-wrap">${progress}` +
-      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="ob-title">${esc(brand.name)} is ready to scan.</h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 1-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
+      `<div class="ob-done-head"><div><p class="eyebrow">Step 03 of 03 · Workspace ready</p><h1 class="ob-title">${esc(brand.name)} is ready to scan.</h1><p class="sub">${esc(brand.domain)}${rivalCount ? ` · ${rivalCount} rival${rivalCount === 1 ? "" : "s"} saved` : ""}. Run a free 3-question check first, inspect a sample report, or pick a plan to launch your full 225-run snapshot.</p></div>` +
       `<div class="actions">${goBtn("overview", "Go to Dashboard →", "btn-outline")}</div></div>` +
       `<div class="ob-band"><div class="ob-panel-head"><h2>First check</h2><span class="ob-badge mono">${{ classifying: "SETTING CATEGORY", classified: "READY", fallback: "GENERAL BANK", review: "CORRECTION IN REVIEW" }[entryCatState().state]}</span></div>${categoryControlInner(true, { note: "ob-card-sub", wrap: "field", save: "btn-primary", plain: "btn-outline" })}${entryCatState().state !== "classifying" ? `<div class="ob-scope"><span class="mono">Run scope</span><p><b>15 questions × 5 engines × 3 rounds</b> · ${esc(entryCatState().label)}</p></div>` : ""}</div>` +
       `<div class="np-try">` +
