@@ -1702,12 +1702,16 @@
         safeId(r.run_id) &&
         RV_ACTIVE.has(rvStatus(r)),
     );
+    // A queue entry and a saved row can share one run identity during handoff.
+    // Never use an active snapshot itself as the previous published report.
+    const activeIds = new Set(inflight.flatMap(r => [r.run_id, r.snapshot_id]).filter(safeId));
     const seen = new Set();
     runs = data.runs
       .filter(
         (r) =>
           r.brand_id === brand.id &&
           safeId(r.run_id) &&
+          (r.run_id === finishedRun || (!activeIds.has(r.run_id) && !activeIds.has(r.snapshot_id))) &&
           !seen.has(r.run_id) &&
           seen.add(r.run_id) &&
           ["done", "complete", "completed", "partial"].includes(r.status) &&
@@ -1746,8 +1750,7 @@
     );
     const backfill = backfillPending ? runBackfill(idx, end) : null;
     const actions = loadOvActions();
-    if (finishedRun || (inflight.length && ["overview", "questions"].includes(view)))
-      await Promise.all([backfill, actions]);
+    if (finishedRun) await Promise.all([backfill, actions]);
   }
 
   let backfillEpoch = 0;
@@ -1832,16 +1835,28 @@
   // Phase-2 refill: swap only the backfill-dependent cells of the Overview
   // body. The body itself is never re-rendered, so scroll and focus stay.
   function refillOverview() {
-    if (view !== "overview" || !current || dialog.open || rvWaitingState()) return;
+    if (view !== "overview" || !current) return;
     const m = current, p = earlier();
+    const tl = document.querySelector("[data-ov-timeline]");
+    if (tl && tl.dataset.ovRun !== String(m.run.run_id)) return;
+    if (rvWaitingState()) {
+      // Fill a still-unmounted trajectory on the same published report only.
+      // Leave its existing body and chart intact when a later snapshot is running.
+      if (!backfillPending && tl?.dataset.ovRun === String(m.run.run_id) &&
+          tl.querySelector(".plate") && !tl.querySelector("#edovTrajPlate")) {
+        tl.innerHTML = edovTrajSeg(m);
+        edovDrawTraj();
+      }
+      return;
+    }
+    if (dialog.open) return;
     const cmp = $("ovCompare");
     if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : "";
     const pv = $("ovPrev");
     if (pv) pv.textContent = p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "";
     const fx = $("ovFixesVal");
     if (fx) { const open = edovOpenActions(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
-    const tl = document.querySelector("[data-ov-timeline]");
-    if (tl) tl.innerHTML = edovTrajSeg(m);
+    if (tl?.dataset.ovRun === String(m.run.run_id)) tl.innerHTML = edovTrajSeg(m);
     const mv = document.querySelector("[data-ov-movers]");
     if (mv) mv.innerHTML = edovMoversInner(m);
     const eg = document.querySelector("[data-ov-engines]");
@@ -2534,7 +2549,7 @@
  <h1>${esc(m.run.brand_name || b)} ${m.value == null ? "has no valid answers yet." : `is named in <span class="serif-em">${pct(m.value)}</span> of buyer answers.`}</h1>
  <p class="cover-deck">${edovDeck(m, p)}</p></div>
  <div class="cover-kpis"><div><div class="ck-label mono">Mentions</div><div class="ck-val">${m.n ? fmt(m.h) + " / " + fmt(m.n) : "—"}</div></div><div><div class="ck-label mono">Fixes ready</div><div class="ck-val" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div><div><div class="ck-label mono">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div></div></div></section>
- <div data-ov-timeline>${edovTrajSeg(m)}</div>
+ <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}">${edovTrajSeg(m)}</div>
  <section class="split"><div><div class="sec-kicker mono">5 standard engines</div><div class="sec-title-row"><h2>Performance by engine</h2>${goBtn("questions", "AI answers →", "ctx-link")}</div><div data-ov-engines>${edovEngRows(m, p)}</div></div>
  <div data-ov-movers>${edovMoversInner(m)}</div></section>
  ${edovBreakdown(m)}
@@ -5954,6 +5969,7 @@
     chrome();
     show(`<section class="view active" id="view-${view}">${body}</section>`);
     main.scrollTop = scroll;
+    if (view === "overview") edovDrawTraj();
     chart();
   }
   async function trackSnapshot(created, id) {
@@ -6424,6 +6440,7 @@
         $("banner").innerHTML = runBanner() + (diag() || plan === permissions.monitoring ? upgrade() : "");
         show(`<section class="view active" id="view-${menu.some(([key]) => key === view) ? view : "notfound"}">${body}</section>`);
       }
+      if (view === "overview") edovDrawTraj();
       chart();
       void fillEntryQuestions();
       void refreshClassifyingEntry();
