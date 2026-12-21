@@ -3191,7 +3191,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .wb-marker { position: absolute; bottom: -1px; left: 0; width: 40px; height: 2px; border-radius: 2px; background: var(--cm-accent); transform-origin: left center; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .dock-slider { transition: transform var(--dur-base) var(--cm-ease-in-out), width var(--dur-base) var(--cm-ease-in-out); }
-  .wb-marker { transition: transform var(--dur-base) var(--cm-ease-in-out); }
+  .wb-marker { transition: transform var(--dur-base) var(--cm-ease-in-out), width var(--dur-base) var(--cm-ease-in-out); }
   .v-pop.pop-opening { animation: cmPopGrow var(--dur-base) var(--ease-spring); }
   @keyframes cmPopGrow { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
   .v-pop.pop-closing { transition: transform var(--dur-fast) var(--cm-ease-in-out), opacity var(--dur-fast) var(--cm-ease-in-out); transform: scale(.96) translateY(-4px); opacity: 0; }
