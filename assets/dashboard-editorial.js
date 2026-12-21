@@ -2660,17 +2660,13 @@
     const qs = questions();
     if (!qs.length) return answersEmpty();
     // Count from the loaded report itself: served documents carry no
-    // progress block and no question_count/rounds fields, so derive
-    // returned/expected from what the document does carry - valid answers
-    // per cell, the question set, the run's engine list, and the deepest
-    // per-cell record count (the run's rounds).
-    let factBack = 0, factRounds = 0;
-    for (const q of qs) for (const c of q.cells) { factBack += c.n || 0; factRounds = Math.max(factRounds, c.answers?.length || 0); }
-    const runShape = current?.run;
-    const factQuestions = runShape?.recIntents?.size || qs.length;
-    const factTotal = runShape && factQuestions > 0 && Array.isArray(runShape.engines) && runShape.engines.length && factRounds > 0
-      ? factQuestions * runShape.engines.length * factRounds : null;
-    const gapFact = factTotal && factBack < factTotal ? { back: factBack, total: factTotal } : null;
+    // Count source is the run's canonical progress block (contract shape:
+    // top-level on the document, mirrored on the run head). No derivation
+    // from the answers grid - one source, read as written.
+    const prog = current?.run?.progress ?? null;
+    const gapFact = prog && typeof prog.succeeded === "number" && typeof prog.total === "number" && prog.succeeded < prog.total
+      ? { back: prog.succeeded, total: prog.total }
+      : null;
     const R = current?.run?.rec ?? null;
     const recByQ = new Map(list(R?.by_question).map((e) => [String(e.question_id), e]));
     const recTally = (q) => {
