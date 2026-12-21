@@ -4109,7 +4109,7 @@
   function validBrandCadence(data, brandId) {
     return data?.brand_id === brandId &&
       (["manual", "weekly"].includes(data.mode) ||
-        (data.mode === "interval" && [1, 3].includes(data.interval_days))) &&
+        (data.mode === "interval" && [1, 3].includes(data.cadence_interval_days))) &&
       brandRunDays.some(([key]) => key === data.day_of_week) && validScheduleTime(data.time_utc);
   }
 
@@ -4186,7 +4186,7 @@
   ];
   function cadenceStopOf(config) {
     if (config.mode === "weekly") return "weekly";
-    if (config.mode === "interval") return config.interval_days === 1 ? "daily" : "3d";
+    if (config.mode === "interval") return config.cadence_interval_days === 1 ? "daily" : "3d";
     return "manual";
   }
 
