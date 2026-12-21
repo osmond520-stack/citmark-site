@@ -3099,7 +3099,12 @@
         intro +
         (inboxCount > 0
           ? retry("Waiting drafts are unavailable.")
-          : note(rvWaitingState() && !current ? "Snapshot-based drafts will appear here when available." : "No drafts to review.")) +
+          : note("Drafts are created automatically when a snapshot finishes, from that run's results. They wait in Needs review — nothing is published until you approve it.") +
+            (rvWaitingState()
+              ? ""
+              : current
+                ? note("No new cases from your latest run. Cases open automatically when a snapshot surfaces a gap.")
+                : note("No drafts to review."))) +
         extras +
         log()
       );
