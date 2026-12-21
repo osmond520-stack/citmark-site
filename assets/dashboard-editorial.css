@@ -3486,7 +3486,6 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .edov .act-btn.lock{border-style: dashed; color: var(--accent-text); border-color: rgba(232, 84, 30, 0.45); background: var(--accent-soft);}
 .edov .notice{margin-block: 22px; padding: 20px 24px; background: var(--paper); border-radius: 14px; border: 1px solid var(--line);}
 .edov .notice button{margin-left: 10px;}
-.edov .split, .edov .cover {grid-template-columns: minmax(0, 1fr); gap: 24px;}
 .edov .cover h1 {font-family: "Bricolage Grotesque", sans-serif;
   font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
@@ -3659,3 +3658,14 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 /* Snapshot v4: keep the first-run result preview and three tallies readable. */
 .cm-run-first > .cm-run-empty > h2 { margin-block:12px 8px; }
 .answers-spec .aa-rec-q { overflow-wrap:anywhere; }
+
+.edov .breakdown.solo { grid-template-columns: minmax(0,1fr); }
+
+/* AI Answers – frameless three-part pattern diagnosis from measured evidence. */
+.answers-spec .aa-pattern-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; border-top:1px solid var(--line); margin-top:26px; padding-top:22px; }
+.answers-spec .aa-pattern-num { color:var(--accent-text); font-size:11px; }
+.answers-spec .aa-pattern-grid h3 { margin:6px 0; font-size:18px; }
+.answers-spec .aa-pattern-grid p { color:var(--muted); margin:0 0 11px; overflow-wrap:anywhere; }
+@media (max-width:740px) {
+  .answers-spec .aa-pattern-grid { grid-template-columns: minmax(0,1fr); gap:18px; }
+}
