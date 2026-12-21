@@ -22,6 +22,7 @@ body {
 .cm-offer-band { background: var(--cm-surface-soft); border-block: 1px solid var(--cm-line); }
 
 .cm-offer-plans .snapshot-card { margin-bottom: 1rem; }
+.cm-offer-plans #plans-title { margin-top: clamp(1.9rem, 3.5vw, 2.6rem); }
 .cm-promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; margin-bottom: 1rem; padding: 1.1rem 1.25rem; background: var(--cm-surface-soft); border: 1px solid var(--cm-line); border-radius: var(--cm-radius-md); }
 .cm-promise p { margin: 0; font-size: .95rem; line-height: 1.55; }
 .cm-promise strong { font-family: var(--cm-font-head); letter-spacing: -.02em; }
