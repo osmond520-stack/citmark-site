@@ -3644,7 +3644,10 @@
                 ? note("No comparable answers returned.")
                 : retry("Diff unavailable.")
             : "";
-        return `<article class="tl-node"><i class="tl-pin ${r ? "snap" : "action"}"></i><div class="tl-date">${r ? "Observed" : "Published"} · ${stamp(time)} ${m ? tag(pct(m.value)) : ""}</div>${title(d ? draftName(d) : "Snapshot" + (m ? " · " + m.runs + " standard runs" : ""), r ? button("View archive", "archive", r.run_id) : button("Open fix", "draft", d.draft_id))}${detail}</article>`;
+        const rv = r ? rvRead(r) : null;
+        const rowFact = rv && rv.total != null && rv.back != null ? `<span>${fmt(rv.back)} of ${fmt(rv.total)} answers returned</span>` : "";
+        const rowDone = r && r.finished_at ? `<span>Completed ${date(r.finished_at, true)}</span>` : "";
+        return `<article class="tl-node"><i class="tl-pin ${r ? "snap" : "action"}"></i><div class="tl-date">${r ? "Observed" : "Published"} · ${stamp(time)} ${m ? tag(pct(m.value)) : ""}${rowDone}${rowFact}</div>${title(d ? draftName(d) : "Snapshot" + (m ? " · " + m.runs + " standard runs" : ""), r ? button("View archive", "archive", r.run_id) : button("Open fix", "draft", d.draft_id))}${detail}</article>`;
       })
       .join("");
     return (
