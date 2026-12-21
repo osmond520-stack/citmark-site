@@ -961,9 +961,9 @@
     if (!rvWaitingState()) return "";
     const [step, phase] = rvCustomerPhase(liveRun);
     const {questions,engineCount,rounds} = liveRun;
-    const empty = step === 2 ? "" : page === "Overview"
-      ? `<div class="cm-run-empty-kpis" aria-label="Results pending">${["Mention rate","Recommendation rate","Top rival"].map(k => `<div class="cm-run-card"><h3>${k}</h3><span aria-label="Not available yet">—</span></div>`).join("")}</div>`
-      : `<section class="cm-run-card cm-run-empty"><h2>Results will appear here</h2>${questions && engineCount && rounds ? `<p>${fmt(questions)} questions · ${fmt(engineCount)} engines · ${fmt(rounds)} rounds</p>` : ""}</section>`;
+    const empty = page === "Overview"
+      ? `<section class="cm-run-empty" aria-label="Results pending"><h2>Results will appear here</h2><div class="cm-run-empty-kpis">${["Mentions","Fixes ready","Top rival"].map(k => `<div class="cm-run-card"><h3>${k}</h3><span aria-label="Not available yet">—</span></div>`).join("")}</div></section>`
+      : `<section class="cm-run-card cm-run-empty"><h2>Results will appear here</h2>${step !== 2 && questions && engineCount && rounds ? `<p>${fmt(questions)} questions · ${fmt(engineCount)} engines · ${fmt(rounds)} rounds</p>` : ""}</section>`;
     return `<div class="rv-view cm-run-first" data-rv-page data-cm-run-page="${esc(page)}"><header class="rv-hero"><h1 class="rv-title">${esc(page)}</h1></header><div class="cm-run-grid"><section class="cm-run-card cm-run-main" aria-label="Snapshot status"><span class="cm-run-chip">In progress</span><h2>${esc(phase)}</h2><p>${rvCustomerSentence(step)}</p>${rvCustomerMeter(step)}</section><section class="cm-run-card"><h2>What happens next</h2>${rvCustomerSteps(step)}</section></div>${empty}</div>`;
   }
   function rvTick() {
@@ -1030,7 +1030,7 @@
       return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong>${lastRunFact ? `<span>${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>` : ""}</div></div><div class="run-bar-r">${button("View summary", "viewReady", "", "btn-primary")}</div></div>`;
     if (!rvWaitingState() || (!current && ["overview", "questions"].includes(view))) return "";
     const [step, phase] = rvCustomerPhase(liveRun);
-    return `<div class="run-bar rv-band cm-run-strip" role="status"><div class="run-bar-l"><span class="run-pulse" aria-hidden="true"></span><div><strong>${esc(phase)}</strong><span>${current ? "Your previous results remain available." : rvCustomerSentence(step)}</span></div></div>${rvCustomerSteps(step)}${rvCustomerMeter(step)}</div>`;
+    return `<div class="run-bar rv-band cm-run-strip" role="status"><div class="run-bar-l"><span class="run-pulse" aria-hidden="true"></span><div><strong>${esc(phase)}</strong><span>${current ? "Your previous results remain available." : rvCustomerSentence(step)}${current && ["overview","questions"].includes(view) && current.run.started_at ? ` <time datetime="${esc(current.run.started_at)}">${esc(date(current.run.started_at))}</time>` : ""}</span></div></div>${rvCustomerSteps(step)}${rvCustomerMeter(step)}</div>`;
   }
   function openRunDrawer() {
     // Keep the existing action hook; the customer now sees status in-page.
@@ -1237,7 +1237,24 @@
         ? null
         : docHash || metaHash || null;
     let total = 0;
+    const optionalEngineRows = new Map();
+    const returnedByQuestion = new Map();
+    let answersReturned = 0;
     for (const a of doc.answers) {
+      if (a?.status === "ok") {
+        answersReturned++;
+        if (has(a.question_id)) {
+          const id = String(a.question_id);
+          returnedByQuestion.set(id, (returnedByQuestion.get(id) || 0) + 1);
+        }
+      }
+      const extraId = rvEngine(a?.engine);
+      if (RV_ADDON.has(extraId) && valid(a)) {
+        const row = optionalEngineRows.get(extraId) || { h: 0, n: 0 };
+        row.n++;
+        row.h += Number(a.summary.brand_mentioned);
+        optionalEngineRows.set(extraId, row);
+      }
       const i = seat(a?.engine);
       if (i === undefined) continue;
       const key = a.slot ?? a.question_id ?? a.question_text;
@@ -1309,6 +1326,9 @@
     standardCounts.set(run.run_id, total);
     emit("dashboard:counts", { run_id: run.run_id, count: total });
     result.customSegment = customSegmentOf(doc);
+    result.optionalEngineRows = optionalEngineRows;
+    result.answersReturned = answersReturned;
+    result.returnedByQuestion = returnedByQuestion;
     return result;
   }
   function diagnosisData(rep) {
@@ -1669,7 +1689,7 @@
       )
     );
   }
-  async function readSnapshots() {
+  async function readSnapshots({ finishedRun = null } = {}) {
     const route = parseRoute();
     const data = await api(
       historyPath + "?brand=" + enc(brand.id) + "&limit=50",
@@ -1701,7 +1721,7 @@
       if (data.runs.length) dataError = "No completed snapshot available.";
       return;
     }
-    const requested = route.route === "tools-p6" ? null : route.object;
+    const requested = finishedRun || (route.route === "tools-p6" ? null : route.object);
     const idx = requested ? runs.findIndex((r) => r.run_id === requested) : 0;
     if (idx < 0) {
       if (requested && inflight.some((r) => r.run_id === requested)) {
@@ -1711,7 +1731,9 @@
       dataError = "This snapshot is unavailable for the current brand.";
       return;
     }
-    current = await fetchDetail(runs[idx]);
+    const next = await fetchDetail(runs[idx]);
+    if (finishedRun) { past = []; diff = changes = null; }
+    current = next;
     emit("dashboard:snapshot", { run: current.run, count: current.runs });
     // Phase 1 ends here: the current report is enough to render the body.
     // The timeline/comparison backfill (phase 2) runs behind it and fills
@@ -1722,8 +1744,10 @@
       str(current.run.question_set_hash) &&
       runs.length >= 2
     );
-    if (backfillPending) void runBackfill(idx, end);
-    void loadOvActions();
+    const backfill = backfillPending ? runBackfill(idx, end) : null;
+    const actions = loadOvActions();
+    if (finishedRun || (inflight.length && ["overview", "questions"].includes(view)))
+      await Promise.all([backfill, actions]);
   }
 
   let backfillEpoch = 0;
@@ -1808,12 +1832,12 @@
   // Phase-2 refill: swap only the backfill-dependent cells of the Overview
   // body. The body itself is never re-rendered, so scroll and focus stay.
   function refillOverview() {
-    if (view !== "overview" || !current || dialog.open) return;
+    if (view !== "overview" || !current || dialog.open || rvWaitingState()) return;
     const m = current, p = earlier();
     const cmp = $("ovCompare");
     if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : "";
     const pv = $("ovPrev");
-    if (pv) pv.textContent = p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "Missing answers are excluded.";
+    if (pv) pv.textContent = p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "";
     const fx = $("ovFixesVal");
     if (fx) { const open = edovOpenActions(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
     const tl = document.querySelector("[data-ov-timeline]");
@@ -2323,7 +2347,7 @@
     return row ? { n: row.n, h: row.h, value: rate(row.h, row.n) } : { n: 0, h: 0, value: null };
   };
   function edovDeck(m, p) {
-    return `${fmt(m.h)} mentions in ${fmt(m.n)} valid answers across ${m.questions.length} buyer questions. <span id="ovPrev">${p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "Missing answers are excluded."}</span>`;
+    return `${fmt(m.h)} mentions in ${fmt(m.n)} valid answers across ${m.questions.length} buyer questions.${!m.complete ? " Missing answers are excluded." : ""} <span id="ovPrev">${p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : ""}</span>`;
   }
   function edovTrajSeg(m) {
     if (earlier() || trajSeries().filter((p) => !p.gap).length >= 2) return `<section id="edovTrajPlate" class="plate"></section>`;
@@ -2417,7 +2441,7 @@
     if (!p) {
       if (backfillPending) return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2></div></div>`;
       const cause = loneCause();
-      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : "Some engines have no valid answers. Review the report before comparing results."}</p>${cause ? `<p class="cover-deck">Earlier runs used a different ${cause}, so they aren't connected to this one.</p>` : ""}${goBtn("questions", "View evidence →", "act-btn")}</div>`;
+      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : "Some engines have no valid answers. Review the report before comparing results."}</p>${cause ? `<p class="cover-deck">Earlier runs used a different ${cause}, so they aren't connected to this one.</p>` : ""}${(edovOpenActions() || []).filter(a => m.complete ? /track|next snapshot/i.test(a.title || "") : a.kind === "technical").slice(0, 3).map(a => goBtn("inbox", edovActionLabel(a), "act-btn")).join("")}</div>`;
     }
     const items = (changes || []).slice(0, 3).map((r) =>
       `<button type="button" class="mover" data-go="tools-p6"><span class="mover-top"><span class="m-tag mono ${r.flip === "Gained" ? "won" : "lost"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span class="m-eng mono">${esc(engines[seat(r.engine)]?.[0] || "")}</span></span><span class="m-q">${esc(r.text)}</span></button>`).join("");
@@ -2435,11 +2459,12 @@
         <span class="e-pct mono">${pct(row.value)}</span><span class="e-cnt mono">${row.n ? `${row.h}/${row.n}` : "—"}</span>
         <span class="e-d mono">${p ? delta(row.value, edovRowById(p, id).value) : ""}</span></div>`;
     }).join("");
-    const ext = [];
-    if (list(m.run.engines).includes("claude")) {
-      const c = m.rows[5];
-      if (c) ext.push(`<div class="opt-note"><span>Claude (Optional) · Excluded from the standard rate and run count</span><b>${pct(rate(c.h, c.n))} · ${c.h}/${c.n}</b></div>`);
-    }
+    const opt = m.optionalEngineRows || new Map();
+    const ext = [...new Set(list(m.run.engines).map(rvEngine))].filter((id) => RV_ADDON.has(id)).map((id) => {
+      const c = opt.get(id) || { h: 0, n: 0 };
+      const name = id === "claude" ? "Claude" : RV_LABEL[id];
+      return name ? `<div class="opt-note"><span>${esc(name)} (Optional) · Excluded from the standard rate and run count</span><b>${c.n ? `${pct(rate(c.h, c.n))} · ${c.h}/${c.n}` : "—"}</b></div>` : "";
+    });
     return `<div class="eng-list">${rows}</div>${ext.join("")}`;
   }
   function edovShareRow(name, share, you) {
@@ -2453,11 +2478,12 @@
     const sourcesHalf = `<div><div class="sec-title-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Sources →", "ctx-link")}</div>
         ${external.map((s) => `<div class="comp-row source"><span>${esc(s.domain)}</span><b class="mono">${fmt(s.count)}</b></div>`).join("")}
         <div class="comp-row source you"><span>${esc(own?.domain || site || "Your domain")}</span><b class="mono">${own ? fmt(own.count) : "—"}</b></div></div>`;
-    if (!cs || cs.state !== "done") return `<section class="split breakdown solo">${sourcesHalf}</section>`;
+    if (cs?.state !== "done" || !num(cs.brand?.share) || !list(cs.competitors).some(c => c?.name && num(c.share)))
+      return `<section class="split breakdown solo">${sourcesHalf}</section>`;
     const shareHalf = `<div><div class="sec-title-row"><h2>Brand Share</h2>${goBtn("competitors", "Rivals →", "ctx-link")}</div>
         <p class="cover-deck">Your brand appeared in ${fmt(m.h)} of ${fmt(m.n)} valid answers.</p>
         ${edovShareRow(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}
-        ${list(cs.competitors).map((c) => edovShareRow(c.name, c.share, false)).join("")}</div>`;
+        ${list(cs.competitors).filter(c => c?.name && num(c.share)).map((c) => edovShareRow(c.name, c.share, false)).join("")}</div>`;
     return `<section class="split breakdown">${shareHalf}${sourcesHalf}</section>`;
   }
   function edovActionLabel(a) {
@@ -2466,7 +2492,7 @@
     if (a.kind === "fix") return "Open correction draft →";
     if (a.kind === "content") return /guide/i.test(title) ? "Open buyer guide draft →" : "Open content draft →";
     if (a.kind === "technical") return "Open technical check →";
-    return "Review action →";
+    return title ? `Review: ${title} →` : "Review action →";
   }
   async function loadOvActions() {
     const forBrand = brand.id;
@@ -2483,8 +2509,7 @@
   function edovActionsInner() {
     const open = edovOpenActions();
     if (!open) return "";
-    return open.slice(0, 3).map((a, i) => `<div class="act"><span class="act-n">0${i + 1}</span><div class="act-t">${esc(a.title)}</div>${goBtn("inbox", edovActionLabel(a), "act-btn")}</div>`).join("") ||
-      `<div class="act"><span class="act-n">01</span><div class="act-t">Find pages that need a clearer answer</div>${goBtn("tools", "Page checkup →", "act-btn hot")}</div>`;
+    return open.slice(0, 3).map((a, i) => `<div class="act"><span class="act-n">0${i + 1}</span><div class="act-t">${esc(a.title)}</div>${goBtn("inbox", edovActionLabel(a), "act-btn")}</div>`).join("");
   }
   function dashboard() {
     const m = current,
@@ -2497,13 +2522,10 @@
     const cs = m.run.competitor_share;
     const top = cs && cs.state === "done" && list(cs.competitors).length ? list(cs.competitors)[0] : m.rivals[0];
     const open = edovOpenActions();
-    const rvFact =
-      lastRunFact && lastRunFact.runId === m.run.run_id
-        ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return."} Answers that don't come back aren't counted. We retry automatically where a retry can help.</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
-        : "";
-    return `${rvFact}<div class="edov">
+    const replay = lastRunFact?.runId === m.run.run_id ? button("Replay this run", "replayRun", "", "ctx-link") : "";
+    return `<div class="edov">
  <div class="ctx-bar"><div class="ctx-left mono"><span><i class="pulse"></i>Measured ${date(m.run.started_at)}</span><span>This snapshot: ${fmt(m.runs ?? m.n)} runs · ${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines measured</span></div>
- <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${pageHelpButton()}</div></div>
+ <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${replay}${pageHelpButton()}</div></div>
  <section class="cover"><div><div class="cover-eyebrow mono">${m.complete ? "5-Engine Mention Rate" : "Mention rate · Partial coverage"} · Baseline report</div>
  <h1>${esc(m.run.brand_name || b)} ${m.value == null ? "has no valid answers yet." : `is named in <span class="serif-em">${pct(m.value)}</span> of buyer answers.`}</h1>
  <p class="cover-deck">${edovDeck(m, p)}</p></div>
@@ -2512,21 +2534,6 @@
  <section class="split"><div><div class="sec-kicker mono">5 standard engines</div><div class="sec-title-row"><h2>Performance by engine</h2>${goBtn("questions", "AI answers →", "ctx-link")}</div><div data-ov-engines>${edovEngRows(m, p)}</div></div>
  <div data-ov-movers>${edovMoversInner(m)}</div></section>
  ${edovBreakdown(m)}
- <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div>
- ${
-   report
-     ? `<div class="set-block">${title("Voice briefing")}${
-         ["en", "zh"]
-           .map((l) => {
-             const url = cleanUrl(report.voice?.tracks?.[l]?.url, true);
-             return url
-               ? `<label>${l === "en" ? "English" : "Chinese"}<audio controls preload="none" src="${esc(url)}"></audio></label>`
-               : "";
-           })
-           .join("") || note("Audio unavailable.")
-       }</div>`
-     : ""
- }
  <div class="sec-kicker mono">Action queue</div><div class="sec-title-row"><h2>Next steps</h2>${goBtn("inbox", "Fix & Rewrite →", "ctx-link")}</div>
  <div class="actions" data-ov-actions>${edovActionsInner()}</div></div>`;
   }
@@ -2565,11 +2572,14 @@
       ? factQuestions * runShape.engines.length * factRounds : null;
     const gapFact = factTotal && factBack < factTotal ? { back: factBack, total: factTotal } : null;
     const R = current?.run?.rec ?? null;
-    const recByQ = new Map(list(R?.by_question).map((e) => [e.question_id, e]));
+    const recByQ = new Map(list(R?.by_question).map((e) => [String(e.question_id), e]));
     const recTally = (q) => {
-      const e = R && R.state === "done" ? recByQ.get(q.id) : null;
-      if (!e || !e.n) return "";
-      return `<span class="aa-rec-q">Recommended ${fmt(e.recommended || 0)} · Mentioned only ${fmt(e.mentioned_only || 0)} · Not mentioned ${fmt(e.not_mentioned || 0)}</span>`;
+      if (R?.state !== "done" || !has(q.id)) return "";
+      const key = String(q.id), e = recByQ.get(key);
+      const n = current.returnedByQuestion?.get(key);
+      if (!n) return "";
+      if (!e || !e.n) return `<span class="aa-rec-q">n=${fmt(n)} returned · No answers classified</span>`;
+      return `<span class="aa-rec-q">Recommended ${fmt(e.recommended || 0)} · Mentioned only ${fmt(e.mentioned_only || 0)} · Not mentioned ${fmt(e.not_mentioned || 0)} · n=${fmt(n)}${e.n < n ? ` returned · ${fmt(e.n)} classified` : ""}</span>`;
     };
     const recBlock = () => {
       if (!R) return "";
@@ -2579,15 +2589,17 @@
         return `<p class="aa-rec-note">The recommendation breakdown couldn't be completed for this snapshot.</p>`;
       if (R.state !== "done") return "";
       const C = R.counts || {};
-      const n = C.classified || 0;
-      const rc = C.recommended || 0, mo = C.mentioned_only || 0;
+      const returned = C.answers_total ?? R.total_n;
+      const n = count(returned) ? returned : current.answersReturned || 0;
+      const classified = count(C.classified) ? C.classified : 0;
+      const rc = C.recommended || 0, mo = C.mentioned_only || 0, nm = C.not_mentioned || 0;
       const mt = C.mentioned_total_k || (rc + mo);
-      const nm = Math.max(0, n - rc - mo);
       const pcts = (x) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
       const seg3 = (x, cls) => `<i class="aa-rec-seg ${cls}" style="width:${n ? 100 * x / n : 0}%"></i>`;
       return `<section class="aa-rec" aria-label="Answer breakdown">
         <div class="aa-rec-head"><h2>Answer breakdown</h2><span class="mono">n=${fmt(n)} returned answers</span></div>
-        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${pcts(rc)}</b><span class="mono">${fmt(rc)} of ${fmt(n)} returned</span></div>
+        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${pcts(rc)}</b><span class="mono">${n ? `${fmt(rc)} of ${fmt(n)} returned` : ""}</span></div>
+        ${classified < n ? `<p class="aa-rec-note">${fmt(classified)} of ${fmt(n)} returned answers classified.</p>` : ""}
         <div class="aa-rec-rate"><span>Recommended when mentioned</span><b>${mt ? (100 * rc / mt).toFixed(1) + "%" : "—"}</b><span class="mono">${fmt(rc)} of ${fmt(mt)} mentions</span></div>
         <div class="aa-rec-bar">${seg3(rc, "is-rec")}${seg3(mo, "is-mo")}${seg3(nm, "is-nm")}</div>
         <div class="aa-rec-legend"><span><i class="aa-rec-dot is-rec"></i>Recommended <b>${fmt(rc)}</b> · ${pcts(rc)}</span><span><i class="aa-rec-dot is-mo"></i>Mentioned only <b>${fmt(mo)}</b> · ${pcts(mo)}</span><span><i class="aa-rec-dot is-nm"></i>Not mentioned <b>${fmt(nm)}</b> · ${pcts(nm)}</span></div>
@@ -5916,6 +5928,15 @@
     }
   }
 
+  function publishSnapshotResults() {
+    const archive = plan === permissions.none ? noPlanBanner() : "";
+    const body = archive + (view === "overview" ? dashboard() : matrix() + customQuestionsSection());
+    const scroll = main.scrollTop;
+    chrome();
+    show(`<section class="view active" id="view-${view}">${body}</section>`);
+    main.scrollTop = scroll;
+    chart();
+  }
   async function trackSnapshot(created, id) {
     pendingRun = true;
     if (runPaused && runPaused.id !== id) runPaused = null;
@@ -6046,12 +6067,22 @@
             setup = null;
             emit("dashboard:snapshot", { run: point.run, count: point.runs });
             await Promise.all([quota(), readDrafts()]);
-            if (!stopped) await navigate("overview");
+            if (!stopped) {
+              pendingRun = false;
+              liveRun = null;
+              if (["overview","questions"].includes(view) && !parseRoute().object) publishSnapshotResults();
+              else await navigate(view === "questions" ? "questions" : "overview");
+            }
             return;
           }
           try {
-            await readSnapshots();
-            if (!stopped) await navigate("overview");
+            await readSnapshots({ finishedRun: reportId });
+            if (!stopped) {
+              pendingRun = false;
+              liveRun = null;
+              if (["overview","questions"].includes(view) && !parseRoute().object) publishSnapshotResults();
+              else await navigate(view === "questions" ? "questions" : "overview");
+            }
           } catch {
             location.assign("/dashboard/?brand=" + enc(brand.id));
           }
