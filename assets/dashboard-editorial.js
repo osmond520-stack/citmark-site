@@ -615,21 +615,20 @@
     el.style.transform = `translateX(${x}px)`;
     if (!animate) { void el.offsetWidth; el.style.transition = ""; }
   }
-  const SLIDER_BASE = 40;
   function placeMarker(el, x, w, animate) {
-    if (!animate) {
-      el.style.transition = "none";
-      el.style.transform = `translateX(${x}px) scaleX(${w / SLIDER_BASE})`;
-      void el.offsetWidth;
-      el.style.transition = "";
-    } else el.style.transform = `translateX(${x}px) scaleX(${w / SLIDER_BASE})`;
+    if (!animate) el.style.transition = "none";
+    el.style.width = w + "px";
+    el.style.transform = `translateX(${x}px)`;
+    if (!animate) { void el.offsetWidth; el.style.transition = ""; }
   }
   function slideMarker(el, x0, w0, x1, w1) {
     el.style.transition = "none";
-    el.style.transform = `translateX(${x0}px) scaleX(${w0 / SLIDER_BASE})`;
+    el.style.width = w0 + "px";
+    el.style.transform = `translateX(${x0}px)`;
     void el.offsetWidth;
     el.style.transition = "";
-    el.style.transform = `translateX(${x1}px) scaleX(${w1 / SLIDER_BASE})`;
+    el.style.width = w1 + "px";
+    el.style.transform = `translateX(${x1}px)`;
   }
   const wbMarkerPrev = new Map();
   function placeTabMarkers() {
