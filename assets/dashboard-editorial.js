@@ -1212,6 +1212,15 @@
       .join("");
     return `<section class="custom-questions" aria-label="Your questions"><div class="spread-head"><h2>Your questions</h2></div>${rows}</section>`;
   }
+  const winOf = (doc) => {
+    const w = doc?.window;
+    if (!w || typeof w !== "object") return null;
+    const headline = w.headline || doc.headline || null;
+    return {...w,
+      headline: headline && typeof headline.hits === "number" && typeof headline.returned === "number" ? headline : null,
+      legs: w.legs || doc.legs || null,
+      google: w.google || doc.google || null};
+  };
   function measure(doc, meta) {
     assert(
       doc?.run?.brand_id === brand.id &&
@@ -1333,7 +1342,7 @@
     result.optionalEngineRows = optionalEngineRows;
     result.answersReturned = answersReturned;
     result.returnedByQuestion = returnedByQuestion;
-    result.window = doc.window || null;
+    result.window = winOf(doc);
     result.aioRun = doc.aio_run || null;
     return result;
   }
@@ -1583,7 +1592,7 @@
     if (!(n > 0)) return null;
     return {
       run, value, h, n,
-      window: doc.window || null,
+      window: winOf(doc),
       complete: true,
       signature: "score:" + run.run_id,
       caliber,
@@ -2626,12 +2635,12 @@
  <div class="cover-head"><div class="kicker">Mention rate</div>
  <h1 class="cover-title">${esc(m.run.brand_name || b)} is named in ${w?.headline?.rate != null ? `<strong>${pct(w.headline.rate)}</strong>` : "—"} of buyer answers.</h1>
  <section class="fusion-score" aria-label="Mention rate">
- ${w ? `<div class="mono fusion-window">Last ${fmt(w.runs_included)} runs · ${date(w.from)} – ${date(w.to)}</div>
+ ${w?.headline ? `<div class="mono fusion-window">Last ${fmt(w.runs_included)} runs · ${date(w.from)} – ${date(w.to)}</div>
  <p class="fusion-meta">${fmt(w.headline.hits)} mentions in ${fmt(w.headline.returned)} valid answers, pooled across the window</p>` : ""}
  <p class="fusion-meta">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
  <div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div>
  </section></div>
- <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w ? fmt(w.headline.hits) + " / " + fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
+ <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w?.headline ? fmt(w.headline.hits) + " / " + fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
  <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div>
  <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${topShare != null ? pct(topShare * 100) + " share" : ""}</div></div></div>
  <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
