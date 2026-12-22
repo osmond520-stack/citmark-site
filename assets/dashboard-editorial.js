@@ -1328,6 +1328,8 @@
     result.optionalEngineRows = optionalEngineRows;
     result.answersReturned = answersReturned;
     result.returnedByQuestion = returnedByQuestion;
+    result.window = doc.window || null;
+    result.aioRun = doc.aio_run || null;
     return result;
   }
   function diagnosisData(rep) {
@@ -1576,6 +1578,7 @@
     if (!(n > 0)) return null;
     return {
       run, value, h, n,
+      window: doc.window || null,
       complete: true,
       signature: "score:" + run.run_id,
       caliber,
@@ -1909,27 +1912,25 @@
       // Fill a still-unmounted trajectory on the same published report only.
       // Leave its existing body and chart intact when a later snapshot is running.
       if (!backfillPending && tl?.dataset.ovRun === String(m.run.run_id) &&
-          tl.querySelector(".plate") && !tl.querySelector("#edovTrajPlate")) {
-        tl.innerHTML = edovTrajSeg(m);
-        edovDrawTraj();
+          tl.querySelector("#fusTraj") && !tl.querySelector("#fusTraj svg") && !tl.querySelector("#fusTraj .fusion-empty")) {
+        fusDrawTraj();
       }
       return;
     }
     if (dialog.open) return;
     const cmp = $("ovCompare");
-    if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : "";
+    if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare", "ctx-link") : "";
     const pv = $("ovPrev");
     if (pv) pv.textContent = p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "";
     const fx = $("ovFixesVal");
-    if (fx) { const open = edovOpenActions(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
-    if (tl?.dataset.ovRun === String(m.run.run_id)) tl.innerHTML = edovTrajSeg(m);
+    if (fx) { const open = Array.isArray(draftList) ? waiting() : edovOpenActions(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
     const mv = document.querySelector("[data-ov-movers]");
-    if (mv) mv.innerHTML = edovMoversInner(m);
+    if (mv) mv.innerHTML = fusMovers(m);
     const eg = document.querySelector("[data-ov-engines]");
-    if (eg) eg.innerHTML = edovEngRows(m, p);
+    if (eg) eg.innerHTML = fusEngRows(m);
     const aq = document.querySelector("[data-ov-actions]");
-    if (aq) aq.innerHTML = edovActionsInner();
-    edovDrawTraj();
+    if (aq) aq.innerHTML = fusActions();
+    fusDrawTraj();
   }
 
   function ovTimelineSeg(m) {
@@ -2422,88 +2423,6 @@
   }
 
   // ---- Overview editorial (v4 bundle fidelity landing) ----
-  let edovDays = 30;
-  const edovRowById = (m, id) => {
-    const row = m.rows[seat(id)];
-    return row ? { n: row.n, h: row.h, value: rate(row.h, row.n) } : { n: 0, h: 0, value: null };
-  };
-  function edovDeck(m, p) {
-    return `${fmt(m.h)} mentions in ${fmt(m.n)} valid answers across ${m.questions.length} buyer questions.${!m.complete ? " Missing answers are excluded." : ""} <span id="ovPrev">${p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : ""}</span>`;
-  }
-  function edovTrajSeg(m) {
-    if (earlier() || trajSeries().filter((p) => !p.gap).length >= 2) return `<section id="edovTrajPlate" class="plate"></section>`;
-    if (backfillPending) return `<section class="plate"><div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div></div></section>`;
-    if (trajSeries().filter((p) => !p.gap).length === 1) return `<section id="edovTrajPlate" class="plate"></section>`;
-    return "";
-  }
-  function edovTrajSvg(points, events, days) {
-    const newest = points.at(-1);
-    const start = Date.parse(newest.run.started_at) - days * 86400000;
-    const visible = points.filter((p) => Date.parse(p.run.started_at) >= start);
-    const real = visible.filter((p) => !p.gap);
-    const controls = `<div class="seg">${[30, 90].map((d) => `<button data-days="${d}" aria-pressed="${days === d}" class="${days === d ? "on" : ""}">${d} days</button>`).join("")}</div>`;
-    const header = `<div class="plate-head"><div class="plate-title">5-Engine Mention Rate Trajectory</div>${controls}</div>`;
-    const seriesReal = points.filter((p) => !p.gap).length;
-    if (real.length < 2 && seriesReal >= 2) return header + "<p>Fewer than two comparable snapshots in this window.</p>";
-    const plate = $("edovTrajPlate");
-    const width = Math.max(240, (plate ? plate.clientWidth : 600) - (innerWidth <= 740 ? 28 : 60));
-    const min = seriesReal === 1 ? start : Date.parse(real[0].run.started_at);
-    const max = seriesReal === 1 ? Date.parse(newest.run.started_at) : Date.parse(real.at(-1).run.started_at);
-    const x = (stamp) => 42 + ((width - 76) * (Date.parse(stamp) - min)) / (max - min);
-    const y = (value) => 154 - 1.24 * value;
-    const segs = trajSegments(visible).filter((s) => s.length);
-    const segLine = (s) => s.map((p) => `${x(p.run.started_at)},${y(p.value)}`).join(" ");
-    const event = events.filter((a) => a.status === "done" && a.done_at && Date.parse(a.done_at) >= min && Date.parse(a.done_at) <= max)
-      .sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
-    const mark = event ? `<path stroke="var(--accent)" stroke-dasharray="4 4" d="M${x(event.done_at)} 18V155"/><text style="fill:var(--accent-text)" x="${Math.min(width - 155, x(event.done_at))}" y="12">Action completed · ${date(event.done_at)}</text>` : "";
-    const loneVals = segs.filter((s) => s.length === 1).map((s) => { const p = s[0]; return `<text class="traj-val" text-anchor="middle" x="${x(p.run.started_at)}" y="${y(p.value) - 12}">${pct(p.value)}</text>`; }).join("");
-    const noteObjs = trajBreaks(visible).map((n) => ({ ...n, x: Math.max(70, Math.min(width - 70, x(n.at))) }));
-    const noteRows = [];
-    for (const n of noteObjs) {
-      const r = noteRows.findIndex((row) => row.every((m) => Math.abs(m.x - n.x) >= 104));
-      if (r < 0) noteRows.push([n]); else noteRows[r].push(n);
-    }
-    const notes = noteRows.map((row, ri) => row.map((n) => `<text class="traj-note" text-anchor="middle" x="${n.x}" y="${169 + ri * 11}">${n.label}</text>`).join("")).join("");
-    const dateY = noteObjs.length ? 190 : 179;
-    return header + (seriesReal === 1 ? "<p>Run a 2nd snapshot to compare</p>" : "") + `<div class="chart-tooltip mono"></div><svg viewBox="0 0 ${width} ${noteObjs.length ? 196 : 185}" role="group" aria-label="Mention rate by snapshot">
-      <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-      ${[0, 25, 50, 75, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}%</text><path stroke="var(--line-strong)" stroke-dasharray="3 4" d="M42 ${y(v)}H${width - 34}"/>`).join("")}
-      ${mark}${loneVals}${notes}${segs.filter((s) => s.length > 1).map((s) => `<polygon points="${x(s[0].run.started_at)},154 ${segLine(s)} ${x(s.at(-1).run.started_at)},154" fill="url(#wash)"/><polyline points="${segLine(s)}" fill="none" stroke="var(--accent)" stroke-width="3" pathLength="1" class="curve-line"/>`).join("")}
-      ${real.map((p, i) => {
-        const cx = x(p.run.started_at);
-        const label = `${date(p.run.started_at)} · ${pct(p.value)} · ${p.h}/${p.n}`;
-        return `<circle class="pt-hit" tabindex="0" aria-label="${label}" cx="${cx}" cy="${y(p.value)}" r="5" stroke="var(--surface)" stroke-width="2" fill="var(--accent)"/>` +
-          (i === 0 || i === real.length - 1 || (cx - x(real[i - 1].run.started_at) > 75 && cx < width - 110) ? `<text text-anchor="middle" x="${cx}" y="${dateY}">${date(p.run.started_at)}</text>` : "");
-      }).join("")}</svg>`;
-  }
-  function edovDrawTraj() {
-    const plate = $("edovTrajPlate");
-    if (!plate || !current) return;
-    const points = trajSeries();
-    const events = ovActions && ovActionsFor === brand.id ? ovActions : [];
-    plate.innerHTML = edovTrajSvg(points, events, edovDays);
-    plate.onclick = (event) => {
-      if (event.target.dataset.days) {
-        edovDays = Number(event.target.dataset.days);
-        edovDrawTraj();
-        plate.querySelector(".on")?.focus({ preventScroll: true });
-      }
-    };
-    const tip = (event) => {
-      const box = plate.querySelector(".chart-tooltip");
-      if (!box) return;
-      const point = event.target.closest(".pt-hit");
-      box.classList.toggle("show", !!point);
-      if (!point) return;
-      const rect = point.getBoundingClientRect(), base = plate.getBoundingClientRect();
-      box.textContent = point.getAttribute("aria-label");
-      const half = box.offsetWidth / 2 + 4;
-      box.style.left = `${Math.max(half, Math.min(base.width - half, rect.left - base.left + rect.width / 2))}px`;
-      box.style.top = `${rect.top - base.top}px`;
-    };
-    for (const type of ["pointerover", "focusin", "pointerdown"]) plate.addEventListener(type, tip);
-    for (const type of ["pointerleave", "focusout"]) plate.addEventListener(type, () => plate.querySelector(".chart-tooltip")?.classList.remove("show"));
-  }
   function loneCause() {
     if (!current) return null;
     const prevs = trajPast.filter((x) => !x.gap);
@@ -2516,56 +2435,6 @@
     if (a.run.mix_version !== b.run.mix_version) return "run format";
     if (breaks.some((s) => s.date > a.run.started_at.slice(0, 10) && s.date <= b.run.started_at.slice(0, 10))) return "run format";
     return null;
-  }
-  function edovMoversInner(m) {
-    const p = earlier();
-    if (!p) {
-      if (backfillPending) return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2></div></div>`;
-      const cause = loneCause();
-      return `<div><div class="sec-kicker mono">Baseline</div><div class="sec-title-row"><h2>${m.complete ? "Track your next change" : "Check engine coverage"}</h2></div><p class="cover-deck">${m.complete ? "Repeat the same questions with the same engines to compare mentions over time." : (m.rows.slice(0, 5).some(row => !row.n) ? "Some engines have no valid answers. Review the report before comparing results." : "Some planned answers did not return. Review coverage before comparing results.")}</p>${cause ? `<p class="cover-deck">Earlier runs used a different ${cause}, so they aren't connected to this one.</p>` : ""}${(edovOpenActions() || []).filter(a => m.complete ? /track|next snapshot/i.test(a.title || "") : a.kind === "technical").slice(0, 3).map(a => goBtn("inbox", edovActionLabel(a), "act-btn")).join("")}</div>`;
-    }
-    const items = (changes || []).slice(0, 3).map((r) =>
-      `<button type="button" class="mover" data-go="tools-p6"><span class="mover-top"><span class="m-tag mono ${r.flip === "Gained" ? "won" : "lost"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span class="m-eng mono">${esc(engines[seat(r.engine)]?.[0] || "")}</span></span><span class="m-q">${esc(r.text)}</span></button>`).join("");
-    return `<div><div class="sec-kicker mono">Since the previous snapshot</div><div class="sec-title-row"><h2>Question movers</h2>${goBtn("tools-p6", "Compare →", "ctx-link")}</div>
-      ${diff ? items || '<p class="m-meta">No changes in brand mentions.</p>' : note(comparisonError || "Comparison unavailable.")}</div>`;
-  }
-  const EDOV_COLORS = { chatgpt: "--e-gpt", gemini: "--e-gem", aio: "--e-aio", perplexity: "--e-pplx", bing_aimode: "--e-bing" };
-  function edovEngRows(m, p) {
-    const rows = brandStandardEngines.map(([id, name], i) => {
-      const varName = EDOV_COLORS[id] || "--e-gpt";
-      const row = edovRowById(m, id);
-      return `<div class="eng-row" title="${name} · ${row.n ? `${row.h} mentions in ${row.n} valid answers` : "No valid answers"}">
-        <span class="eng-name"><i class="swatch" style="background:var(${varName})"></i>${name}</span>
-        <div class="e-track"><div class="e-fill" style="background:var(${varName});width:${row.value ?? 0}%;--delay:${i * 55}ms"></div></div>
-        <span class="e-pct mono">${pct(row.value)}</span><span class="e-cnt mono">${row.n ? `${row.h}/${row.n}` : "—"}</span>
-        <span class="e-d mono">${p ? delta(row.value, edovRowById(p, id).value) : ""}</span></div>`;
-    }).join("");
-    const opt = m.optionalEngineRows || new Map();
-    const ext = [...new Set(list(m.run.engines).map(rvEngine))].filter((id) => RV_ADDON.has(id)).map((id) => {
-      const c = opt.get(id) || { h: 0, n: 0 };
-      const name = id === "claude" ? "Claude" : RV_LABEL[id];
-      return name ? `<div class="opt-note"><span>${esc(name)} (Optional) · Excluded from the standard rate and run count</span><b>${c.n ? `${pct(rate(c.h, c.n))} · ${c.h}/${c.n}` : "—"}</b></div>` : "";
-    });
-    return `<div class="eng-list">${rows}</div>${ext.join("")}`;
-  }
-  function edovShareRow(name, share, you) {
-    return `<div class="comp-row ${you ? "you" : ""}"><span>${esc(name)}</span><div class="c-track"><div class="c-fill ${you ? "you" : ""}" style="--delay:150ms;width:${share ? share * 100 : 0}%"></div></div><b class="mono">${pct(share == null ? null : share * 100)}</b></div>`;
-  }
-  function edovBreakdown(m) {
-    const cs = m.run.competitor_share;
-    const site = (m.run.brand_domain || "").toLowerCase().replace(/^www[.]/, "");
-    const own = m.sources.find((s) => s.domain === site || s.domain === "www." + site);
-    const external = m.sources.filter((s) => s !== own).slice(0, 3);
-    const sourcesHalf = `<div><div class="sec-title-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Sources →", "ctx-link")}</div>
-        ${external.map((s) => `<div class="comp-row source"><span>${esc(s.domain)}</span><b class="mono">${fmt(s.count)}</b></div>`).join("")}
-        <div class="comp-row source you"><span>${esc(own?.domain || site || "Your domain")}</span><b class="mono">${own ? fmt(own.count) : "—"}</b></div></div>`;
-    if (cs?.state !== "done" || !num(cs.brand?.share) || !list(cs.competitors).some(c => c?.name && num(c.share)))
-      return `<section class="split breakdown solo">${sourcesHalf}</section>`;
-    const shareHalf = `<div><div class="sec-title-row"><h2>Brand Share</h2>${goBtn("competitors", "Rivals →", "ctx-link")}</div>
-        <p class="cover-deck">Your brand appeared in ${fmt(m.h)} of ${fmt(m.n)} valid answers.</p>
-        ${edovShareRow(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}
-        ${list(cs.competitors).filter(c => c?.name && num(c.share)).map((c) => edovShareRow(c.name, c.share, false)).join("")}</div>`;
-    return `<section class="split breakdown">${shareHalf}${sourcesHalf}</section>`;
   }
   function edovActionLabel(a) {
     const title = String(a.title || "");
@@ -2587,11 +2456,147 @@
     if (!ovActions || ovActionsFor !== brand.id) return null;
     return ovActions.filter((a) => a.status === "planned");
   }
-  function edovActionsInner() {
+  // ── Overview fusion (settled 2026-12-22 · freeze ae3d28eb · wire contract v1) ──
+  const FUS_COLORS = { chatgpt: "#74a88e", perplexity: "#6e97b8", gemini: "#9c8cc4", google: "#c89b63", bing_aimode: "#c86d5b" };
+  function fusEngRows(m) {
+    const w = m.window;
+    if (!w) return "";
+    const legRow = (id, name) => {
+      const leg = w.legs?.[id] || { planned: 0, returned: 0, hits: 0, rate: null };
+      const c = FUS_COLORS[id];
+      return `<div class="fusion-row"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${name}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>based on ${fmt(leg.returned)} of ${fmt(leg.planned)} checks returned</p></div></div>`;
+    };
+    const g = w.google || {}, am = g.aimode || { planned: 0, returned: 0, hits: 0, rate: null }, aio = g.aio || { planned: 0, appeared: 0, mentions: 0, mention_rate: null, state: "zero" };
+    const zero = ["AI Overviews didn't appear for any of your questions in this window, so there's no AI Overviews score yet.", "Whether one appears is Google's call, question by question — it has nothing to do with your brand. When they appear, the score follows on its own."];
+    const notes = aio.state === "zero" ? zero : [`AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked.`, `Mentioned you in ${aio.mention_rate == null ? "0%" : pct(aio.mention_rate)} of the answers that appeared.`, ...(aio.state === "thin" ? [`Only ${fmt(aio.appeared)} answers came back so far, so this rate will still move — don't treat it as settled yet.`] : [])];
+    const grow = `<div class="fusion-row"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AIO / AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>In this window: AI Mode ${fmt(am.returned)} of ${fmt(am.planned)} checks returned.</p>${notes.map((t) => `<p>${t}</p>`).join("")}</div></div>`;
+    return legRow("chatgpt", "ChatGPT") + legRow("perplexity", "Perplexity") + legRow("gemini", "Gemini") + grow + legRow("bing_aimode", "Bing AI Mode");
+  }
+  function fusMovers(m) {
+    const p = earlier();
+    if (!p) return "";
+    const items = (changes || []).slice(0, 3).map((r) =>
+      `<div class="mover-item"><div class="mover-top"><span class="tag ${r.flip === "Gained" ? "tag-green" : "tag-red"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span>${esc(engines[seat(r.engine)]?.[0] || "")}</span></div><div class="mover-q">“${esc(r.text)}”</div></div>`).join("");
+    return `<div class="fusion-pivot"><div class="sec-row"><h2>Question movers</h2>${goBtn("tools-p6", "Timeline proof →", "sec-link")}</div>${diff ? items || '<p class="fusion-meta">No changes in brand mentions.</p>' : note(comparisonError || "Comparison unavailable.")}</div>`;
+  }
+  function fusShare(m) {
+    const cs = m.run.competitor_share;
+    const site = (m.run.brand_domain || "").toLowerCase().replace(/^www[.]/, "");
+    const own = m.sources.find((s) => s.domain === site || s.domain === "www." + site);
+    const top = [...m.sources].sort((a, b) => b.count - a.count).slice(0, 4);
+    const sourcesHalf = `<section><div class="sec-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Win citations →", "sec-link")}</div>${top.map((s) => `<div class="src-mini-row"><span>${esc(s.domain)}${s === own ? " · Your site" : ""}</span><span class="mono">${fmt(s.count)} cites</span></div>`).join("")}</section>`;
+    const hasShare = cs?.state === "done" && num(cs.brand?.share) && list(cs.competitors).some((c) => c?.name && num(c.share));
+    if (!hasShare) return `<div class="ov-2col">${sourcesHalf}</div>`;
+    const row = (name, share, you) => `<div class="share-row${you ? " you" : ""}"><span>${esc(name)}${you ? " (You)" : ""}</span><div class="bar-track"><div class="bar-fill" style="width:${share ? share * 100 : 0}%;background:${you ? "var(--cm-accent)" : "var(--cm-muted)"}"></div></div><span class="mono">${pct(share == null ? null : share * 100)}</span></div>`;
+    const shareHalf = `<section><div class="sec-row"><h2>Brand Share</h2>${goBtn("competitors", "Outreach board →", "sec-link")}</div>${row(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}${list(cs.competitors).filter((c) => c?.name && num(c.share)).map((c) => row(c.name, c.share, false)).join("")}</section>`;
+    return `<div class="ov-2col">${shareHalf}${sourcesHalf}</div>`;
+  }
+  function fusActionLabel(d) {
+    const title = draftName(d);
+    if (!plan.studio) return "Preview fix";
+    if (/proof|source/i.test(title)) return "Review source \u2192";
+    if (/spec|fact/i.test(title)) return "Review fact fix \u2192";
+    return "Open fix \u2192";
+  }
+  function fusActions() {
+    if (Array.isArray(draftList)) {
+      const open = waiting();
+      return open.slice(0, 3).map((d, i) => `<div class="act-row"><span class="act-num">0${i + 1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${goBtn("inbox", fusActionLabel(d), "btn-subtle")}</div>`).join("") ||
+        `<div class="act-row"><span class="act-num">01</span><div><div class="fus-act-t">Find pages that need a clearer answer</div></div>${goBtn("tools", "Page checkup \u2192", "btn-subtle")}</div>`;
+    }
     const open = edovOpenActions();
     if (!open) return "";
-    return open.slice(0, 3).map((a, i) => `<div class="act"><span class="act-n">0${i + 1}</span><div class="act-t">${esc(a.title)}</div>${goBtn("inbox", edovActionLabel(a), "act-btn")}</div>`).join("") ||
-      `<div class="act"><span class="act-n">01</span><div class="act-t">Find pages that need a clearer answer</div>${goBtn("tools", "Page checkup →", "act-btn hot")}</div>`;
+    return open.slice(0, 3).map((a, i) => `<div class="act-row"><span class="act-num">0${i + 1}</span><div><div class="fus-act-t">${esc(a.title)}</div></div>${goBtn("inbox", edovActionLabel(a), "btn-subtle")}</div>`).join("") ||
+      `<div class="act-row"><span class="act-num">01</span><div><div class="fus-act-t">Find pages that need a clearer answer</div></div>${goBtn("tools", "Page checkup \u2192", "btn-subtle")}</div>`;
+  }
+  function fusSplitLabel(a, b) {
+    const ak = enginesKey(a.run), bk = enginesKey(b.run);
+    if (ak !== null && bk !== null && ak !== bk) return "Engine set changed";
+    const ah = hashKey(a.run), bh = hashKey(b.run);
+    if (ah !== null && bh !== null && ah !== bh) return "Question set changed";
+    if (a.run.mix_version !== b.run.mix_version) return "Run format changed";
+    return null;
+  }
+  function fusPoints() {
+    const byId = new Map();
+    for (const p of [...trajPast, current]) {
+      if (!p || !p.run?.run_id) continue;
+      byId.set(p.run.run_id, p);
+    }
+    return [...byId.values()].sort((a, b) => byTime(a) - byTime(b));
+  }
+  function fusChart() {
+    const pts = fusPoints();
+    const shown = pts.map((p) => ({ p, w: p.window || null, ok: !!(p.window && p.window.headline && p.window.headline.point_ok), rate: p.window?.headline?.rate ?? null, h: p.window?.headline?.hits ?? 0, n: p.window?.headline?.returned ?? 0 }));
+    const comparable = shown.some((s, i) => i > 0 && !fusSplitLabel(shown[i - 1].p, s.p));
+    if (!comparable) return `<div class="fusion-empty">${goBtn("tools-p6", "Run a 2nd snapshot to compare", "btn-subtle")}</div>`;
+    const W = innerWidth < 651 ? 430 : 900, H = 222;
+    const x = (j) => (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / Math.max(1, shown.length - 1);
+    const y = (v) => 178 - v * 1.43;
+    const grid = [0, 25, 50, 75, 100].map((k) => `<line x1="46" x2="${W - 20}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="3 5"/><text x="5" y="${y(k) + 5}">${k}%</text>`).join("");
+    const okIdx = shown.map((s, j) => (s.ok && s.rate != null) ? j : -1).filter((j) => j >= 0);
+    const breaks = okIdx.map((j, k) => {
+      if (!k) return "";
+      const prevJ = okIdx[k - 1];
+      const label = fusSplitLabel(shown[prevJ].p, shown[j].p);
+      if (!label) return "";
+      const mid = (x(prevJ) + x(j)) / 2;
+      return `<g data-breakpoint><line x1="${mid}" x2="${mid}" y1="20" y2="178" stroke="var(--cm-muted)" stroke-dasharray="4 5"/><text x="${mid}" y="14" text-anchor="middle">${label}</text></g>`;
+    }).join("");
+    const chunks = [];
+    for (const [j, s] of shown.entries()) {
+      if (!s.ok || s.rate == null) continue;
+      const prev = shown[j - 1], last = chunks.at(-1);
+      if (prev && prev.ok && prev.rate != null && last && !fusSplitLabel(prev.p, s.p)) last.push({ s, j });
+      else chunks.push([{ s, j }]);
+    }
+    const wash = `<defs><linearGradient id="fusion-area-wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8541e" stop-opacity=".30"/><stop offset="100%" stop-color="#e8541e" stop-opacity="0"/></linearGradient></defs>`;
+    const areas = chunks.filter((c) => c.length >= 2).map((c) => `<polygon fill="url(#fusion-area-wash)" points="${x(c[0].j)},178 ${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")} ${x(c.at(-1).j)},178"/>`).join("");
+    const lines = chunks.filter((c) => c.length >= 2).map((c) => `<polyline data-headline-segment points="${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")}" fill="none" stroke="var(--cm-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+    const dots = shown.map((s, j) => s.ok && s.rate != null ? `<circle data-headline-point cx="${x(j)}" cy="${y(s.rate)}" r="4.6" fill="var(--cm-accent)" stroke="var(--cm-surface)" stroke-width="1.4"><title>${date(s.p.run.started_at)} · ${pct(s.rate)} · ${fmt(s.h)}/${fmt(s.n)}</title></circle>` : "").join("");
+    const events = Array.isArray(draftList)
+      ? used().map((d) => ({ done_at: publishedDate(d) })).filter((a) => a.done_at)
+      : (ovActions && ovActionsFor === brand.id ? ovActions : []).filter((a) => a.status === "done" && a.done_at);
+    const done = events.filter((a) => Date.parse(a.done_at) >= Date.parse(shown[0].p.run.started_at) && Date.parse(a.done_at) <= Date.parse(shown.at(-1).p.run.started_at)).sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
+    let event = "";
+    if (done) {
+      const end = shown.findIndex((s) => Date.parse(s.p.run.started_at) >= Date.parse(done.done_at));
+      const later = shown[end], earlier = shown[end - 1];
+      const f = !earlier || later.p.run.started_at.slice(0, 10) === done.done_at.slice(0, 10) ? x(end) : x(end - 1) + (x(end) - x(end - 1)) * (Date.parse(done.done_at) - Date.parse(earlier.p.run.started_at)) / (Date.parse(later.p.run.started_at) - Date.parse(earlier.p.run.started_at));
+      const align = f > W * .63 ? "end" : f < W * .36 ? "start" : "middle", anchor = align === "end" ? f - 6 : align === "start" ? f + 6 : f;
+      event = `<g data-completed-action="${esc(done.done_at.slice(0, 10))}"><line x1="${f}" x2="${f}" y1="28" y2="178" stroke="var(--cm-accent)" stroke-opacity=".78" stroke-dasharray="4 4"/><text style="fill:var(--cm-accent-text)" x="${anchor}" y="${breaks ? 29 : 21}" text-anchor="${align}">Action completed · ${date(done.done_at)}</text></g>`;
+    }
+    const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
+    return `<div class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p><svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg></div>`;
+  }
+  function fusAvoidLabelCollision() {
+    const svg = document.querySelector("#fusTraj svg");
+    const label = svg?.querySelector("[data-completed-action] text"), marker = label?.previousElementSibling;
+    const labels = [...(svg?.querySelectorAll("[data-breakpoint] text") || [])];
+    if (!label || !marker || !labels.length || !svg.getClientRects().length) return;
+    const initial = { x: label.getAttribute("x"), y: label.getAttribute("y"), anchor: label.getAttribute("text-anchor") };
+    const overlap = (a, b) => a.width > 0 && b.width > 0 && a.x < b.x + b.width + 6 && b.x < a.x + a.width + 6;
+    const boxes = labels.map((e) => e.getBBox()), start = label.getBBox();
+    if (!boxes.some((b) => overlap(start, b))) return;
+    const mx = Number(marker.getAttribute("x1")), view = svg.viewBox.baseVal;
+    const choices = initial.anchor === "end" ? [["start", mx + 7], ["end", mx - 7]] : [["end", mx - 7], ["start", mx + 7]];
+    for (const [anchor, n] of choices) {
+      label.setAttribute("text-anchor", anchor); label.setAttribute("x", n);
+      const b = label.getBBox();
+      if (b.x >= view.x + 3 && b.x + b.width <= view.x + view.width - 3 && !boxes.some((o) => overlap(b, o))) return;
+    }
+    label.setAttribute("text-anchor", initial.anchor); label.setAttribute("x", initial.x);
+    const lineHeight = Math.max(start.height, parseFloat(getComputedStyle(label).fontSize) * 1.6);
+    const bottom = Math.max(...boxes.filter((o) => overlap(start, o)).map((o) => o.y + o.height));
+    label.setAttribute("y", Math.max(Number(initial.y) + lineHeight, bottom + (Number(initial.y) - start.y) + 5));
+  }
+  let fusResizeBound = false;
+  function fusDrawTraj() {
+    const plate = $("fusTraj");
+    if (!plate || !current) return;
+    plate.innerHTML = fusChart();
+    fusAvoidLabelCollision();
+    if (!fusResizeBound) { fusResizeBound = true; window.addEventListener("resize", () => fusDrawTraj()); }
   }
   function dashboard() {
     const m = current,
@@ -2603,24 +2608,31 @@
     const p = earlier();
     const cs = m.run.competitor_share;
     const top = cs && cs.state === "done" && list(cs.competitors).length ? list(cs.competitors)[0] : m.rivals[0];
-    const open = edovOpenActions();
+    const open = Array.isArray(draftList) ? waiting() : edovOpenActions();
     const rvFact =
       lastRunFact && lastRunFact.runId === m.run.run_id
         ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return."} Answers that don't come back aren't counted. We retry automatically where a retry can help.</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
         : "";
+    const w = m.window || null;
+    const topShare = cs?.state === "done" && top && num(top.share) ? top.share : null;
     return `${rvFact}<div class="edov">
- <div class="ctx-bar"><div class="ctx-left mono"><span><i class="pulse"></i>Measured ${date(m.run.started_at)}</span><span>This snapshot: ${fmt(m.runs ?? m.n)} runs · ${m.rows.slice(0, 5).filter((r) => r.n).length} of 5 standard engines measured</span></div>
- <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare vs " + date(p.run.started_at), "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${pageHelpButton()}</div></div>
- <section class="cover"><div><div class="cover-eyebrow mono">${m.complete ? "5-Engine Mention Rate" : "Mention rate · Partial coverage"} · Baseline report</div>
- <h1>${esc(m.run.brand_name || b)} ${m.value == null ? "has no valid answers yet." : `is named in <span class="serif-em">${pct(m.value)}</span> of buyer answers.`}</h1>
- <p class="cover-deck">${edovDeck(m, p)}</p></div>
- <div class="cover-kpis"><div><div class="ck-label mono">Mentions</div><div class="ck-val">${m.n ? fmt(m.h) + " / " + fmt(m.n) : "—"}</div></div><div><div class="ck-label mono">Fixes ready</div><div class="ck-val" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div><div><div class="ck-label mono">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div></div></div></section>
- <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}">${edovTrajSeg(m)}</div>
- <section class="split"><div><div class="sec-kicker mono">5 standard engines</div><div class="sec-title-row"><h2>Performance by engine</h2>${goBtn("questions", "AI answers →", "ctx-link")}</div><div data-ov-engines>${edovEngRows(m, p)}</div></div>
- <div data-ov-movers>${edovMoversInner(m)}</div></section>
- ${edovBreakdown(m)}
- <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div>
- ${
+ <div class="ctx-bar"><div class="ctx-left mono"><span>Measured ${date(m.run.started_at)} · 5 standard engines</span></div>
+ <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare", "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${pageHelpButton()}</div></div>
+ <div class="cover-head"><div class="kicker">Mention rate</div>
+ <h1 class="cover-title">${esc(m.run.brand_name || b)} is named in ${w?.headline?.rate != null ? `<strong>${pct(w.headline.rate)}</strong>` : "—"} of buyer answers.</h1>
+ <section class="fusion-score" aria-label="Mention rate">
+ ${w ? `<div class="mono fusion-window">Last ${fmt(w.runs_included)} runs · ${date(w.from)} – ${date(w.to)}</div>
+ <p class="fusion-meta">${fmt(w.headline.hits)} mentions in ${fmt(w.headline.returned)} valid answers, pooled across the window</p>` : ""}
+ <p class="fusion-meta">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
+ <div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div>
+ </section></div>
+ <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w ? fmt(w.headline.hits) + " / " + fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
+ <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div>
+ <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${topShare != null ? pct(topShare * 100) + " share" : ""}</div></div></div>
+ <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
+ <div data-ov-movers>${fusMovers(m)}</div>
+ ${fusShare(m)}
+ <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div> ${
    report
      ? `<div class="set-block">${title("Voice briefing")}${
          ["en", "zh"]
@@ -2634,8 +2646,8 @@
        }</div>`
      : ""
  }
- <div class="sec-kicker mono">Action queue</div><div class="sec-title-row"><h2>Next steps</h2>${goBtn("inbox", "Fix & Rewrite →", "ctx-link")}</div>
- <div class="actions" data-ov-actions>${edovActionsInner()}</div></div>`;
+ <div><div class="sec-row"><h2>Next steps</h2>${goBtn("inbox", "Open Fix & Rewrite →", "sec-link")}</div>
+ <div data-ov-actions>${fusActions()}</div></div></div>`;
   }
 
   const questions = () => current?.questions || [];
@@ -6087,7 +6099,7 @@
     chrome();
     show(`<section class="view active" id="view-${view}">${body}</section>`);
     main.scrollTop = scroll;
-    if (view === "overview") edovDrawTraj();
+    if (view === "overview") fusDrawTraj();
     chart();
   }
   async function trackSnapshot(created, id) {
@@ -6558,7 +6570,7 @@
         $("banner").innerHTML = runBanner() + (diag() || plan === permissions.monitoring ? upgrade() : "");
         show(`<section class="view active" id="view-${menu.some(([key]) => key === view) ? view : "notfound"}">${body}</section>`);
       }
-      if (view === "overview") edovDrawTraj();
+      if (view === "overview") fusDrawTraj();
       chart();
       void fillEntryQuestions();
       void refreshClassifyingEntry();
