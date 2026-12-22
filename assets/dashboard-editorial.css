@@ -822,6 +822,7 @@ audio{max-width:100%}
 .rv-row{display:grid;grid-template-columns:185px minmax(0,1fr) 69px;align-items:center;min-height:35px;column-gap:13px}
 .rv-ename{display:inline-flex;align-items:center;gap:10px;min-width:0;font-size:13px;font-weight:650;letter-spacing:.002em;color:var(--cm-ink);white-space:nowrap}
 .rv-row-count{color:var(--cm-ink);font:500 13px/1.4 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.035em;text-align:right;white-space:nowrap}
+.rv-aio-note{grid-column:1/-1;font-size:12px;line-height:1.45;color:var(--cm-muted)}
 .rv-row-count span{color:var(--cm-muted)}
 .rv-engine-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px}
 .rv-engine-logo svg{display:block;width:100%;height:100%}

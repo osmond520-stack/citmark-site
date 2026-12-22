@@ -795,6 +795,9 @@
     if (rvValidCount(v) && count(v.failed) && n + v.failed !== v.done) return null;
     return n;
   }
+  const rvAioRun = (v) => v && typeof v === "object" && typeof v.planned === "number" && v.planned > 0 && typeof v.appeared === "number" && v.appeared >= 0
+    ? { planned: v.planned, appeared: v.appeared } : null;
+  const rvTerminal = (record) => ["done", "partial"].includes(rvStatus(record)) || ["done", "partial"].includes(str(record?.status || record?.run?.status || ""));
   function rvRead(record, previous = {}) {
     const raw = record.progress;
     const p = count(raw?.total) && raw.total > 0 ? raw : null;
@@ -835,7 +838,7 @@
         /^Q\d{1,3}$/.test(slot) && str(item?.answer_excerpt)
         ? [{id, slot, text:item.answer_excerpt.slice(0,360)}] : [];
     }).slice(0,2);
-    return {status:rvStatus(record),start:previous.start ?? rawStart, questions:knownQuestions,
+    return {status:rvStatus(record),aioRun:rvTerminal(record) ? rvAioRun(record?.aio_run ?? record?.run?.aio_run) : null,start:previous.start ?? rawStart, questions:knownQuestions,
       rounds:knownRounds,rows:nextRows,parts,split,total,back,failed,pending,
       clips: incoming.length ? incoming : previous.clips || []};
   }
@@ -876,9 +879,11 @@
       const name = `<span class="rv-ename">${rvEngineLogo(id)}<span>${esc(RV_LABEL[id])}</span>${
         RV_ADDON.has(id) ? ' <small class="rv-addon">Add-on</small>' : ""
       }${p?.failed ? `<small class="rv-failed">${fmt(p.failed)} failed</small>` : ""}</span>`;
+      const aioNote = id === "aio" && m.aioRun
+        ? `<span class="rv-aio-note">AI Overviews appeared for ${fmt(m.aioRun.appeared)} of ${fmt(m.aioRun.planned)} questions asked in this run.</span>` : "";
       return `<div class="rv-row" data-rv-engine="${id}">${name}${
         p ? rvCells(m,p,RV_LABEL[id]) : '<span class="rv-dash" aria-hidden="true"></span>'
-      }${n}</div>`;
+      }${n}${aioNote}</div>`;
     }).join("") + (m.rows.some(id => RV_ADDON.has(id))
       ? '<p class="rv-note">Add-on engines are counted separately and excluded from the headline mention rate.</p>' : "");
   }
@@ -998,7 +1003,7 @@
     const stamped = ordered.every(x => num(x.t));
     if (stamped) ordered.sort((a, b) => a.t - b.t);
     const parts = Object.fromEntries(selected.map(id => [id,{returned:0,failed:0,total:q*r}]));
-    const model = {status:"replay",rows:selected,parts,split:true,questions:q,rounds:r,
+    const model = {status:"replay",aioRun:["done","partial"].includes(str(current.run.status || "")) ? rvAioRun(current.aioRun) : null,rows:selected,parts,split:true,questions:q,rounds:r,
       total:selected.length*q*r,back:0,failed:0,pending:null,clips:[]};
     const first=ordered[0].t, last=ordered.at(-1).t;
     const animated=stamped && last>first && !matchMedia("(prefers-reduced-motion: reduce)").matches;
