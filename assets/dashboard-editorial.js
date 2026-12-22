@@ -2678,10 +2678,16 @@
     return `<section class="aa-pattern-grid" aria-label="Question pattern diagnosis">${rows.map(([title, desc, cta], i) =>
       `<div><span class="mono aa-pattern-num">0${i + 1}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p>${cta}</div>`).join("")}</section>`;
   }
+  let readingQuestionBrand, readingQuestionQuery = "", readingAnswersExpanded = false;
   function matrix() {
     if (!current && rvWaitingState()) return rvFullView("AI Answers");
     const qs = questions();
     if (!qs.length) return answersEmpty();
+    if (readingQuestionBrand !== brand.id) {
+      readingQuestionBrand = brand.id;
+      readingQuestionQuery = "";
+      readingAnswersExpanded = false;
+    }
     // Count source is the run's canonical progress block (contract shape:
     // top-level on the document, mirrored on the run head). No derivation
     // from the answers grid - one source, read as written.
@@ -2724,6 +2730,7 @@
         <div class="aa-rec-legend"><span><i class="aa-rec-dot is-rec"></i>Recommended <b>${fmt(rc)}</b> · ${pcts(rc)}</span><span><i class="aa-rec-dot is-mo"></i>Mentioned only <b>${fmt(mo)}</b> · ${pcts(mo)}</span><span><i class="aa-rec-dot is-nm"></i>Not mentioned <b>${fmt(nm)}</b> · ${pcts(nm)}</span></div>
       </section>`;
     };
+    const query = readingQuestionQuery.trim().toLocaleLowerCase();
     const rows = qs.map((q, index) => {
       if (!matches(q, filter)) return "";
       const cells = engines.map(([name, , short], engineIndex) => {
@@ -2738,7 +2745,7 @@
       const score = q.n === 5 ? `<b>${20 * q.h}%</b> (${q.h}/5)` : esc(q.score);
       const fix = q.wrong || q.gap || (q.n < 5 && q.h === 0) ?
         button(q.wrong ? "Fix fact →" : "Draft fix →", "fix", index, "btn-sm-accent") : "";
-      return `<div class="m-row" tabindex="0" role="group" aria-label="Inspect question ${index + 1}" data-act="inspect" data-val="${index}">
+      return `<div class="m-row" tabindex="0" role="group" aria-label="Inspect question ${index + 1}" data-act="inspect" data-val="${index}" ${query && !q.text.toLocaleLowerCase().includes(query) ? "hidden" : ""}>
         <div class="q-cell"><div class="q-text">${esc(q.text)}</div>
           <div class="q-meta"><span class="${q.h ? "q-mentioned" : "tag-miss"}">${esc(summary)}</span>
           ${q.wrong ? tag("Wrong fact", "red") : q.negative ? tag("Negative", "amber") : ""}${recTally(q)}</div>
@@ -2746,17 +2753,25 @@
         <div class="act-cell">${fix}${button("Inspect", "inspect", index, "btn-sm-ghost")}</div>
       </div>`;
     }).join("");
-    return `<div class="answers-spec">
+    const readerOpen = readingAnswersExpanded || filter !== "all";
+    const starter = qs.slice(0, 3).map((q, index) => {
+      const summary = q.n ? `${q.h} of ${q.n} measured standard engines mentioned your brand` : "No measured standard engines.";
+      return `<li class="reading-question"><div><strong>${esc(q.text)}</strong><span>${esc(summary)}</span></div>${button("View original", "inspect", index, "btn-subtle")}</li>`;
+    }).join("");
+    return `<div class="answers-spec reading-answers">
       <header class="settings-page-head page-head">
-        <div><h1 class="page-title">Scan every gap, <em>inspect word for word.</em></h1><p class="page-sub">Full-width coverage matrix across 5 standard engines. Click any row to slide open verbatim AI answers and launch a fix on the spot.</p></div>
+        <div><h1 class="page-title">AI Answers</h1><p class="page-sub">Start with a buyer question and read the original answers.</p></div>
         ${pageHelpButton()}
       </header>
-      ${recBlock()}
+      ${gapFact ? `<div class="rv-fact"><span class="rv-fact-line">${gapFact.back === 0 ? `0 of ${fmt(gapFact.total)} — not measured` : `${fmt(gapFact.back)} of ${fmt(gapFact.total)} answers returned.`}</span><span class="rv-fact-note">${gapFact.back === 0 ? "" : gapFact.total - gapFact.back === 1 ? "1 answer didn't return. " : fmt(gapFact.total - gapFact.back) + " answers didn't return. "}Answers that don't come back aren't counted. We retry automatically where a retry can help.</span></div>` : ""}
+      <section class="reading-preview" aria-label="Buyer questions"><div class="reading-title"><h2>Buyer questions</h2><span class="mono">${fmt(qs.length)} tracked</span></div><ol>${starter}</ol></section>
+      <details class="reading-fold" id="answerDetails" ${readerOpen ? "open" : ""}><summary>See all ${fmt(qs.length)} questions and coverage</summary>
+      <div class="reading-fold-body"><label class="reading-search">Find a buyer question<input type="search" id="readingQuestionSearch" value="${esc(readingQuestionQuery)}" placeholder="Search buyer questions…"></label>
       <div class="filters" role="group" aria-label="Filter questions">${filters.map(([key,label]) =>
         button(`${label} (${qs.filter(q => matches(q,key)).length})`, "filter", key,
           "chip " + (filter === key ? "active" : ""), "aria-pressed=" + (filter === key)),
       ).join("")}</div>
-      ${gapFact ? `<div class="rv-fact"><span class="rv-fact-line">${gapFact.back === 0 ? `0 of ${fmt(gapFact.total)} — not measured` : `${fmt(gapFact.back)} of ${fmt(gapFact.total)} answers returned.`}</span><span class="rv-fact-note">${gapFact.back === 0 ? "" : gapFact.total - gapFact.back === 1 ? "1 answer didn't return. " : fmt(gapFact.total - gapFact.back) + " answers didn't return. "}Answers that don't come back aren't counted. We retry automatically where a retry can help.</span></div>` : ""}
+
       <section class="matrix" aria-label="AI answer coverage">
         <div class="m-head"><div>Buyer question</div>
           ${engines.map(([name,,short]) => `<div class="eng" title="${esc(name)}">${short}</div>`).join("")}
@@ -2764,7 +2779,10 @@
         </div>
         ${rows || note("No questions match this filter.")}
       </section>
+      <p id="readingSearchEmpty" class="small muted" ${query && !qs.some((q) => matches(q, filter) && q.text.toLocaleLowerCase().includes(query)) ? "" : "hidden"}>No questions match your search.</p>
       ${answersPatternDiagnosis(qs)}
+      ${recBlock()}
+      </div></details>
     </div>`;
   }
   function inspect(i, source, qs = questions()) {
@@ -2904,6 +2922,7 @@
               const isOwn =
                 brand?.domain &&
                 domain(r.source_domain) === domain(brand.domain);
+              const url = sourceUrls(r)[0];
               const badgeText =
                 r.tracking_state === "replied"
                   ? "replied"
@@ -2913,7 +2932,7 @@
                       ? r.questions_count +
                         (r.questions_count === 1 ? " query" : " queries")
                       : r.tracking_state;
-              return `<article class="kb-card${isOwn ? " own" : ""}" role="group" tabindex="0" data-act="source" data-val="${n}"><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono kb-meta">${esc(badgeText)}</span></div><div class="kb-url">${esc(sourceUrls(r)[0] || "Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
+              return `<article class="kb-card${isOwn ? " own" : ""}${url ? "" : " reading-domain-clue"}"${url ? ` role="group" tabindex="0" data-act="source" data-val="${n}"` : ""}><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono kb-meta">${esc(badgeText)}</span></div><div class="kb-url">${esc(url || "Domain clue only · Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
                 [
                   ["questions_count", "questions"],
                   ["competitor_count", "rivals"],
@@ -2926,7 +2945,7 @@
                       r[k] + " " + (r[k] === 1 ? t.replace(/s$/, "") : t),
                   )
                   .join(" · "),
-              )}</span>${button("Outreach →", "source", n, "btn-subtle")}</div></article>`;
+              )}</span>${url ? button("Outreach →", "source", n, "btn-subtle") : ""}</div></article>`;
             })
             .join("") || note("No entries.")
         }</div>`;
@@ -2943,12 +2962,12 @@
     return (
       head(
         "Rivals & Sources · Win citations",
-        "Outrank rivals on the sites",
-        "AI trusts.",
+        "Rivals & Sources",
+        "",
         guides.competitors[0],
         competitorButton("Manage rival domains"),
       ) +
-      `<div class="${citationMix ? "ov-2col" : ""}"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section>${citationMix ? `<section><div class="kicker">Where rivals beat you · citation mix</div>${citationMix}</section>` : ""}</div>
+      `<div class="reading-rivals ${citationMix ? "ov-2col" : ""}"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section>${citationMix ? `<section><div class="kicker">Where rivals beat you · citation mix</div>${citationMix}</section>` : ""}</div>
  <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
    unavailable ||
    `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
@@ -2957,7 +2976,7 @@
        row(
          r.source_domain,
          r.tracking_state || "Tracking state unavailable",
-         button("Inspect", "source", colData.indexOf(r)),
+         sourceUrls(r).length ? button("Inspect", "source", colData.indexOf(r)) : "",
        ),
      )
      .join("")}${list(data.none_layer)
@@ -3626,9 +3645,9 @@
   async function historyView(token) {
     const intro = head(
       "History · Evidence archive",
-      "Snapshots & shipped fixes,",
-      "side by side.",
-      guides["tools-p6"][0],
+      "Snapshot history",
+      "",
+      "Open a completed snapshot to review its tracked questions and evidence.",
       (current ? button("Share card", "shareCard", "", "btn-outline") : "") +
       (plan.track && current ? button("Export brief", "brief") : "") +
         runButton(),
@@ -3726,6 +3745,7 @@
       ...runs.map((r) => ({ time: r.started_at, r })),
       ...used().map((d) => ({ time: publishedDate(d), d })),
     ].sort((a, b) => (timestamp(b.time) || 0) - (timestamp(a.time) || 0));
+    const firstRunId = limitWeeks === 0 && runs.length < 50 ? runs.at(-1)?.run_id : null;
     const log = events
       .map(({ r, d, time }) => {
         const m = r ? details.get(r.run_id) : null;
@@ -3740,19 +3760,22 @@
         const rv = r ? rvRead(r) : null;
         const rowFact = rv && rv.total != null && rv.back != null ? `<span>${fmt(rv.back)} of ${fmt(rv.total)} answers returned</span>` : "";
         const rowDone = r && r.finished_at ? `<span>Completed ${date(r.finished_at, true)}</span>` : "";
-        return `<article class="tl-node"><i class="tl-pin ${r ? "snap" : "action"}"></i><div class="tl-date">${r ? "Observed" : "Published"} · ${stamp(time)} ${m ? tag(pct(m.value)) : ""}${rowDone}${rowFact}</div>${title(d ? draftName(d) : "Snapshot" + (m ? " · " + m.runs + " standard runs" : ""), r ? button("View archive", "archive", r.run_id) : button("Open fix", "draft", d.draft_id))}${detail}</article>`;
+        if (!r) return `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">Published · ${stamp(time)}</div>${title(draftName(d), button("Open fix", "draft", d.draft_id))}</article>`;
+        const isBaseline = r.run_id === firstRunId;
+        return `<article class="tl-node reading-history-record"><i class="tl-pin snap"></i>
+          <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong><div class="reading-history-facts">${rowFact}${rowDone}</div></div>
+          ${button("View snapshot", "archive", r.run_id, "btn-subtle")}</div>
+          ${detail ? `<details class="reading-fold"><summary>View comparison evidence</summary><div class="reading-fold-body">${detail}</div></details>` : ""}</article>`;
       })
       .join("");
     return (
       intro +
       inflightStrip() +
-      kpis +
-      selectors +
-      (issue ? note(issue) : !a ? comparePrompt() : "") +
+      (issue ? note(issue) : "") +
       (count(limitWeeks) && limitWeeks
         ? note(limitWeeks + " earlier weeks outside your plan.")
         : "") +
-      `<section class="tl-wrap spaced">${log}</section><div id="archive">${archiveBlock()}</div>`
+      `<section class="tl-wrap spaced reading-history">${log}</section>${selectors ? `<details class="reading-fold" ${from && to && !issue ? "open" : ""}><summary>Compare snapshots</summary><div class="reading-fold-body">${selectors}${kpis}</div></details>` : ""}<details class="reading-fold" id="historyArchive" ${pinned ? "open" : ""}><summary>Browse tracked questions</summary><div class="reading-fold-body" id="archive">${archiveBlock()}</div></details>`
     );
   }
   const settings = [
@@ -8056,6 +8079,7 @@
         });
         return chart();
       case "filter":
+        readingAnswersExpanded = true;
         filter = v;
         await render();
         document.querySelector(".filters .chip.active")?.focus();
@@ -8257,6 +8281,7 @@
         url.pathname = "/dashboard/tools-p6/" + enc(v);
         history.replaceState({}, "", url);
         $("archive").innerHTML = archiveBlock();
+        if ($("historyArchive")) $("historyArchive").open = true;
         $("archiveSearch").focus();
         return;
       }
@@ -8379,12 +8404,22 @@
       const save=document.querySelector('[data-act="saveBrand"]');
       if(save)save.disabled=textValue("brandNameInput")===brand.name&&textValue("brandDomainInput")===brand.domain;
     }
+    if (t.id === "readingQuestionSearch") {
+      readingQuestionQuery = t.value;
+      const query = readingQuestionQuery.trim().toLocaleLowerCase();
+      const rows = all("#answerDetails .m-row");
+      for (const row of rows) row.hidden = !!query && !row.querySelector(".q-text").textContent.toLocaleLowerCase().includes(query);
+      $("readingSearchEmpty").hidden = !query || rows.some((row) => !row.hidden);
+    }
     if (t.id === "archiveSearch") {
       archive = t.value;
       $("archiveRows").innerHTML = archiveRows();
     }
     if (t.id === "draftArea") draftsEdited.set(selected, t.value);
   });
+  document.addEventListener("toggle", (e) => {
+    if (e.target.id === "answerDetails" && e.target.isConnected) readingAnswersExpanded = e.target.open;
+  }, true);
   document.addEventListener("change", async (e) => {
     if (e.target.matches('.pack-stop input[name="run-pack"]')) {
       selectPack(e.target);
