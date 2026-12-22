@@ -6178,7 +6178,7 @@
           const probe = await optional(api(historyPath + "/" + enc(id)));
           const ps = str(probe?.run?.status || "").toLowerCase();
           if (RV_COMPLETE.has(ps)) terminal = true;
-          else if (ps === "failed" || (!probe && rvStale(created)))
+          else if (ps === "failed" || (!ps && rvStale(created)))
             assert(false, "The snapshot stopped without a report. Check history.");
         }
         if (terminal) {
@@ -6325,7 +6325,7 @@
     const probe = await optional(api(historyPath + "/" + enc(live.run_id)));
     const ps = str(probe?.run?.status || "").toLowerCase();
     if (RV_COMPLETE.has(ps) || ps === "failed") return;
-    if (!probe && rvStale(live)) return;
+    if (!ps && rvStale(live)) return;
     if (pendingRun || stopped) return;
     startTracking(live);
   }
