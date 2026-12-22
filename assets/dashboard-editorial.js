@@ -333,6 +333,9 @@
   }
   const RIVAL_CAP = 10; // Tracked-rivals cap: every count, gate and message reads this one constant.
   const errors = {
+    invalid_published_url: "Enter a valid published URL.",
+    invalid_published_at: "Check the actual publication date and try again.",
+    draft_not_publishable: "This draft is not available to record as published. Refresh to check its status.",
     competitor_limit_exceeded: `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`,
     brand_domain_invalid: "Check the website domain.",
     brand_domain_taken: "That domain is already in use.",
@@ -410,7 +413,7 @@
         // FastAPI nests the direction contract under detail; some endpoints
         // return a top-level reason. Never include input values from validation errors.
         const detail = body?.detail;
-        const code = [detail?.code, detail?.reason, body?.code, body?.reason, detail]
+        const code = [detail?.code, detail?.reason, body?.error, body?.code, body?.reason, detail]
           .find((v) => str(v));
         const items = [detail?.items, body?.items].find(Array.isArray);
         let cause = "";
@@ -457,7 +460,7 @@
               ?.match(/filename="?([^";]+)/i)?.[1] || "draft.md",
         };
       }
-      if (path.endsWith("/invites")) assert(r.status === 201);
+      if (path.endsWith("/invites") || (writing && /^\/agent\/drafts\/[^/]+\/publish$/.test(path))) assert(r.status === 201);
       const raw = await r.text();
       if (!raw && writing) return {};
       const value = JSON.parse(raw);
@@ -1504,8 +1507,50 @@
       },
     ]);
   }
-  const waiting = () => list(draftList).filter((d) => d.status === "waiting");
-  const used = () => list(draftList).filter((d) => d.status === "used");
+  // Publication is a separate server-verified event, not an inbox status.
+  const isLlms = (d) => str(d?.template_id).toLowerCase() === "llms";
+  const validPublicationUrl = (value) => {
+    if (!str(value) || value.length > 2048 || !/^https?:\/\//i.test(value) || /[\s\x00-\x1f\x7f]/.test(value)) return false;
+    try { return !!new URL(value).hostname; } catch { return false; }
+  };
+  const publication = (d) => {
+    const p = d?.publish;
+    return !isLlms(d) && p && validPublicationUrl(p.published_url) &&
+      num(timestamp(p.published_at)) ? p : null;
+  };
+  const waiting = () => list(draftList).filter((d) => d.status === "waiting" && !publication(d));
+  const published = () => list(draftList).filter((d) => !!publication(d));
+  const publicationReadFailed = () =>
+    !Array.isArray(draftList) || draftList.some((d) => !isLlms(d) &&
+      (typeof d.published !== "boolean" || (d.published === true && !publication(d))));
+  const publishedDate = (d) => publication(d)?.published_at;
+  const publicationLabel = (d) => {
+    const p = publication(d);
+    return p ? "Published " + date(p.published_at, true) + " — " + p.published_url : "";
+  };
+  const publicationEvidence = (d) => list(d?.case_evidence?.answers).find((a) =>
+    str(a?.answer_text) && safeId(a?.answer_id));
+  const rejectedPublications = new Set();
+  const mayRecordPublication = (d) => editable() && !rejectedPublications.has(String(d?.draft_id)) && !isLlms(d) && Object.hasOwn(d || {}, "publish") &&
+    ["waiting", "used"].includes(d?.status) && !!str(d?.content || d?.body) &&
+    (d.case_class ? !!publicationEvidence(d) : !!str(d.facts?.correct_fact) && !!str(d.claim_excerpt));
+  // A date-only publication is stored as UTC midnight. The 24-hour
+  // tolerance accommodates the customer's calendar day across time zones.
+  // Display/default use local calendar date; max uses the server's UTC rule.
+  const publicationToday = () => {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")].join("-");
+  };
+  const publicationDateMax = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const draftBadge = (d) => publication(d) ? tag("Published", "green") :
+    d.published === true && !isLlms(d) ? tag("Publication unavailable") :
+    tag(d.status === "waiting" ? "Review" : d.status === "used" ? "Used" : "Discarded", "muted");
+  const publicationLine = (d) => {
+    const p = publication(d);
+    return p ? '<p class="mono small" style="overflow-wrap:anywhere" data-publication-record>Published ' +
+      esc(date(p.published_at, true)) + " — " + (link(p.published_url, p.published_url) || esc(p.published_url)) + "</p>" : "";
+  };
   const draftName = (d) =>
     d.purpose_label ||
     d.title ||
@@ -1527,11 +1572,12 @@
   const matchDraft = (q) => waiting().find((d) => corresponds(d, q));
   async function readDrafts() {
     if (!plan.studio || !brand) return;
+    const requestedBrand = brand.id;
     const [data, badge] = (await Promise.allSettled([
       api("/agent/drafts"), api("/agent/inbox/count"),
     ])).map(settledValue);
-    if (stopped) return;
-    draftList = Array.isArray(data?.drafts)
+    if (stopped || brand?.id !== requestedBrand) return;
+    const rows = Array.isArray(data?.drafts)
       ? data.drafts
           .filter(
             (d) =>
@@ -1545,6 +1591,21 @@
               (timestamp(b.created_at) || 0) - (timestamp(a.created_at) || 0),
           )
       : null;
+    // List contract excludes URLs. Hydrate only declared publications
+    // via canonical detail; four reads at a time. Failed detail is
+    // unavailable, not an invented or empty publication.
+    const recorded = list(rows).filter((d) => d.published === true && !isLlms(d));
+    for (let offset = 0; offset < recorded.length; offset += 4) {
+      await Promise.all(recorded.slice(offset, offset + 4).map(async (d) => {
+        const doc = await optional(api("/agent/inbox/" + enc(d.draft_id)));
+        if (stopped || brand?.id !== requestedBrand) return;
+        if (doc && brandMatches(doc) && String(doc.draft_id) === String(d.draft_id) &&
+            publication(doc) && timestamp(doc.publish.published_at) === timestamp(d.published_at))
+          d.publish = doc.publish;
+      }));
+      if (stopped || brand?.id !== requestedBrand) return;
+    }
+    draftList = rows;
     inboxCount = !plan.team && count(badge?.waiting) ? badge.waiting : null;
     if (!draftById(selected)) selected = draftList?.[0]?.draft_id;
   }
@@ -2580,7 +2641,7 @@
     const lines = chunks.filter((c) => c.length >= 2).map((c) => `<polyline data-headline-segment points="${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")}" fill="none" stroke="var(--cm-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
     const dots = shown.map((s, j) => s.ok && s.rate != null ? `<circle data-headline-point cx="${x(j)}" cy="${y(s.rate)}" r="4.6" fill="var(--cm-accent)" stroke="var(--cm-surface)" stroke-width="1.4"><title>${date(s.p.run.started_at)} · ${pct(s.rate)} · ${fmt(s.h)}/${fmt(s.n)}</title></circle>` : "").join("");
     const events = Array.isArray(draftList)
-      ? used().map((d) => ({ done_at: publishedDate(d) })).filter((a) => a.done_at)
+      ? published().map((d) => ({ done_at: publishedDate(d) })).filter((a) => a.done_at)
       : (ovActions && ovActionsFor === brand.id ? ovActions : []).filter((a) => a.status === "done" && a.done_at);
     const done = events.filter((a) => Date.parse(a.done_at) >= Date.parse(shown[0].p.run.started_at) && Date.parse(a.done_at) <= Date.parse(shown.at(-1).p.run.started_at)).sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
     let event = "";
@@ -3074,8 +3135,7 @@
     );
   }
 
-  const workspaces = ["inbox", "tools", "facts"],
-    publishedDate = (d) => d.published_at || d.used_at;
+  const workspaces = ["inbox", "tools", "facts"];
   function funnel(pairs) {
     return (
       '<div class="funnel-line">' +
@@ -3089,9 +3149,9 @@
     );
   }
   function studioHeader() {
-    const dated = used().filter((d) => num(timestamp(publishedDate(d))));
+    const dated = published().filter((d) => num(timestamp(publishedDate(d))));
     const ready =
-      dated.length === used().length && current && num(byTime(current))
+      !publicationReadFailed() && dated.length === published().length && current && num(byTime(current))
         ? dated.filter((d) => timestamp(publishedDate(d)) > byTime(current))
             .length
         : null;
@@ -3105,7 +3165,7 @@
       (draftList
         ? funnel([
             [waiting().length, "Needs review"],
-            [used().length, "Published"],
+            [publicationReadFailed() ? null : published().length, "Published"],
             [ready, "Ready to re-test"],
             [
               diff?.length
@@ -3127,26 +3187,12 @@
     );
   }
   function log() {
-    const section = `<section class="ledger-sec" id="publishedLog"><div class="kicker">Shipped fixes log · observed snapshots</div>${title("Published fixes & observed changes", goBtn("tools-p6", "View timeline proof →", "sec-link"))}<div class="ledger-row head"><span>Published</span><span>Fix shipped</span><span>Target page</span><span>Before → After</span><span>Proof</span></div>${
-      used()
-        .map((d) => {
-          const t = timestamp(publishedDate(d)),
-            next = [...past, current].find((m) => byTime(m) > t),
-            before = past.filter((m) => byTime(m) < t).at(-1);
-          const pair = [before, next].map((m) =>
-            m?.questions.find((q) => corresponds(d, q)),
-          );
-          const target = d.target_url || d.target || "";
-          const evidence = pair.every((q) => q?.n === 5)
-            ? `<span class="tag tag-green mono">${pair.map((q) => q.h + "/5").join(" → ")}</span>`
-            : next
-              ? `<span class="tag tag-green mono">Observed ${date(next.run.started_at)}</span>`
-              : "—";
-          return `<div class="ledger-row"><span class="mono">${date(publishedDate(d), true)}</span><strong>${esc(draftName(d))}</strong><span class="mono">${esc(target) || "—"}</span>${evidence}${before && next ? button("View diff", "compare", before.run.run_id + "|" + next.run.run_id) : goBtn("tools-p6", "Timeline")}</div>`;
-        })
-        .join("") || note("No published fixes recorded.")
-    }${button("Activity & weekly feed", "activity")}</section>`;
-    return earlier() ? section : comparePrompt() + section;
+    const entries = published().map((d) =>
+      `<div class="row"><div style="min-width:0"><strong>${esc(draftName(d))}</strong>${publicationLine(d)}</div><div class="actions">${button("Open fix", "draft", d.draft_id)}</div></div>`
+    ).join("");
+    return `<section class="ledger-sec" id="publishedLog">${title("Published fixes", goBtn("tools-p6", "View history →", "sec-link"))}${
+      entries || (publicationReadFailed() ? "" : note("No published fixes recorded."))
+    }${publicationReadFailed() ? retry("Published records unavailable.") : ""}${button("Activity & weekly feed", "activity")}</section>`;
   }
   let copyDoc;
   async function studio(token) {
@@ -3180,11 +3226,11 @@
         intro +
         (inboxCount > 0
           ? retry("Waiting drafts are unavailable.")
-          : note("Drafts are created automatically when a snapshot finishes, from that run's results. They wait in Needs review — nothing is published until you approve it.") +
+          : note("No drafts to review.") +
             (rvWaitingState()
               ? ""
               : current
-                ? note("No new cases from your latest run. Cases open automatically when a snapshot surfaces a gap.")
+                ? note("No new cases from your latest run.")
                 : note("No drafts to review."))) +
         extras +
         log()
@@ -3198,7 +3244,7 @@
     const rail = draftList
       .map(
         (r) =>
-          `<div class="q-rail-item ${d === r ? "on" : ""}" role="button" tabindex="0" aria-pressed="${d === r}" data-act="draft" data-val="${esc(r.draft_id)}"><div><b>${esc(draftName(r))}</b><p>${esc(r.claim_excerpt || r.brand_name)}</p><small>${date(r.created_at, true)}</small></div>${tag(r.status === "used" ? "Published" : r.status === "waiting" ? "Review" : "Discarded", r.status === "used" ? "green" : "accent")}</div>`,
+          `<div class="q-rail-item ${d === r ? "on" : ""}" role="button" tabindex="0" aria-pressed="${d === r}" data-act="draft" data-val="${esc(r.draft_id)}"><div><b>${esc(draftName(r))}</b><p>${esc(r.claim_excerpt || r.brand_name)}</p><small>${date(r.created_at, true)}</small></div>${draftBadge(r)}</div>`,
       )
       .join("");
     let editor = retry("Draft body unavailable.");
@@ -3220,10 +3266,15 @@
             (!info.answer_id || a.answer_id === info.answer_id),
         );
       const target = info.target_url || info.facts?.source_url,
-        f = doc.facts;
-      editor = `${title(draftName(d), tag(d.status === "used" ? "Published" : d.status))}<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>
- ${quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
- ${original ? `<label>English copy · editable<textarea class="editor-box" id="draftArea">${esc(body)}</textarea></label><small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small><div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" ? button("Mark as published", "status", "used") + button("Discard", "discard") : d.status === "used" ? runButton() : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
+        f = doc.facts,
+        storedEvidence = publicationEvidence(doc),
+        record = publication(doc);
+      const recordControl = mayRecordPublication(doc) ?
+        `<div class="spaced">${note("Published it on your site? Record where and when.")}${button("Record publication", "recordPublication", d.draft_id)}</div>` : "";
+      editor = `${title(draftName(d), draftBadge({...d, ...doc}))}<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>
+ ${storedEvidence ? `<div class="trigger-box"><b>${esc(storedEvidence.engine)} · ${date(doc.case_evidence.run_started_at)} · Recorded answer</b><div class="quote">${highlights(storedEvidence.answer_text)}</div></div>` : quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
+ ${original ? `<label>English copy · editable<textarea class="editor-box" id="draftArea">${esc(body)}</textarea></label><small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small><div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" && !record ? button("Discard", "discard") : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
+ ${publicationLine(doc)}${d.published === true && !record ? retry("Publication record unavailable.") : ""}${recordControl}
  ${f ? `<div class="spaced">${title("Draft references")}${note([f.brand, f.correct_fact].filter(Boolean).join(" · "))}${link(f.fact_link, f.fact_link)}</div>` : ""}${d.case_id ? button("Open linked case", "case", d.case_id) : ""}`;
     }
     return (
@@ -3679,6 +3730,7 @@
       .join("")}</div>`;
   }
   function inflightStrip() { return ""; }
+  const publicationHistoryNode = (d) => `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">${publicationLine(d)}</div>${title(draftName(d), button("Open fix", "draft", d.draft_id))}</article>`;
   async function historyView(token) {
     const intro = head(
       "History · Evidence archive",
@@ -3715,7 +3767,8 @@
       return (
         intro +
         inflightStrip() +
-        (rvWaitingState() ? note("Your first completed snapshot will be listed here.") : dataError ? retry(dataError) : note("No completed snapshots yet."))
+        (rvWaitingState() ? note("Your first completed snapshot will be listed here.") : dataError ? retry(dataError) : note("No completed snapshots yet.")) +
+        (plan.studio ? `<section class="tl-wrap spaced reading-history">${published().map(publicationHistoryNode).join("")}${publicationReadFailed() ? retry("Published records unavailable.") : ""}</section>` : "")
       );
     let a = earlier(),
       b = current;
@@ -3780,7 +3833,7 @@
       : "";
     const events = [
       ...runs.map((r) => ({ time: r.started_at, r })),
-      ...used().map((d) => ({ time: publishedDate(d), d })),
+      ...published().map((d) => ({ time: publishedDate(d), d })),
     ].sort((a, b) => (timestamp(b.time) || 0) - (timestamp(a.time) || 0));
     const firstRunId = limitWeeks === 0 && runs.length < 50 ? runs.at(-1)?.run_id : null;
     const log = events
@@ -3797,7 +3850,7 @@
         const rv = r ? rvRead(r) : null;
         const rowFact = rv && rv.total != null && rv.back != null ? `<span>${fmt(rv.back)} of ${fmt(rv.total)} answers returned</span>` : "";
         const rowDone = r && r.finished_at ? `<span>Completed ${date(r.finished_at, true)}</span>` : "";
-        if (!r) return `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">Published · ${stamp(time)}</div>${title(draftName(d), button("Open fix", "draft", d.draft_id))}</article>`;
+        if (!r) return publicationHistoryNode(d);
         const isBaseline = r.run_id === firstRunId;
         return `<article class="tl-node reading-history-record"><i class="tl-pin snap"></i>
           <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong><div class="reading-history-facts">${rowFact}${rowDone}</div></div>
@@ -3812,6 +3865,7 @@
       (count(limitWeeks) && limitWeeks
         ? note(limitWeeks + " earlier weeks outside your plan.")
         : "") +
+      (plan.studio && publicationReadFailed() ? retry("Published records unavailable.") : "") +
       `<section class="tl-wrap spaced reading-history">${log}</section>${selectors ? `<details class="reading-fold" ${from && to && !issue ? "open" : ""}><summary>Compare snapshots</summary><div class="reading-fold-body">${selectors}${kpis}</div></details>` : ""}<details class="reading-fold" id="historyArchive" ${pinned ? "open" : ""}><summary>Browse tracked questions</summary><div class="reading-fold-body" id="archive">${archiveBlock()}</div></details>`
     );
   }
@@ -6587,7 +6641,7 @@
           ? optional(api("/tools/win-citations?brand_id=" + enc(brand.id))) : null;
         await Promise.allSettled([
           ...(needsSnapshot ? [snapshotLoad] : []),
-          ...(["overview", "questions", ...workspaces].includes(view) ? [draftLoad] : []),
+          ...(["overview", "questions", "tools-p6", ...workspaces].includes(view) ? [draftLoad] : []),
           ...(diag() || (plan === permissions.none && brand?.audit_only) ? [diagnosisLoad] : []),
         ]);
         if (token !== epoch || stopped) return;
@@ -7376,7 +7430,7 @@
     const gained = movers.filter(row => row.flip === "Gained");
     const dropped = movers.filter(row => row.flip === "Dropped");
     const topMovers = [...gained.slice(0, 3), ...dropped.slice(0, 3)];
-    const published = used()
+    const publishedRecords = published()
       .filter(draft => !num(timestamp(publishedDate(draft))) || timestamp(publishedDate(draft)) <= byTime(snapshot))
       .sort((a, b) => (timestamp(publishedDate(b)) || 0) - (timestamp(publishedDate(a)) || 0));
     const sections = [
@@ -7391,11 +7445,10 @@
         gained.length + " gained · " + dropped.length + " dropped (question × engine comparisons).",
         ...topMovers.map(row => row.flip + " · " + (engines[seat(row.engine)]?.[0] || row.engine) + " · " + row.text),
       ] : ["Comparable question results are unavailable."]],
-      ["Published rewrites", published.length ? published.map(draft => {
+      ["Published rewrites", publishedRecords.length ? publishedRecords.map(draft => {
         const question = draft.question_text ? " · " + draft.question_text : "";
-        const publishedOn = publishedDate(draft) ? date(publishedDate(draft), true) : "Date unavailable";
-        return publishedOn + " · " + draftName(draft) + question;
-      }) : [draftList ? "No published rewrites recorded by this snapshot." : "Published rewrite records are unavailable for this view."]],
+        return publicationLabel(draft) + " · " + draftName(draft) + question;
+      }) : [!publicationReadFailed() ? "No published rewrites recorded by this snapshot." : "Published rewrite records are unavailable for this view."]],
       ["Next actions", [
         ...(dropped.length ? ["Inspect a lost mention: " + dropped[0].text] : ["Inspect an unanswered or weak question in AI Answers."]),
         "Review an official source and publish a verified correction where needed.",
@@ -8193,6 +8246,46 @@
         return navigate("inbox", null, true);
       case "copyDraft":
         return copy($("draftArea")?.value);
+      case "recordPublication": {
+        assert(plan.studio && view === "inbox" && String(selected) === v &&
+          String(copyDoc?.draft_id) === v && mayRecordPublication(copyDoc));
+        const today = publicationToday();
+        return openCompact("Publication record", "Record publication",
+          note("Published it on your site? Record where and when.") +
+          '<form id="publicationForm">' + field("publicationUrl", "Published URL", "", "url", 'required maxlength="2048"') +
+          field("publicationDate", "When did you publish it?", today, "date", 'required max="' + publicationDateMax() + '"') + '</form>' +
+          note("This records your publication date. It does not publish to your site.") +
+          '<div class="actions">' + button("Record publication", "savePublication", v, "btn-primary") + button("Cancel", "close") + "</div>", el);
+      }
+      case "savePublication": {
+        assert(plan.studio && view === "inbox" && String(selected) === v &&
+          String(copyDoc?.draft_id) === v && mayRecordPublication(copyDoc) &&
+          $("publicationForm")?.reportValidity());
+        const published_url = $("publicationUrl").value, published_at = $("publicationDate").value;
+        assert(validPublicationUrl(published_url),
+          "Enter a valid published URL.");
+        assert(/^\d{4}-\d{2}-\d{2}$/.test(published_at) && published_at <= publicationDateMax(),
+          "Check the actual publication date and try again.");
+        let saved;
+        try {
+          saved = await post("/agent/drafts/" + enc(v) + "/publish", { published_url, published_at });
+        } catch (err) {
+          if (err?.code !== "draft_not_publishable") throw err;
+          // A rejected draft may have been discarded or otherwise lost
+          // eligibility. Do not retry or assert a particular cause.
+          rejectedPublications.add(v);
+          if (token === epoch && !stopped) {
+            await updateDrafts(v);
+            say(errors.draft_not_publishable);
+          }
+          return;
+        }
+        assert(publication({ publish: saved }) && saved.published_url === published_url &&
+          saved.published_at.slice(0, 10) === published_at,
+          "Could not confirm the publication record. Refresh before retrying.");
+        if (token === epoch) await updateDrafts(v);
+        return;
+      }
       case "discard":
         return confirm(
           "Discard draft",
@@ -8206,7 +8299,7 @@
         assert(
           plan.studio &&
             d?.status === "waiting" &&
-            ["used", "discarded"].includes(v),
+            v === "discarded",
         );
         await post("/agent/drafts/" + enc(d.draft_id) + "/status", { to: v });
         d.status = v;
