@@ -334,7 +334,8 @@
   const RIVAL_CAP = 10; // Tracked-rivals cap: every count, gate and message reads this one constant.
   const errors = {
     invalid_published_url: "Enter a valid published URL.",
-    invalid_published_at: "Enter an actual publication date that is not in the future.",
+    invalid_published_at: "Check the actual publication date and try again.",
+    draft_not_publishable: "This draft is not available to record as published. Refresh to check its status.",
     competitor_limit_exceeded: `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`,
     brand_domain_invalid: "Check the website domain.",
     brand_domain_taken: "That domain is already in use.",
@@ -1529,10 +1530,19 @@
   };
   const publicationEvidence = (d) => list(d?.case_evidence?.answers).find((a) =>
     str(a?.answer_text) && safeId(a?.answer_id));
-  const mayRecordPublication = (d) => editable() && !isLlms(d) && Object.hasOwn(d || {}, "publish") &&
+  const rejectedPublications = new Set();
+  const mayRecordPublication = (d) => editable() && !rejectedPublications.has(String(d?.draft_id)) && !isLlms(d) && Object.hasOwn(d || {}, "publish") &&
     ["waiting", "used"].includes(d?.status) && !!str(d?.content || d?.body) &&
     (d.case_class ? !!publicationEvidence(d) : !!str(d.facts?.correct_fact) && !!str(d.claim_excerpt));
-  const publicationToday = () => new Date().toISOString().slice(0, 10);
+  // A date-only publication is stored as UTC midnight. The 24-hour
+  // tolerance accommodates the customer's calendar day across time zones.
+  // Display/default use local calendar date; max uses the server's UTC rule.
+  const publicationToday = () => {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")].join("-");
+  };
+  const publicationDateMax = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const draftBadge = (d) => publication(d) ? tag("Published", "green") :
     d.published === true && !isLlms(d) ? tag("Publication unavailable") :
     tag(d.status === "waiting" ? "Review" : d.status === "used" ? "Used" : "Discarded", "muted");
@@ -8243,7 +8253,7 @@
         return openCompact("Publication record", "Record publication",
           note("Published it on your site? Record where and when.") +
           '<form id="publicationForm">' + field("publicationUrl", "Published URL", "", "url", 'required maxlength="2048"') +
-          field("publicationDate", "When did you publish it?", today, "date", 'required max="' + today + '"') + '</form>' +
+          field("publicationDate", "When did you publish it?", today, "date", 'required max="' + publicationDateMax() + '"') + '</form>' +
           note("This records your publication date. It does not publish to your site.") +
           '<div class="actions">' + button("Record publication", "savePublication", v, "btn-primary") + button("Cancel", "close") + "</div>", el);
       }
@@ -8254,9 +8264,22 @@
         const published_url = $("publicationUrl").value, published_at = $("publicationDate").value;
         assert(validPublicationUrl(published_url),
           "Enter a valid published URL.");
-        assert(/^\d{4}-\d{2}-\d{2}$/.test(published_at) && published_at <= publicationToday(),
-          "Enter an actual publication date that is not in the future.");
-        const saved = await post("/agent/drafts/" + enc(v) + "/publish", { published_url, published_at });
+        assert(/^\d{4}-\d{2}-\d{2}$/.test(published_at) && published_at <= publicationDateMax(),
+          "Check the actual publication date and try again.");
+        let saved;
+        try {
+          saved = await post("/agent/drafts/" + enc(v) + "/publish", { published_url, published_at });
+        } catch (err) {
+          if (err?.code !== "draft_not_publishable") throw err;
+          // A rejected draft may have been discarded or otherwise lost
+          // eligibility. Do not retry or assert a particular cause.
+          rejectedPublications.add(v);
+          if (token === epoch && !stopped) {
+            await updateDrafts(v);
+            say(errors.draft_not_publishable);
+          }
+          return;
+        }
         assert(publication({ publish: saved }) && saved.published_url === published_url &&
           saved.published_at.slice(0, 10) === published_at,
           "Could not confirm the publication record. Refresh before retrying.");
