@@ -3669,3 +3669,32 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media (max-width:740px) {
   .answers-spec .aa-pattern-grid { grid-template-columns: minmax(0,1fr); gap:18px; }
 }
+
+/* Published report reading views: scoped to their existing Dashboard view IDs. */
+#view-questions .reading-preview,
+#view-questions .reading-fold,
+#view-tools-p6 .reading-fold { margin-block:24px; border-top:1px solid var(--cm-line); }
+#view-questions .reading-title { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding-block:16px 10px; }
+#view-questions .reading-title h2 { margin:0; font-size:1.18rem; }
+#view-questions .reading-title .mono { color:var(--cm-muted); white-space:nowrap; }
+#view-questions .reading-preview ol { list-style:none; padding:0; margin:0; }
+#view-questions .reading-question { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 18px; padding:14px 0; border-top:1px solid var(--cm-line); }
+#view-questions .reading-question strong,#view-questions .reading-question span { display:block; overflow-wrap:anywhere; }
+#view-questions .reading-question span { margin-top:4px; color:var(--cm-muted); font-size:.82rem; }
+#view-questions .reading-fold>summary,#view-tools-p6 .reading-fold>summary { cursor:pointer; padding:14px 0; font-weight:650; }
+#view-questions .reading-fold-body,#view-tools-p6 .reading-fold-body { min-width:0; }
+#view-questions .reading-search { display:grid; gap:5px; margin:0 0 14px; max-width:26rem; }
+#view-questions .reading-search input { min-width:0; width:100%; }
+#view-questions .reading-fold .m-row[hidden] { display:none; }
+#view-questions #readingSearchEmpty[hidden] { display:none; }
+#view-competitors .reading-domain-clue { cursor:default; }
+#view-competitors .reading-domain-clue .kb-url { color:var(--cm-muted); }
+#view-tools-p6 .reading-history-record { min-width:0; overflow-wrap:anywhere; padding-bottom:14px; }
+#view-tools-p6 .reading-history-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 16px; }
+#view-tools-p6 .reading-history-facts { display:flex; flex-wrap:wrap; gap:4px 10px; color:var(--cm-muted); font-size:.82rem; margin-top:5px; }
+@media (max-width:560px) {
+  #view-questions .reading-question,
+  #view-tools-p6 .reading-history-line { grid-template-columns:minmax(0,1fr); }
+  #view-questions .reading-question button,
+  #view-tools-p6 .reading-history-line button { justify-self:start; }
+}
