@@ -776,8 +776,14 @@
   }
   const RV_ACTIVE = new Set(["pending", "queued", "running", "processing", "scoring", "finalizing"]);
   const RV_COMPLETE = new Set(["done", "complete", "completed", "partial"]);
-  const rvStatus = (v) => str(v?.queue_status || v?.status || v?.run?.status ||
-    v?.task?.status || v?.task_status).toLowerCase();
+  const rvStatus = (v) => {
+    const term = [v?.status, v?.run?.status, v?.task?.status, v?.task_status]
+      .map((s) => str(s).toLowerCase())
+      .find((s) => RV_COMPLETE.has(s) || s === "failed");
+    if (term) return term;
+    return str(v?.queue_status || v?.status || v?.run?.status ||
+      v?.task?.status || v?.task_status).toLowerCase();
+  };
   const rvEngine = (id) => ({ai_mode:"aio",grok:"grok_web",haiku:"claude"})[id] || id;
   const rvRows = (keys, allowed = true) => {
     const selected = new Set(keys.map(rvEngine));
@@ -797,6 +803,11 @@
   }
   const rvAioRun = (v) => v && typeof v === "object" && typeof v.planned === "number" && v.planned > 0 && typeof v.appeared === "number" && v.appeared >= 0
     ? { planned: v.planned, appeared: v.appeared } : null;
+  const RV_ORPHAN_MS = 2 * 60 * 60 * 1000;
+  const rvStale = (record) => {
+    const ts = timestamp(record?.started_at || record?.accepted_at || record?.created_at || "");
+    return ts > 0 && Date.now() - ts > RV_ORPHAN_MS;
+  };
   const rvTerminal = (record) => ["done", "partial"].includes(rvStatus(record)) || ["done", "partial"].includes(str(record?.status || record?.run?.status || ""));
   function rvRead(record, previous = {}) {
     const raw = record.progress;
@@ -6162,7 +6173,15 @@
           brandMatches(result) && (!result.run || brandMatches(result.run)),
           "The returned status belongs to a different snapshot. Check history.");
         const status = rvStatus(result);
-        if (RV_COMPLETE.has(status)) {
+        let terminal = RV_COMPLETE.has(status);
+        if (!terminal && RV_ACTIVE.has(status)) {
+          const probe = await optional(api(historyPath + "/" + enc(id)));
+          const ps = str(probe?.run?.status || "").toLowerCase();
+          if (RV_COMPLETE.has(ps)) terminal = true;
+          else if (ps === "failed" || (!ps && rvStale(created)))
+            assert(false, "The snapshot stopped without a report. Check history.");
+        }
+        if (terminal) {
           // A snapshot handle is not a persisted run UUID. The history
           // endpoint resolves handles and returns the canonical run_id.
           const [d, raw] = await Promise.all([
@@ -6293,7 +6312,7 @@
   }
 
   let resumeAttemptedFor = "";
-  function resumeInflight(rawRuns) {
+  async function resumeInflight(rawRuns) {
     if (pendingRun || stopped || !Array.isArray(rawRuns)) return;
     const live = rawRuns.find(
       (r) =>
@@ -6303,6 +6322,11 @@
     );
     if (!live || resumeAttemptedFor === live.run_id) return;
     resumeAttemptedFor = live.run_id;
+    const probe = await optional(api(historyPath + "/" + enc(live.run_id)));
+    const ps = str(probe?.run?.status || "").toLowerCase();
+    if (RV_COMPLETE.has(ps) || ps === "failed") return;
+    if (!ps && rvStale(live)) return;
+    if (pendingRun || stopped) return;
     startTracking(live);
   }
 
