@@ -2859,6 +2859,66 @@
       return `<div><strong>${esc(aaNames(id))}</strong><span>n=${fmt(n)} returned</span><p>${ok ? `Recommended ${fmt(x.k)} · Mentioned only ${fmt(x.mentioned_only_k)} · Not mentioned ${fmt(x.n-x.k-x.mentioned_only_k)}${x.n<n?` · ${fmt(n-x.n)} unclassified`:""}` : n ? "No classification available." : "No answers returned."}</p></div>`;
     }).join("")}</div>`;
   }
+  // Select-only reader controls. Use the dashboard popover surface instead of an OS menu;
+  // older browsers without popover support keep their accessible native select.
+  function aaPicker(id, label, options, value, actionName, hiddenLabel = false) {
+    const active = options.find(o => o[0] === value);
+    const labelled = `<span id="${id}Label" class="${hiddenLabel ? "aa-visually-hidden" : "aa-field-label"}">${esc(label)}</span>`;
+    if (!("showPopover" in HTMLElement.prototype)) return `<label class="aa-field">${labelled}<select id="${id}">${options.map(([key,name])=>`<option value="${esc(key)}" ${key===value?"selected":""}>${esc(name)}</option>`).join("")}</select></label>`;
+    return `<div class="aa-field">${labelled}
+      <button type="button" id="${id}" class="aa-pick" popovertarget="${id}List" aria-expanded="false" aria-haspopup="listbox" aria-controls="${id}List" aria-labelledby="${id}Label ${id}Value"><span id="${id}Value">${esc(active[1])}</span></button>
+      <div class="aa-pick-list" id="${id}List" popover="auto" role="listbox" aria-labelledby="${id}Label">
+      ${options.map(([key,name])=>`<button type="button" role="option" tabindex="-1" ${key===value?"autofocus":""} aria-selected="${key===value}" data-act="${actionName}" data-val="${esc(key)}">${esc(name)}</button>`).join("")}</div></div>`;
+  }
+  function aaPlacePicker(list) {
+    const trigger = list.previousElementSibling, rect = trigger.getBoundingClientRect();
+    const edge = 8, gap = 4, bottom = innerHeight - edge - rect.bottom - gap, top = rect.top - edge - gap;
+    const below = bottom >= Math.min(list.children.length * 44 + 14, 304) || bottom >= top;
+    const width = Math.min(Math.max(220, rect.width), innerWidth - 2*edge);
+    list.style.width = width + "px";
+    list.style.left = Math.max(edge, Math.min(rect.right - width, innerWidth-width-edge)) + "px";
+    list.style.maxHeight = Math.max(44, below ? bottom : top) + "px";
+    list.style.top = below ? (rect.bottom + gap) + "px" : "auto";
+    list.style.bottom = below ? "auto" : (innerHeight - rect.top + gap) + "px";
+  }
+  function aaPickerToggle(e) {
+    const list = e.target;
+    if (!list.matches?.("#view-questions .aa-pick-list")) return;
+    const trigger = list.previousElementSibling, opened = e.newState === "open";
+    trigger.setAttribute("aria-expanded", String(opened));
+    if (!opened) return;
+    aaPlacePicker(list);
+    if (e.type === "toggle" && !list.contains(document.activeElement)) list.querySelector('[aria-selected="true"]')?.focus({preventScroll:true});
+  }
+  document.addEventListener("beforetoggle", aaPickerToggle, true);
+  document.addEventListener("toggle", aaPickerToggle, true);
+  // Keep the menu attached to its control as the viewport or the dashboard scrolls.
+  const aaMovePicker = () => {
+    if (view === "questions" && "showPopover" in HTMLElement.prototype) {
+      const list = document.querySelector("#view-questions .aa-pick-list:popover-open");
+      if (list) aaPlacePicker(list);
+    }
+  };
+  window.addEventListener("resize", aaMovePicker, {passive:true});
+  main.addEventListener("scroll", aaMovePicker, {passive:true});
+  document.addEventListener("keydown", e => {
+    const trigger = e.target.closest?.("#view-questions .aa-pick");
+    if (trigger && ["ArrowDown","ArrowUp"].includes(e.key)) {e.preventDefault();trigger.click();return;}
+    const list = e.target.closest?.("#view-questions .aa-pick-list");
+    if (!list || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape" || e.key === "Tab") {
+      if (e.key === "Escape") e.preventDefault();
+      list.hidePopover();list.previousElementSibling.focus({preventScroll:true});return;
+    }
+    const items = [...list.children], ix=items.indexOf(e.target);
+    let next = {Home:0,End:items.length-1,ArrowUp:(ix-1+items.length)%items.length,ArrowDown:(ix+1)%items.length}[e.key];
+    if (next === undefined && e.key.length === 1 && e.key !== " ") {
+      const ordered = [...items.slice(ix+1),...items.slice(0,ix+1)];
+      const match = ordered.find(el=>el.textContent.toLowerCase().startsWith(e.key.toLowerCase()));
+      if (match) next = items.indexOf(match);
+    }
+    if (next !== undefined) {e.preventDefault();items[next].focus();}
+  });
   function aaQuestionPage(q, recTally) {
     const pairs = aaGroups(q), full = a => a.status === "ok" && a.engine !== "ai_mode" && !!str(a.answer_text);
     const first = pairs.find(([,as])=>as.some(full)) || pairs.find(([,as])=>as.some(aaText));
@@ -2870,17 +2930,17 @@
     const bases=group.filter(a=>a.status==="ok").length;
     const src=a?.status==="ok" ? cited(a).filter(d=>plan.studio || allowedSources(current).some(s=>s.domain===d)) : [];
     const aio=id==="aio" || id==="ai_mode" ? rvAioRun(current.aioRun) : null;
-    const engOpts=pairs.map(([k])=>`<option value="${esc(k)}" ${k===id?"selected":""}>${esc(aaNames(k))}${RV_ADDON.has(k)?" · Optional":""}</option>`).join("");
-    const ansOpts=group.map((r,j)=>`<option value="${j}" ${j===index?"selected":""}>Answer ${j+1} of ${group.length}${r.status!=="ok"?" · Not returned":""}</option>`).join("");
+    const engOpts = pairs.map(([k]) => [k, aaNames(k)+(RV_ADDON.has(k)?" · Optional":"")]);
+    const ansOpts = group.map((r,j) => [String(j), `Answer ${j+1} of ${group.length}${r.status!=="ok"?" · Not returned":""}`]);
     return `<div class="answers-spec reading-answers aa-page">
       ${button("← Back to buyer questions","aaReturn","","ctx-link aa-back")}
       <header class="aa-question-head"><div class="kicker">AI Answers · ${esc(date(current.run.started_at))} snapshot</div>
       <h1 id="aaQuestionTitle" tabindex="-1">${esc(q.text)}</h1><p>${esc(aaCoverage(q))}</p></header>
       ${current.run.rec ? `<div class="aa-tally"><span class="kicker">This question · all measured engines</span>${recTally(q) || '<span class="aa-rec-q">Recommendation counts unavailable.</span>'}</div>` : ""}
       <section class="aa-reader"><div class="aa-reader-head"><div><span class="kicker">Original evidence</span><h2>Read the answer</h2></div>
-      ${pairs.length?`<label>Engine<select id="aaEngineSelect">${engOpts}</select></label>`:""}</div>
+      ${pairs.length?`${aaPicker("aaEngineSelect","Engine",engOpts,id,"aaEngine")}`:""}</div>
       ${a?`<article class="aa-paper"><div class="aa-paper-head"><div class="aa-author">${rvEngineLogo(rvEngine(id))}<strong>${esc(aaNames(id))}</strong></div>
-      <div class="aa-controls">${group.length>1?`<label class="aa-select-answer"><span class="sr-only">Choose answer</span><select id="aaAnswerSelect">${ansOpts}</select></label>`:`<span class="mono">Answer 1 of 1</span>`}</div></div>
+      <div class="aa-controls">${group.length>1?`${aaPicker("aaAnswerSelect","Choose answer",ansOpts,String(index),"aaAnswer",true)}`:`<span class="mono">Answer 1 of 1</span>`}</div></div>
       <div class="aa-paper-meta">n=${fmt(bases)} returned for this engine${dated&&dated!=="—"?" · "+esc(dated):""}</div>
       ${aio?`<p class="aa-note">AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked in this run.</p>`:""}
       ${text ? `${!str(a.answer_text)?tag("Excerpt"):""}<div id="aaOriginal" class="aa-original${longText?" aa-folded":""}">${highlights(text)}</div>${longText?button("Read full answer","aaExpand","","btn-subtle aa-expand",'aria-expanded="false" aria-controls="aaOriginal"'):""}` : note(a.status === "ok" ? "Verbatim text unavailable." : "No answer returned.")}
