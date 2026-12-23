@@ -2755,7 +2755,7 @@
  <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
  <div data-ov-movers>${fusMovers(m)}</div>
  ${fusShare(m)}
- <div class="ov-cat"><div>${categoryCardHTML("overview", editable())}</div><aside class="ov-cat-context"><span class="mono">Brand profile</span><p>The website is the source for this brand's category.</p></aside></div> ${
+ ${
    report
      ? `<div class="set-block">${title("Voice briefing")}${
          ["en", "zh"]
