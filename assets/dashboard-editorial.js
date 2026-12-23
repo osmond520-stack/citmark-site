@@ -121,6 +121,7 @@
     order,
     voucher,
     draftList,
+    observationItems = [],
     inboxCount,
     diff,
     changes,
@@ -252,6 +253,7 @@
     standardCounts.clear();
     draftsEdited.clear();
     current = identity = brand = plan = draftList = report = liveBilling = undefined;
+    observationItems = [];
     brands = [];
     show(
       head("CitMark · Dashboard", message, "", "", "", false) +
@@ -1508,7 +1510,7 @@
     ]);
   }
   // Publication is a separate server-verified event, not an inbox status.
-  const isLlms = (d) => str(d?.template_id).toLowerCase() === "llms";
+  const isLlms = (d) => ["llms", "llms_deploy"].includes(str(d?.template_id).toLowerCase());
   const validPublicationUrl = (value) => {
     if (!str(value) || value.length > 2048 || !/^https?:\/\//i.test(value) || /[\s\x00-\x1f\x7f]/.test(value)) return false;
     try { return !!new URL(value).hostname; } catch { return false; }
@@ -1528,12 +1530,32 @@
     const p = publication(d);
     return p ? "Published " + date(p.published_at, true) + " — " + p.published_url : "";
   };
-  const publicationEvidence = (d) => list(d?.case_evidence?.answers).find((a) =>
-    str(a?.answer_text) && safeId(a?.answer_id));
+  const FIX_CASE_LABEL = { absence: "Not mentioned", unselected: "Mentioned, not recommended", unrecognized: "Not recognized" };
+  const fixCase = (d) => Object.hasOwn(FIX_CASE_LABEL, d?.case_class);
+  const snapshotFix = (d) => fixCase(d) || d?.purpose_label === "Snapshot fix";
+  const actionTitle = (d) => {
+    const value = str(d?.action_title).trim();
+    return value && value.split(/\s+/).length <= 8 && value.toLowerCase() !== "snapshot fix" ? value : "";
+  };
+  const caseEvidence = (d) => list(d?.case_evidence?.answers).find((a) => {
+    if (!str(a?.answer_text) || !safeId(a?.answer_id)) return false;
+    if (d.case_class === "absence") return a.verdict === "not_mentioned" && list(a.competitors).some(str);
+    if (d.case_class === "unselected") return a.verdict === "mentioned_only";
+    if (d.case_class === "unrecognized") return ["not_recognized", "misidentified"].includes(a.recognition);
+    return false;
+  });
+  const requiresConfirmation = (d) => snapshotFix(d) &&
+    (!fixCase(d) || d.needs_confirmation !== false || !actionTitle(d) || (!isLlms(d) && !validPublicationUrl(d.target_url)));
+  const caseBadge = (d) => fixCase(d) ? tag(FIX_CASE_LABEL[d.case_class]) : "";
+  const evidenceEngine = (v) => v === "aio" ? "Google AIO" : v === "ai_mode" ? "Google AI Mode" : RV_LABEL[rvEngine(v)] || str(v);
+  const observationSection = () => observationItems.length ?
+    `<section class="ledger-sec spaced" id="fixObservations" aria-labelledby="observationsTitle"><div class="sec-row" style="display:flex;flex-direction:row;align-items:flex-start;gap:.75rem"><h2 id="observationsTitle">Observations — not enough evidence to draft a fix yet</h2><span class="mono" style="flex-shrink:0">${fmt(observationItems.length)}</span></div>${
+      observationItems.map((o) => `<article class="row observation-row"><div style="min-width:0;overflow-wrap:anywhere"><strong>${esc(o.question_short)}</strong><p class="mono small">${esc(list(o.engines).map(evidenceEngine).join(" · "))} · ${esc(date(o.run_started_at, true))}</p><p>${esc(o.fact_line)}</p><p class="muted">${esc(o.missing_line)}</p></div></article>`).join("")
+    }${note("When there's enough evidence, an observation becomes a draft here.")}</section>` : "";
   const rejectedPublications = new Set();
   const mayRecordPublication = (d) => editable() && !rejectedPublications.has(String(d?.draft_id)) && !isLlms(d) && Object.hasOwn(d || {}, "publish") &&
     ["waiting", "used"].includes(d?.status) && !!str(d?.content || d?.body) &&
-    (d.case_class ? !!publicationEvidence(d) : !!str(d.facts?.correct_fact) && !!str(d.claim_excerpt));
+    (snapshotFix(d) ? !requiresConfirmation(d) && !!caseEvidence(d) : !!str(d.facts?.correct_fact) && !!str(d.claim_excerpt));
   // A date-only publication is stored as UTC midnight. The 24-hour
   // tolerance accommodates the customer's calendar day across time zones.
   // Display/default use local calendar date; max uses the server's UTC rule.
@@ -1543,7 +1565,7 @@
       String(now.getDate()).padStart(2, "0")].join("-");
   };
   const publicationDateMax = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  const draftBadge = (d) => publication(d) ? tag("Published", "green") :
+  const draftBadge = (d) => requiresConfirmation(d) ? tag("Needs confirmation") : publication(d) ? tag("Published", "green") :
     d.published === true && !isLlms(d) ? tag("Publication unavailable") :
     tag(d.status === "waiting" ? "Review" : d.status === "used" ? "Used" : "Discarded", "muted");
   const publicationLine = (d) => {
@@ -1551,13 +1573,14 @@
     return p ? '<p class="mono small" style="overflow-wrap:anywhere" data-publication-record>Published ' +
       esc(date(p.published_at, true)) + " — " + (link(p.published_url, p.published_url) || esc(p.published_url)) + "</p>" : "";
   };
-  const draftName = (d) =>
+  const draftName = (d) => snapshotFix(d) ? actionTitle(d) :
     d.purpose_label ||
     d.title ||
     { "TPL-T5-B": "Contact the source", "TPL-T5-C": "Publish a correction" }[
       d.template_key || d.template_id
     ] ||
     "English draft";
+  const draftContext = (d) => draftName(d) || str(d?.claim_excerpt);
   const draftById = (id) =>
     list(draftList).find((d) => String(d.draft_id) === String(id));
   const corresponds = (d, q) =>
@@ -1574,7 +1597,7 @@
     if (!plan.studio || !brand) return;
     const requestedBrand = brand.id;
     const [data, badge] = (await Promise.allSettled([
-      api("/agent/drafts"), api("/agent/inbox/count"),
+      api("/agent/drafts?brand_id=" + enc(requestedBrand)), api("/agent/inbox/count"),
     ])).map(settledValue);
     if (stopped || brand?.id !== requestedBrand) return;
     const rows = Array.isArray(data?.drafts)
@@ -1606,7 +1629,18 @@
       if (stopped || brand?.id !== requestedBrand) return;
     }
     draftList = rows;
-    inboxCount = !plan.team && count(badge?.waiting) ? badge.waiting : null;
+    // Observations have no brand identifiers of their own; only consume
+    // the response to the current brand-filtered list request.
+    const observed = data?.observations;
+    const drafted = new Set(list(rows).map((d) => String(d.case_id)));
+    const distinct = new Set();
+    observationItems = Array.isArray(rows) && Number.isSafeInteger(observed?.count) && observed.count > 0 &&
+      Array.isArray(observed.items) && observed.items.length === observed.count ?
+      observed.items.filter((o) => safeId(o?.case_id) && fixCase(o) && str(o.question_short) &&
+        Array.isArray(o.engines) && o.engines.length && num(timestamp(o.run_started_at)) &&
+        str(o.fact_line) && str(o.missing_line) && !drafted.has(String(o.case_id)) &&
+        !distinct.has(String(o.case_id)) && distinct.add(String(o.case_id))) : [];
+    inboxCount = count(data?.waiting_count) ? data.waiting_count : (!plan.team && count(badge?.waiting) ? badge.waiting : null);
     if (!draftById(selected)) selected = draftList?.[0]?.draft_id;
   }
   async function fetchDetail(meta) {
@@ -2586,7 +2620,7 @@
   }
   function fusActions() {
     if (Array.isArray(draftList)) {
-      const open = waiting();
+      const open = waiting().filter((d) => !snapshotFix(d) || actionTitle(d));
       return open.slice(0, 3).map((d, i) => `<div class="act-row"><span class="act-num">0${i + 1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${goBtn("inbox", fusActionLabel(d), "btn-subtle")}</div>`).join("") ||
         `<div class="act-row"><span class="act-num">01</span><div><div class="fus-act-t">Find pages that need a clearer answer</div></div>${goBtn("tools", "Page checkup \u2192", "btn-subtle")}</div>`;
     }
@@ -3188,7 +3222,7 @@
   }
   function log() {
     const entries = published().map((d) =>
-      `<div class="row"><div style="min-width:0"><strong>${esc(draftName(d))}</strong>${publicationLine(d)}</div><div class="actions">${button("Open fix", "draft", d.draft_id)}</div></div>`
+      `<div class="row"><div style="min-width:0">${draftName(d) ? `<strong>${esc(draftName(d))}</strong>` : note(draftContext(d))}${publicationLine(d)}</div><div class="actions">${button("Open fix", "draft", d.draft_id)}</div></div>`
     ).join("");
     return `<section class="ledger-sec" id="publishedLog">${title("Published fixes", goBtn("tools-p6", "View history →", "sec-link"))}${
       entries || (publicationReadFailed() ? "" : note("No published fixes recorded."))
@@ -3224,16 +3258,8 @@
     if (!d)
       return (
         intro +
-        (inboxCount > 0
-          ? retry("Waiting drafts are unavailable.")
-          : note("No drafts to review.") +
-            (rvWaitingState()
-              ? ""
-              : current
-                ? note("No new cases from your latest run.")
-                : note("No drafts to review."))) +
-        extras +
-        log()
+        note("No drafts to review.") +
+        observationSection() + extras + log()
       );
     const doc = await optional(api("/agent/inbox/" + enc(d.draft_id)));
     if (token !== epoch) return "";
@@ -3244,7 +3270,7 @@
     const rail = draftList
       .map(
         (r) =>
-          `<div class="q-rail-item ${d === r ? "on" : ""}" role="button" tabindex="0" aria-pressed="${d === r}" data-act="draft" data-val="${esc(r.draft_id)}"><div><b>${esc(draftName(r))}</b><p>${esc(r.claim_excerpt || r.brand_name)}</p><small>${date(r.created_at, true)}</small></div>${draftBadge(r)}</div>`,
+          `<div class="q-rail-item ${d === r ? "on" : ""}" role="button" tabindex="0" aria-pressed="${d === r}" data-act="draft" data-val="${esc(r.draft_id)}"><div>${draftName(r) ? `<b>${esc(draftName(r))}</b>` : ""}<p>${esc(r.claim_excerpt || r.brand_name)}</p><small>${snapshotFix(r) ? "Snapshot fix · " : ""}${date(r.run_started_at || r.created_at, true)}</small><div>${caseBadge(r)}</div></div>${draftBadge(r)}</div>`,
       )
       .join("");
     let editor = retry("Draft body unavailable.");
@@ -3265,22 +3291,28 @@
             (!info.run_id || info.run_id === current.run.run_id) &&
             (!info.answer_id || a.answer_id === info.answer_id),
         );
-      const target = info.target_url || info.facts?.source_url,
+      const target = snapshotFix(doc) ? doc.target_url : info.target_url || info.facts?.source_url,
         f = doc.facts,
-        storedEvidence = publicationEvidence(doc),
+        storedEvidence = caseEvidence(doc),
         record = publication(doc);
+      const needsConfirmation = requiresConfirmation(doc) || (snapshotFix(doc) && !storedEvidence);
+      const heading = draftName(doc);
+      const draftHeading = `<div class="sec-row">${heading ? `<h2>${esc(heading)}</h2>` : ""}<div class="actions">${caseBadge(doc)}${draftBadge({...d, ...doc, ...(needsConfirmation ? {needs_confirmation:true} : {})})}</div></div>`;
+      const targetLine = isLlms(doc) ? note("Applies to: your llms.txt") :
+        `<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>`;
       const recordControl = mayRecordPublication(doc) ?
         `<div class="spaced">${note("Published it on your site? Record where and when.")}${button("Record publication", "recordPublication", d.draft_id)}</div>` : "";
-      editor = `${title(draftName(d), draftBadge({...d, ...doc}))}<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>
- ${storedEvidence ? `<div class="trigger-box"><b>${esc(storedEvidence.engine)} · ${date(doc.case_evidence.run_started_at)} · Recorded answer</b><div class="quote">${highlights(storedEvidence.answer_text)}</div></div>` : quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
- ${original ? `<label>English copy · editable<textarea class="editor-box" id="draftArea">${esc(body)}</textarea></label><small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small><div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" && !record ? button("Discard", "discard") : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
+      editor = `${draftHeading}${snapshotFix(doc) ? `<p class="mono small">Snapshot fix · ${date(doc.run_started_at, true)}</p><p>${esc(doc.case_evidence?.question_text || doc.claim_excerpt)}</p>` : ""}
+ ${storedEvidence ? `<div class="trigger-box"><b>${esc(evidenceEngine(storedEvidence.engine))} · ${date(doc.case_evidence.run_started_at, true)} · Recorded answer</b><div class="quote">${highlights(storedEvidence.answer_text)}</div>${doc.case_class === "absence" ? note(list(storedEvidence.competitors).filter(str).join(" · ")) : ""}</div>` : snapshotFix(doc) ? note(list(doc.case_evidence?.answers).some((a) => str(a?.answer_text)) ? "No matching verbatim answer available." : "The answers behind this draft aren't available, so there's nothing to check it against yet.") : quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
+ ${targetLine}
+ ${original ? `<label>${isLlms(doc) ? "English copy" : "English copy · editable"}<textarea class="editor-box" id="draftArea"${isLlms(doc) ? " readonly" : ""}>${esc(body)}</textarea></label>${isLlms(doc) ? "" : "<small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small>"}<div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" && !record ? button("Discard", "discard") : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
  ${publicationLine(doc)}${d.published === true && !record ? retry("Publication record unavailable.") : ""}${recordControl}
  ${f ? `<div class="spaced">${title("Draft references")}${note([f.brand, f.correct_fact].filter(Boolean).join(" · "))}${link(f.fact_link, f.fact_link)}</div>` : ""}${d.case_id ? button("Open linked case", "case", d.case_id) : ""}`;
     }
     return (
       intro +
       `<div class="studio-2col"><aside><div class="q-rail">${rail}</div>${extras}</aside><section class="editor-desk" id="desk" tabindex="-1">${editor}</section></div>` +
-      log()
+      observationSection() + log()
     );
   }
   async function factList(token) {
@@ -3730,7 +3762,7 @@
       .join("")}</div>`;
   }
   function inflightStrip() { return ""; }
-  const publicationHistoryNode = (d) => `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">${publicationLine(d)}</div>${title(draftName(d), button("Open fix", "draft", d.draft_id))}</article>`;
+  const publicationHistoryNode = (d) => `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">${publicationLine(d)}</div>${draftName(d) ? title(draftName(d), button("Open fix", "draft", d.draft_id)) : `<div class="row"><p>${esc(draftContext(d))}</p><div class="actions">${button("Open fix", "draft", d.draft_id)}</div></div>`}</article>`;
   async function historyView(token) {
     const intro = head(
       "History · Evidence archive",
@@ -4025,6 +4057,7 @@
     selected=inspected=cases=facts=tools=colData=current=report=order=voucher=draftList=
       inboxCount=diff=changes=limitWeeks=extra=evidence=setup=copyDoc=checkData=caseData=
       presentation=pair=historyDiff=archivePoint=undefined;
+    observationItems = [];
     brand=next;
     history.replaceState({}, "", urlFor(view));
     $("guide").replaceChildren();
@@ -4053,7 +4086,7 @@
       items.push({key,label,route,read:stored(key),time:age?(minutes<60?minutes+"m ago":minutes<1440?Math.floor(minutes/60)+"h ago":date(when)):""});
     }
     if(r) add("run_"+r.run_id,r.status==="partial"?"Partial results available":"Snapshot complete","tools-p6",r.finished_at);
-    for(const d of waiting()) add("draft_"+d.draft_id,(d.wrong_fact?"Wrong fact · ":"Review draft · ")+draftName(d),d.wrong_fact?"questions":"inbox",d.created_at);
+    for(const d of waiting()) add("draft_"+d.draft_id,(d.wrong_fact?"Wrong fact · ":"Review draft · ")+draftContext(d),d.wrong_fact?"questions":"inbox",d.created_at);
     if(current?.questions?.some(q=>q.wrong)) add("wrong_"+current.run.run_id,"Wrong fact in AI answers","questions",current.run.finished_at);
     if(plan.runs && num(balance()) && balance()<plan.runs*.15) add("low_"+(credits.reset_at||r?.run_id||brand?.id),fmt(balance())+" runs left · below 15%","plan");
     if(credits?.last_reset_at) add("reset_"+credits.last_reset_at,"Monthly runs reset","plan",credits.last_reset_at);
@@ -7447,7 +7480,7 @@
       ] : ["Comparable question results are unavailable."]],
       ["Published rewrites", publishedRecords.length ? publishedRecords.map(draft => {
         const question = draft.question_text ? " · " + draft.question_text : "";
-        return publicationLabel(draft) + " · " + draftName(draft) + question;
+        return publicationLabel(draft) + " · " + (draftName(draft) || str(draft.claim_excerpt)) + question;
       }) : [!publicationReadFailed() ? "No published rewrites recorded by this snapshot." : "Published rewrite records are unavailable for this view."]],
       ["Next actions", [
         ...(dropped.length ? ["Inspect a lost mention: " + dropped[0].text] : ["Inspect an unanswered or weak question in AI Answers."]),
