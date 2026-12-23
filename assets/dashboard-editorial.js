@@ -3197,7 +3197,7 @@
     let citationMix = !ok && current?.sources.length ? title("Top Cited Sources") + sources(current) : "";
     mountRivalsList = null;
     if (ok) {
-      const {sourceRows, mountSourceBoard, address} = await import("/assets/rivals-source-board.mjs?v=e07ea9a51e");
+      const {sourceRows, mountSourceBoard, address} = await import("/assets/rivals-source-board.mjs?v=7da9e3c5bc");
       if (token !== epoch) return "";
       citationMix = channelBreakdown(data, address);
       if (!unavailable) {

@@ -70,7 +70,11 @@ def go(browser,w,h,s):
   if s=='mismatch':assert 'No outreach data for this snapshot.' in body
  elif s=='empty':
   assert 'Channel gap breakdown' in body and 'No cited URLs available for a channel breakdown.' in body
-  assert not root.locator('.rs-entry').count();capture('board')
+  assert not root.locator('.rs-entry').count()
+  assert root.get_by_text('No verified page to contact.',exact=True).count()==1;capture('board')
+  for k,msg in [('research','No domain-only leads.'),('sent','No entries.'),('cited','No entries.')]:
+   tab(k);assert root.get_by_text(msg,exact=True).count()==1
+  tab('research');capture('research-empty')
  elif s=='large':
   assert root.locator('.rs-entry').count()==10 and root.get_by_role('button',name='Research leads 838').get_attribute('aria-pressed')=='true'
   assert root.get_by_role('button',name='To contact 0').count()==1
@@ -88,15 +92,19 @@ def go(browser,w,h,s):
   assert root.locator('.rs-detail a').get_attribute('href')=='https://review.example/compare'
   assert root.locator('blockquote').inner_text()=='The removable seal can be washed separately.'
   pg.get_by_role('button',name='Next answer').press('Enter');assert root.locator('blockquote').inner_text()=='Read the lid cleaning instructions first.'
+  assert root.locator('.rs-detail').get_by_text('Review only. No outreach will be sent.',exact=True).count()==1
   if s=='mixed':capture('evidence')
   tab('research');root.locator('input[type=search]').fill('medium.example');first()
+  assert root.locator('.rs-detail').get_by_text('Research only. No outreach action is available.',exact=True).count()==1
+  if s=='mixed':capture('research-evidence')
   assert 'Domain-level evidence' in root.inner_text() and root.locator('blockquote').inner_text()=='This answer cites the domain, not a specific page.'
   root.locator('input[type=search]').fill('ridge.example');assert root.locator('.rs-entry').count()==2
   assert 'Rival-owned source' in root.inner_text()
   tab('sent');assert root.locator('.rs-entry').count()==1
   tab('cited');assert root.locator('.rs-entry').count()==1
   tab('new');root.locator('select').select_option('domain');assert root.locator('.rs-line strong').first.inner_text()=='additional.example'
-  root.locator('input[type=search]').fill('no-match');assert 'No sources match this search.' in root.inner_text()
+  root.locator('input[type=search]').fill('no-match');assert all(root.get_by_text(t,exact=True).count()==1 for t in ('No matching sources.','Try another domain or clear the search.'))
+  if s=='mixed':capture('no-match')
   assert not root.locator('[data-act=move],[data-act=writePitch],a[href^="mailto:"]').count()
  bounds();assert not errors and not writes,(s,errors,writes);pg.close()
 if __name__=='__main__':

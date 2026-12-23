@@ -97,6 +97,9 @@ function counter(i,len,cmd,what) {
   return len < 2 ? '' : '<div class="rs-switch">'+button('←',cmd,-1,'aria-label="Previous '+what+'" '+(!i?'disabled':''))+
     '<span>'+escape(what)+' '+(i+1)+' of '+len+'</span>'+button('→',cmd,1,'aria-label="Next '+what+'" '+(i===len-1?'disabled':''))+'</div>';
 }
+function boundary(list) {
+  return list==='research' ? 'Research only. No outreach action is available.' : 'Review only. No outreach will be sent.';
+}
 function detail(r, pi, ai) {
   const u=r.urls[pi], a=r.evidence[ai], direct=!!u && !!a?.exact.includes(u);
   return '<div class="rs-detail" role="region" aria-label="Source detail"><h4>'+ (r.scope==='page'?'Cited page':'Pages recorded for this source')+'</h4>'+
@@ -105,12 +108,12 @@ function detail(r, pi, ai) {
     (a?'<p class="rs-question">'+escape(a.question)+'</p><p class="rs-small">'+escape(a.engine)+
       (r.scope==='source'&&!direct?' · Domain-level evidence; not a verified citation of this page.':'')+'</p><blockquote>'+escape(a.body)+'</blockquote>':
       '<p>No matched original answer is available.</p>')+
-    counter(ai,r.evidence.length,'answer','answer')+'</div>';
+    counter(ai,r.evidence.length,'answer','answer')+'<p class="rs-small">'+boundary(r.list)+'</p></div>';
 }
 export function mountSourceBoard(root, rows) {
   const counts = Object.fromEntries(lists.map(([s])=>[s,rows.filter(r=>r.list===s).length]));
   let active=counts.new?'new':counts.research?'research':counts.sent?'sent':counts.cited?'cited':'new',query='',sort='questions',page=1,expanded=-1,pi=0,ai=0;
-  root.innerHTML='<div class="rs-tabs" role="group" aria-label="Source lists"></div><div class="rs-tools"><label class="rs-search"><span>Search this list</span><input type="search" placeholder="Domain or URL" autocomplete="off"></label><label>Sort by<select><option value="questions">Most buyer questions</option><option value="domain">Domain A–Z</option></select></label></div>'+
+  root.innerHTML='<div class="rs-tabs" role="group" aria-label="Source lists"></div><p class="rs-small" data-rs-boundary></p><div class="rs-tools"><label class="rs-search"><span>Search this list</span><input type="search" placeholder="Domain or URL" autocomplete="off"></label><label>Sort by<select><option value="questions">Most buyer questions</option><option value="domain">Domain A–Z</option></select></label></div>'+
     '<div class="rs-pages"><span class="rs-small" role="status" aria-live="polite"></span><div>'+button('←','page',-1,'aria-label="Previous page"')+button('→','page',1,'aria-label="Next page"')+'</div></div><div class="rs-results"></div>'+
     '<form class="rs-jump"><label>Page <input type="number" required min="1" step="1" inputmode="numeric"></label><span></span><button type="submit">Go</button><small>10 per page</small></form>';
   const find=s=>root.querySelector(s), tabs=find('.rs-tabs'), results=find('.rs-results'), jump=find('.rs-jump'), jumpInput=jump.querySelector('input'), previous=find('[data-arg="-1"]'), next=find('[data-arg="1"]');
@@ -120,6 +123,7 @@ export function mountSourceBoard(root, rows) {
     const pages=Math.max(1,Math.ceil(matches.length/10));page=Math.min(Math.max(1,page),pages);
     const start=(page-1)*10,end=Math.min(start+10,matches.length);
     tabs.innerHTML=lists.map(([key,label])=>button(label+' '+counts[key],'tab',key,'aria-pressed="'+(key===active)+'"')).join('');
+    find('[data-rs-boundary]').textContent=boundary(active);
     previous.disabled=page===1;next.disabled=page===pages;
     find('[role=status]').textContent=matches.length?(start+1)+'–'+end+' of '+matches.length+(query?' matching entries':' entries'):(query?'No matches':'0 entries');
     jump.hidden=pages===1;jumpInput.max=String(pages);jumpInput.value=String(page);jump.querySelector('span').textContent='of '+pages;
@@ -127,7 +131,7 @@ export function mountSourceBoard(root, rows) {
       const checked=i===expanded, first=r.urls[0];
       return '<article class="rs-entry"><div class="rs-line"><div><strong>'+escape(r.domain)+'</strong><span class="rs-path" title="'+escape(first||'')+'">'+escape(first||'Domain only')+'</span>'+(r.reason?'<span class="rs-reason">'+escape(r.reason)+'</span>':'')+'</div><span class="rs-n">'+(r.n==null?'Buyer questions unavailable':r.n+' buyer question'+(r.n===1?'':'s'))+'</span>'+
         button(checked?'Close':'Inspect','inspect',i,'aria-expanded="'+checked+'" aria-label="'+(checked?'Close':'Inspect')+' '+escape(r.domain)+'"')+'</div>'+(checked?detail(r,pi,ai):'')+'</article>';
-    }).join('') || '<p class="rs-empty">'+(query?'No sources match this search.':({new:'No verified pages to contact.',sent:'No outreach recorded as sent.',cited:'No citations recorded here.',research:'No research leads.'}[active]))+'</p>';
+    }).join('') || '<p class="rs-empty">'+(query?'No matching sources.':({new:'No verified page to contact.',sent:'No entries.',cited:'No entries.',research:'No domain-only leads.'}[active]))+'</p>'+(query?'<p class="rs-small">Try another domain or clear the search.</p>':'');
     if (focus) {
       const target=find(focus);
       (target?.disabled ? target.parentElement.querySelector('button:not(:disabled)') : target)?.focus({preventScroll:true});
