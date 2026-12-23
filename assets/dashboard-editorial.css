@@ -3846,3 +3846,16 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   .publication-retest-cost .actions button { width: 100%; white-space: normal; }
 }
 
+
+/* Fix workbench only: keep the selected task in view before its optional queue. */
+#view-inbox .fix-queue-toggle { display:none; }
+#view-facts .fix-fact-example { margin:18px 0; padding:16px; border:1px solid var(--cm-line); border-radius:10px; }
+#view-facts .fix-fact-example dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0; }
+#view-facts .fix-fact-example dt { color:var(--cm-muted); font-size:12px; }
+#view-facts .fix-fact-example dd { margin:4px 0 0; overflow-wrap:anywhere; }
+@media (max-width:767px){
+  #view-inbox .studio-2col { display:flex; flex-direction:column; }
+  #view-inbox .editor-desk { order:-1; }
+  #view-inbox .fix-queue-toggle { display:inline-flex; }
+  #view-inbox .fix-queue-toggle[aria-expanded="false"] + #fixQueueItems { display:none; }
+}

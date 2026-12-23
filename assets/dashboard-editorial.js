@@ -1554,7 +1554,8 @@
       observationItems.map((o) => `<article class="row observation-row"><div style="min-width:0;overflow-wrap:anywhere"><strong>${esc(o.question_short)}</strong><p class="mono small">${esc(list(o.engines).map(evidenceEngine).join(" · "))} · ${esc(date(o.run_started_at, true))}</p><p>${esc(o.fact_line)}</p><p class="muted">${esc(o.missing_line)}</p></div></article>`).join("")
     }${note("When there's enough evidence, an observation becomes a draft here.")}</section>` : "";
   const rejectedPublications = new Set();
-  const mayRecordPublication = (d) => editable() && !rejectedPublications.has(String(d?.draft_id)) && !isLlms(d) && Object.hasOwn(d || {}, "publish") &&
+  const hasDetailEvidence = (d) => Object.hasOwn(d || {}, "case_evidence") && !!d.case_evidence && typeof d.case_evidence === "object" && !Array.isArray(d.case_evidence);
+  const mayRecordPublication = (d) => hasDetailEvidence(d) && editable() && !rejectedPublications.has(String(d?.draft_id)) && !isLlms(d) && Object.hasOwn(d || {}, "publish") &&
     ["waiting", "used"].includes(d?.status) && !!str(d?.content || d?.body) &&
     (snapshotFix(d) ? !requiresConfirmation(d) && !!caseEvidence(d) : !!str(d.facts?.correct_fact) && !!str(d.claim_excerpt));
   // A date-only publication is stored as UTC midnight. The 24-hour
@@ -3197,7 +3198,7 @@
         "Fix & Rewrite · English copy studio",
         "Ship English fixes,",
         "then re-test.",
-        guides.inbox[0],
+        "Fixes built from real AI answers — see the evidence before you change a page.",
       ) +
       (draftList
         ? funnel([
@@ -3298,15 +3299,15 @@
         f = doc.facts,
         storedEvidence = caseEvidence(doc),
         record = publication(doc);
-      const needsConfirmation = requiresConfirmation(doc) || (snapshotFix(doc) && !storedEvidence);
+      const needsConfirmation = !hasDetailEvidence(doc) || requiresConfirmation(doc) || (snapshotFix(doc) && !storedEvidence);
       const heading = draftName(doc);
-      const draftHeading = `<div class="sec-row">${heading ? `<h2>${esc(heading)}</h2>` : ""}<div class="actions">${caseBadge(doc)}${draftBadge({...d, ...doc, ...(needsConfirmation ? {needs_confirmation:true} : {})})}</div></div>`;
+      const draftHeading = `<div class="sec-row">${heading ? `<h2>${esc(heading)}</h2>` : ""}<div class="actions">${caseBadge(doc)}${needsConfirmation && !record ? tag("Needs confirmation") : draftBadge({...d, ...doc})}</div></div>`;
       const targetLine = isLlms(doc) ? note("Applies to: your llms.txt") :
         `<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>`;
       const recordControl = mayRecordPublication(doc) ?
         `<div class="spaced">${note("Published it on your site? Record where and when.")}${button("Record publication", "recordPublication", d.draft_id)}</div>` : "";
       editor = `${draftHeading}${snapshotFix(doc) ? `<p class="mono small">Snapshot fix · ${date(doc.run_started_at, true)}</p><p>${esc(doc.case_evidence?.question_text || doc.claim_excerpt)}</p>` : ""}
- ${storedEvidence ? `<div class="trigger-box"><b>${esc(evidenceEngine(storedEvidence.engine))} · ${date(doc.case_evidence.run_started_at, true)} · Recorded answer</b><div class="quote">${highlights(storedEvidence.answer_text)}</div>${doc.case_class === "absence" ? note(list(storedEvidence.competitors).filter(str).join(" · ")) : ""}</div>` : snapshotFix(doc) ? note(list(doc.case_evidence?.answers).some((a) => str(a?.answer_text)) ? "No matching verbatim answer available." : "The answers behind this draft aren't available, so there's nothing to check it against yet.") : quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
+ ${storedEvidence ? `<div class="trigger-box"><b>${esc(evidenceEngine(storedEvidence.engine))} · ${date(doc.case_evidence.run_started_at, true)} · Recorded answer</b><div class="quote">${highlights(storedEvidence.answer_text)}</div>${doc.case_class === "absence" ? note(list(storedEvidence.competitors).filter(str).join(" · ")) : ""}</div>` : snapshotFix(doc) ? (hasDetailEvidence(doc) && !list(doc.case_evidence?.answers).some((a) => str(a?.answer_text)) ? note("The answers behind this draft aren't available, so there's nothing to check it against yet.") : "") : hasDetailEvidence(doc) && quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : ""}
  ${targetLine}
  ${original ? `<label>${isLlms(doc) ? "English copy" : "English copy · editable"}<textarea class="editor-box" id="draftArea"${isLlms(doc) ? " readonly" : ""}>${esc(body)}</textarea></label>${isLlms(doc) ? "" : "<small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small>"}<div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" && !record ? button("Discard", "discard") : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
  ${publicationLine(doc)}${record ? publicationRetestLine(doc.retest) : ""}${d.published === true && !record ? retry("Publication record unavailable.") : ""}${recordControl}
@@ -3314,7 +3315,7 @@
     }
     return (
       intro +
-      `<div class="studio-2col"><aside><div class="q-rail">${rail}</div>${extras}</aside><section class="editor-desk" id="desk" tabindex="-1">${editor}</section></div>` +
+      `<div class="studio-2col"><aside class="fix-queue"><button type="button" class="btn-outline fix-queue-toggle" data-act="toggleFixQueue" aria-expanded="false" aria-controls="fixQueueItems">Draft queue (${fmt(draftList.length)})</button><div id="fixQueueItems"><div class="q-rail">${rail}</div>${extras}</div></aside><section class="editor-desk" id="desk" tabindex="-1">${editor}</section></div>` +
       observationSection() + log()
     );
   }
@@ -3326,6 +3327,7 @@
         (!data.brand?.id || data.brand.id === brand.id),
     );
     facts = data.facts;
+    const zeroConfirmed = !facts.some((f) => f.status === "confirmed");
     const dirty =
       data.has_unconfirmed || facts.some((f) => f.status !== "confirmed");
     return (
@@ -3345,13 +3347,13 @@
                 date(data.baseline.confirmed_at, true),
             )
           : "") +
-      `<p class="page-sub">Every snapshot checks AI answers against these verified specs and creates a correction draft whenever an engine repeats outdated numbers.</p>` +
+      (zeroConfirmed ? `<section class="fix-fact-example"><span class="mono">Example</span><dl><div><dt>Field</dt><dd>Warranty period</dd></div><div><dt>Value</dt><dd>Two years</dd></div><div><dt>Source</dt><dd>Warranty policy</dd></div></dl><p class="muted">A brand fact is a detail you confirm from a source. Fix drafts and llms.txt use your confirmed facts.</p></section>` : `<p class="page-sub">Every snapshot checks AI answers against these verified specs and creates a correction draft whenever an engine repeats outdated numbers.</p>`) +
       (facts
         .map(
           (f, i) =>
             `<div class="row"><div><strong>${esc(f.statement)}</strong> <span>${tag(f.status === "confirmed" ? "Confirmed" : "Unconfirmed", f.status === "confirmed" ? "green" : "amber")}</span><p>${link(f.source_link, f.source_link)} · ${date(f.updated_at, true)}</p></div><div class="actions">${editable() ? button("Edit", "editFact", i) + button("Remove", "removeFact", i) : ""}</div></div>`,
         )
-        .join("") || note("No facts recorded."))
+        .join(""))
     );
   }
   function editFact(i) {
@@ -3362,7 +3364,7 @@
       `<label>Statement<textarea rows="4" id="statement">${esc(f.statement)}</textarea></label>${field("factLink", "Source URL", f.source_link, "url")}<div class="actions">${button("Save fact", "saveFact", i, "btn-primary")}${button("Cancel", "close")}</div>`,
     );
   }
-  function checks(run) {
+  function checks(run, targetLinks = false) {
     const result = list(run?.results || run?.findings);
     return (
       note(
@@ -3388,7 +3390,7 @@
             ]
               .filter(Boolean)
               .join(" · "),
-            tag(
+            (targetLinks ? link(r.page_url || r.target_url || r.url || run.final_url || run.url || run.page_url, "Open target page", "sec-link") : "") + tag(
               ["pass", "fail", "unknown"].includes(r.status)
                 ? r.status
                 : "unknown",
@@ -3402,7 +3404,7 @@
   let llmTimer,
     llmPoll = 0;
   function llms(doc, token) {
-    if (!doc) return retry("Could not load llms.txt.");
+    if (!doc || !["none", "ready", "generating", "failed"].includes(doc.status)) return retry("We couldn't load your latest llms.txt file. Retry.");
     if (doc.status === "generating") {
       if (llmPoll++ < 30)
         llmTimer = setTimeout(async () => {
@@ -3448,10 +3450,18 @@
       ].map((path) => optional(api(path + q))),
     );
     if (token !== epoch) return "";
-    const audit = a?.run || a;
-    return `<div class="ov-2col"><div>${title("AI readiness audit")}${editable() ? field("rdUrl", "Page URL", "https://" + brand.domain + "/", "url") + button("Run checkup", "audit", "", "btn-primary") : ""}
- ${!audit ? retry("Readiness unavailable.") : audit.run_id || audit.results ? checks(audit) : note("No audit available.")}
- <details><summary>Readiness history</summary>${history ? list(history.runs).map(checks).join("") || note("No previous checks.") : retry("History unavailable.")}</details>${button("Page checkup & brief", "checkup")}</div>
+    const valid = a && (!a.brand_id || a.brand_id === brand.id);
+    const never = valid && Object.hasOwn(a, "run") && a.run === null;
+    const audit = valid && !never ? (a.run || a) : null;
+    const ran = !!audit?.run_id;
+    const when = ran && num(timestamp(audit.created_at)) ? date(audit.created_at, true) : "";
+    const result = ran ? list(audit.results || audit.findings) : [];
+    const statusText = never ? note("You haven't run a site check yet.")
+      : !ran || (!result.length && !when) ? retry("We couldn't load your latest check. Retry.")
+      : result.length ? checks(audit, true) : note("Checked on " + when + ". No findings to show.");
+    return `<div class="ov-2col"><div>${title("AI readiness audit")}${statusText}${editable() && (never || ran) ? field("rdUrl", "Page URL", "https://" + brand.domain + "/", "url") + button("Run checkup", "audit", "", "btn-primary") : ""}
+
+ <details><summary>Readiness history</summary>${history ? list(history.runs).map((r) => checks(r, false)).join("") || note("No previous checks.") : retry("History unavailable.")}</details>${button("Page checkup & brief", "checkup")}</div>
  <div>${title("llms.txt generator")}<div id="llm">${llms(l, token)}</div></div></div>`;
   }
   let checkData;
@@ -8350,6 +8360,11 @@
           );
         }
         return;
+      }
+      case "toggleFixQueue": {
+        const t = document.querySelector("#view-inbox .fix-queue-toggle");
+        if (t) t.setAttribute("aria-expanded", String(t.getAttribute("aria-expanded") !== "true"));
+        break;
       }
       case "draft":
         assert(plan.studio);
