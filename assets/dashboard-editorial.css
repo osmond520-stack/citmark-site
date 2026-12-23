@@ -3874,3 +3874,58 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media(max-width:600px){#view-questions .aa-focus-base{display:grid;justify-items:start;gap:11px}#view-questions .reading-question{grid-template-columns:minmax(0,1fr) auto}#view-questions .reading-question>.aa-index{display:none}#view-questions .aa-reader-head{align-items:end}#view-questions .aa-reader-head label{max-width:52%}#view-questions .aa-reader-head select{width:100%}#view-questions .aa-tally{display:grid;gap:6px}#view-questions .aa-eng-table>div{grid-template-columns:minmax(0,1fr) auto}#view-questions .aa-eng-table>div>p{grid-column:1/-1}}
 
 #view-questions .aa-original.aa-folded{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}#view-questions .aa-expand{margin-top:12px}
+
+/* AI Answers menus: dashboard disclosure rows and the same themed floating
+   surface/selected accent as the workspace switcher. No global control changes. */
+#view-questions .reading-fold { margin:0; border-top:1px solid var(--cm-line); }
+#view-questions .reading-fold:last-of-type { border-bottom:1px solid var(--cm-line); }
+#view-questions .reading-fold > summary {
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  min-height:52px; padding:12px 8px; list-style:none; color:var(--cm-ink);
+  border-radius:var(--cm-radius-sm); cursor:pointer;
+}
+#view-questions .reading-fold > summary::-webkit-details-marker { display:none; }
+#view-questions .reading-fold[open] { padding-bottom:16px; }
+#view-questions .reading-fold[open] > summary { margin-bottom:8px; }
+#view-questions .reading-fold > summary::after,
+#view-questions .aa-pick::after {
+  content:""; display:block; flex:none; width:7px; height:7px; box-sizing:border-box;
+  border:solid var(--cm-muted); border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg); margin-inline:4px;
+}
+#view-questions .reading-fold[open] > summary::after,
+#view-questions .aa-pick[aria-expanded="true"]::after { transform:translateY(2px) rotate(225deg); }
+#view-questions .aa-field { display:grid; min-width:0; gap:4px; }
+#view-questions .aa-field-label { font-size:12px; font-weight:600; color:var(--cm-muted); }
+#view-questions .aa-visually-hidden { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#view-questions .aa-pick {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:12px;
+  max-width:100%; min-height:44px; padding:8px 12px; font:600 13px/1.4 var(--cm-font-body);
+  text-align:left; color:var(--cm-ink); background:var(--cm-surface);
+  border:1px solid var(--cm-line-strong); border-radius:var(--cm-radius-sm); cursor:pointer;
+}
+#view-questions .aa-pick-list {
+  position:fixed; inset:auto; margin:0; box-sizing:border-box; padding:6px;
+  overflow:auto; overscroll-behavior:contain; border:1px solid var(--cm-line);
+  border-radius:var(--cm-radius-md); box-shadow:var(--cm-shadow-float);
+  background:var(--cm-surface); color:var(--cm-ink);
+}
+#view-questions .aa-pick-list > button {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+  min-height:44px; border:0; border-radius:var(--cm-radius-sm); padding:8px 12px;
+  font:550 13px/1.4 var(--cm-font-body); text-align:left; color:inherit; cursor:pointer;
+}
+#view-questions .aa-pick-list > [aria-selected="true"] { background:var(--cm-accent-tint); }
+#view-questions .aa-pick-list > [aria-selected="true"]::after {
+  content:""; width:6px; height:11px; border:solid var(--cm-accent-text);
+  border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); flex:none; margin-right:3px;
+}
+#view-questions .aa-pick-list > button:focus-visible { outline-offset:-2px; }
+@media (hover:hover) {
+  #view-questions .reading-fold > summary:hover, #view-questions .aa-pick-list > button:hover { background:var(--cm-surface-pressed); }
+  #view-questions .aa-pick:hover { border-color:var(--cm-line-hover); }
+}
+@media (max-width:600px) {
+  #view-questions .aa-reader-head, #view-questions .aa-paper-head { flex-wrap:wrap; gap:8px 12px; }
+  #view-questions .aa-reader-head .aa-field, #view-questions .aa-controls { max-width:100%; }
+}
