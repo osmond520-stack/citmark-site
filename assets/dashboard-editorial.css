@@ -3822,3 +3822,27 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 .edov .fus-act-t{font-size:15px;font-weight:700}
 .edov .fus-act-sub{font-size:13px;color:var(--cm-muted);margin-top:3px}
+
+/* Case-scoped publication comparison; only affects the History entry drawer. */
+.drawer[data-presentation="publication-comparison"] {
+  width: min(1040px, 100vw);
+}
+.publication-comparison { min-width: 0; overflow-wrap: anywhere; }
+.publication-retest-state { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 16px 0; }
+.publication-retest-state p { margin: 0; }
+.publication-retest-cost { padding: 16px; border: 1px solid var(--cm-line); border-radius: 12px; margin: 16px 0; }
+.publication-retest-cost p { margin: 0 0 12px; }
+.publication-compare-question { margin: 22px 0; font-size: 18px; line-height: 1.4; }
+.publication-compare-engine { padding: 18px 0; border-top: 1px solid var(--cm-line); }
+.publication-compare-engine h3 { font-size: 15px; margin: 0 0 10px; }
+.publication-compare-pane { min-width: 0; }
+.publication-compare-pane h4 { font-size: 12px; color: var(--cm-muted); margin: 0 0 14px; }
+.publication-original + .publication-original { border-top: 1px solid var(--cm-line); padding-top: 12px; margin-top: 12px; }
+.publication-original .ans-quote { color: var(--cm-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.publication-compare-grid.before-only { grid-template-columns: minmax(0, 1fr); }
+@media(max-width:680px) {
+  .drawer[data-presentation="publication-comparison"] { width: 100%; padding: 18px 16px 28px; }
+  .publication-compare-grid { grid-template-columns: minmax(0, 1fr); }
+  .publication-retest-cost .actions button { width: 100%; white-space: normal; }
+}
+

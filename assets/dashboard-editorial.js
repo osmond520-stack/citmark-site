@@ -507,6 +507,7 @@
     }, 6000);
   }
   function close() {
+    activePublicationComparison = null;
     pendingCreatedApiKey = "";
     if (dialog.open) dialog.close();
     delete dialog.dataset.presentation;
@@ -1623,8 +1624,10 @@
         const doc = await optional(api("/agent/inbox/" + enc(d.draft_id)));
         if (stopped || brand?.id !== requestedBrand) return;
         if (doc && brandMatches(doc) && String(doc.draft_id) === String(d.draft_id) &&
-            publication(doc) && timestamp(doc.publish.published_at) === timestamp(d.published_at))
+            publication(doc) && timestamp(doc.publish.published_at) === timestamp(d.published_at)) {
           d.publish = doc.publish;
+          d.retest = doc.retest;
+        }
       }));
       if (stopped || brand?.id !== requestedBrand) return;
     }
@@ -3306,7 +3309,7 @@
  ${storedEvidence ? `<div class="trigger-box"><b>${esc(evidenceEngine(storedEvidence.engine))} · ${date(doc.case_evidence.run_started_at, true)} · Recorded answer</b><div class="quote">${highlights(storedEvidence.answer_text)}</div>${doc.case_class === "absence" ? note(list(storedEvidence.competitors).filter(str).join(" · ")) : ""}</div>` : snapshotFix(doc) ? note(list(doc.case_evidence?.answers).some((a) => str(a?.answer_text)) ? "No matching verbatim answer available." : "The answers behind this draft aren't available, so there's nothing to check it against yet.") : quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
  ${targetLine}
  ${original ? `<label>${isLlms(doc) ? "English copy" : "English copy · editable"}<textarea class="editor-box" id="draftArea"${isLlms(doc) ? " readonly" : ""}>${esc(body)}</textarea></label>${isLlms(doc) ? "" : "<small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small>"}<div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" && !record ? button("Discard", "discard") : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
- ${publicationLine(doc)}${d.published === true && !record ? retry("Publication record unavailable.") : ""}${recordControl}
+ ${publicationLine(doc)}${record ? publicationRetestLine(doc.retest) : ""}${d.published === true && !record ? retry("Publication record unavailable.") : ""}${recordControl}
  ${f ? `<div class="spaced">${title("Draft references")}${note([f.brand, f.correct_fact].filter(Boolean).join(" · "))}${link(f.fact_link, f.fact_link)}</div>` : ""}${d.case_id ? button("Open linked case", "case", d.case_id) : ""}`;
     }
     return (
@@ -3762,7 +3765,83 @@
       .join("")}</div>`;
   }
   function inflightStrip() { return ""; }
-  const publicationHistoryNode = (d) => `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">${publicationLine(d)}</div>${draftName(d) ? title(draftName(d), button("Open fix", "draft", d.draft_id)) : `<div class="row"><p>${esc(draftContext(d))}</p><div class="actions">${button("Open fix", "draft", d.draft_id)}</div></div>`}</article>`;
+  // Case-scoped retest: the server owns all states, costs, verdicts and notes.
+  // This is independent of the general History snapshot comparator.
+  let activePublicationComparison = null;
+  const publicationComparisonActions = d => button("View answer comparison", "publicationComparison", d.draft_id) + button("Open fix", "draft", d.draft_id, "btn-subtle");
+  const publicationHistoryNode = (d) => `<article class="tl-node reading-history-record"><i class="tl-pin action"></i><div class="tl-date">${publicationLine(d)}</div><div data-publication-history-status="${esc(d.draft_id)}">${publicationRetestLine(d.retest, false)}</div>${draftName(d) ? title(draftName(d), '<div class="actions">'+publicationComparisonActions(d)+'</div>') : '<div class="row"><p>'+esc(draftContext(d))+'</p><div class="actions">'+publicationComparisonActions(d)+'</div></div>'}</article>`;
+  const publicationRetestStatus = {
+    queued: "Retest queued",
+    awaiting_confirmation: "Retest queued",
+    collecting: "Collecting",
+    ready: "Retest ready",
+    failed: "Failed",
+  };
+  const publicationRetestLine = (r, showNote = true) => {
+    if (!r || !Object.hasOwn(publicationRetestStatus, r.state)) return "";
+    const noteBlock = showNote && r.state !== "failed" && str(r.note) ? note(r.note) : "";
+    return '<div class="publication-retest-state">'+tag(publicationRetestStatus[r.state], r.state === "ready" ? "green" : "muted")+noteBlock+'</div>';
+  };
+  const publicationVerdict = {
+    recommended: "Recommended",
+    mentioned_only: "Mentioned only",
+    not_mentioned: "Not mentioned",
+  };
+  const validRetestQuote = q => !!q && safeId(q.publish_id) &&
+    [q.q, q.e, q.r, q.n].every(x => count(x) && x > 0);
+  function publicationComparisonBody(doc, originals) {
+    const r = doc.retest;
+    const c = doc.comparison;
+    const q = doc.retest_quote;
+    const canConfirm = editable() && !!r && ["queued", "awaiting_confirmation"].includes(r.state) && validRetestQuote(q);
+    const cost = canConfirm
+      ? `<section class="publication-retest-cost"><p>This retest re-runs ${fmt(q.q)} questions × ${fmt(q.e)} engines × ${fmt(q.r)} rounds — about ${fmt(q.n)} runs from your balance.</p><div class="actions">${button("Confirm retest", "confirmPublicationRetest", doc.draft_id, "btn-primary")}</div></section>`
+      : "";
+    let grid = !r && !c ? note("Answer comparison unavailable.") : "";
+    if (c && c.before && str(c.question_text)) {
+      const segments = [["before", c.before], ["after", c.after]];
+      const answersOf = side => list(side?.answers).filter(x => str(x?.engine) && typeof x.answer_text === "string" && x.answer_text.trim());
+      const missing = list(c.missing);
+      const missingFor = (side, engine) => missing.filter(m => m && m.side === side && m.engine === engine);
+      const engineKeys = [...new Set([
+        ...segments.flatMap(([, s]) => answersOf(s).map(a => a.engine)),
+        ...missing.filter(m => m && typeof m === "object" && str(m.engine)).map(m => m.engine)
+      ])];
+      const label = (side, s) => (side === "before" ? "Before: " : "After: ") + date(s.run_started_at, true) + " snapshot";
+      const panes = engine => segments.filter(([,s]) => !!s).map(([side,s]) => {
+        const items = answersOf(s).filter(a => a.engine === engine);
+        const absent = missingFor(side, engine);
+        return `<section class="diff-pane publication-compare-pane" aria-label="${esc(label(side,s))}"><h4>${esc(label(side,s))}</h4>${items.map(a => '<article class="publication-original">'+(Object.hasOwn(publicationVerdict, a.verdict) ? '<span class="mono small">'+esc(publicationVerdict[a.verdict])+'</span>' : '<span class="mono small">Returned, not yet read.</span>')+'<p class="ans-quote" data-original-index="'+String(originals.push(a.answer_text)-1)+'"></p></article>').join("")}${absent.map(() => note("No answer returned.")).join("")}${!items.length && !absent.length ? note("Answer unavailable.") : ""}</section>`;
+      }).join("");
+      grid = `<section aria-label="Answer comparison"><h3 class="publication-compare-question">${esc(c.question_text)}</h3>${engineKeys.map(engine => '<article class="publication-compare-engine"><h3>'+esc(evidenceEngine(engine))+'</h3><div class="diff-2col publication-compare-grid'+(c.after ? '' : ' before-only')+'">'+panes(engine)+'</div>'+list(r?.state === "failed" ? [] : doc.comparison_notes).filter(n => n?.engine === engine && str(n.note)).map(n => note(n.note)).join("")+'</article>').join("")}${missing.filter(m => str(m)).map(m => note(m)).join("")}</section>`;
+    }
+    return `<div class="publication-comparison">${publicationLine(doc)}${publicationRetestLine(r)}${cost}${grid}</div>`;
+  }
+  const samePublicationRecord = (a, b) => !!publication(a) && !!publication(b) &&
+    timestamp(a.publish.published_at) === timestamp(b.publish.published_at) && a.publish.published_url === b.publish.published_url;
+  function showPublicationComparison(doc, source) {
+    const scopeBrand = brand.id;
+    assert(String(doc?.draft_id) === String(source.dataset.val) &&
+      String(doc?.brand_id) === String(scopeBrand) && !!publication(doc),
+      "Could not load this publication record.");
+    activePublicationComparison = { doc, brandId: scopeBrand };
+    const row = draftById(doc.draft_id);
+    if (row && samePublicationRecord(row, doc)) {
+      row.retest = doc.retest;
+      for (const node of main.querySelectorAll("[data-publication-history-status]")) {
+        if (node.dataset.publicationHistoryStatus === String(doc.draft_id))
+          node.innerHTML = publicationRetestLine(doc.retest, false);
+      }
+    }
+    // HTML parsing normalizes line endings. Populate originals as text nodes
+    // instead, so even CRLF and literal markup remain the server's exact text.
+    const originals = [];
+    open("History · Evidence archive", "Answer comparison", publicationComparisonBody(doc, originals), source, true, "publication-comparison");
+    for (const node of dialog.querySelectorAll("[data-original-index]")) {
+      node.textContent = originals[Number(node.dataset.originalIndex)];
+    }
+  }
+
   async function historyView(token) {
     const intro = head(
       "History · Evidence archive",
@@ -8279,6 +8358,48 @@
         return navigate("inbox", null, true);
       case "copyDraft":
         return copy($("draftArea")?.value);
+      case "publicationComparison": {
+        const d = draftById(v);
+        assert(view === "tools-p6" && plan.studio && safeId(v) && publication(d));
+        const doc = await api("/agent/inbox/" + enc(v));
+        if (token === epoch && !stopped && el.isConnected) {
+          assert(samePublicationRecord(doc, d), "This publication record changed. Refresh History before continuing.");
+          showPublicationComparison(doc, el);
+        }
+        return;
+      }
+      case "confirmPublicationRetest": {
+        const record = activePublicationComparison;
+        const doc = record?.doc;
+        const q = doc?.retest_quote;
+        assert(dialog.open && dialog.dataset.presentation === "publication-comparison" &&
+          dialog.contains(el) && view === "tools-p6" && plan.studio && editable() &&
+          record?.brandId === brand.id && String(doc?.draft_id) === v && safeId(v) &&
+          ["queued","awaiting_confirmation"].includes(doc?.retest?.state) && validRetestQuote(q));
+        // Disable this exact quote immediately; never submit twice or auto-retry.
+        el.disabled = true;
+        activePublicationComparison = null;
+        let error;
+        try {
+          await post("/agent/drafts/" + enc(v) + "/retest/confirm", {publish_id: q.publish_id, est_runs: q.n});
+        } catch (e) {
+          error = e;
+        }
+        if (token !== epoch || stopped || !dialog.open || !el.isConnected) return;
+        // Read back server state. A timeout is not proof of either charge or failure.
+        try {
+          const refreshed = await api("/agent/inbox/" + enc(v));
+          if (token !== epoch || stopped || !dialog.open || !el.isConnected) return;
+          assert(samePublicationRecord(refreshed, doc));
+          showPublicationComparison(refreshed, el);
+          if (error) say("Could not confirm the retest. Check its current status before trying again.");
+        } catch {
+          if (token === epoch && !stopped && dialog.open && el.isConnected)
+            say("Could not confirm the retest status. Close and reopen the comparison before trying again.");
+        }
+        return;
+      }
+
       case "recordPublication": {
         assert(plan.studio && view === "inbox" && String(selected) === v &&
           String(copyDoc?.draft_id) === v && mayRecordPublication(copyDoc));
