@@ -52,6 +52,7 @@ def test(b,w,h,mode):
  brand,run,doc=data(mode); live={'run_id':LIVE,'snapshot_id':'snap-open1234','brand_id':B,'started_at':'2026-12-23T16:11:00Z','status':'scoring' if 'score' in mode else 'running','question_count':3,'engines':engines,'rounds':3,'progress':{'done':4,'succeeded':4,'total':54,'per_engine':{'chatgpt':{'returned':3}},'latest_answers':[{'answer_excerpt':'FLIGHT_CANARY_SECRET'}]}}
  hist=[] if mode=='empty' else [{**run,'status':'failed'}] if mode=='failed' else [live] if mode.startswith('firstflight') else [live,run] if mode=='rerun' else [run];pg=b.new_page(viewport={'width':w,'height':h})
  seen=[];pg.set_default_timeout(5000)
+ if os.getenv('CITMARK_QA_THEME')=='light':pg.add_init_script("localStorage.setItem('citmark-theme','light')")
  def route(rt):
   r=rt.request; path=urlparse(r.url).path;seen.append(path)
   if r.method!='GET':writes.append((mode,path,r.method));return rt.fulfill(status=405,json={})
@@ -72,10 +73,23 @@ def test(b,w,h,mode):
   rt.fulfill(json=d)
  pg.route('**/*',route);pg.on('pageerror',lambda e:errors.append((mode,str(e))));pg.on('console',lambda m:errors.append((mode,m.text)) if m.type=='error' else None)
  pg.goto('https://qa.test/dashboard/questions');pg.wait_for_selector('#view[data-ready=true]',timeout=15000);pg.evaluate('document.fonts.ready')
+ def choose(id,value):
+  trigger=pg.locator('#'+id);trigger.click()
+  menu=pg.locator('#'+id+'List:popover-open')
+  assert menu.count()==1 and trigger.get_attribute('aria-expanded')=='true'
+  menu.locator(f'[role="option"][data-val="{value}"]').click()
+  assert not pg.locator('.aa-pick-list:popover-open').count() and trigger.evaluate('(e)=>e===document.activeElement')
  def width():
   assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth && document.querySelector("main").scrollWidth<=innerWidth'),(mode,w,pg.locator('#view').inner_text()[:500])
   assert not re.search('[\u3400-\u9fff]',pg.locator('#view').inner_text()),(mode,w)
- width(); t=pg.locator('#view').inner_text();assert 'FLIGHT_CANARY_SECRET' not in pg.locator('body').inner_text()
+ width()
+ if mode=='partial':
+  folds=pg.locator('.reading-answers > .reading-fold')
+  assert folds.count()==3
+  for fold in folds.all():
+   summary=fold.locator(':scope > summary');summary.focus();pg.keyboard.press('Enter');assert fold.get_attribute('open') is not None
+   pg.keyboard.press('Space');assert fold.get_attribute('open') is None
+ t=pg.locator('#view').inner_text();assert 'FLIGHT_CANARY_SECRET' not in pg.locator('body').inner_text()
  if mode=='empty':assert not pg.locator('.aa-focus').count() and 'No snapshot yet' in t,(mode,t,seen)
  elif mode=='failed':assert not pg.locator('.aa-focus,.aa-paper').count() and 'No completed snapshot available.' in t
  elif mode.startswith('firstflight'):
@@ -89,6 +103,15 @@ def test(b,w,h,mode):
   if mode=='partial' and w in (1280,390):render(pg,w,h,'01_first');full(pg,w,h,'02_first_full')
   pg.locator('.aa-focus button').click();assert pg.locator('.aa-paper').count()==1 and not pg.locator('dialog[open]').count()
   assert pg.locator('.aa-original').count()==1 and 'PRIVATE_AI_MODE_RAW_CANARY' not in pg.locator('#view').inner_text()
+  if mode=='partial':
+   for name in ['aaEngineSelect','aaAnswerSelect']:
+    trigger=pg.locator('#'+name);trigger.focus();pg.keyboard.press('ArrowDown')
+    menu=pg.locator('#'+name+'List:popover-open')
+    assert menu.count()==1 and menu.get_by_role('option',selected=True).count()==1
+    rect=menu.bounding_box();assert 0<=rect['x'] and rect['x']+rect['width']<=w+1 and 0<=rect['y'] and rect['y']+rect['height']<=h+1
+    pg.keyboard.press('End');pg.keyboard.press('Home');pg.keyboard.press('Escape');assert not menu.count() and trigger.evaluate('(e)=>e===document.activeElement')
+    trigger.click();pg.keyboard.press('Tab');assert not menu.count()
+    trigger.click();pg.locator('.aa-question-head h1').click();assert not menu.count()
   if mode=='long':
    assert pg.locator('.aa-original').inner_text().endswith('LAST_WORD_TOKEN')
    pg.get_by_role('button',name='Read full answer').click();assert not pg.locator('.aa-folded').count();pg.get_by_role('button',name='Show less').click();assert pg.locator('.aa-folded').count()
@@ -98,13 +121,13 @@ def test(b,w,h,mode):
   if mode=='unclassified':assert 'classification unavailable' in pg.locator('.aa-tally').inner_text() 
   width()
   if mode=='partial' and w in (1280,390):render(pg,w,h,'03_read');full(pg,w,h,'04_read_full')
-  pg.locator('#aaEngineSelect').select_option('perplexity');pg.locator('#aaAnswerSelect').select_option('1')
-  assert pg.locator('.aa-paper .aa-author').inner_text()=='Perplexity';assert 'Answer 2' in pg.locator('#aaAnswerSelect option:checked').inner_text()
+  choose('aaEngineSelect','perplexity');choose('aaAnswerSelect','1')
+  assert pg.locator('.aa-paper .aa-author').inner_text()=='Perplexity';assert 'Answer 2' in pg.locator('#aaAnswerSelect').inner_text()
   if mode!='archive':
-   pg.locator('#aaEngineSelect').select_option('ai_mode');assert 'Verbatim text unavailable.' in pg.locator('.aa-paper').inner_text()
-   pg.locator('#aaEngineSelect').select_option('aio');assert 'AI Overviews appeared for ' in pg.locator('.aa-paper').inner_text()
+   choose('aaEngineSelect','ai_mode');assert 'Verbatim text unavailable.' in pg.locator('.aa-paper').inner_text()
+   choose('aaEngineSelect','aio');assert 'AI Overviews appeared for ' in pg.locator('.aa-paper').inner_text()
    if mode!='complete':
-    pg.locator('#aaAnswerSelect').select_option('2');assert 'No answer returned.' in pg.locator('.aa-paper').inner_text()
+    choose('aaAnswerSelect','2');assert 'No answer returned.' in pg.locator('.aa-paper').inner_text()
   pg.locator('[data-act=aaReturn]').click();assert pg.locator('.aa-focus').is_visible()
   pg.locator('#answerDetails summary').click();pg.locator('#readingQuestionSearch').fill('no such buyer question');assert pg.locator('#readingSearchEmpty').is_visible();pg.locator('#readingQuestionSearch').fill('')
   pg.get_by_role('button',name=re.compile('^Wrong facts')).click();assert 'No questions match this filter.' in pg.locator('#answerDetails').inner_text();pg.get_by_role('button',name=re.compile('^All questions')).click()
