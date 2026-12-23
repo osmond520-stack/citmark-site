@@ -1359,6 +1359,16 @@
     result.optionalEngineRows = optionalEngineRows;
     result.answersReturned = answersReturned;
     result.returnedByQuestion = returnedByQuestion;
+    // A reading-only index. Do not change the five-seat scoring model or discard optional engines.
+    result.readingAnswers = new Map();
+    result.readingEngineBase = new Map();
+    for (const a of doc.answers) {
+      const key = a?.slot ?? a?.question_id ?? a?.question_text;
+      if (!has(key) || !str(a.engine)) continue;
+      if (!result.readingAnswers.has(key)) result.readingAnswers.set(key, []);
+      result.readingAnswers.get(key).push(a);
+      if (a.status === "ok") result.readingEngineBase.set(a.engine, (result.readingEngineBase.get(a.engine) || 0) + 1);
+    }
     result.window = winOf(doc);
     result.aioRun = doc.aio_run || null;
     return result;
@@ -2814,11 +2824,93 @@
     return `<section class="aa-pattern-grid" aria-label="Question pattern diagnosis">${rows.map(([title, desc, cta], i) =>
       `<div><span class="mono aa-pattern-num">0${i + 1}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p>${cta}</div>`).join("")}</section>`;
   }
+  let aaSelection = null;
+  const aaQuestions = () => {
+    if (!current?.readingAnswers) return questions();
+    const qs=questions(), known=new Set(qs.map(q=>q.slot ?? q.id ?? q.text));
+    // Keep questions with optional-engine-only evidence readable, without adding them to the standard scoring pool.
+    return qs.concat([...current.readingAnswers].filter(([key])=>!known.has(key)).map(([,records])=>{
+      const a=records[0];
+      return finalize({id:a.question_id,slot:a.slot,text:a.question_text || "Question wording unavailable",cells:cells()});
+    }));
+  };
+  const aaCoverage = q => q.n
+    ? `${fmt(q.h)} of ${fmt(q.n)} measured standard engines mentioned ${brand.name}.`
+    : "No standard engine has a measured answer for this question.";
+  const aaNames = id => id === "aio" ? "Google AI Overviews" : id === "ai_mode" ? "Google AI Mode" : RV_LABEL[id] || id;
+  // History returns answer_id/fetched_at, not a round ordinal. Index the answers, not imaginary rounds.
+  const aaText = a => a.status === "ok" && a.engine !== "ai_mode" ? str(a.answer_text) || str(a.answer_excerpt) : "";
+  function aaGroups(q) {
+    const key = q.slot ?? q.id ?? q.text;
+    const records = current.readingAnswers?.get(key) || q.cells.flatMap((c, j) => c.answers.map(a => ({engine: ["chatgpt","perplexity","gemini","aio","bing_aimode","claude"][j], ...a})));
+    const groups = new Map();
+    for (const a of records) {
+      if (!groups.has(a.engine)) groups.set(a.engine, []);
+      groups.get(a.engine).push(a);
+    }
+    const sequence = ["chatgpt","gemini","aio","ai_mode","perplexity","bing_aimode","claude","grok_web","meta_ai","deepseek"];
+    const rank = id => sequence.includes(id) ? sequence.indexOf(id) : sequence.length;
+    return [...groups.entries()].sort((a,b) => rank(a[0])-rank(b[0]) || String(a[0]).localeCompare(String(b[0])));
+  }
+  function aaEngineBreakdown(rec) {
+    if (rec.state !== "done" || !rec.by_engine || !current.readingEngineBase) return "";
+    return `<div class="aa-eng-table"><h3>By engine</h3>${Object.entries(rec.by_engine).map(([id,x])=>{
+      const n=current.readingEngineBase.get(id)||0;
+      const ok=x && [x.n,x.k,x.mentioned_only_k].every(count) && x.k+x.mentioned_only_k<=x.n && x.n<=n;
+      return `<div><strong>${esc(aaNames(id))}</strong><span>n=${fmt(n)} returned</span><p>${ok ? `Recommended ${fmt(x.k)} · Mentioned only ${fmt(x.mentioned_only_k)} · Not mentioned ${fmt(x.n-x.k-x.mentioned_only_k)}${x.n<n?` · ${fmt(n-x.n)} unclassified`:""}` : n ? "No classification available." : "No answers returned."}</p></div>`;
+    }).join("")}</div>`;
+  }
+  function aaQuestionPage(q, recTally) {
+    const pairs = aaGroups(q), full = a => a.status === "ok" && a.engine !== "ai_mode" && !!str(a.answer_text);
+    const first = pairs.find(([,as])=>as.some(full)) || pairs.find(([,as])=>as.some(aaText));
+    const [id, group] = pairs.find(([k])=>k===aaSelection.engine) || first || pairs[0] || ["",[]];
+    const requested = aaSelection.answer;
+    const index = Number.isInteger(requested) && requested>=0 && requested<group.length ? requested : (group.some(full) ? group.findIndex(full) : Math.max(0,group.findIndex(aaText)));
+    const a=group[index], text=a ? aaText(a) : "", dated=a?.fetched_at ? date(a.fetched_at,true) : "";
+    const longText = text.length > 900 || text.split("\n").length > 10;
+    const bases=group.filter(a=>a.status==="ok").length;
+    const src=a?.status==="ok" ? cited(a).filter(d=>plan.studio || allowedSources(current).some(s=>s.domain===d)) : [];
+    const aio=id==="aio" || id==="ai_mode" ? rvAioRun(current.aioRun) : null;
+    const engOpts=pairs.map(([k])=>`<option value="${esc(k)}" ${k===id?"selected":""}>${esc(aaNames(k))}${RV_ADDON.has(k)?" · Optional":""}</option>`).join("");
+    const ansOpts=group.map((r,j)=>`<option value="${j}" ${j===index?"selected":""}>Answer ${j+1} of ${group.length}${r.status!=="ok"?" · Not returned":""}</option>`).join("");
+    return `<div class="answers-spec reading-answers aa-page">
+      ${button("← Back to buyer questions","aaReturn","","ctx-link aa-back")}
+      <header class="aa-question-head"><div class="kicker">AI Answers · ${esc(date(current.run.started_at))} snapshot</div>
+      <h1 id="aaQuestionTitle" tabindex="-1">${esc(q.text)}</h1><p>${esc(aaCoverage(q))}</p></header>
+      ${current.run.rec ? `<div class="aa-tally"><span class="kicker">This question · all measured engines</span>${recTally(q) || '<span class="aa-rec-q">Recommendation counts unavailable.</span>'}</div>` : ""}
+      <section class="aa-reader"><div class="aa-reader-head"><div><span class="kicker">Original evidence</span><h2>Read the answer</h2></div>
+      ${pairs.length?`<label>Engine<select id="aaEngineSelect">${engOpts}</select></label>`:""}</div>
+      ${a?`<article class="aa-paper"><div class="aa-paper-head"><div class="aa-author">${rvEngineLogo(rvEngine(id))}<strong>${esc(aaNames(id))}</strong></div>
+      <div class="aa-controls">${group.length>1?`<label class="aa-select-answer"><span class="sr-only">Choose answer</span><select id="aaAnswerSelect">${ansOpts}</select></label>`:`<span class="mono">Answer 1 of 1</span>`}</div></div>
+      <div class="aa-paper-meta">n=${fmt(bases)} returned for this engine${dated&&dated!=="—"?" · "+esc(dated):""}</div>
+      ${aio?`<p class="aa-note">AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked in this run.</p>`:""}
+      ${text ? `${!str(a.answer_text)?tag("Excerpt"):""}<div id="aaOriginal" class="aa-original${longText?" aa-folded":""}">${highlights(text)}</div>${longText?button("Read full answer","aaExpand","","btn-subtle aa-expand",'aria-expanded="false" aria-controls="aaOriginal"'):""}` : note(a.status === "ok" ? "Verbatim text unavailable." : "No answer returned.")}
+      ${src.length?`<div class="aa-source-list"><span>Cited sources</span>${src.map(d=>`<span class="cite-pill">${esc(d)}</span>`).join("")}</div>`:""}
+      </article>`:note("No original answer is available for this question.")}</section>
+      <div class="aa-next-action">${goFix(q)} ${matchDraft(q) ? goBtn("facts","Correct in Brand Facts →") : ""}</div>
+    </div>`;
+  }
+  function aaRepaint(selector, scroll = 0) {
+    const el = document.getElementById("view-questions");
+    if (!el || view !== "questions") return;
+    const prior = el.querySelector(".reading-answers");
+    if (!prior) return;
+    prior.outerHTML = matrix();
+    const custom = el.querySelector(".custom-questions");
+    if (aaSelection && custom) custom.remove();
+    if (!aaSelection && !custom) el.insertAdjacentHTML("beforeend",customQuestionsSection());
+    main.scrollTop = scroll;
+    el.querySelector(selector)?.focus({preventScroll:true});
+  }
+
   let readingQuestionBrand, readingQuestionQuery = "", readingAnswersExpanded = false;
   function matrix() {
     if (!current && rvWaitingState()) return rvFullView("AI Answers");
-    const qs = questions();
-    if (!qs.length) return answersEmpty();
+    const qs = aaQuestions();
+    if (!qs.length) {
+      if (dataError === "No completed snapshot available." && !inflight.length && !current && !rvWaitingState()) return note(dataError) + button("Retry","reload","","btn-subtle");
+      return answersEmpty();
+    }
     if (readingQuestionBrand !== brand.id) {
       readingQuestionBrand = brand.id;
       readingQuestionQuery = "";
@@ -2828,13 +2920,14 @@
     // top-level on the document, mirrored on the run head). No derivation
     // from the answers grid - one source, read as written.
     const prog = current?.run?.progress ?? null;
-    const gapFact = prog && typeof prog.succeeded === "number" && typeof prog.total === "number" && prog.succeeded < prog.total
+    const gapFact = prog && count(prog.succeeded) && count(prog.total) && prog.total > 0 && prog.succeeded <= prog.total
       ? { back: prog.succeeded, total: prog.total }
       : null;
     const R = current?.run?.rec ?? null;
     const recByQ = new Map(list(R?.by_question).map((e) => [String(e.question_id), e]));
     const recTally = (q) => {
-      if (R?.state !== "done" || !has(q.id)) return "";
+      if (!has(q.id)) return "";
+      if (R?.state !== "done") return `<span class="aa-rec-q">Recommendation classification unavailable for this question.</span>`;
       const key = String(q.id), e = recByQ.get(key);
       const n = current.returnedByQuestion?.get(key);
       if (!n) return "";
@@ -2879,7 +2972,7 @@
       }).join("");
       const summary = q.n < 5 ? `${q.n}/5 read` + (gapFact ? " · not measured" : "") : q.h ? `${q.h}/5 engines mentioned your brand` : "0/5 engines";
       const score = q.n === 5 ? `<b>${20 * q.h}%</b> (${q.h}/5)` : esc(q.score);
-      const fix = q.wrong || q.gap || (q.n < 5 && q.h === 0) ?
+      const fix = current.questions.includes(q) && (q.wrong || q.gap || (q.n < 5 && q.h === 0)) ?
         button(q.wrong ? "Fix fact →" : "Draft fix →", "fix", index, "btn-sm-accent") : "";
       return `<div class="m-row" tabindex="0" role="group" aria-label="Inspect question ${index + 1}" data-act="inspect" data-val="${index}" ${query && !q.text.toLocaleLowerCase().includes(query) ? "hidden" : ""}>
         <div class="q-cell"><div class="q-text">${esc(q.text)}</div>
@@ -2889,18 +2982,25 @@
         <div class="act-cell">${fix}${button("Inspect", "inspect", index, "btn-sm-ghost")}</div>
       </div>`;
     }).join("");
+    if (aaSelection && aaSelection.model !== current) aaSelection = null;
+    if (aaSelection && qs[aaSelection.i]) return aaQuestionPage(qs[aaSelection.i], recTally);
     const readerOpen = readingAnswersExpanded || filter !== "all";
-    const starter = qs.slice(0, 3).map((q, index) => {
-      const summary = q.n ? `${q.h} of ${q.n} measured standard engines mentioned your brand` : "No measured standard engines.";
-      return `<li class="reading-question"><div><strong>${esc(q.text)}</strong><span>${esc(summary)}</span></div>${button("View original", "inspect", index, "btn-subtle")}</li>`;
-    }).join("");
+    const ranked = qs.map((q,i) => ({q,i})).sort((a,b) =>
+      Number(b.q.wrong)-Number(a.q.wrong) || Number(b.q.gap)-Number(a.q.gap) ||
+      Number(!!b.q.n)-Number(!!a.q.n) || a.i-b.i);
+    const [lead,...rest] = ranked;
+    const focusCard = `<section class="aa-focus"><div class="kicker">Start with one question</div><h2>${esc(lead.q.text)}</h2>
+      <div class="aa-focus-base"><p>${esc(aaCoverage(lead.q))}</p>${button("Inspect original answers →","inspect",lead.i,"btn-primary")}</div></section>`;
+    const starter = rest.slice(0,2).map(({q,i},j) =>
+      `<li class="reading-question"><span class="aa-index mono">0${j+2}</span><div><strong>${esc(q.text)}</strong><span>${esc(aaCoverage(q))}</span></div>${button("Inspect","inspect",i,"btn-subtle")}</li>`).join("");
     return `<div class="answers-spec reading-answers">
       <header class="settings-page-head page-head">
-        <div><h1 class="page-title">AI Answers</h1><p class="page-sub">Start with a buyer question and read the original answers.</p></div>
+        <div><div class="kicker">AI Answers · ${esc(date(current.run.started_at))} snapshot</div><h1 class="page-title">Read what AI told buyers.</h1><p class="page-sub">Review individual questions, then inspect the original answers behind them.</p></div>
         ${pageHelpButton()}
       </header>
-      ${gapFact ? `<div class="rv-fact"><span class="rv-fact-line">${gapFact.back === 0 ? `0 of ${fmt(gapFact.total)} — not measured` : `${fmt(gapFact.back)} of ${fmt(gapFact.total)} answers returned.`}</span><span class="rv-fact-note">${gapFact.back === 0 ? "" : gapFact.total - gapFact.back === 1 ? "1 answer didn't return. " : fmt(gapFact.total - gapFact.back) + " answers didn't return. "}Answers that don't come back aren't counted. We retry automatically where a retry can help.</span></div>` : ""}
-      <section class="reading-preview" aria-label="Buyer questions"><div class="reading-title"><h2>Buyer questions</h2><span class="mono">${fmt(qs.length)} tracked</span></div><ol>${starter}</ol></section>
+      ${gapFact ? `<div class="rv-fact"><span class="rv-fact-line">${gapFact.back === 0 ? `0 of ${fmt(gapFact.total)} — not measured` : `${fmt(gapFact.back)} of ${fmt(gapFact.total)} answers returned.`}</span><span class="rv-fact-note">${gapFact.total > gapFact.back ? (gapFact.total - gapFact.back === 1 ? "1 answer didn't return. " : fmt(gapFact.total - gapFact.back) + " answers didn't return. ") + "Answers that don't come back aren't counted. We retry automatically where a retry can help." : ""}</span></div>` : ""}
+      ${focusCard}
+      ${starter ? `<section class="reading-preview" aria-label="More questions to inspect"><div class="reading-title"><h2>More questions to inspect</h2></div><ol>${starter}</ol></section>` : ""}
       <details class="reading-fold" id="answerDetails" ${readerOpen ? "open" : ""}><summary>See all ${fmt(qs.length)} questions and coverage</summary>
       <div class="reading-fold-body"><label class="reading-search">Find a buyer question<input type="search" id="readingQuestionSearch" value="${esc(readingQuestionQuery)}" placeholder="Search buyer questions…"></label>
       <div class="filters" role="group" aria-label="Filter questions">${filters.map(([key,label]) =>
@@ -2916,9 +3016,9 @@
         ${rows || note("No questions match this filter.")}
       </section>
       <p id="readingSearchEmpty" class="small muted" ${query && !qs.some((q) => matches(q, filter) && q.text.toLocaleLowerCase().includes(query)) ? "" : "hidden"}>No questions match your search.</p>
-      ${answersPatternDiagnosis(qs)}
-      ${recBlock()}
       </div></details>
+      ${R ? `<details class="reading-fold"><summary>Answer breakdown · all measured engines</summary>${recBlock()}${aaEngineBreakdown(R)}</details>` : ""}
+      <details class="reading-fold"><summary>Question pattern diagnosis</summary>${answersPatternDiagnosis(qs)}</details>
     </div>`;
   }
   function inspect(i, source, qs = questions()) {
@@ -6774,7 +6874,7 @@
         else {
           const archiveBar = plan === permissions.none ? noPlanBanner() : "";
           if (view === "overview") body = archiveBar + dashboard();
-          else if (view === "questions") body = archiveBar + matrix() + customQuestionsSection();
+          else if (view === "questions") body = archiveBar + matrix() + (aaSelection ? "" : customQuestionsSection());
           else if (view === "competitors") body = archiveBar + await rivals(token, sourcesRead);
           else if (workspaces.includes(view)) body = archiveBar + await studio(token);
           else if (view === "tools-p6") body = archiveBar + await historyView(token);
@@ -6814,6 +6914,7 @@
       replayTimer = 0;
     }
     const target = Object.hasOwn(alias, route) ? alias[route] : route;
+    if (view === "questions" && target !== view) aaSelection = null;
     const url = urlFor(target, pair);
     if (parseRoute().object && view !== "tools-p6" && target !== view) {
       location.assign(url);
@@ -8310,7 +8411,33 @@
         document.querySelector(".filters .chip.active")?.focus();
         return;
       case "inspect":
-        return inspect(idx, el);
+        if (view !== "questions") return inspect(idx, el);
+        if (!current || !aaQuestions()[idx]) return;
+        aaSelection = {model:current, i:idx, engine:null, answer:null, scroll:main.scrollTop, origin:el.closest(".m-row") ? "matrix" : "focus"};
+        return aaRepaint("#aaQuestionTitle");
+      case "aaReturn": {
+        if (view !== "questions" || !aaSelection) return;
+        const {i,scroll,origin} = aaSelection; aaSelection = null;
+        return aaRepaint(origin === "matrix" ? `.m-row[data-val="${i}"]` : `button[data-act="inspect"][data-val="${i}"]`, scroll);
+      }
+      case "aaEngine":
+        if (view !== "questions" || !aaSelection) return;
+        aaSelection.engine = v; aaSelection.answer = null;
+        return aaRepaint("#aaEngineSelect", main.scrollTop);
+      case "aaExpand": {
+        const paper = el.closest(".aa-paper"), original = paper?.querySelector(".aa-original");
+        if (view !== "questions" || !original) return;
+        const expanded = original.classList.contains("aa-folded");
+        original.classList.toggle("aa-folded", !expanded);
+        el.setAttribute("aria-expanded", String(expanded));
+        el.textContent = expanded ? "Show less" : "Read full answer";
+        if (!expanded) el.scrollIntoView({block:"nearest"});
+        return;
+      }
+      case "aaAnswer":
+        if (view !== "questions" || !aaSelection || !Number.isInteger(idx)) return;
+        aaSelection.answer = idx;
+        return aaRepaint("#aaAnswerSelect", main.scrollTop);
       case "archiveInspect":
         return inspect(idx, el, archivePoint.questions);
       case "fix": {
@@ -8733,6 +8860,9 @@
     if (e.target.id === "answerDetails" && e.target.isConnected) readingAnswersExpanded = e.target.open;
   }, true);
   document.addEventListener("change", async (e) => {
+    if (e.target.id === "aaEngineSelect" || e.target.id === "aaAnswerSelect") {
+      await action(e.target.id === "aaEngineSelect" ? "aaEngine" : "aaAnswer", e.target.value, e.target); return;
+    }
     if (e.target.matches('.pack-stop input[name="run-pack"]')) {
       selectPack(e.target);
       return;
