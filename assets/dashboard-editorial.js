@@ -3613,7 +3613,7 @@
     if (!cit || !Array.isArray(cit.pages)) return "";
     const t = cit.total_pages, c = cit.cited_pages;
     if (!t) return `<section class="ledger-sec">${title("Pages never cited")}${note("Add your sitemap to see which pages AI answers never cite.")}${form}</section>`;
-    const rows = cit.pages.map((pg) => pg ? row(pg.url, fmt(pg.citations) + (pg.citations === 1 ? " citation" : " citations")) : "").join("");
+    const rows = cit.pages.filter((pg) => pg && pg.citations === 0).map((pg) => row(pg.url)).join("");
     const never = cit.pages.filter((pg) => pg && pg.citations === 0).length;
     return `<section class="ledger-sec">${title("Pages never cited")}<p>${fmt(c)} of ${fmt(t)} pages on your list have been cited at least once.</p><p class="muted">Based on every answer we've measured for ${esc(brand.name)} so far.</p>${rows}${never ? "" : note("Every page on your list has been cited at least once.")}${typeof cit.unmatched_token_citations === "number" ? row("Unmatched citations", fmt(cit.unmatched_token_citations)) : ""}<details><summary>Replace the page list</summary>${form}</details></section>`;
   }
