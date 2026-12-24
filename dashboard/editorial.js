@@ -1785,7 +1785,7 @@
       const target = info.target_url || info.facts?.source_url,
         f = doc.facts;
       editor = `${title(draftName(d), tag(d.status === "used" ? "Published" : d.status))}<p class="mono small">Target · ${link(target, target) || esc(target) || "Not provided"}</p>
- ${quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : note("No matching verbatim answer available.")}
+ ${quote ? `<div class="trigger-box"><b>${engines[seat(quote.engine)][0]} · ${date(current.run.started_at)} · Recorded answer</b><div class="quote">${highlights(quote.answer_text)}</div></div>` : ""}
  ${original ? `<label>English copy · editable<textarea class="editor-box" id="draftArea">${esc(body)}</textarea></label><small>Edits stay in this tab. Export downloads the server draft. Copy to keep edits.</small><div class="act-bar">${button("Copy English copy", "copyDraft", "", "btn-primary")}${editable() && d.status === "waiting" ? button("Mark as published", "status", "used") + button("Discard", "discard") : d.status === "used" ? runButton() : ""}${button("Export .md", "export")}</div>` : note("No English copy supplied.")}
  ${f ? `<div class="spaced">${title("Draft references")}${note([f.brand, f.correct_fact].filter(Boolean).join(" · "))}${link(f.fact_link, f.fact_link)}</div>` : ""}${d.case_id ? button("Open linked case", "case", d.case_id) : ""}`;
     }
