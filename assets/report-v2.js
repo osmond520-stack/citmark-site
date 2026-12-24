@@ -1693,7 +1693,7 @@
     var sticky = kind === "sample" ? stickyBar() : "";
     var html = head + '<main class="wrap"><div class="toparea b">' +
       hero(report, kind) + stats(report, kind) + band + voice(report) + '</div><div class="sections">' +
-      fixesOrSec06(report, kind === "visitor" ? "share" : "owner") + ladder + '<div class="two">' + intent(report) + interception(report) + '</div>' +
+      recSplitBlock(report) + fixesOrSec06(report, kind === "visitor" ? "share" : "owner") + ladder + '<div class="two">' + intent(report) + interception(report) + '</div>' +
       strip + sources(report, kind) + questions(report) + rawSection(report) + method() + end + '</div></main>' +
       footer({ wechat: false, own: true, sample: kind === "sample" }) + sticky;
     renderShell(html);
