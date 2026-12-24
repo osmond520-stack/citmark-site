@@ -1371,6 +1371,7 @@
     }
     result.window = winOf(doc);
     result.aioRun = doc.aio_run || null;
+    result.overviewAnswers = doc.answers;
     return result;
   }
   function diagnosisData(rep) {
@@ -2052,12 +2053,9 @@
       return;
     }
     if (dialog.open) return;
-    const cmp = $("ovCompare");
-    if (cmp) cmp.innerHTML = p ? goBtn("tools-p6", "Compare", "ctx-link") : "";
-    const pv = $("ovPrev");
-    if (pv) pv.textContent = p ? `${delta(m.value, p.value)} vs ${date(p.run.started_at)}.` : "";
     const fx = $("ovFixesVal");
-    if (fx) { const open = Array.isArray(draftList) ? waiting() : edovOpenActions(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
+    if (fx) { const open = ovWaitingDrafts(); fx.textContent = open ? fmt(open.length) + " open" : "—"; }
+    fusRefillWorth(m);
     const mv = document.querySelector("[data-ov-movers]");
     if (mv) mv.innerHTML = fusMovers(m);
     const eg = document.querySelector("[data-ov-engines]");
@@ -2570,14 +2568,6 @@
     if (breaks.some((s) => s.date > a.run.started_at.slice(0, 10) && s.date <= b.run.started_at.slice(0, 10))) return "run format";
     return null;
   }
-  function edovActionLabel(a) {
-    const title = String(a.title || "");
-    if (/track|next snapshot/i.test(title)) return "+ Track next snapshot";
-    if (a.kind === "fix") return "Open correction draft →";
-    if (a.kind === "content") return /guide/i.test(title) ? "Open buyer guide draft →" : "Open content draft →";
-    if (a.kind === "technical") return "Open technical check →";
-    return title ? `Review: ${title} →` : "Review action →";
-  }
   async function loadOvActions() {
     const forBrand = brand.id;
     const doc = await optional(api("/impact/actions?brand_domain=" + enc(brand.domain)));
@@ -2586,9 +2576,36 @@
     ovActionsFor = forBrand;
     refillOverview();
   }
-  function edovOpenActions() {
-    if (!ovActions || ovActionsFor !== brand.id) return null;
-    return ovActions.filter((a) => a.status === "planned");
+  function ovWaitingDrafts() {
+    return plan.studio && Array.isArray(draftList) ? waiting() : null;
+  }
+  function ovOpenDrafts() {
+    return ovWaitingDrafts()?.filter(d => safeId(d.draft_id) && str(draftName(d))) ?? null;
+  }
+  function ovPreviousMeta(m) {
+    const index = runs.findIndex(r => r.run_id === m?.run?.run_id);
+    return index === 0 ? runs[1] || null : null;
+  }
+  function fusWorth(m) {
+    // No inventory read contract or Pages never cited target is served today.
+    // Do not convert cited domains, top sources, or a missing list into Card C.
+    if (runs[0]?.run_id !== m?.run?.run_id) return "";
+    const prev=ovPreviousMeta(m);
+    const {cards,moreQuestions}=window.CitMarkOverviewNotes.derive(m,prev ? details.get(prev.run_id) : null);
+    if(!cards.length) return "";
+    const runAttr=`data-ov-run="${esc(m.run.run_id)}"`;
+    return `<section class="worth-noting" data-ov-worth aria-labelledby="worthTitle"><div class="sec-row"><h2 id="worthTitle">Worth noting</h2></div><div class="worth-grid">${cards.map(c => c.type==="engine" ?
+      `<article class="worth-card" data-worth="engine"><p>${esc(c.label)} returned no answers in the latest snapshot, so it isn't included in these results.</p>${button("See what returned","ovReturned",m.run.run_id,"btn-subtle",runAttr)}</article>` :
+      `<article class="worth-card" data-worth="question"><p>${esc(m.run.brand_name||brand.name)} wasn't mentioned for &quot;${esc(c.question)}&quot; in the latest snapshot, after being mentioned in the one before.</p>${button("View answers","ovQuestion",c.id,"btn-subtle",runAttr)}</article>`).join("")}</div>${moreQuestions ? goBtn("questions","+"+fmt(moreQuestions)+" more questions","sec-link worth-more") : ""}</section>`;
+  }
+  function fusRefillWorth(m) {
+    const host=document.querySelector("[data-ov-share]");
+    if(!host) return;
+    const old=document.querySelector("[data-ov-worth]"), html=fusWorth(m);
+    if(old) {
+      if(!html) old.remove();
+      else if(old.outerHTML!==html && !old.contains(document.activeElement)) old.outerHTML=html;
+    } else if(html) host.insertAdjacentHTML("beforebegin",html);
   }
   // ── Overview fusion (settled 2026-12-22 · freeze ae3d28eb · wire contract v1) ──
   const FUS_COLORS = { chatgpt: "#74a88e", perplexity: "#6e97b8", gemini: "#9c8cc4", google: "#c89b63", bing_aimode: "#c86d5b" };
@@ -2607,21 +2624,22 @@
     return legRow("chatgpt", "ChatGPT") + legRow("perplexity", "Perplexity") + legRow("gemini", "Gemini") + grow + legRow("bing_aimode", "Bing AI Mode");
   }
   function fusMovers(m) {
-    const p = earlier();
-    if (!p) return "";
-    const items = (changes || []).slice(0, 3).map((r) =>
-      `<div class="mover-item"><div class="mover-top"><span class="tag ${r.flip === "Gained" ? "tag-green" : "tag-red"}">${r.flip === "Gained" ? "GAINED" : "DROPPED"}</span><span>${esc(engines[seat(r.engine)]?.[0] || "")}</span></div><div class="mover-q">“${esc(r.text)}”</div></div>`).join("");
-    return `<div class="fusion-pivot"><div class="sec-row"><h2>Question movers</h2>${goBtn("tools-p6", "Timeline proof →", "sec-link")}</div>${diff ? items || '<p class="fusion-meta">No changes in brand mentions.</p>' : note(comparisonError || "Comparison unavailable.")}</div>`;
+    const p = earlier(), prev = ovPreviousMeta(m);
+    if (!p || !prev || p.run.run_id!==prev.run_id ||
+        !window.CitMarkOverviewNotes.sameFormat(p.run,m.run) || !diff || !(changes||[]).length) return "";
+    const items = changes.slice(0,3).map(r =>
+      `<div class="mover-item"><div class="mover-top"><span class="tag ${r.flip==="Gained"?"tag-green":"tag-red"}">${r.flip==="Gained"?"GAINED":"DROPPED"}</span><span>${esc(engines[seat(r.engine)]?.[0]||"")}</span></div><div class="mover-q">“${esc(r.text)}”</div></div>`).join("");
+    return `<div class="fusion-pivot"><div class="sec-row"><h2>Question movers</h2>${goBtn("tools-p6","Timeline proof →","sec-link")}</div>${items}</div>`;
   }
   function fusShare(m) {
     const cs = m.run.competitor_share;
     const site = (m.run.brand_domain || "").toLowerCase().replace(/^www[.]/, "");
     const own = m.sources.find((s) => s.domain === site || s.domain === "www." + site);
     const top = [...m.sources].sort((a, b) => b.count - a.count).slice(0, 4);
-    const sourcesHalf = `<section><div class="sec-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Win citations →", "sec-link")}</div>${top.map((s) => `<div class="src-mini-row"><span>${esc(s.domain)}${s === own ? " · Your site" : ""}</span><span class="mono">${fmt(s.count)} cites</span></div>`).join("")}</section>`;
+    const sourcesHalf = top.length ? `<section><div class="sec-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Win citations →", "sec-link")}</div>${top.map((s) => `<div class="src-mini-row"><span>${esc(s.domain)}${s === own ? " · Your site" : ""}</span><span class="mono">${fmt(s.count)} cites</span></div>`).join("")}</section>` : "";
     const hasShare = cs?.state === "done" && num(cs.brand?.share) && list(cs.competitors).some((c) => c?.name && num(c.share));
-    if (!hasShare) return `<div class="ov-2col">${sourcesHalf}</div>`;
-    const row = (name, share, you) => `<div class="share-row${you ? " you" : ""}"><span>${esc(name)}${you ? " (You)" : ""}</span><div class="bar-track"><div class="bar-fill" style="width:${share ? share * 100 : 0}%;background:${you ? "var(--cm-accent)" : "var(--cm-muted)"}"></div></div><span class="mono">${pct(share == null ? null : share * 100)}</span></div>`;
+    if (!hasShare) return sourcesHalf ? `<div class="ov-2col">${sourcesHalf}</div>` : "";
+    const row = (name, share, you) => `<div class="share-row"><span>${esc(name)}${you ? " (You)" : ""}</span><div class="bar-track"><div class="bar-fill" style="width:${share ? share * 100 : 0}%;background:${you ? "var(--cm-accent)" : "var(--cm-muted)"}"></div></div><span class="mono">${pct(share == null ? null : share * 100)}</span></div>`;
     const shareHalf = `<section><div class="sec-row"><h2>Brand Share</h2>${goBtn("competitors", "Outreach board →", "sec-link")}</div>${row(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}${list(cs.competitors).filter((c) => c?.name && num(c.share)).map((c) => row(c.name, c.share, false)).join("")}</section>`;
     return `<div class="ov-2col">${shareHalf}${sourcesHalf}</div>`;
   }
@@ -2633,24 +2651,22 @@
     return "Open fix \u2192";
   }
   function fusActions() {
-    if (Array.isArray(draftList)) {
-      const open = waiting().filter((d) => !snapshotFix(d) || actionTitle(d));
-      return open.slice(0, 3).map((d, i) => `<div class="act-row"><span class="act-num">0${i + 1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${goBtn("inbox", fusActionLabel(d), "btn-subtle")}</div>`).join("") ||
-        `<div class="act-row"><span class="act-num">01</span><div><div class="fus-act-t">Find pages that need a clearer answer</div></div>${goBtn("tools", "Page checkup \u2192", "btn-subtle")}</div>`;
-    }
-    const open = edovOpenActions();
-    if (!open) return "";
-    return open.slice(0, 3).map((a, i) => `<div class="act-row"><span class="act-num">0${i + 1}</span><div><div class="fus-act-t">${esc(a.title)}</div></div>${goBtn("inbox", edovActionLabel(a), "btn-subtle")}</div>`).join("") ||
-      `<div class="act-row"><span class="act-num">01</span><div><div class="fus-act-t">Find pages that need a clearer answer</div></div>${goBtn("tools", "Page checkup \u2192", "btn-subtle")}</div>`;
+    const open=ovOpenDrafts();
+    if (!open) return ""; // unavailable/locked is not zero; no per-item preview contract
+    if (!open.length && ovWaitingDrafts().length) return ""; // missing title is not zero
+    return open.slice(0,3).map((d,i)=>
+      `<div class="act-row"><span class="act-num">0${i+1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${button(fusActionLabel(d),"ovDraft",d.draft_id,"btn-subtle",`data-open-draft="${esc(d.draft_id)}"`)}</div>`).join("") ||
+      `<div class="act-row"><span class="act-num">01</span><strong>Find pages that need a clearer answer</strong>${goBtn("inbox","Page checkup →","btn-subtle")}</div>`;
   }
   function fusSplitLabel(a, b) {
     const ak = enginesKey(a.run), bk = enginesKey(b.run);
     if (ak !== null && bk !== null && ak !== bk) return "Engine set changed";
     const ah = hashKey(a.run), bh = hashKey(b.run);
     if (ah !== null && bh !== null && ah !== bh) return "Question set changed";
-    if (a.run.mix_version !== b.run.mix_version) return "Run format changed";
+    if (a.run.mix_version !== b.run.mix_version || (count(a.run.rounds) && count(b.run.rounds) && a.run.rounds!==b.run.rounds)) return "Run format changed";
     return null;
   }
+  const fusSame = (a,b) => window.CitMarkOverviewNotes.sameFormat(a.run,b.run) && !fusSplitLabel(a,b);
   function fusPoints() {
     const byId = new Map();
     for (const p of [...trajPast, current]) {
@@ -2662,21 +2678,21 @@
   function fusChart() {
     const pts = fusPoints();
     const shown = pts.map((p) => ({ p, w: p.window || null, ok: !!(p.window && p.window.headline && p.window.headline.point_ok), rate: p.window?.headline?.rate ?? null, h: p.window?.headline?.hits ?? 0, n: p.window?.headline?.returned ?? 0 }));
-    const comparable = shown.some((s, i) => i > 0 && !fusSplitLabel(shown[i - 1].p, s.p));
+    const comparable = shown.some((s,i)=>i>0 && fusSame(shown[i-1].p,s.p)) && shown.filter(s=>s.ok&&s.rate!=null).length>=2;
     if (!comparable) return `<div class="fusion-empty">${goBtn("tools-p6", "Run a 2nd snapshot to compare", "btn-subtle")}</div>`;
     const W = innerWidth < 651 ? 430 : 900, H = 222;
     const x = (j) => (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / Math.max(1, shown.length - 1);
     const y = (v) => 178 - v * 1.43;
     const grid = [0, 25, 50, 75, 100].map((k) => `<line x1="46" x2="${W - 20}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="3 5"/><text x="5" y="${y(k) + 5}">${k}%</text>`).join("");
-    const okIdx = shown.map((s, j) => (s.ok && s.rate != null) ? j : -1).filter((j) => j >= 0);
-    const breaks = okIdx.map((j, k) => {
-      if (!k) return "";
-      const prevJ = okIdx[k - 1];
+    const breaks = shown.map((_,j) => {
+      if (!j) return "";
+      const prevJ=j-1;
       const label = fusSplitLabel(shown[prevJ].p, shown[j].p);
       if (!label) return "";
       const mid = (x(prevJ) + x(j)) / 2;
       return `<g data-breakpoint><line x1="${mid}" x2="${mid}" y1="20" y2="178" stroke="var(--cm-muted)" stroke-dasharray="4 5"/><text x="${mid}" y="14" text-anchor="middle">${label}</text></g>`;
     }).join("");
+    const okIdx = shown.map((s,j)=>(s.ok && s.rate!=null)?j:-1).filter(j=>j>=0);
     const swapAt = okIdx.find((j, k) => {
       if (!k) return false;
       const prevJ = okIdx[k - 1];
@@ -2688,7 +2704,7 @@
     for (const [j, s] of shown.entries()) {
       if (!s.ok || s.rate == null) continue;
       const prev = shown[j - 1], last = chunks.at(-1);
-      if (prev && prev.ok && prev.rate != null && last && !fusSplitLabel(prev.p, s.p)) last.push({ s, j });
+      if (prev && prev.ok && prev.rate != null && last && fusSame(prev.p,s.p)) last.push({ s, j });
       else chunks.push([{ s, j }]);
     }
     const wash = `<defs><linearGradient id="fusion-area-wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8541e" stop-opacity=".30"/><stop offset="100%" stop-color="#e8541e" stop-opacity="0"/></linearGradient></defs>`;
@@ -2742,55 +2758,31 @@
     if (!fusResizeBound) { fusResizeBound = true; window.addEventListener("resize", () => fusDrawTraj()); }
   }
   function dashboard() {
-    const m = current,
-      b = brand.name,
-      reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
+    const m=current,b=brand.name;
     if (!m && rvWaitingState()) return rvFullView("Overview");
-    if (diag() && order?.status === "delivered") return entryFrame04();
+    if (diag() && order?.status==="delivered") return entryFrame04();
     if (!m) return dataError && !order ? retry(dataError) : entryView();
-    const p = earlier();
-    const cs = m.run.competitor_share;
-    const top = cs && cs.state === "done" && list(cs.competitors).length ? list(cs.competitors)[0] : m.rivals[0];
-    const open = Array.isArray(draftList) ? waiting() : edovOpenActions();
-    const rvFact =
-      lastRunFact && lastRunFact.runId === m.run.run_id
-        ? `<div class="rv-fact"><span class="rv-fact-line">${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>${lastRunFact.back < lastRunFact.total ? `<span class="rv-fact-note">${lastRunFact.total - lastRunFact.back === 1 ? "1 answer didn't return." : fmt(lastRunFact.total - lastRunFact.back) + " answers didn't return."} Answers that don't come back aren't counted. We retry automatically where a retry can help.</span>` : ""}${button("Replay this run", "replayRun", "", "btn-subtle")}</div>`
-        : "";
-    const w = m.window || null;
-    const topShare = cs?.state === "done" && top && num(top.share) ? top.share : null;
-    return `${rvFact}<div class="edov">
- <div class="ctx-bar"><div class="ctx-left mono"><span>Measured ${date(m.run.started_at)} · 5 standard engines</span></div>
- <div class="ctx-right"><span id="ovCompare">${p ? goBtn("tools-p6", "Compare", "ctx-link") : ""}</span>${button("Visibility score", "shareCard", "", "ctx-link")}${report ? link(reportUrl, "Full report", "ctx-link") : ""}${button("Export brief", "brief", "", "ctx-link")}${pageHelpButton()}</div></div>
+    const cs=m.run.competitor_share;
+    const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
+    const open=ovWaitingDrafts(), w=m.window||null, brandName=esc(m.run.brand_name||b);
+    return `<div class="edov">
+ <div class="ctx-bar mono"><span>Measured ${date(m.run.started_at)} · 5 standard engines</span><div class="ctx-links">${button("Compare","ovScroll","trajectory","ctx-link")}${button("Visibility score","ovScroll","score","ctx-link")}${goBtn("questions","Full report","ctx-link")}${button("Export brief","brief","","ctx-link")}</div></div>
  <div class="cover-head"><div class="kicker">Mention rate</div>
- <h1 class="cover-title">${esc(m.run.brand_name || b)} is named in ${w?.headline?.rate != null ? `<strong>${pct(w.headline.rate)}</strong>` : "—"} of buyer answers.</h1>
- <section class="fusion-score" aria-label="Mention rate">
- ${w?.headline ? `<div class="mono fusion-window">Last ${fmt(w.runs_included)} runs · ${date(w.from)} – ${date(w.to)}</div>
- <p class="fusion-meta">${fmt(w.headline.hits)} mentions in ${fmt(w.headline.returned)} valid answers, pooled across the window</p>` : ""}
+ <h1 class="cover-title">${w?.headline ? brandName+" is named in "+(w.headline.rate!=null ? `<strong>${pct(w.headline.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
+ <section class="fusion-score" aria-label="Mention rate" id="fusion-score">
+ <div class="mono fusion-window">${w?.headline ? "Last "+fmt(w.runs_included)+" runs · "+date(w.from)+" – "+date(w.to) : ""}</div>
+ <p class="fusion-meta">${w?.headline ? fmt(w.headline.hits)+" mentions in "+fmt(w.headline.returned)+" valid answers, pooled across the window" : ""}</p>
  <p class="fusion-meta">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
  <div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div>
  </section></div>
- <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w?.headline ? fmt(w.headline.hits) + " / " + fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
- <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length) + " open" : "—"}</div></div>
- <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${topShare != null ? pct(topShare * 100) + " share" : ""}</div></div></div>
+ <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w?.headline ? fmt(w.headline.hits)+" / "+fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
+ <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
+ <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${top ? pct(top.share*100)+" share" : ""}</div></div></div>
  <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
  <div data-ov-movers>${fusMovers(m)}</div>
- ${fusShare(m)}
- ${
-   report
-     ? `<div class="set-block">${title("Voice briefing")}${
-         ["en", "zh"]
-           .map((l) => {
-             const url = cleanUrl(report.voice?.tracks?.[l]?.url, true);
-             return url
-               ? `<label>${l === "en" ? "English" : "Chinese"}<audio controls preload="none" src="${esc(url)}"></audio></label>`
-               : "";
-           })
-           .join("") || note("Audio unavailable.")
-       }</div>`
-     : ""
- }
- <div><div class="sec-row"><h2>Next steps</h2>${goBtn("inbox", "Open Fix & Rewrite →", "sec-link")}</div>
- <div data-ov-actions>${fusActions()}</div></div></div>`;
+ ${fusWorth(m)}
+ <div data-ov-share>${fusShare(m)}</div>
+ <div><div class="sec-row"><h2>Next steps</h2>${goBtn("inbox","Open Fix & Rewrite →","sec-link")}</div><div id="ovActionQueue" data-ov-actions>${fusActions()}</div></div></div>`;
   }
 
   const questions = () => current?.questions || [];
@@ -8418,6 +8410,25 @@
         const t = document.querySelector("#view-inbox .fix-queue-toggle");
         if (t) t.setAttribute("aria-expanded", String(t.getAttribute("aria-expanded") !== "true"));
         break;
+      }
+      case "ovScroll":
+        if(view==="overview") (v==="trajectory"?$("fusTraj"):$("fusion-score"))?.scrollIntoView({block:"start"});
+        return;
+      case "ovDraft":
+        if(view!=="overview" || !plan.studio || !ovOpenDrafts()?.some(d=>d.draft_id===v)) return;
+        selected=v;
+        return navigate("inbox",null,true);
+      case "ovReturned":
+        if(view!=="overview" || !current || current.run.run_id!==v || el.dataset.ovRun!==v) return;
+        aaSelection=null;filter="all";
+        return navigate("questions");
+      case "ovQuestion": {
+        if(view!=="overview" || !current || el.dataset.ovRun!==current.run.run_id) return;
+        const qs=aaQuestions(), i=qs.findIndex(q=>String(q.id)===v);
+        if(i<0 || qs.filter(q=>String(q.id)===v).length!==1) return;
+        filter="all";readingQuestionQuery="";readingAnswersExpanded=true;
+        aaSelection={model:current,i,engine:null,answer:null,scroll:0,origin:"matrix"};
+        return navigate("questions");
       }
       case "draft":
         assert(plan.studio);

@@ -3943,3 +3943,26 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   #view-inbox .fix-queue-toggle[aria-expanded="false"] + #fixQueueItems { display:none; }
 }
 .aa-rec-line{font-size:13.5px;margin:2px 0}.aa-judgment{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.aa-judgment-label{font-weight:600;font-size:13px}.aa-flag-state{font-size:12.5px;color:var(--cm-muted)}.aa-flag-done{font-size:12.5px;color:var(--cm-muted)}
+
+/* Overview: Worth noting (same editorial surfaces as the frozen trajectory). */
+.edov .worth-noting{margin:25px 0 30px}
+.edov .worth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.edov .worth-card{padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid var(--cm-line);border-radius:10px;background:var(--cm-surface-soft);min-width:0}
+.edov .worth-card p{margin:0;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.edov .worth-card button{margin-top:auto;white-space:normal}
+.edov .worth-more{margin-top:12px}
+.edov .ck-val{font-family:var(--cm-font-head);font-size:26px;font-weight:800;margin-top:4px;line-height:1.1;letter-spacing:normal;overflow-wrap:anywhere}
+.edov .ctx-bar{padding-bottom:14px}
+.edov .ctx-links .ctx-link{font-family:var(--cm-font-data);font-size:13px;font-weight:400}
+.edov .eng-name,.edov .share-row>span,.edov .src-mini-row>span{min-width:0;overflow-wrap:anywhere}
+.edov .share-row{grid-template-columns:minmax(0,148px) minmax(0,1fr) 54px}
+.edov .share-row>span:first-child{white-space:normal;overflow:visible;text-overflow:clip}
+.edov .cover-kpis>div:last-child{grid-column:auto}
+@media(max-width:960px){.edov .ov-2col{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){
+  .edov .worth-grid{grid-template-columns:minmax(0,1fr)}
+  .edov .worth-card{padding:13px}
+  .edov .ck-val{font-size:clamp(14px,4vw,21px)}
+  .edov .eng-name{white-space:normal}
+  .edov .share-row{grid-template-columns:148px minmax(0,1fr) 54px;gap:14px}
+}
