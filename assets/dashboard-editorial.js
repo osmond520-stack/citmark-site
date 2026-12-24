@@ -330,6 +330,8 @@
       p === "/impact/score-series"
     )
       return plan.track || (read && plan === permissions.none);
+    if (/^\/agent\/inbox\/[^/]+\/preview$/.test(p)) return read && !!brand;
+    if (p.startsWith("/agent/drafts") && read) return !!brand;
     if (/^\/(agent|tools|toolkit|impact)\//.test(p)) return plan.studio;
     return false;
   }
@@ -2576,8 +2578,27 @@
     ovActionsFor = forBrand;
     refillOverview();
   }
+  let ovLockedList = null, ovLockedFor = "", ovLockedBusy = false;
+  async function loadOvLockedDrafts() {
+    if (ovLockedBusy || !brand) return;
+    ovLockedBusy = true;
+    const forBrand = brand.id;
+    try {
+      const data = await optional(api("/agent/drafts?brand_id=" + enc(forBrand)));
+      if (brand?.id !== forBrand) return;
+      ovLockedList = list(data?.drafts).filter((d) => draftMatches(d) && safeId(d.draft_id) && d.status === "waiting" && !publication(d));
+      ovLockedFor = forBrand;
+    } finally { ovLockedBusy = false; }
+    refillOverview();
+  }
+  function ensureOvLockedDrafts() {
+    if (plan.studio || !brand || ovLockedFor === brand.id) return;
+    loadOvLockedDrafts();
+  }
   function ovWaitingDrafts() {
-    return plan.studio && Array.isArray(draftList) ? waiting() : null;
+    if (plan.studio) return Array.isArray(draftList) ? waiting() : null;
+    ensureOvLockedDrafts();
+    return ovLockedFor === brand?.id ? ovLockedList : null;
   }
   function ovOpenDrafts() {
     return ovWaitingDrafts()?.filter(d => safeId(d.draft_id) && str(draftName(d))) ?? null;
@@ -2650,9 +2671,25 @@
     if (/spec|fact/i.test(title)) return "Review fact fix \u2192";
     return "Open fix \u2192";
   }
+  async function openFixPreview(id, source) {
+    const doc = await optional(api("/agent/inbox/" + enc(id) + "/preview"));
+    if (!doc || String(doc.draft_id) !== String(id)) return say("That preview isn't available.");
+    const eng = (k) => engines[k]?.[0] || str(k);
+    const verd = (v) => AA_VERDICTS[v] || "";
+    const trig = doc.trigger || {}, ev = doc.evidence || {};
+    const trigRows = list(trig.answers).map((a) => `<div class="pv-row"><span>${esc(eng(a.engine))}</span><span>${esc(verd(a.verdict))}</span></div>`).join("");
+    const ve = ev.verdict_engines && typeof ev.verdict_engines === "object" ? Object.entries(ev.verdict_engines).filter(([, ks]) => list(ks).length).map(([v, ks]) => `<div class="pv-row"><span>${esc(verd(v) || v)}</span><span>${list(ks).map((k) => esc(eng(k))).join(", ")}</span></div>`).join("") : "";
+    const evRows = list(ev.answers).map((a) => `<div class="pv-ans"><div class="pv-row"><span>${esc(eng(a.engine))}</span><span>${esc(verd(a.verdict))}</span></div>${list(a.competitors).length ? `<p class="pv-meta">Competitors named: ${list(a.competitors).map(esc).join(", ")}</p>` : ""}${a.answer_text ? `<blockquote class="pv-quote">${esc(a.answer_text)}</blockquote>` : ""}</div>`).join("");
+    const html =
+      `<div class="pv-sec"><h3>Trigger</h3>${trig.question_text ? `<p class="pv-q">\u201c${esc(trig.question_text)}\u201d</p>` : ""}${trigRows}</div>` +
+      `<div class="pv-sec"><h3>Suggested change</h3><div class="pv-content">${esc(doc.content || "")}</div></div>` +
+      `<div class="pv-sec"><h3>Evidence</h3>${ev.run_started_at ? `<p class="pv-meta">From the snapshot of ${esc(date(ev.run_started_at))}</p>` : ""}${list(ev.competitor_names).length ? `<p class="pv-meta">Competitors: ${list(ev.competitor_names).map(esc).join(", ")}</p>` : ""}${typeof ev.recognition_negative === "number" ? `<p class="pv-meta">Negative recognitions: ${fmt(ev.recognition_negative)}</p>` : ""}${ve}${evRows}</div>` +
+      `<div class="pv-foot"><p>Fix & Rewrite isn't included in your current plan.</p>${button("Compare plans", "ovPreviewPlans", "", "btn-primary")}</div>`;
+    return open("Preview fix", str(doc.title) || "Preview fix", html, source);
+  }
   function fusActions() {
     const open=ovOpenDrafts();
-    if (!open) return ""; // unavailable/locked is not zero; no per-item preview contract
+    if (!open) return ""; // unavailable is not zero; locked rows arrive via the preview list loader
     if (!open.length && ovWaitingDrafts().length) return ""; // missing title is not zero
     return open.slice(0,3).map((d,i)=>
       `<div class="act-row"><span class="act-num">0${i+1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${button(fusActionLabel(d),"ovDraft",d.draft_id,"btn-subtle",`data-open-draft="${esc(d.draft_id)}"`)}</div>`).join("") ||
@@ -8415,9 +8452,13 @@
         if(view==="overview") (v==="trajectory"?$("fusTraj"):$("fusion-score"))?.scrollIntoView({block:"start"});
         return;
       case "ovDraft":
-        if(view!=="overview" || !plan.studio || !ovOpenDrafts()?.some(d=>d.draft_id===v)) return;
+        if(view!=="overview" || !ovOpenDrafts()?.some(d=>d.draft_id===v)) return;
+        if(!plan.studio) return openFixPreview(v, el);
         selected=v;
         return navigate("inbox",null,true);
+      case "ovPreviewPlans":
+        close();
+        return navigate("plan");
       case "ovReturned":
         if(view!=="overview" || !current || current.run.run_id!==v || el.dataset.ovRun!==v) return;
         aaSelection=null;filter="all";
