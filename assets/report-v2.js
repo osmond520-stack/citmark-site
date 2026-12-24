@@ -504,6 +504,36 @@
     return html + '</div>';
   }
 
+  /* Recommendation split block (freeze c87c8ae2 + supplement 4f6cd1f8,
+     sentences f3087f98): same block, same form as the dashboard report
+     face. Consumes report.recommendation (PR-C #355: counts + returned,
+     key-for-key the dashboard builder shape). Renders only when at
+     least one answer is classified; a zero block (upstream verdicts
+     not fed yet) stays off the page rather than showing hollow rows.
+     Pinned English lines render as written in every locale. */
+  function recSplitBlock(report) {
+    var rec = report && report.recommendation;
+    if (!rec || !rec.counts || !rec.returned) return '';
+    var C = rec.counts, RT = rec.returned;
+    var rc = C.recommended || 0, mo = C.mentioned_only || 0, nm = C.not_mentioned || 0;
+    var k = C.unclassified_k || 0, n = RT.n || C.answers_total || 0;
+    if (!(rc + mo + nm > 0) || !n) return '';
+    var pct = function (v, x) { return v !== null && v !== undefined ? (v * 100).toFixed(1) + '%' : (100 * x / n).toFixed(1) + '%'; };
+    var line = function (label, x, v) { return '<p class="rec-line">' + label + ' \u2014 ' + x + ' answers (' + pct(v, x) + ')</p>'; };
+    var rate = function (name, v, x, denom) { return '<div class="rec-rate"><span>' + name + '</span><b>' + pct(v, x) + '</b><span class="rec-denom">' + denom + '</span></div>'; };
+    return '<section class="card recsplit"><div class="sec-head"><span class="eyebrow">' + esc(tr("Answer breakdown")) + '</span></div>' +
+      line('Recommended', rc, RT.recommended_rate) +
+      line('Mentioned only', mo, RT.mentioned_only_rate) +
+      line('Not mentioned', nm, RT.not_mentioned_rate) +
+      (k > 0 ? line('Returned, not yet read', k, n ? k / n : null) : '') +
+      '<p class="note">"Mentioned only" means an answer named your brand but did not recommend it \u2014 a mention can be neutral, or negative.</p>' +
+      rate('Recommendation rate', RT.recommended_rate, rc, rc + ' of ' + n + ' returned') +
+      '<p class="note">The recommendation rate counts only answers that actively recommend your brand \u2014 a higher bar than being mentioned \u2014 so it normally runs far below the mention rate.</p>' +
+      rate('Mention rate', RT.mention_rate, rc + mo, (rc + mo) + ' of ' + n + ' returned') +
+      rate('Recommended when mentioned', RT.recommended_when_mentioned, rc, rc + ' of ' + (rc + mo) + ' mentions') +
+      '</section>';
+  }
+
   function voiceUnavailable() {
     return '<section class="card voice is-unavailable" aria-label="' + esc(tr("Voice briefing")) + '">' +
       '<div class="t"><span class="eyebrow">' + esc(tr("Voice briefing")) + '</span><h2>' + esc(tr("Voice briefing unavailable")) + '</h2></div>' +
@@ -1066,11 +1096,13 @@
   function answerMeta(row) {
     var head = zhLine("round", { n: row.round }, "Round " + row.round) + " \u00b7 " + row.engine;
     if (row.gap) return head + " \u00b7 " + (row.gapText || tr("Gap: the engine timed out. Not filled."));
-    if (row.detail) return head + " \u00b7 " + row.detail;
+    var VERDICTS = { recommended: "Recommended", mentioned_only: "Mentioned only", not_mentioned: "Not mentioned" };
+    var tail = row.verdict && VERDICTS[row.verdict] ? " \u00b7 " + VERDICTS[row.verdict] : "";
+    if (row.detail) return head + " \u00b7 " + row.detail + tail;
     var bits = [row.named ? tr("Named") : tr("Not named")];
     if (row.rivalNamed && page.report) bits.push(zhLine("rivalNamed", { rival: page.report.rival }, page.report.rival + " named"));
     if (row.sourceCount) bits.push(zhLine("sourceCount", { n: row.sourceCount }, row.sourceCount + (Number(row.sourceCount) === 1 ? " source" : " sources")));
-    return head + " \u00b7 " + bits.join(" \u00b7 ");
+    return head + " \u00b7 " + bits.join(" \u00b7 ") + tail;
   }
 
   function answerKey(row) {
@@ -1559,7 +1591,7 @@
     var html = headerBuyer() + '<main class="wrap"><div class="toparea a">' +
       hero(report, "buyer") + stats(report, "buyer") + voice(report) +
       '<aside class="rail"><div id="voucher-slot">' + voucherCard(page.voucher, report) + '</div><div id="share-slot">' + sharePanel() + '</div></aside></div>' +
-      '<div class="sections">' + fixesOrSec06(report, "owner") + upgrade(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
+      '<div class="sections">' + recSplitBlock(report) + fixesOrSec06(report, "owner") + upgrade(report) + '<div class="two">' + intent(report) + interception(report) + '</div>' +
       sources(report, "buyer") + questions(report) + rawSection(report) + method() + refund() + '</div></main>' +
       footer({ wechat: true, own: false });
     renderShell(html);
