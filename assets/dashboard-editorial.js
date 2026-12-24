@@ -323,6 +323,7 @@
     if (["/engines", "/cadence", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
       return read || (method === "PUT" && editable());
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
+    if (/^\/answers\/[^/]+\/flag$/.test(p)) return plan.track;
     if (
       p.startsWith("/snapshots") ||
       p === "/public/breakpoints" ||
@@ -2676,6 +2677,13 @@
       const mid = (x(prevJ) + x(j)) / 2;
       return `<g data-breakpoint><line x1="${mid}" x2="${mid}" y1="20" y2="178" stroke="var(--cm-muted)" stroke-dasharray="4 5"/><text x="${mid}" y="14" text-anchor="middle">${label}</text></g>`;
     }).join("");
+    const swapAt = okIdx.find((j, k) => {
+      if (!k) return false;
+      const prevJ = okIdx[k - 1];
+      return fusSplitLabel(shown[prevJ].p, shown[j].p) === "Engine set changed" &&
+        str(shown[prevJ].p.run.started_at).slice(0, 10) < "2026-12-18" &&
+        str(shown[j].p.run.started_at).slice(0, 10) >= "2026-12-18";
+    });
     const chunks = [];
     for (const [j, s] of shown.entries()) {
       if (!s.ok || s.rate == null) continue;
@@ -2700,7 +2708,9 @@
       event = `<g data-completed-action="${esc(done.done_at.slice(0, 10))}"><line x1="${f}" x2="${f}" y1="28" y2="178" stroke="var(--cm-accent)" stroke-opacity=".78" stroke-dasharray="4 4"/><text style="fill:var(--cm-accent-text)" x="${anchor}" y="${breaks ? 29 : 21}" text-anchor="${align}">Action completed · ${date(done.done_at)}</text></g>`;
     }
     const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
-    return `<div class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p><svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg></div>`;
+    const nbY = swapAt != null ? (y(shown[swapAt].rate) - 12 >= 30 ? y(shown[swapAt].rate) - 12 : y(shown[swapAt].rate) + 24) : 0;
+    const baselineNote = swapAt != null ? `<text x="${x(swapAt)}" y="${nbY}" text-anchor="middle" data-new-baseline>New baseline — new engine set</text>` : "";
+    return `<div class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}</svg></div>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2853,11 +2863,17 @@
   }
   function aaEngineBreakdown(rec) {
     if (rec.state !== "done" || !rec.by_engine || !current.readingEngineBase) return "";
-    return `<div class="aa-eng-table"><h3>By engine</h3>${Object.entries(rec.by_engine).map(([id,x])=>{
-      const n=current.readingEngineBase.get(id)||0;
-      const ok=x && [x.n,x.k,x.mentioned_only_k].every(count) && x.k+x.mentioned_only_k<=x.n && x.n<=n;
-      return `<div><strong>${esc(aaNames(id))}</strong><span>n=${fmt(n)} returned</span><p>${ok ? `Recommended ${fmt(x.k)} · Mentioned only ${fmt(x.mentioned_only_k)} · Not mentioned ${fmt(x.n-x.k-x.mentioned_only_k)}${x.n<n?` · ${fmt(n-x.n)} unclassified`:""}` : n ? "No classification available." : "No answers returned."}</p></div>`;
-    }).join("")}</div>`;
+    const row = ([id, x]) => {
+      const n = current.readingEngineBase.get(id) || 0;
+      const ok = x && [x.n, x.k, x.mentioned_only_k].every(count) && x.k + x.mentioned_only_k <= x.n && x.n <= n;
+      return `<div><strong>${esc(aaNames(id))}</strong><span>n=${fmt(n)} returned</span><p>${ok ? `Recommended ${fmt(x.k)} · Mentioned only ${fmt(x.mentioned_only_k)} · Not mentioned ${fmt(x.n - x.k - x.mentioned_only_k)}${x.n < n ? ` · ${fmt(n - x.n)} unclassified` : ""}` : n ? "No classification available." : "No answers returned."}</p></div>`;
+    };
+    const entries = Object.entries(rec.by_engine);
+    const preSwap = str(current.run.started_at).slice(0, 10) < "2026-12-18";
+    const isArchived = (id) => id === "deepseek" && preSwap;
+    const isOptional = (id) => !isArchived(id) && RV_ADDON.has(id);
+    const zone = (title, rows) => rows.length ? `<h3>${title}</h3>${rows.map(row).join("")}` : "";
+    return `<div class="aa-eng-table">${zone("By engine", entries.filter(([id]) => !isArchived(id) && !isOptional(id)))}${zone("Optional engines", entries.filter(([id]) => isOptional(id)))}${zone("Archived", entries.filter(([id]) => isArchived(id)))}</div>`;
   }
   // Select-only reader controls. Use the dashboard popover surface instead of an OS menu;
   // older browsers without popover support keep their accessible native select.
@@ -2919,6 +2935,45 @@
     }
     if (next !== undefined) {e.preventDefault();items[next].focus();}
   });
+  const flagJoinTried = new Set(), flagConfirmed = new Set();
+  async function joinAnswerVerdicts(runId) {
+    const raw = await optional(api("/snapshots/" + enc(runId) + "/answers"));
+    const rows = Array.isArray(raw) ? raw : list(raw?.answers);
+    if (!rows.length || current?.run?.run_id !== runId) return;
+    const byId = new Map(rows.filter((r) => r?.answer_id).map((r) => [String(r.answer_id), r]));
+    let touched = false;
+    for (const records of current.readingAnswers?.values() || [])
+      for (const a of records) {
+        const r = a?.answer_id ? byId.get(String(a.answer_id)) : null;
+        if (r) { a.recommendation = r.recommendation ?? null; a.flagged = !!r.flagged; touched = true; }
+      }
+    if (touched && view === "questions" && aaSelection) aaRepaint("#aaQuestionTitle");
+  }
+  function aaDisplayedAnswer() {
+    if (!aaSelection || !current) return null;
+    const q = aaQuestions()[aaSelection.i];
+    if (!q) return null;
+    const pairs = aaGroups(q), full = (a) => a.status === "ok" && a.engine !== "ai_mode" && !!str(a.answer_text);
+    const first = pairs.find(([, as]) => as.some(full)) || pairs.find(([, as]) => as.some(aaText));
+    const [id, group] = pairs.find(([k]) => k === aaSelection.engine) || first || pairs[0] || ["", []];
+    const requested = aaSelection.answer;
+    const index = Number.isInteger(requested) && requested >= 0 && requested < group.length ? requested : (group.some(full) ? group.findIndex(full) : Math.max(0, group.findIndex(aaText)));
+    return { q, id, group, index, a: group[index] };
+  }
+  const AA_VERDICTS = { recommended: "Recommended", mentioned_only: "Mentioned only", not_mentioned: "Not mentioned" };
+  function aaJudgmentLine(a) {
+    if (!a) return "";
+    if (a.recommendation === undefined && a.answer_id && current?.run?.run_id && !flagJoinTried.has(current.run.run_id)) {
+      flagJoinTried.add(current.run.run_id);
+      joinAnswerVerdicts(current.run.run_id);
+    }
+    const label = AA_VERDICTS[a.recommendation];
+    if (!label || !a.answer_id) return "";
+    const control = a.flagged
+      ? (flagConfirmed.has(String(a.answer_id)) ? `<span class="aa-flag-done">Flagged. Your flag is saved and used to improve how answers are judged.</span>` : `<span class="aa-flag-state">Flagged</span>`)
+      : button("Flag this judgment", "flagJudgment", "", "btn-subtle aa-flag-btn");
+    return `<div class="aa-judgment"><span class="aa-judgment-label">${label}</span>${control}</div>`;
+  }
   function aaQuestionPage(q, recTally) {
     const pairs = aaGroups(q), full = a => a.status === "ok" && a.engine !== "ai_mode" && !!str(a.answer_text);
     const first = pairs.find(([,as])=>as.some(full)) || pairs.find(([,as])=>as.some(aaText));
@@ -2945,6 +3000,7 @@
       ${aio?`<p class="aa-note">AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked in this run.</p>`:""}
       ${text ? `${!str(a.answer_text)?tag("Excerpt"):""}<div id="aaOriginal" class="aa-original${longText?" aa-folded":""}">${highlights(text)}</div>${longText?button("Read full answer","aaExpand","","btn-subtle aa-expand",'aria-expanded="false" aria-controls="aaOriginal"'):""}` : note(a.status === "ok" ? "Verbatim text unavailable." : "No answer returned.")}
       ${src.length?`<div class="aa-source-list"><span>Cited sources</span>${src.map(d=>`<span class="cite-pill">${esc(d)}</span>`).join("")}</div>`:""}
+      ${aaJudgmentLine(a)}
       </article>`:note("No original answer is available for this question.")}</section>
       <div class="aa-next-action">${goFix(q)} ${matchDraft(q) ? goBtn("facts","Correct in Brand Facts →") : ""}</div>
     </div>`;
@@ -3006,16 +3062,22 @@
       const classified = count(C.classified) ? C.classified : 0;
       const rc = C.recommended || 0, mo = C.mentioned_only || 0, nm = C.not_mentioned || 0;
       const mt = C.mentioned_total_k || (rc + mo);
-      const pcts = (x) => (n ? (100 * x / n).toFixed(1) + "%" : "—");
-      const seg3 = (x, cls) => `<i class="aa-rec-seg ${cls}" style="width:${n ? 100 * x / n : 0}%"></i>`;
+      const RT = R.returned || null;
+      const share = (v, x) => (v != null ? (100 * v).toFixed(1) + "%" : n ? (100 * x / n).toFixed(1) + "%" : "—");
+      const k = count(C.unclassified_k) ? C.unclassified_k : Math.max(0, n - classified);
+      const rowLine = (label, x, v) => `<p class="aa-rec-line">${label} — ${fmt(x)} answers (${share(v, x)})</p>`;
       return `<section class="aa-rec" aria-label="Answer breakdown">
         <div class="aa-rec-head"><h2>Answer breakdown</h2><span class="mono">n=${fmt(n)} returned answers</span></div>
         <p class="aa-rec-note">All measured engines, including any optional engines. This also applies to each question’s recommendation counts. The mention dots and /5 scores cover the five standard engines only.</p>
-        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${pcts(rc)}</b><span class="mono">${n ? `${fmt(rc)} of ${fmt(n)} returned` : ""}</span></div>
-        ${classified < n ? `<p class="aa-rec-note">${fmt(classified)} of ${fmt(n)} returned answers classified.</p>` : ""}
-        <div class="aa-rec-rate"><span>Recommended when mentioned</span><b>${mt ? (100 * rc / mt).toFixed(1) + "%" : "—"}</b><span class="mono">${fmt(rc)} of ${fmt(mt)} mentions</span></div>
-        <div class="aa-rec-bar">${seg3(rc, "is-rec")}${seg3(mo, "is-mo")}${seg3(nm, "is-nm")}</div>
-        <div class="aa-rec-legend"><span><i class="aa-rec-dot is-rec"></i>Recommended <b>${fmt(rc)}</b> · ${pcts(rc)}</span><span><i class="aa-rec-dot is-mo"></i>Mentioned only <b>${fmt(mo)}</b> · ${pcts(mo)}</span><span><i class="aa-rec-dot is-nm"></i>Not mentioned <b>${fmt(nm)}</b> · ${pcts(nm)}</span></div>
+        ${rowLine("Recommended", rc, RT?.recommended_rate)}
+        ${rowLine("Mentioned only", mo, RT?.mentioned_only_rate)}
+        ${rowLine("Not mentioned", nm, RT?.not_mentioned_rate)}
+        ${k > 0 ? rowLine("Returned, not yet read", k, n ? k / n : null) : ""}
+        <p class="aa-rec-note">"Mentioned only" means an answer named your brand but did not recommend it — a mention can be neutral, or negative.</p>
+        <div class="aa-rec-rate"><span>Recommendation rate</span><b>${share(RT?.recommended_rate, rc)}</b><span class="mono">${n ? `${fmt(rc)} of ${fmt(n)} returned` : ""}</span></div>
+        <p class="aa-rec-note">The recommendation rate counts only answers that actively recommend your brand — a higher bar than being mentioned — so it normally runs far below the mention rate.</p>
+        <div class="aa-rec-rate"><span>Mention rate</span><b>${share(RT?.mention_rate, mt)}</b><span class="mono">${n ? `${fmt(mt)} of ${fmt(n)} returned` : ""}</span></div>
+        <div class="aa-rec-rate"><span>Recommended when mentioned</span><b>${RT?.recommended_when_mentioned != null ? (100 * RT.recommended_when_mentioned).toFixed(1) + "%" : mt ? (100 * rc / mt).toFixed(1) + "%" : "—"}</b><span class="mono">${fmt(rc)} of ${fmt(mt)} mentions</span></div>
       </section>`;
     };
     const query = readingQuestionQuery.trim().toLocaleLowerCase();
@@ -8327,6 +8389,18 @@
         if (view !== "questions" || !aaSelection || !Number.isInteger(idx)) return;
         aaSelection.answer = idx;
         return aaRepaint("#aaAnswerSelect", main.scrollTop);
+      case "flagJudgment": {
+        if (view !== "questions" || !aaSelection) return;
+        const shownAnswer = aaDisplayedAnswer()?.a;
+        if (!shownAnswer?.answer_id || shownAnswer.flagged) return;
+        try {
+          await api("/answers/" + enc(shownAnswer.answer_id) + "/flag", "POST", {});
+          shownAnswer.flagged = true;
+          flagConfirmed.add(String(shownAnswer.answer_id));
+          aaRepaint("#aaQuestionTitle");
+        } catch (e) { say("That flag couldn't be saved. Try again."); }
+        return;
+      }
       case "archiveInspect":
         return inspect(idx, el, archivePoint.questions);
       case "fix": {
