@@ -107,7 +107,7 @@
     range = 30,
     filter = "all",
     selected,
-    inspected,
+    mountRivalsList,
     cases,
     facts,
     tools,
@@ -1439,13 +1439,6 @@
       .join("");
     open("Standard engines · " + q.score, q.text, cards, source);
   }
-  // Tracking transitions are distinct from evidence. A reply never establishes a citation.
-  const transitions = {
-    new: ["sent", "archived"],
-    drafted: ["sent", "archived"],
-    sent: ["replied", "archived"],
-    replied: ["archived"],
-  };
   function sourceUrls(r) {
     return [
       ...new Set(
@@ -1460,18 +1453,6 @@
           .filter(Boolean),
       ),
     ];
-  }
-  const labels = ["To contact", "Sent", "Cited"];
-  function column(r) {
-    if (r.tracking_state === "archived") return -1;
-    if (
-      r.tracking_state === "cited" ||
-      r.cited === true ||
-      num(timestamp(r.cited_at))
-    )
-      return 2;
-    if (["sent", "replied"].includes(r.tracking_state)) return 1;
-    return ["new", "drafted"].includes(r.tracking_state) ? 0 : -1;
   }
   function channelBreakdown(data) {
     const urls = new Set(
@@ -1514,52 +1495,21 @@
     const ok =
       data &&
       brandMatches(data) &&
-      data.run_id &&
+      current?.run.run_id === data.run_id &&
       data.reason !== "no_snapshots";
     colData = ok
       ? list(data.opportunities).filter(
           (r) => brandMatches(r) && domain(r.source_domain),
         )
       : [];
-    const board = labels
-      .map((label, i) => {
-        const items = colData
-          .map((r, n) => ({ r, n }))
-          .filter((x) => column(x.r) === i);
-        return `<div class="kb-col"><div class="kb-head">${label}${tag(items.length, ["muted", "amber", "green"][i])}</div>${
-          items
-            .map(({ r, n }) => {
-              const isOwn =
-                brand?.domain &&
-                domain(r.source_domain) === domain(brand.domain);
-              const badgeText =
-                r.tracking_state === "replied"
-                  ? "replied"
-                  : num(r.citation_count)
-                    ? r.citation_count + " cites"
-                    : num(r.questions_count)
-                      ? r.questions_count +
-                        (r.questions_count === 1 ? " query" : " queries")
-                      : r.tracking_state;
-              return `<article class="kb-card${isOwn ? " own" : ""}" role="group" tabindex="0" data-act="source" data-val="${n}"><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono kb-meta">${esc(badgeText)}</span></div><div class="kb-url">${esc(sourceUrls(r)[0] || "Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
-                [
-                  ["questions_count", "questions"],
-                  ["competitor_count", "rivals"],
-                  ["engine_count", "engines"],
-                  ["gap_score", "gap"],
-                ]
-                  .filter(([k]) => num(r[k]))
-                  .map(
-                    ([k, t]) =>
-                      r[k] + " " + (r[k] === 1 ? t.replace(/s$/, "") : t),
-                  )
-                  .join(" · "),
-              )}</span>${button("Outreach →", "source", n, "btn-subtle")}</div></article>`;
-            })
-            .join("") || note("No entries.")
-        }</div>`;
-      })
-      .join("");
+    mountRivalsList = null;
+    if (ok) {
+      const {sourceRows, mountSourceBoard} = await import("/assets/rivals-source-board.mjs?v=23db390587");
+      if (token !== epoch) return "";
+      const rows = sourceRows({data,brand,answers:list(current?.questions).flatMap(q=>list(q.cells).flatMap(c=>list(c.answers))),
+        engineLabel:e=>engines[seat(e)]?.[0] || e});
+      mountRivalsList = el => mountSourceBoard(el, rows);
+    }
     const unavailable = !plan.studio
       ? lock("Win Citations · full URLs and email pitches")
       : !data || !brandMatches(data)
@@ -1576,75 +1526,11 @@
         goBtn("brand-edit", "Manage rival domains"),
       ) +
       `<div class="ov-2col"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section><section><div class="kicker">Citation mix</div>${ok ? channelBreakdown(data) : title("Top Cited Sources") + (current ? sources(current) : note("No sources recorded."))}</section></div>
- <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
-   unavailable ||
-   `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
-     .filter((r) => column(r) < 0)
-     .map((r) =>
-       row(
-         r.source_domain,
-         r.tracking_state || "Tracking state unavailable",
-         button("Inspect", "source", colData.indexOf(r)),
-       ),
-     )
-     .join("")}${list(data.none_layer)
-     .filter(brandMatches)
-     .map((r) => row(r.source_domain || r.domain, "No gap recorded"))
-     .join("")}`
+ <section class="kanban-wrap"><div class="kicker">Win citations</div>${title("Research leads")}${
+   unavailable || `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div id="rivalsSourceBoard" class="rs-board"></div>`
  }</section>${ok && current ? `<section class="ledger-sec">${title("Cited domains · snapshot")}${sources(current, true)}</section>` : ""}`
     );
   }
-  async function sourceDrawer(i, source) {
-    assert(plan.studio && view === "competitors");
-    const r = colData[i];
-    assert(r);
-    inspected = r;
-    const token = epoch;
-    let pitch = str(r.email_draft || r.outreach_email || r.pitch || r.email);
-    const id = r.draft_id || r.draft_ref;
-    if (!pitch && safeId(id)) {
-      const doc = await optional(api("/agent/inbox/" + enc(id)));
-      if (epoch !== token) return;
-      if (doc && brandMatches(doc)) pitch = str(doc.content || doc.body);
-    }
-    if (pitch && /^\S+@\S+\.\S+$/.test(pitch.trim())) pitch = "";
-    const actions =
-      editable() && column(r) !== 2
-        ? (transitions[r.tracking_state] || [])
-            .map((k) =>
-              button(
-                {
-                  sent: "Mark as sent",
-                  replied: "Mark replied",
-                  archived: "Archive",
-                }[k],
-                "move",
-                k,
-              ),
-            )
-            .join("")
-        : "";
-    open(
-      "Win Citations · " + (labels[column(r)] || "Tracking"),
-      r.source_domain,
-      sourceUrls(r)
-        .map((u) => `<p class="mono small">${link(u, u)}</p>`)
-        .join("") +
-        note(
-          "Nothing sends from this workspace. A reply stays in Sent until a citation is recorded.",
-        ) +
-        `<div class="actions">${actions}</div>` +
-        (pitch
-          ? `<pre id="pitch">${esc(pitch)}</pre>${button("Copy outreach email", "pitch", "", "btn-primary")}`
-          : note("No outreach email supplied.") +
-            (editable() && r.tracking_state === "new"
-              ? button("Draft outreach", "writePitch")
-              : "") +
-            goBtn("inbox", "Review drafts")),
-      source,
-    );
-  }
-
   const workspaces = ["inbox", "tools", "facts"],
     publishedDate = (d) => d.published_at || d.used_at;
   function funnel(pairs) {
@@ -3417,6 +3303,7 @@
       show(
         `<section class="view active" id="view-${menu.some(([k]) => k === view) || chapter() ? view : "notfound"}">${body}</section>`,
       );
+      if (view === "competitors" && $("rivalsSourceBoard")) mountRivalsList?.($("rivalsSourceBoard"));
       chart();
       positionDock();
       if (focus && $("desk")) {
@@ -3800,44 +3687,6 @@
         const d = matchDraft(questions()[idx]);
         if (d) selected = d.draft_id;
         return navigate(d ? "inbox" : "facts", null, true);
-      }
-      case "source":
-        return sourceDrawer(idx, el);
-      case "pitch":
-        return copy($("pitch")?.textContent);
-      case "move":
-      case "writePitch": {
-        assert(plan.studio && colData?.includes(inspected));
-        const r = inspected;
-        if (k === "move") {
-          assert(transitions[r.tracking_state]?.includes(v) && column(r) !== 2);
-          const payload = {
-            brand_id: brand.id,
-            source_domain: r.source_domain,
-            target_state: v,
-          };
-          if (v === "sent") payload.sent_at = new Date().toISOString();
-          await post("/tools/win-citations/tracking", payload);
-        } else {
-          assert(r.tracking_state === "new");
-          const d = await post("/toolkit/win-citations/draft", {
-            source_domain: r.source_domain,
-          });
-          await readDrafts();
-          if (token === epoch && draftById(d.draft_id)) {
-            selected = d.draft_id;
-            return navigate("inbox", null, true);
-          }
-        }
-        if (token === epoch) {
-          await render();
-          say(
-            k === "move"
-              ? "Tracking updated."
-              : "Check your drafts. Nothing was sent.",
-          );
-        }
-        return;
       }
       case "draft":
         assert(plan.studio);

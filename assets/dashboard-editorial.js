@@ -108,7 +108,6 @@
     range = 30,
     filter = "all",
     selected,
-    inspected,
     cases,
     facts,
     tools,
@@ -3117,13 +3116,7 @@
       .join("");
     open("Standard engines · " + q.score, q.text, cards, source);
   }
-  // Tracking transitions are distinct from evidence. A reply never establishes a citation.
-  const transitions = {
-    new: ["sent", "archived"],
-    drafted: ["sent", "archived"],
-    sent: ["replied", "archived"],
-    replied: ["archived"],
-  };
+  let mountRivalsList = null;
   function sourceUrls(r) {
     return [
       ...new Set(
@@ -3139,26 +3132,14 @@
       ),
     ];
   }
-  const labels = ["To contact", "Sent", "Cited"];
-  function column(r) {
-    if (r.tracking_state === "archived") return -1;
-    if (
-      r.tracking_state === "cited" ||
-      r.cited === true ||
-      num(timestamp(r.cited_at))
-    )
-      return 2;
-    if (["sent", "replied"].includes(r.tracking_state)) return 1;
-    return ["new", "drafted"].includes(r.tracking_state) ? 0 : -1;
-  }
-  function channelBreakdown(data) {
+  function channelBreakdown(data, address) {
     const urls = new Set(
       [data, ...colData, ...list(data.none_layer).filter(brandMatches)].flatMap(
         sourceUrls,
-      ),
+      ).map(address).filter(Boolean),
     );
     if (!urls.size)
-      return note("No cited URLs available for a channel breakdown.");
+      return title("Channel gap breakdown") + note("No cited URLs available for a channel breakdown.");
     const groups = new Map();
     for (const url of urls) {
       const d = host(url);
@@ -3168,15 +3149,15 @@
           ? "Reddit threads"
           : within(d, "youtube.com") || d === "youtu.be"
             ? "YouTube reviews"
-            : "Review sites";
+            : "Other cited pages";
       groups.set(key, (groups.get(key) || 0) + 1);
     }
-    const order = ["Review sites", "Reddit threads", "YouTube reviews", "Own site pages"];
-    const colors = { "Review sites": "cm-amber", "Reddit threads": "e-pplx", "YouTube reviews": "e-aio", "Own site pages": "cm-accent" };
+    const order = ["Other cited pages", "Reddit threads", "YouTube reviews", "Own site pages"];
+    const colors = { "Other cited pages": "cm-amber", "Reddit threads": "e-pplx", "YouTube reviews": "e-aio", "Own site pages": "cm-accent" };
     const present = order.filter((k) => groups.has(k));
     const max = Math.max(...present.map((k) => groups.get(k)));
-    const footNames = { "Review sites": "review sites", "Reddit threads": "Reddit", "YouTube reviews": "YouTube", "Own site pages": "own site" };
-    const footOrder = ["Review sites", "Reddit threads", "Own site pages", "YouTube reviews"];
+    const footNames = { "Other cited pages": "other pages", "Reddit threads": "Reddit", "YouTube reviews": "YouTube", "Own site pages": "own site" };
+    const footOrder = ["Other cited pages", "Reddit threads", "Own site pages", "YouTube reviews"];
     const foot = footOrder.filter((k) => groups.has(k)).map((k) => `${groups.get(k)} ${footNames[k]}`).join(" · ");
     return (
       title("Channel gap breakdown") +
@@ -3207,46 +3188,6 @@
           (r) => brandMatches(r) && domain(r.source_domain),
         )
       : [];
-    const board = labels
-      .map((label, i) => {
-        const items = colData
-          .map((r, n) => ({ r, n }))
-          .filter((x) => column(x.r) === i);
-        return `<div class="kb-col"><div class="kb-head">${label}${tag(items.length, ["muted", "amber", "green"][i])}</div>${
-          items
-            .map(({ r, n }) => {
-              const isOwn =
-                brand?.domain &&
-                domain(r.source_domain) === domain(brand.domain);
-              const url = sourceUrls(r)[0];
-              const badgeText =
-                r.tracking_state === "replied"
-                  ? "replied"
-                  : num(r.citation_count)
-                    ? r.citation_count + " cites"
-                    : num(r.questions_count)
-                      ? r.questions_count +
-                        (r.questions_count === 1 ? " query" : " queries")
-                      : r.tracking_state;
-              return `<article class="kb-card${isOwn ? " own" : ""}${url ? "" : " reading-domain-clue"}"${url ? ` role="group" tabindex="0" data-act="source" data-val="${n}"` : ""}><div class="kb-dom"><span>${esc(r.source_domain)}</span><span class="mono kb-meta">${esc(badgeText)}</span></div><div class="kb-url">${esc(url || "Domain clue only · Page URL unavailable")}</div><div class="kb-foot"><span>${esc(
-                [
-                  ["questions_count", "questions"],
-                  ["competitor_count", "rivals"],
-                  ["engine_count", "engines"],
-                  ["gap_score", "gap"],
-                ]
-                  .filter(([k]) => num(r[k]))
-                  .map(
-                    ([k, t]) =>
-                      r[k] + " " + (r[k] === 1 ? t.replace(/s$/, "") : t),
-                  )
-                  .join(" · "),
-              )}</span>${url ? button("Outreach →", "source", n, "btn-subtle") : ""}</div></article>`;
-            })
-            .join("") || note("No entries.")
-        }</div>`;
-      })
-      .join("");
     const unavailable = !plan.studio
       ? lock("Win Citations · full URLs and email pitches")
       : !data || !brandMatches(data)
@@ -3254,7 +3195,17 @@
         : !ok
           ? current ? note("No outreach data for this snapshot.") : note("No snapshot available for outreach.")
           : "";
-    const citationMix = ok ? channelBreakdown(data) : current?.sources.length ? title("Top Cited Sources") + sources(current) : "";
+    let citationMix = !ok && current?.sources.length ? title("Top Cited Sources") + sources(current) : "";
+    mountRivalsList = null;
+    if (ok) {
+      const {sourceRows, mountSourceBoard, address} = await import("/assets/rivals-source-board.mjs?v=23db390587");
+      if (token !== epoch) return "";
+      citationMix = channelBreakdown(data, address);
+      if (!unavailable) {
+        const rows = sourceRows({data,brand,answers:Array.from(current.readingAnswers?.values() || []).flat(),engineLabel:evidenceEngine});
+        mountRivalsList = el => mountSourceBoard(el, rows);
+      }
+    }
     return (
       head(
         "Rivals & Sources · Win citations",
@@ -3264,72 +3215,10 @@
         competitorButton("Manage rival domains"),
       ) +
       `<div class="reading-rivals ${citationMix ? "ov-2col" : ""}"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section>${citationMix ? `<section><div class="kicker">Where rivals beat you · citation mix</div>${citationMix}</section>` : ""}</div>
- <section class="kanban-wrap"><div class="kicker">Win citations · Review and track outreach</div>${title("Third-party outreach board")}${
+ <section class="kanban-wrap"><div class="kicker">Win citations</div>${title("Research leads")}${
    unavailable ||
-   `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div class="kanban-3col">${board}</div>${colData
-     .filter((r) => column(r) < 0)
-     .map((r) =>
-       row(
-         r.source_domain,
-         r.tracking_state || "Tracking state unavailable",
-         sourceUrls(r).length ? button("Inspect", "source", colData.indexOf(r)) : "",
-       ),
-     )
-     .join("")}${list(data.none_layer)
-     .filter(brandMatches)
-     .map((r) => row(r.source_domain || r.domain, "No gap recorded"))
-     .join("")}`
+   `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div id="rivalsSourceBoard" class="rs-board"></div>`
  }</section>`
-    );
-  }
-  async function sourceDrawer(i, source) {
-    assert(plan.studio && view === "competitors");
-    const r = colData[i];
-    assert(r);
-    inspected = r;
-    const token = epoch;
-    let pitch = str(r.email_draft || r.outreach_email || r.pitch || r.email);
-    const id = r.draft_id || r.draft_ref;
-    if (!pitch && safeId(id)) {
-      const doc = await optional(api("/agent/inbox/" + enc(id)));
-      if (epoch !== token) return;
-      if (doc && brandMatches(doc)) pitch = str(doc.content || doc.body);
-    }
-    if (pitch && /^\S+@\S+\.\S+$/.test(pitch.trim())) pitch = "";
-    const actions =
-      editable() && column(r) !== 2
-        ? (transitions[r.tracking_state] || [])
-            .map((k) =>
-              button(
-                {
-                  sent: "Mark as sent",
-                  replied: "Mark replied",
-                  archived: "Archive",
-                }[k],
-                "move",
-                k,
-              ),
-            )
-            .join("")
-        : "";
-    open(
-      "Win Citations · " + (labels[column(r)] || "Tracking"),
-      r.source_domain,
-      sourceUrls(r)
-        .map((u) => `<p class="mono small">${link(u, u)}</p>`)
-        .join("") +
-        note(
-          "Nothing sends from this workspace. A reply stays in Sent until a citation is recorded.",
-        ) +
-        `<div class="actions">${actions}</div>` +
-        (pitch
-          ? `<pre id="pitch">${esc(pitch)}</pre>${button("Copy outreach email", "pitch", "", "btn-primary")}`
-          : note("No outreach email supplied.") +
-            (editable() && r.tracking_state === "new"
-              ? button("Draft outreach", "writePitch")
-              : "") +
-            goBtn("inbox", "Review drafts")),
-      source,
     );
   }
 
@@ -4242,7 +4131,7 @@
     past=[]; runs=[]; breaks=[];
     timelineError=dataError=comparisonError=preview=archive="";
     filter="all";
-    selected=inspected=cases=facts=tools=colData=current=report=order=voucher=draftList=
+    selected=cases=facts=tools=colData=current=report=order=voucher=draftList=
       inboxCount=diff=changes=limitWeeks=extra=evidence=setup=copyDoc=checkData=caseData=
       presentation=pair=historyDiff=archivePoint=undefined;
     observationItems = [];
@@ -6883,6 +6772,7 @@
         $("banner").innerHTML = runBanner() + (diag() || plan === permissions.monitoring ? upgrade() : "");
         show(`<section class="view active" id="view-${menu.some(([key]) => key === view) ? view : "notfound"}">${body}</section>`);
       }
+      if (view === "competitors" && $("rivalsSourceBoard")) mountRivalsList?.($("rivalsSourceBoard"));
       if (view === "overview") fusDrawTraj();
       chart();
       void fillEntryQuestions();
@@ -8447,44 +8337,6 @@
         }
         await navigate("facts", null, true);
         if (view === "facts" && !stopped) toast("No draft for this question yet — confirm the official fact here first.");
-        return;
-      }
-      case "source":
-        return sourceDrawer(idx, el);
-      case "pitch":
-        return copy($("pitch")?.textContent);
-      case "move":
-      case "writePitch": {
-        assert(plan.studio && colData?.includes(inspected));
-        const r = inspected;
-        if (k === "move") {
-          assert(transitions[r.tracking_state]?.includes(v) && column(r) !== 2);
-          const payload = {
-            brand_id: brand.id,
-            source_domain: r.source_domain,
-            target_state: v,
-          };
-          if (v === "sent") payload.sent_at = new Date().toISOString();
-          await post("/tools/win-citations/tracking", payload);
-        } else {
-          assert(r.tracking_state === "new");
-          const d = await post("/toolkit/win-citations/draft", {
-            source_domain: r.source_domain,
-          });
-          await readDrafts();
-          if (token === epoch && draftById(d.draft_id)) {
-            selected = d.draft_id;
-            return navigate("inbox", null, true);
-          }
-        }
-        if (token === epoch) {
-          await render();
-          say(
-            k === "move"
-              ? "Tracking updated."
-              : "Check your drafts. Nothing was sent.",
-          );
-        }
         return;
       }
       case "toggleFixQueue": {
