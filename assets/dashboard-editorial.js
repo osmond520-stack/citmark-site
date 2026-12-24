@@ -323,6 +323,7 @@
     if (["/engines", "/cadence", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
       return read || (method === "PUT" && editable());
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
+    if (p === brandPath() + "/site-health/citations") return read && plan.studio;
     if (/^\/snapshots\/[^/]+\/answers\/[^/]+\/flag$/.test(p)) return plan.track;
     if (
       p.startsWith("/snapshots") ||
@@ -2607,17 +2608,37 @@
     const index = runs.findIndex(r => r.run_id === m?.run?.run_id);
     return index === 0 ? runs[1] || null : null;
   }
+  let ovCitations = null, ovCitationsFor = "", ovCitationsBusy = false;
+  async function loadOvCitations() {
+    if (ovCitationsBusy || !brand || !plan.studio) return;
+    ovCitationsBusy = true;
+    const forBrand = brand.id;
+    try {
+      const doc = await optional(api(brandPath() + "/site-health/citations"));
+      if (brand?.id !== forBrand) return;
+      ovCitations = doc || null;
+      ovCitationsFor = forBrand;
+    } finally { ovCitationsBusy = false; }
+    refillOverview();
+  }
+  function ovNeverCited() {
+    if (!plan.studio || !brand) return null;
+    if (ovCitationsFor !== brand.id) { loadOvCitations(); return null; }
+    if (!ovCitations || !Array.isArray(ovCitations.pages)) return null;
+    return ovCitations.pages.filter((pg) => pg && pg.citations === 0).length;
+  }
   function fusWorth(m) {
-    // No inventory read contract or Pages never cited target is served today.
-    // Do not convert cited domains, top sources, or a missing list into Card C.
     if (runs[0]?.run_id !== m?.run?.run_id) return "";
     const prev=ovPreviousMeta(m);
     const {cards,moreQuestions}=window.CitMarkOverviewNotes.derive(m,prev ? details.get(prev.run_id) : null);
-    if(!cards.length) return "";
+    const neverCited = ovNeverCited();
+    const cardC = neverCited > 0 && cards.length < 3 ?
+      `<article class="worth-card" data-worth="pages"><p>${neverCited === 1 ? "1 page on your site has never been cited in the answers we've measured." : fmt(neverCited) + " pages on your site have never been cited in the answers we've measured."}</p>${goBtn("tools","See the pages","btn-subtle")}</article>` : "";
+    if(!cards.length && !cardC) return "";
     const runAttr=`data-ov-run="${esc(m.run.run_id)}"`;
     return `<section class="worth-noting" data-ov-worth aria-labelledby="worthTitle"><div class="sec-row"><h2 id="worthTitle">Worth noting</h2></div><div class="worth-grid">${cards.map(c => c.type==="engine" ?
       `<article class="worth-card" data-worth="engine"><p>${esc(c.label)} returned no answers in the latest snapshot, so it isn't included in these results.</p>${button("See what returned","ovReturned",m.run.run_id,"btn-subtle",runAttr)}</article>` :
-      `<article class="worth-card" data-worth="question"><p>${esc(m.run.brand_name||brand.name)} wasn't mentioned for &quot;${esc(c.question)}&quot; in the latest snapshot, after being mentioned in the one before.</p>${button("View answers","ovQuestion",c.id,"btn-subtle",runAttr)}</article>`).join("")}</div>${moreQuestions ? goBtn("questions","+"+fmt(moreQuestions)+" more questions","sec-link worth-more") : ""}</section>`;
+      `<article class="worth-card" data-worth="question"><p>${esc(m.run.brand_name||brand.name)} wasn't mentioned for &quot;${esc(c.question)}&quot; in the latest snapshot, after being mentioned in the one before.</p>${button("View answers","ovQuestion",c.id,"btn-subtle",runAttr)}</article>`).join("")}${cardC}</div>${moreQuestions ? goBtn("questions","+"+fmt(moreQuestions)+" more questions","sec-link worth-more") : ""}</section>`;
   }
   function fusRefillWorth(m) {
     const host=document.querySelector("[data-ov-share]");
