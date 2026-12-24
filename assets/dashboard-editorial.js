@@ -323,7 +323,7 @@
     if (["/engines", "/cadence", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
       return read || (method === "PUT" && editable());
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
-    if (/^\/answers\/[^/]+\/flag$/.test(p)) return plan.track;
+    if (/^\/snapshots\/[^/]+\/answers\/[^/]+\/flag$/.test(p)) return plan.track;
     if (
       p.startsWith("/snapshots") ||
       p === "/public/breakpoints" ||
@@ -8392,9 +8392,10 @@
       case "flagJudgment": {
         if (view !== "questions" || !aaSelection) return;
         const shownAnswer = aaDisplayedAnswer()?.a;
-        if (!shownAnswer?.answer_id || shownAnswer.flagged) return;
+        const flagRunId = current?.run?.run_id;
+        if (!shownAnswer?.answer_id || shownAnswer.flagged || !flagRunId) return;
         try {
-          await api("/answers/" + enc(shownAnswer.answer_id) + "/flag", "POST", {});
+          await api("/snapshots/" + enc(flagRunId) + "/answers/" + enc(shownAnswer.answer_id) + "/flag", "POST", {});
           shownAnswer.flagged = true;
           flagConfirmed.add(String(shownAnswer.answer_id));
           aaRepaint("#aaQuestionTitle");
