@@ -320,6 +320,7 @@
     if (!brand || !safeId(brand.id)) return false;
     if (p === brandPath()) return method === "DELETE" ? canDeleteBrand() : editable();
     if (p === brandPath() + "/competitor-domains") return editable();
+    if (p === brandPath() + "/pages/import") return plan.studio && editable();
     if (["/engines", "/cadence", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
       return read || (method === "PUT" && editable());
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
@@ -3604,7 +3605,20 @@
         : "")
     );
   }
+  function pagesBlock(cit) {
+    const form =
+      field("pgSitemap", "Sitemap URL", "", "url") +
+      `<label>Page URLs, one per line<textarea id="pgUrls" rows="4"></textarea></label>` +
+      button("Import pages", "pagesImport", "", "btn-primary");
+    if (!cit || !Array.isArray(cit.pages)) return "";
+    const t = cit.total_pages, c = cit.cited_pages;
+    if (!t) return `<section class="ledger-sec">${title("Pages never cited")}${note("Add your sitemap to see which pages AI answers never cite.")}${form}</section>`;
+    const rows = cit.pages.filter((pg) => pg && pg.citations === 0).map((pg) => row(pg.url)).join("");
+    const never = cit.pages.filter((pg) => pg && pg.citations === 0).length;
+    return `<section class="ledger-sec">${title("Pages never cited")}<p>${fmt(c)} of ${fmt(t)} pages on your list have been cited at least once.</p><p class="muted">Based on every answer we've measured for ${esc(brand.name)} so far.</p>${rows}${never ? "" : note("Every page on your list has been cited at least once.")}${typeof cit.unmatched_token_citations === "number" ? row("Unmatched citations", fmt(cit.unmatched_token_citations)) : ""}<details><summary>Replace the page list</summary>${form}</details></section>`;
+  }
   async function health(token) {
+    const citPromise = optional(api(brandPath() + "/site-health/citations"));
     const q = "?brand_id=" + enc(brand.id);
     const [a, history, l] = await Promise.all(
       [
@@ -3613,6 +3627,7 @@
         "/tools/llms-txt",
       ].map((path) => optional(api(path + q))),
     );
+    const cit = await citPromise;
     if (token !== epoch) return "";
     const valid = a && (!a.brand_id || a.brand_id === brand.id);
     const never = valid && Object.hasOwn(a, "run") && a.run === null;
@@ -3626,7 +3641,7 @@
     return `<div class="ov-2col"><div>${title("AI readiness audit")}${statusText}${editable() && (never || ran) ? field("rdUrl", "Page URL", "https://" + brand.domain + "/", "url") + button("Run checkup", "audit", "", "btn-primary") : ""}
 
  <details><summary>Readiness history</summary>${history ? list(history.runs).map((r) => checks(r, false)).join("") || note("No previous checks.") : retry("History unavailable.")}</details>${button("Page checkup & brief", "checkup")}</div>
- <div>${title("llms.txt generator")}<div id="llm">${llms(l, token)}</div></div></div>`;
+ <div>${title("llms.txt generator")}<div id="llm">${llms(l, token)}</div></div></div>` + pagesBlock(cit);
   }
   let checkData;
   async function checkup(latest) {
@@ -8677,6 +8692,15 @@
           facts,
         });
         return updateDrafts(d.draft_id);
+      }
+      case "pagesImport": {
+        const sitemap = textValue("pgSitemap");
+        const urls = ($("pgUrls")?.value || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+        if (sitemap) await post(brandPath() + "/pages/import", { source: "sitemap", sitemap_url: sitemap });
+        else if (urls.length) await post(brandPath() + "/pages/import", { source: "paste", urls });
+        else assert(false, "Add a sitemap URL or paste page URLs first.");
+        if (token === epoch) return render();
+        return;
       }
       case "audit": {
         const url = textValue("rdUrl");
