@@ -595,3 +595,4 @@ a.btn[aria-disabled="true"]{cursor:not-allowed;background:#6f685c;border-color:#
 .s06-summary{font-size:14.5px;font-weight:600;margin:6px 0 10px}
 .s06-merged-acts{margin-bottom:12px}
 @media (max-width:560px){.s06-row{flex-direction:column}.s06-row-act{align-items:stretch;width:100%}.s06-row-act .btn{min-height:44px}}
+.recsplit .rec-line{font-size:15px;margin:2px 0}.recsplit .rec-rate{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-size:14px}.recsplit .rec-rate b{font-size:18px}.recsplit .rec-denom{font-size:12px;opacity:.72}
