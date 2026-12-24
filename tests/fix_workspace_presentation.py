@@ -48,7 +48,7 @@ def run(browser,w,mode):
  assert pg.locator('#view .wb-tab').all_text_contents()==['Drafts & Fixes','Site Health & llms.txt','Brand Facts']
  if mode in cases:
   desk=pg.locator('#desk');assert desk.count()==1,(mode,txt)
-  assert desk.locator('[data-act=recordPublication]').count()==(mode=='supported'),(mode,desk.inner_text())
+  assert desk.locator('#publicationForm [data-act=savePublication]').count()==(mode=='supported'),(mode,desk.inner_text())
   assert ('Needs confirmation' in desk.inner_text())==(mode in ('legacy','denied','legacyPage'))
   assert ('Applies to: your llms.txt' in desk.inner_text())==(mode in ('legacy','llmsEvidence'))
   assert ('Target ·' in desk.inner_text()) == (mode not in ('legacy','llmsEvidence'))
