@@ -1,6 +1,6 @@
 // Rivals only. The current read model groups URLs/provenance by domain.
 // Never attach a domain-level answer, tally or tracking mark to an arbitrary page.
-const lists = [['new','To contact'],['sent','Sent'],['cited','Cited'],['research','Research leads']];
+const lists = [['research','Research leads'],['sent','Sent'],['cited','Cited']];
 const arr = x => Array.isArray(x) ? x : [];
 const text = x => typeof x === 'string' ? x.trim() : '';
 const natural = x => Number.isSafeInteger(x) && x >= 0;
@@ -25,7 +25,7 @@ const listedUrls = r => distinct([r.url, r.source_url, ...arr(r.cited_urls), ...
   .map(x=>address(typeof x === 'string' ? x : x?.url)).filter(Boolean));
 const status = r => r.tracking_state === 'cited' || r.cited === true || Number.isFinite(Date.parse(r.cited_at)) ? 'cited'
   : ['sent','replied'].includes(r.tracking_state) ? 'sent'
-  : ['new','drafted'].includes(r.tracking_state) ? 'new' : 'research';
+  : ['new','drafted'].includes(r.tracking_state) ? 'untracked' : 'research';
 
 export function sourceRows({data, brand, answers, engineLabel}) {
   const run = data.run_id, byQuestion = new Map(), rows = [];
@@ -72,17 +72,12 @@ export function sourceRows({data, brand, answers, engineLabel}) {
       if (!rival && !self && !none && ['sent','cited'].includes(state)) {
         rows.push({list:state,domain:d,urls,n:sourceN,scope:'source',evidence,reason:'Recorded for this domain'});continue;
       }
-      const verified = new Set();
-      if (!reason && state === 'new') {
-        for (const u of urls) {
-          const ev = evidence.filter(a=>a.exact.includes(u));
-          if (!ev.length) continue;
-          verified.add(u);
-          rows.push({list:'new',domain:d,urls:[u],scope:'page',n:new Set(ev.map(a=>a.question)).size,evidence:ev,reason:''});
-        }
-      }
-      const unpaired = urls.filter(u=>!verified.has(u));
-      if (!verified.size || unpaired.length) rows.push({list:'research',domain:d,urls:unpaired,scope:'source',n:sourceN,evidence,
+      // Preserve the research cohort. An exact, eligible page is not a domain-only lead.
+      // A mixed source retains its unpaired URLs and the existing domain-level evidence.
+      const unpaired = !reason && state === 'untracked'
+        ? urls.filter(u => !evidence.some(a => a.exact.includes(u))) : urls;
+      if (urls.length && !unpaired.length) continue;
+      rows.push({list:'research',domain:d,urls:unpaired,scope:'source',n:sourceN,evidence,
         reason:reason || (state==='research'?'Observation only':'No original linked to a specific page')});
     }
   }
@@ -102,17 +97,17 @@ function boundary(list) {
 }
 function detail(r, pi, ai) {
   const u=r.urls[pi], a=r.evidence[ai], direct=!!u && !!a?.exact.includes(u);
-  return '<div class="rs-detail" role="region" aria-label="Source detail"><h4>'+ (r.scope==='page'?'Cited page':'Pages recorded for this source')+'</h4>'+
+  return '<div class="rs-detail" role="region" aria-label="Source detail"><h4>Pages recorded for this source</h4>'+
     (u?anchor(u):'<p>No page URL was provided.</p>')+counter(pi,r.urls.length,'url','page')+
-    '<h4>'+(r.scope==='page'?'Original answer':'Original answers citing this domain')+'</h4>'+
+    '<h4>Original answers citing this domain</h4>'+
     (a?'<p class="rs-question">'+escape(a.question)+'</p><p class="rs-small">'+escape(a.engine)+
-      (r.scope==='source'&&!direct?' · Domain-level evidence; not a verified citation of this page.':'')+'</p><blockquote>'+escape(a.body)+'</blockquote>':
+      (!direct?' · Domain-level evidence; not a verified citation of this page.':'')+'</p><blockquote>'+escape(a.body)+'</blockquote>':
       '<p>No matched original answer is available.</p>')+
     counter(ai,r.evidence.length,'answer','answer')+'<p class="rs-small">'+boundary(r.list)+'</p></div>';
 }
 export function mountSourceBoard(root, rows) {
   const counts = Object.fromEntries(lists.map(([s])=>[s,rows.filter(r=>r.list===s).length]));
-  let active=counts.new?'new':counts.research?'research':counts.sent?'sent':counts.cited?'cited':'new',query='',sort='questions',page=1,expanded=-1,pi=0,ai=0;
+  let active='research',query='',sort='questions',page=1,expanded=-1,pi=0,ai=0;
   root.innerHTML='<div class="rs-tabs" role="group" aria-label="Source lists"></div><p class="rs-small" data-rs-boundary></p><div class="rs-tools"><label class="rs-search"><span>Search this list</span><input type="search" placeholder="Domain or URL" autocomplete="off"></label><label>Sort by<select><option value="questions">Most buyer questions</option><option value="domain">Domain A–Z</option></select></label></div>'+
     '<div class="rs-pages"><span class="rs-small" role="status" aria-live="polite"></span><div>'+button('←','page',-1,'aria-label="Previous page"')+button('→','page',1,'aria-label="Next page"')+'</div></div><div class="rs-results"></div>'+
     '<form class="rs-jump"><label>Page <input type="number" required min="1" step="1" inputmode="numeric"></label><span></span><button type="submit">Go</button><small>10 per page</small></form>';
@@ -131,7 +126,7 @@ export function mountSourceBoard(root, rows) {
       const checked=i===expanded, first=r.urls[0];
       return '<article class="rs-entry"><div class="rs-line"><div><strong>'+escape(r.domain)+'</strong><span class="rs-path" title="'+escape(first||'')+'">'+escape(first||'Domain only')+'</span>'+(r.reason?'<span class="rs-reason">'+escape(r.reason)+'</span>':'')+'</div><span class="rs-n">'+(r.n==null?'Buyer questions unavailable':r.n+' buyer question'+(r.n===1?'':'s'))+'</span>'+
         button(checked?'Close':'Inspect','inspect',i,'aria-expanded="'+checked+'" aria-label="'+(checked?'Close':'Inspect')+' '+escape(r.domain)+'"')+'</div>'+(checked?detail(r,pi,ai):'')+'</article>';
-    }).join('') || '<p class="rs-empty">'+(query?'No matching sources.':({new:'No verified page to contact.',sent:'No entries.',cited:'No entries.',research:'No domain-only leads.'}[active]))+'</p>'+(query?'<p class="rs-small">Try another domain or clear the search.</p>':'');
+    }).join('') || '<p class="rs-empty">'+(query?'No matching sources.':({sent:'No entries.',cited:'No entries.',research:'No domain-only leads.'}[active]))+'</p>'+(query?'<p class="rs-small">Try another domain or clear the search.</p>':'');
     if (focus) {
       const target=find(focus);
       (target?.disabled ? target.parentElement.querySelector('button:not(:disabled)') : target)?.focus({preventScroll:true});

@@ -33,7 +33,7 @@ def fixture(s):
  hist=[live,run] if s=='rerun' else [live] if s=='firstflight' else [] if s=='new' else [run]
  return run,dict(run=run,answers=answers),data,live,hist
 def go(browser,w,h,s):
- pg=browser.new_page(viewport={'width':w,'height':h});pg.set_default_timeout(3500)
+ pg=browser.new_page(viewport={'width':w,'height':h});pg.set_default_timeout(3500);pg.clock.set_fixed_time('2026-12-23T19:01:00Z')
  if s=='light':pg.add_init_script("localStorage.setItem('citmark-theme','light')")
  run,doc,data,live,hist=fixture(s); errors=[]; writes=[]
  def serve(rt):
@@ -63,6 +63,11 @@ def go(browser,w,h,s):
  def tab(k):root.locator(f'[data-rs=tab][data-arg={k}]').click()
  def first():root.locator('[data-rs=inspect]').first.click()
  assert 'PRIVATE_NEW_RUN' not in body and 'DO_NOT_SHOW_AI_MODE' not in body;bounds()
+ if root.count():
+  assert root.locator('.rs-tabs button').evaluate_all('(bs) => bs.map(b => b.dataset.arg)')==['research','sent','cited']
+  assert root.locator('.rs-tabs [aria-pressed=true]').get_attribute('data-arg')=='research'
+  assert 'To contact' not in body and not root.locator('[data-rs=tab][data-arg=new]').count()
+  assert not root.locator('[data-act=move],[data-act=writePitch],a[href^="mailto:"]').count()
  if s in ['new','firstflight','failed','mismatch']:
   assert not root.count() and 'cross-snapshot-canary' not in body,(s,body)
   if s=='failed':assert 'Win Citations unavailable.' in body
@@ -71,28 +76,28 @@ def go(browser,w,h,s):
  elif s=='empty':
   assert 'Channel gap breakdown' in body and 'No cited URLs available for a channel breakdown.' in body
   assert not root.locator('.rs-entry').count()
-  assert root.get_by_text('No verified page to contact.',exact=True).count()==1;capture('board')
+  assert root.get_by_text('No domain-only leads.',exact=True).count()==1;capture('board')
   for k,msg in [('research','No domain-only leads.'),('sent','No entries.'),('cited','No entries.')]:
    tab(k);assert root.get_by_text(msg,exact=True).count()==1
   tab('research');capture('research-empty')
  elif s=='large':
   assert root.locator('.rs-entry').count()==10 and root.get_by_role('button',name='Research leads 838').get_attribute('aria-pressed')=='true'
-  assert root.get_by_role('button',name='To contact 0').count()==1
   capture('board');pg.get_by_role('button',name='Next page').click();assert '11–20 of 838' in root.inner_text()
   root.locator('.rs-jump input').fill('84');root.locator('button[type=submit]').press('Enter');assert root.locator('.rs-entry').count()==8
   assert root.get_by_role('button',name='Next page').is_disabled();root.locator('input[type=search]').fill('source-837');assert root.locator('.rs-entry').count()==1
   first();assert 'No page URL was provided.' in root.inner_text();bounds()
  else:
-  assert root.get_by_role('button',name='To contact 2').count()==1 and root.get_by_role('button',name='Research leads 9').count()==1,(s,body)
-  assert root.locator('.rs-line strong').first.inner_text()=='review.example'
-  assert '2 buyer questions' in root.locator('.rs-line').first.inner_text()
+  assert root.get_by_role('button',name='Research leads 9').count()==1 and root.locator('.rs-entry').count()==9,(s,body)
+  assert 'additional.example' not in root.locator('.rs-line strong').all_text_contents()
+  row=root.locator('.rs-entry').filter(has=pg.get_by_text('review.example',exact=True))
+  assert row.count()==1 and '2 buyer questions' in row.inner_text(),(row.count(),root.inner_text())
   if s=='rerun':assert 'Your previous results remain available' in pg.locator('#banner').inner_text()
   if s=='mixed':capture('board')
-  root.locator('[data-rs=inspect]').first.focus();pg.keyboard.press('Enter')
-  assert root.locator('.rs-detail a').get_attribute('href')=='https://review.example/compare'
+  row.locator('[data-rs=inspect]').focus();pg.keyboard.press('Enter')
+  assert root.locator('.rs-detail a').get_attribute('href')=='https://review.example/missing' and 'Domain-level evidence' in root.locator('.rs-detail').inner_text()
   assert root.locator('blockquote').inner_text()=='The removable seal can be washed separately.'
   pg.get_by_role('button',name='Next answer').press('Enter');assert root.locator('blockquote').inner_text()=='Read the lid cleaning instructions first.'
-  assert root.locator('.rs-detail').get_by_text('Review only. No outreach will be sent.',exact=True).count()==1
+  assert root.locator('.rs-detail').get_by_text('Research only. No outreach action is available.',exact=True).count()==1
   if s=='mixed':capture('evidence')
   tab('research');root.locator('input[type=search]').fill('medium.example');first()
   assert root.locator('.rs-detail').get_by_text('Research only. No outreach action is available.',exact=True).count()==1
@@ -100,9 +105,10 @@ def go(browser,w,h,s):
   assert 'Domain-level evidence' in root.inner_text() and root.locator('blockquote').inner_text()=='This answer cites the domain, not a specific page.'
   root.locator('input[type=search]').fill('ridge.example');assert root.locator('.rs-entry').count()==2
   assert 'Rival-owned source' in root.inner_text()
-  tab('sent');assert root.locator('.rs-entry').count()==1
-  tab('cited');assert root.locator('.rs-entry').count()==1
-  tab('new');root.locator('select').select_option('domain');assert root.locator('.rs-line strong').first.inner_text()=='additional.example'
+  for k in ('sent','cited'):
+   tab(k);assert root.locator('.rs-entry').count()==1;first()
+   assert root.locator('.rs-detail').get_by_text('Review only. No outreach will be sent.',exact=True).count()==1
+  tab('research');root.locator('select').select_option('domain');ds=root.locator('.rs-line strong').all_text_contents();assert ds==sorted(ds)
   root.locator('input[type=search]').fill('no-match');assert all(root.get_by_text(t,exact=True).count()==1 for t in ('No matching sources.','Try another domain or clear the search.'))
   if s=='mixed':capture('no-match')
   assert not root.locator('[data-act=move],[data-act=writePitch],a[href^="mailto:"]').count()
