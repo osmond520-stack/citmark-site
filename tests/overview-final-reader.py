@@ -117,7 +117,7 @@ def verify(browser,w,h,mode):
     assert ov.locator('.ov-report-actions button,.ov-report-actions a').all_text_contents()==['Export brief','Full report →']
     assert ov.locator('.ov-context-jump').text_content().strip()=='Visibility score ↓'
     assert ov.locator('.ov-trajectory-jump').text_content().strip()=='View trajectory ↓'
-    assert ov.locator('.ov-summary>.kicker').text_content().strip()=='Mention rate'
+    assert ov.locator('.ov-summary>.kicker').text_content().strip()=='Standard-engine mention rate'
     assert ov.locator('.fusion-row .eng-name').all_text_contents()==['ChatGPT','Perplexity','Gemini','Google AIO / AI Mode','Bing AI Mode']
     assert ov.locator('.cover-kpis .ck-lbl').all_text_contents()==['Mentions','Fixes ready','Top rival']
     assert not pg.locator('#view .rv-fact').count() and 'Voice briefing' not in ov.inner_text()
