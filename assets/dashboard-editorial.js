@@ -1099,7 +1099,9 @@
       (pendingRun || runReady || runPaused ? runBanner() : "") +
       (diag() || plan === permissions.monitoring ? upgrade() : "");
     refreshDraftBadge();
-    const group = workspaces.includes(view) ? "inbox" : view;
+    const group = view==="snapshot-report"
+      ? (new URLSearchParams(location.search).get("from")==="history" ? "tools-p6" : "overview")
+      : workspaces.includes(view) ? "inbox" : view;
     all(".dock-item").forEach((el) => {
       const match = el.dataset.go === group;
       el.classList.toggle("on", match);
@@ -6908,7 +6910,27 @@
   // A report URL pins a canonical, authorized published snapshot, not the
   // global latest snapshot, nor a paid diagnosis order. All report reads
   // reuse existing history/inbox contracts and their entitlement guards.
-  let srContext = null, srAnswerHint = null, srFixHint = false;
+  let srContext = null, srAnswerHint = null, srFixHint = false, srRenderedBase = "";
+  const srBaseLocation = () => location.pathname + location.search;
+  function srSectionTarget(){
+    if (!/^#sr-(changes|trend|engines|questions|rivals|actions|method)$/.test(location.hash)) return null;
+    const target = $(location.hash.slice(1));
+    return target?.closest(".sr-report[data-sr-run]") ? target : null;
+  }
+  function srScrollSection(){
+    const target = srSectionTarget();
+    if (!target) return false;
+    target.scrollIntoView({block:"start",behavior:"instant"});
+    return true;
+  }
+  function srSameReportHistory(route){
+    // Only a fragment change on this already-rendered, authorized report.
+    // A different run, origin, brand or route must use the existing reload.
+    const node = document.querySelector(".sr-report[data-sr-run]");
+    return view==="snapshot-report" && route.route==="snapshot-report" &&
+      srRenderedBase===srBaseLocation() && srContext?.m?.run?.run_id===route.object &&
+      node?.dataset.srRun===route.object && srCurrent(route.object);
+  }
   const srPath = params => {
     const q = new URLSearchParams(params);
     if (plan.team && brand) q.set("brand", brand.id);
@@ -7103,6 +7125,10 @@
       void fillEntryQuestions();
       void refreshClassifyingEntry();
       positionDock();
+      if (view==="snapshot-report" && srContext && panel.querySelector(".sr-report[data-sr-run]")) {
+        srRenderedBase=srBaseLocation();
+        srScrollSection(); // Direct report links may already include a section hash.
+      } else srRenderedBase="";
       if (focus && $("desk")) {
         $("desk").focus({ preventScroll: true });
         $("desk").scrollIntoView({ block: "start" });
@@ -9159,6 +9185,12 @@
   window.addEventListener("popstate", () => {
     if (!stopped) {
       const r = parseRoute();
+      if (srSameReportHistory(r) && (!location.hash || srSectionTarget())) {
+        // The browser owns the no-fragment scroll restoration. A known
+        // report section can scroll in place, without refetching the report.
+        srScrollSection();
+        return;
+      }
       if ((plan.team && new URLSearchParams(location.search).get("brand")!==brand?.id) || (r.object && r.route !== "tools-p6")) {
         location.reload();
         return;
