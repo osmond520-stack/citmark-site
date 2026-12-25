@@ -10,7 +10,7 @@ base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 B=base.B; U=base.U; E=base.E; BRAND=base.BRAND; QS=base.QS
 OUT=Path(os.environ.get('CITMARK_QA_OUTPUT',tempfile.mkdtemp())); OUT.mkdir(parents=True,exist_ok=True)
 def fixture(mode):
-    docs,_=base.fixtures('break' if mode=='break' else 'normal')
+    docs,_=base.fixtures('break' if mode in ('break','marker-break') else 'normal')
     if mode in ('first','thin','no-aio','missing','active','empty'):docs=docs[:1]
     if mode=='empty':return [],[],{}
     for i,d in enumerate(docs):
@@ -37,7 +37,21 @@ def fixture(mode):
         h['hits']=sum(a['status']=='ok' and a['summary']['brand_mentioned'] for a in docs[0]['answers']);h['returned']=sum(a['status']=='ok' for a in docs[0]['answers'])
     m=docs[-1];a=next(a for a in m['answers'] if a['status']=='ok' and a['recommendation']=='mentioned_only' and a['engine']=='chatgpt')
     draft=dict(draft_id=base.did(0),case_id=base.did(1),brand_id=B,brand_name=BRAND,template_id='page',purpose_label='Snapshot fix',case_class='unselected',action_title='Clarify steep slope specifications',claim_excerpt=a['question_text'],run_started_at=m['run']['started_at'],created_at=m['run']['started_at'],status='waiting',needs_confirmation=False,target_url='https://sunseekertech.com/faq',publish=None,published=False,case_evidence=dict(answers=[dict(answer_id=a['answer_id'],engine=a['engine'],verdict='mentioned_only',answer_text=a['answer_text'])]),content='Fixture-only precise candidate text',facts={},facts_form={})
-    return docs,[draft] if mode=='normal' else [],dict()
+    if mode=='published':
+        before=docs[-2];after=docs[-1]
+        old=next(a for a in before['answers'] if a['status']=='ok' and a['engine']=='chatgpt' and a['recommendation']=='mentioned_only')
+        new=next(a for a in after['answers'] if a['status']=='ok' and a['engine']==old['engine'] and a['question_id']==old['question_id'] and a['summary']['brand_mentioned'])
+        at='2026-12-15T00:00:00Z'
+        pub=dict(published_url='https://sunseekertech.com/faq',published_at=at,publish_id=base.did(7))
+        retest=dict(state='ready',baseline=dict(run_ids=[before['run']['run_id']]),retest=dict(run_ids=[after['run']['run_id']]),note='No change observed in the Dec 19, 2026 snapshot for this question.')
+        def side(d,a):return dict(run_id=d['run']['run_id'],run_started_at=d['run']['started_at'],answers=[dict(answer_id=a['answer_id'],engine=a['engine'],answer_text=a['answer_text'],verdict=a['recommendation'])])
+        draft.update(status='used',published=True,published_at=at,publish=pub,retest=retest,run_started_at=before['run']['started_at'],created_at=before['run']['started_at'],case_evidence=dict(answers=[dict(answer_id=old['answer_id'],engine=old['engine'],verdict='mentioned_only',answer_text=old['answer_text'])]),comparison=dict(question_text=old['question_text'],before=side(before,old),after=side(after,new),missing=[]),comparison_notes=[])
+    if mode=='marker-break':
+        before=docs[3]
+        old=next(a for a in before['answers'] if a['engine']=='chatgpt' and a['recommendation']=='mentioned_only')
+        at='2026-12-07T00:00:00Z'
+        draft.update(status='used',published=True,published_at=at,publish=dict(published_url='https://sunseekertech.com/faq',published_at=at,publish_id=base.did(7)),run_started_at=before['run']['started_at'],created_at=before['run']['started_at'],case_evidence=dict(answers=[dict(answer_id=old['answer_id'],engine=old['engine'],verdict='mentioned_only',answer_text=old['answer_text'])]))
+    return docs,[draft] if mode in ('normal','published','monitoring','marker-break') else [],dict()
 def verify(b,mode,w,h,light=False):
     docs,drafts,meta=fixture(mode);latest=docs[-1] if docs else None
     run=latest['run']['run_id'] if latest else base.rid(99)
@@ -55,7 +69,7 @@ def verify(b,mode,w,h,light=False):
         if path.startswith('/assets/') or path.endswith(('.svg','.ico','.png','.webmanifest','.woff2')):
             f=ROOT/path.lstrip('/')
             return t.fulfill(path=str(f),content_type='text/javascript' if f.suffix=='.mjs' else (mimetypes.guess_type(f.name)[0] or 'application/octet-stream')) if f.is_file() else t.fulfill(body='')
-        if path=='/auth/me':data=dict(user_id=U,team_id=U,brand_id=B,role='owner',tier='growth',subscription_status='active',email='qa@example.test')
+        if path=='/auth/me':data=dict(user_id=U,team_id=U,brand_id=B,role='owner',tier='monitoring' if mode=='monitoring' else 'growth',subscription_status='active',email='qa@example.test')
         elif path=='/brands':data={'brands':[dict(id=B,name=BRAND,domain='sunseekertech.com',category='Robotic Lawn Mowers')]}
         elif path=='/snapshots/history':data={'runs':hist}
         elif path=='/snapshots/history/diff':data={'questions':[]}
@@ -92,8 +106,40 @@ def verify(b,mode,w,h,light=False):
         goto('/dashboard/','.edov')
         assert p.locator('#fusTraj svg').count()==1
         if len(docs)==1:
-            assert not p.locator('#fusTraj [data-headline-segment]').count()
-        p.get_by_role('link',name='Full report',exact=True).click();ready('.sr-report #sr-method')
+            assert not p.locator('#fusTraj [data-headline-segment]').count() and not p.locator('#fusTraj polygon').count()
+        if mode in ('normal','first','thin'):
+            if len(docs)==1:
+                assert p.locator('.baseline-status').inner_text()==('Baseline recorded' if mode=='first' else 'Building a baseline')
+                if mode=='thin':assert not p.locator('#fusTraj [data-headline-point]').count()
+            shot('overview')
+            if mode=='normal' and w==1280:
+                p.locator('.ov-context-jump').click()
+                p.locator('.ov-trajectory-jump').click()
+                p.wait_for_function("document.querySelector('#fusTraj').getBoundingClientRect().top<innerHeight")
+                p.get_by_role('button',name='Compare snapshots →',exact=True).click();ready('#view-tools-p6')
+                goto('/dashboard/','.edov')
+        if mode=='marker-break':
+            p.wait_for_selector('#fusTraj [data-completed-action]')
+            p.wait_for_selector('#fusTraj [data-breakpoint]')
+            geo=p.locator('#fusTraj svg').evaluate(r"""svg=>{
+              const event=svg.querySelector('[data-completed-action]'), text=event.querySelector('text'), line=event.querySelector('line');
+              const br=[...svg.querySelectorAll('[data-breakpoint]')];
+              const a=text.getBBox(), W=svg.viewBox.baseVal.width;
+              const overlaps=br.some(g=>{const b=g.querySelector('text').getBBox();return a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height});
+              const xs=br.map(g=>Number(g.querySelector('line').getAttribute('x1')));
+              const lines=[...svg.querySelectorAll('polyline')].map(p=>({x:p.getAttribute('points').split(' ').map(v=>Number(v.split(',')[0])),stroke:p.getAttribute('stroke-width'),marked:p.hasAttribute('data-headline-segment')}));
+              return {overlaps,inBounds:a.x>=0&&a.x+a.width<=W,marker:Number(line.getAttribute('x1')),dash:line.getAttribute('stroke-dasharray'),label:text.textContent,breakLabels:br.map(g=>g.textContent),crosses:xs.some(b=>lines.some(l=>Math.min(...l.x)<b&&Math.max(...l.x)>b)),lines,grid:[...svg.querySelectorAll('text')].map(t=>t.textContent).filter(x=>/^\d+%$/.test(x)),tooltips:[...svg.querySelectorAll('circle title')].map(t=>t.textContent),wash:svg.querySelectorAll('polygon').length};
+            }""")
+            assert not geo['overlaps'] and geo['inBounds'] and geo['dash']=='4 4',geo
+            assert geo['label']=='Action completed · Dec 7' and 'Run format changed' in geo['breakLabels'],geo
+            assert not geo['crosses'] and all(x['stroke']=='3' and x['marked'] for x in geo['lines']),geo
+            x0=geo['lines'][0]['x'][-1];x1=geo['lines'][1]['x'][0]
+            assert abs(geo['marker']-(x0+(x1-x0)*8.5/14))<.001,geo
+            assert geo['grid']==['0%','25%','50%','75%','100%'] and geo['wash']==len(geo['lines']),geo
+            assert len(geo['tooltips'])==len(docs) and all(' · ' in t and '/' in t for t in geo['tooltips']),geo
+            print('MARKER_GEOMETRY',w,json.dumps(geo,ensure_ascii=False),flush=True)
+            shot('overview')
+        seen.clear();p.get_by_role('link',name='Full report',exact=True).click();ready('.sr-report #sr-method')
         assert parse_qs(urlparse(p.url).query)['snapshot_report']==[run]
         text=p.locator('.sr-report').inner_text()
         assert BRAND in text and 'rolling window' in text.lower() and 'What to look at first' in text
@@ -111,6 +157,22 @@ def verify(b,mode,w,h,light=False):
             assert p.locator('.sr-plot [data-sr-segment]').count()==0
         if mode=='normal':assert 'Clarify steep slope specifications' in text
         bounds();shot('report')
+        if mode=='monitoring':
+            assert 'Clarify steep slope specifications' not in text
+            assert not p.locator('a[href*="snapshot_fix"]').count()
+            assert '/agent/drafts' not in seen
+            assert p.locator('.sr-source-row').count()<=3
+        if mode=='published':
+            assert 'Published Dec 15, 2026' in text
+            assert 'No change observed in the Dec 19, 2026 snapshot for this question.' in text
+            p.get_by_role('button',name='View answer comparison',exact=True).click();ready('.cm-fix-r5 .pairs')
+            assert 'Before: Dec 12, 2026 snapshot' in p.locator('.pairs').inner_text()
+            assert 'After: Dec 19, 2026 snapshot' in p.locator('.pairs').inner_text()
+            bounds();shot('comparison')
+            p.get_by_role('button',name='← Back to snapshot report',exact=True).click();ready('.sr-report #sr-method')
+            goto('/dashboard/?snapshot_report='+docs[-2]['run']['run_id'],'#sr-method')
+            assert 'Published Dec 15, 2026' not in p.locator('.sr-report').inner_text()
+            assert p.get_by_role('button',name='View answer comparison',exact=True).count()==0
         if mode=='normal' and w==1280:
             p.get_by_role('button',name='Export brief',exact=True).click()
             p.wait_for_selector('.brief-content')
@@ -144,7 +206,7 @@ def verify(b,mode,w,h,light=False):
     assert not errors and not writes,(mode,w,errors,writes)
     p.close();print('PASS',mode,w,'light' if light else 'dark',flush=True)
 if __name__=='__main__':
-    states=sys.argv[1:] or ['normal','first','missing','thin','no-aio','break','active','empty']
+    states=sys.argv[1:] or ['normal','first','missing','thin','no-aio','break','active','empty','published','monitoring','marker-break']
     widths=[1280] if os.getenv('QA_FAST') else [1280,390,360,320]
     with sync_playwright() as q:
         b=q.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
