@@ -4014,3 +4014,13 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media(max-width:650px){.edov .ov-context{display:flex;align-items:flex-start;flex-direction:column;gap:8px;padding-bottom:12px;margin-bottom:20px}.edov .ov-context-left .mono{font-size:11px}.edov .ov-report-actions{width:100%;justify-content:flex-end;gap:8px}.edov .ov-report-actions :is(button,a){min-height:42px;padding:8px 13px;font-size:12.5px}.edov .ov-full-report{min-width:116px;justify-content:center}.edov .ov-cover{gap:12px;padding-bottom:18px}.edov .ov-summary .cover-title{font-size:clamp(27px,7.8vw,33px)}.edov .ov-summary #fusion-pool{font-size:13px}.edov .ov-summary .ov-basis{font-size:12px}.edov .ov-trajectory-board{padding:14px 12px 8px}.edov .chart-top h2{font-size:16px;max-width:31ch}.edov .ov-trajectory-board .chart-top{margin:0 0 8px}.edov .ov-trajectory-board .chart-top p{font-size:12px}.edov .ov-compare-action{min-height:36px}.edov .baseline-detail{font-size:12px}.edov .fusion-plot .baseline-dot-label{font-size:12px}.edov .worth-card{flex-direction:column;align-items:flex-start;padding:13px;gap:10px}.edov .worth-card button{min-height:36px}}
 .edov .ov-report-actions a{text-decoration:none}
 @media(max-width:350px){body:has(#view-overview.active) .dock-wrap{padding-inline:10px}body:has(#view-overview.active) .dock{width:auto;gap:2px;padding:5px}body:has(#view-overview.active) .dock-item{padding:7px 7px;font-size:11.5px;gap:4px}body:has(#view-overview.active) .dock-badge{padding:1px 4px}body:has(#view-overview.active) .dock-slider{top:5px;bottom:5px}}
+
+/* A selected extended pool is a separate readout, never another Overview chart. */
+.edov .ov-extended{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.17fr);gap:22px 46px;border:1px solid var(--cm-line);background:var(--cm-surface-soft);border-radius:13px;padding:19px 22px;margin:0 0 24px;align-items:start}
+.edov .ov-extended-summary .kicker{margin:0 0 6px;color:var(--cm-muted)}
+.edov .ov-extended-summary .ov-extended-value{display:block;font:760 34px/1.1 var(--cm-font-head);letter-spacing:-.04em;color:var(--cm-ink);margin:4px 0 8px}
+.edov .ov-extended-summary .fusion-window{margin:0 0 8px;font-size:11.5px}
+.edov .ov-extended-summary .fusion-meta{margin:0 0 5px;line-height:1.5}
+.edov .ov-extended-rows .fusion-row:first-child{border-top:0;padding-top:0}
+@media(max-width:899px){.edov .ov-extended{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px;margin-bottom:18px}}
+@media(max-width:350px){.edov .ov-extended{padding:12px}.edov .ov-extended-value{font-size:30px}}

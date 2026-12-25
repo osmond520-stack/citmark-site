@@ -1886,7 +1886,7 @@
   let breaks = [],
     withheld = new Set(),
     verified = false;
-  let trajPast = [];
+  let trajPast = [], fusWindowPast = [];
   function validPair(a, b) {
     return (
       verified &&
@@ -1925,9 +1925,7 @@
           !seen.has(r.run_id) &&
           seen.add(r.run_id) &&
           ["done", "complete", "completed", "partial"].includes(r.status) &&
-          !(
-            r.engines?.length === 1 && ["aio", "ai_mode"].includes(r.engines[0])
-          ),
+          !(r.surface === "ai_mode" || (r.engines?.length === 1 && r.engines[0] === "ai_mode")),
       )
       .sort((a, b) => timestamp(b.started_at) - timestamp(a.started_at));
     resumeInflight(data.runs);
@@ -1956,6 +1954,7 @@
     const next = await fetchDetail(runs[idx]);
     if (finishedRun) { past = []; diff = changes = null; }
     current = next;
+    fusWindowPast=[];
     emit("dashboard:snapshot", { run: current.run, count: current.runs });
     // Phase 1 ends here: the current report is enough to render the body.
     // The timeline/comparison backfill (phase 2) runs behind it and fills
@@ -2013,11 +2012,13 @@
       // Trajectory series (SPEC §74 caliber): every candidate
       // enters on its own valid cells; withheld runs enter as gaps.
       // The strict pair list (past / movers / diff) is unchanged.
+      fusWindowPast = [];
+      const ownWindowGate = fusSelection(current).wire;
       trajPast = candidates
         .filter((r) => withheld.has(r.run_id))
         .map((r) => ({ gap: true, run: { run_id: r.run_id, started_at: r.started_at, question_set_hash: str(r.question_set_hash) || str(r.question_set_version) || null, mix_version: r.mix_version ?? null, engines: Array.isArray(r.engines) ? r.engines : null } }));
       for (let i = 0; i < candidates.length && !stopped; i += 4) {
-        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map((r) => withheld.has(r.run_id) ? Promise.resolve(null) : fetchPoint(r)));
+        const batch = await Promise.allSettled(candidates.slice(i, i + 4).map((r) => withheld.has(r.run_id) && !ownWindowGate ? Promise.resolve(null) : fetchPoint(r)));
         if (stopped || stale()) return;
         if (batch.some(result => result.status === "rejected"))
           timelineError = "Some history is unavailable. Refresh to retry.";
@@ -2025,6 +2026,7 @@
           if (!m) continue;
           if (!withheld.has(m.run.run_id) && !trajPast.some((p) => p.run.run_id === m.run.run_id))
             trajPast.push(m);
+          else if (ownWindowGate && fusSelection(m).wire) fusWindowPast.push(m);
           if (
             !withheld.has(current.run.run_id) &&
             m && validPair(m, current) &&
@@ -2661,20 +2663,40 @@
     } else if(html) host.insertAdjacentHTML("beforebegin",html);
   }
   // ── Overview fusion (settled 2026-12-22 · freeze ae3d28eb · wire contract v1) ──
-  const FUS_COLORS = { chatgpt: "#74a88e", perplexity: "#6e97b8", gemini: "#9c8cc4", google: "#c89b63", bing_aimode: "#c86d5b" };
+  const FUS_COLORS = { chatgpt: "#74a88e", perplexity: "#6e97b8", gemini: "#9c8cc4", google: "#c89b63", bing_aimode: "#c86d5b", deepseek: "#8b9ccc", claude:"#bda28b", grok_web:"#8ea7b2", meta_ai:"#85ada8" };
+  const fusSelection = m => window.CitMarkSnapshotReport.selection(m);
+  const fusStandard = m => window.CitMarkSnapshotReport.windowHeadline(m);
+  const fusExtended = m => window.CitMarkSnapshotReport.windowHeadline(m,"extended");
+  const fusEligible = m => fusSelection(m).wire || !withheld.has(m.run.run_id);
+  function fusStandardLabel(m) {
+    const n=fusSelection(m).standard.length;
+    return n===5?"5 standard engines":n?`${n} of 5 standard engines selected`:"Engine selection unavailable";
+  }
   function fusEngRows(m) {
-    const w = m.window;
-    if (!w) return "";
-    const legRow = (id, name) => {
-      const leg = w.legs?.[id] || { planned: 0, returned: 0, hits: 0, rate: null };
-      const c = FUS_COLORS[id];
-      return `<div class="fusion-row"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${name}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>based on ${fmt(leg.returned)} of ${fmt(leg.planned)} checks returned</p></div></div>`;
+    const s=fusSelection(m),w=m.window;
+    const coverage=leg=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned${s.wire?leg.returned?` · ${fmt(leg.hits)}/${fmt(leg.returned)} valid answers mentioned your brand`:" · No valid mention judgments.":""}`;
+    const legRow = (id, name, pool="standard") => {
+      const leg=window.CitMarkSnapshotReport.windowLeg(m,id,pool),c=FUS_COLORS[id]||"#8ea7b2";
+      return `<div class="fusion-row" data-ov-${pool}-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(name)}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg?.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg?.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>${coverage(leg)}</p></div></div>`;
     };
-    const g = w.google || {}, am = g.aimode || { planned: 0, returned: 0, hits: 0, rate: null }, aio = g.aio || { planned: 0, appeared: 0, mentions: 0, mention_rate: null, state: "zero" };
-    const zero = ["AI Overviews didn't appear for any of your questions in this window, so there's no AI Overviews score yet.", "Whether one appears is Google's call, question by question — it has nothing to do with your brand. When they appear, the score follows on its own."];
-    const notes = aio.state === "zero" ? zero : [`AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked.`, `Mentioned you in ${aio.mention_rate == null ? "0%" : pct(aio.mention_rate)} of the answers that appeared.`, ...(aio.state === "thin" ? [`Only ${fmt(aio.appeared)} answers came back so far, so this rate will still move — don't treat it as settled yet.`] : [])];
-    const grow = `<div class="fusion-row"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AIO / AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>In this window: AI Mode ${fmt(am.returned)} of ${fmt(am.planned)} checks returned.</p>${notes.map((t) => `<p>${t}</p>`).join("")}</div></div>`;
-    return legRow("chatgpt", "ChatGPT") + legRow("perplexity", "Perplexity") + legRow("gemini", "Gemini") + grow + legRow("bing_aimode", "Bing AI Mode");
+    const google=()=>{
+      const am=window.CitMarkSnapshotReport.windowLeg(m,"ai_mode"),aio=w?.google?.aio;
+      const zero=["AI Overviews didn't appear for any of your questions in this window, so there's no AI Overviews score yet.","Whether one appears is Google's call, question by question — it has nothing to do with your brand. When they appear, the score follows on its own."];
+      const checked=aio&&count(aio.appeared)&&count(aio.planned)&&aio.appeared<=aio.planned&&aio.planned>0;
+      const notes=!checked?["AI Overviews window data unavailable."]:aio.state==="zero"?zero:[`AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked.`,...(num(aio.mention_rate)?[`Mentioned you in ${pct(aio.mention_rate)} of the ${aio.valid!=null&&aio.valid!==aio.appeared?"valid ":""}answers that appeared.`]:["AI Overviews mention judgments are unavailable."]),...(aio.state==="thin"?[`Only ${fmt(aio.appeared)} answers came back so far, so this rate will still move — don't treat it as settled yet.`]:[]),...(aio.valid!=null&&aio.valid!==aio.appeared?[`${fmt(aio.valid)} valid mention judgments.`]:[])];
+      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AIO / AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.${s.wire?am.returned?` ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand.`:" No valid mention judgments.":""}`:"AI Mode window data unavailable."}</p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
+    };
+    return s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("")||`<p class="fusion-meta">Engine selection unavailable.</p>`;
+  }
+  function fusExtendedBlock(m) {
+    const s=fusSelection(m),h=fusExtended(m),w=m.window;
+    if(!s.extendedIds.length)return "";
+    const rows=s.extendedIds.map(id=>{
+      const l=window.CitMarkSnapshotReport.windowLeg(m,id,"extended"),c=FUS_COLORS[id]||"#8ea7b2";
+      const cov=!l?"Window data unavailable.":l.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(l))} of ${fmt(l.planned)} checks returned${l.returned?` · ${fmt(l.hits)}/${fmt(l.returned)} valid answers mentioned your brand`:" · No valid mention judgments."}`;
+      return `<div class="fusion-row" data-ov-extended-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(aaNames(id))}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${l?.rate??0}%;background:${c}"></div></div><strong class="mono fusion-value">${l?.rate==null?"—":pct(l.rate)}</strong></div><div class="fusion-meta"><p>${cov}</p></div></div>`;
+    }).join("");
+    return `<section class="ov-extended" aria-label="Selected extended engines"><div class="ov-extended-summary"><div class="kicker">Extended-engine mention rate</div><strong class="ov-extended-value" data-ov-extended-score>${h?.rate==null?"—":pct(h.rate)}</strong>${h?`<div class="mono fusion-window">Last ${fmt(w.runs_included)} ${w.runs_included===1?"run":"runs"} · ${date(w.from)} – ${date(w.to)}</div><p class="fusion-meta">${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers, pooled across the window.</p>`:`<p class="fusion-meta">Extended-engine window data is unavailable.</p>`}<p class="fusion-meta">Separate from the standard score · ${s.extendedIds.length} selected.</p></div><div class="ov-extended-rows">${rows}</div></section>`;
   }
   function fusMovers(m) {
     const p = earlier(), prev = ovPreviousMeta(m);
@@ -2730,6 +2752,8 @@
   function fusSplitLabel(a, b) {
     const ak = enginesKey(a.run), bk = enginesKey(b.run);
     if (ak !== null && bk !== null && ak !== bk) return "Engine set changed";
+    const as=fusSelection(a),bs=fusSelection(b);
+    if(as.known&&bs.known&&JSON.stringify([as.standardIds.slice().sort(),as.extendedIds.slice().sort()])!==JSON.stringify([bs.standardIds.slice().sort(),bs.extendedIds.slice().sort()]))return "Engine set changed";
     const ah = hashKey(a.run), bh = hashKey(b.run);
     if (ah !== null && bh !== null && ah !== bh) return "Question set changed";
     if (a.run.mix_version !== b.run.mix_version || (count(a.run.rounds) && count(b.run.rounds) && a.run.rounds!==b.run.rounds)) return "Run format changed";
@@ -2738,15 +2762,15 @@
   const fusSame = (a,b) => window.CitMarkOverviewNotes.sameFormat(a.run,b.run) && !fusSplitLabel(a,b);
   function fusPoints() {
     const byId = new Map();
-    for (const p of [...trajPast, current]) {
-      if (!p || !p.run?.run_id) continue;
+    for (const p of [...trajPast, ...fusWindowPast, current]) {
+      if (!p || !p.run?.run_id || !runs.some(r=>r.run_id===p.run.run_id&&r.brand_id===brand.id) || current&&byTime(p)>byTime(current)) continue;
       byId.set(p.run.run_id, p);
     }
     return [...byId.values()].sort((a, b) => byTime(a) - byTime(b));
   }
   function fusChart() {
     const pts = fusPoints();
-    const shown = pts.map((p) => ({ p, w: p.window || null, ok: !withheld.has(p.run.run_id) && !!(p.window && p.window.headline && p.window.headline.point_ok), rate: p.window?.headline?.rate ?? null, h: p.window?.headline?.hits ?? 0, n: p.window?.headline?.returned ?? 0 }));
+    const shown=pts.map(p=>{const h=fusStandard(p);return {p,w:p.window||null,ok:fusEligible(p)&&h?.point_ok===true,rate:h?.rate??null,h:h?.hits??0,n:h?.returned??0};});
     const comparable = shown.some((s,i)=>i>0 && s.ok && s.rate!=null && shown[i-1].ok && shown[i-1].rate!=null && fusSame(shown[i-1].p,s.p));
     if (!shown.length) return "";
     const W = innerWidth < 651 ? 430 : 900, H = 222;
@@ -2766,6 +2790,7 @@
       if (!k) return false;
       const prevJ = okIdx[k - 1];
       return fusSplitLabel(shown[prevJ].p, shown[j].p) === "Engine set changed" &&
+        fusSelection(shown[prevJ].p).standardIds.includes("deepseek") && fusSelection(shown[j].p).standardIds.includes("bing_aimode") &&
         str(shown[prevJ].p.run.started_at).slice(0, 10) < "2026-12-18" &&
         str(shown[j].p.run.started_at).slice(0, 10) >= "2026-12-18";
     });
@@ -2799,7 +2824,8 @@
     const baselineStatus=shown.length===1?(single?"Baseline recorded":"Building a baseline"):eligible.length===0?"Building a baseline":null;
     const baselineDetail=shown.length===1?(single?"Your first completed snapshot is the baseline. A second comparable snapshot will show a trend.":"There are not enough returned answers to establish the window score yet."):eligible.length===0?"There are not enough returned answers to establish a comparable score yet.":"";
     const labels=single?`<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate)-13}" text-anchor="middle">Baseline · ${pct(shown[0].rate)}</text>`:!eligible.length?`<text class="baseline-missing-label" x="${(W+46-20)/2}" y="101" text-anchor="middle">No baseline point yet</text>`:"";
-    return `<section class="chart-board ov-trajectory-board" aria-label="5-Engine Mention Rate Trajectory"><div class="chart-top"><div><h2>5-Engine Mention Rate Trajectory</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${comparable?goBtn("tools-p6","Compare snapshots →","ov-compare-action"):baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
+    const chartTitle="Standard-engine mention rate trajectory";
+    return `<section class="chart-board ov-trajectory-board" aria-label="${chartTitle}"><div class="chart-top"><div><h2>${chartTitle}</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${comparable?goBtn("tools-p6","Compare snapshots →","ov-compare-action"):baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2837,18 +2863,19 @@
     if (!m) return dataError && !order ? retry(dataError) : entryView();
     const cs=m.run.competitor_share;
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
-    const open=ovWaitingDrafts(), w=m.window||null, brandName=esc(m.run.brand_name||b);
+    const open=ovWaitingDrafts(), w=m.window||null, h=fusStandard(m), brandName=esc(m.run.brand_name||b),engineLabel=fusStandardLabel(m);
     return `<div class="edov">
- <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · 5 standard engines</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions">${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
+ <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions">${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
  <div class="cover-head ov-cover"><section class="fusion-score ov-summary" aria-label="Mention rate" id="fusion-score">
- <div class="kicker">Mention rate</div>
- <h1 class="cover-title">${w?.headline ? brandName+" is named in "+(w.headline.rate!=null ? `<strong>${pct(w.headline.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
- <div class="mono fusion-window">${w?.headline ? "Last "+fmt(w.runs_included)+" runs · "+date(w.from)+" – "+date(w.to) : ""}</div>
- <p class="fusion-meta" id="fusion-pool">${w?.headline ? fmt(w.headline.hits)+" mentions in "+fmt(w.headline.returned)+" valid answers, pooled across the window" : ""}</p>
+ <div class="kicker">Standard-engine mention rate</div>
+ <h1 class="cover-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
+ <div class="mono fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
+ <p class="fusion-meta" id="fusion-pool">${h ? fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window" : "Window score unavailable for this engine selection."}</p>
  <p class="fusion-meta ov-basis">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
  <button type="button" data-act="ovScroll" data-val="trajectory" class="ov-trajectory-jump">View trajectory <span aria-hidden="true">↓</span></button>
  </section><div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div></div>
- <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w?.headline ? fmt(w.headline.hits)+" / "+fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
+ ${fusExtendedBlock(m)}
+ <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
  <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
  <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${top ? pct(top.share*100)+" share" : ""}</div></div></div>
  <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
@@ -4269,7 +4296,7 @@
     standardCounts.clear();
     withheld.clear();
     verified=runReady=false;
-    past=[]; runs=[]; breaks=[];
+    past=[]; runs=[]; breaks=[]; fusWindowPast=[];
     timelineError=dataError=comparisonError=preview=archive="";
     filter="all";
     selected=cases=facts=tools=colData=current=report=order=voucher=draftList=
@@ -6889,12 +6916,12 @@
   };
   const srReportHref = (id,from="overview") => srPath({snapshot_report:id,from});
   const srBackHref = from => from==="history" ? srPath({snapshot_history:"1"}) : urlFor("overview");
-  const srAnswersHref = (id,from,question) => srPath({snapshot_answers:id,from,...(question!=null?{question:String(question)}:{})});
+  const srAnswersHref = (id,from,question,engine) => srPath({snapshot_answers:id,from,...(question!=null?{question:String(question)}:{}),...(engine?{engine:String(engine)}:{})});
   const srFixHref = id => srPath({snapshot_fix:id});
   const srCurrent = id => plan.track && current?.run?.run_id === id && current.run.brand_id === brand.id &&
     RV_COMPLETE.has(rvStatus(current.run)) && runs.some(r=>r.run_id===id&&r.brand_id===brand.id);
   const srSplit = (a,b) => !a||!b||a.gap||b.gap||!verified||
-    withheld.has(a.run.run_id)||withheld.has(b.run.run_id)||!fusSame(a,b);
+    !fusEligible(a)||!fusEligible(b)||!fusSame(a,b);
   function srUnavailable(message="This snapshot is unavailable for the current brand."){
     const from=new URLSearchParams(location.search).get("from");
     return `<div class="sr-report"><div class="sr-context"><a class="sr-back" href="${esc(srBackHref(from))}">← ${from==="history"?"History":"Overview"}</a></div><header class="sr-hero"><h1>Snapshot report</h1></header><section class="sr-panel sr-padded"><p>${esc(message)}</p></section></div>`;
@@ -6970,11 +6997,11 @@
     const relevant=runs.slice(runs.findIndex(r=>r.run_id===id)).filter(r=>timestamp(r.started_at)<=byTime(m)&&byTime(m)-timestamp(r.started_at)<=90*86400000);
     const points=relevant.slice().reverse().map(r=>{
       const p=known.get(r.run_id);
-      return p&&!withheld.has(r.run_id)?p:{run:r,gap:true};
+      return p&&fusEligible(p)?p:{run:r,gap:true};
     });
     const previous=points.length>1?points.at(-2):null;
-    const display=withheld.has(id)?{...m,window:m.window?{...m.window,headline:{...m.window.headline,point_ok:false},legs:null,google:null}:null}:m;
-    const href=(question)=>srAnswersHref(id,from,question);
+    const display=!fusEligible(m)?{...m,window:m.window?{...m.window,headline:{...m.window.headline,point_ok:false},legs:null,google:null,extended:null}:null}:m;
+    const href=(question,engine)=>srAnswersHref(id,from,question,engine);
     const ctx={m:display,points,previous,split:srSplit,answerHref:href,backHref:srBackHref(from),
       originLabel:from==="history"?"History":"Overview",latest:runs[0]?.run_id===id,brandName:brand.name,
       compareHref:previous&&safeId(previous.run.run_id)?srPath({snapshot_history:"1",from_run:previous.run.run_id,to_run:id}):srBackHref("history"),
@@ -7037,14 +7064,17 @@
           else if (view === "questions") {
             const q = new URLSearchParams(location.search);
             if (q.has("snapshot_answers")) {
-              const pin = q.get("snapshot_answers"), wanted = q.get("question");
+              const pin = q.get("snapshot_answers"), wanted = q.get("question"), desiredEngine=q.get("engine");
               if (!current || current.run.run_id !== pin || current.run.brand_id !== brand.id ||
                 (q.has("brand") && q.get("brand") !== brand.id)) body = retry("This snapshot is unavailable for the current brand.");
               else {
-                if (wanted && !aaSelection && srAnswerHint !== pin+"|"+wanted) {
-                  srAnswerHint = pin+"|"+wanted;
-                  const i = aaQuestions().findIndex(x=>String(x.id)===wanted);
-                  if(i>=0) aaSelection = {model:current,i,engine:null,answer:null,scroll:0,origin:"focus"};
+                if (wanted && !aaSelection && srAnswerHint !== pin+"|"+wanted+"|"+(desiredEngine||"")) {
+                  srAnswerHint = pin+"|"+wanted+"|"+(desiredEngine||"");
+                  const qs=aaQuestions(),i=qs.findIndex(x=>String(x.id)===wanted);
+                  if(i>=0) {
+                    const eng=desiredEngine&&aaGroups(qs[i]).some(([k,rows])=>k===desiredEngine&&rows.some(a=>a.status==="ok"))?desiredEngine:null;
+                    aaSelection = {model:current,i,engine:eng,answer:null,scroll:0,origin:"focus"};
+                  }
                 }
                 body = archiveBar + `<p class="sr-return"><a href="${esc(srReportHref(pin,q.get("from")==="history"?"history":"overview"))}">← Snapshot report</a></p>` + matrix() + (aaSelection ? "" : customQuestionsSection());
               }
@@ -7862,6 +7892,11 @@
         "Re-run the same question set after publishing and compare the answers.",
       ]],
     ];
+    if(!inHistory){
+      const standard=fusStandard(snapshot),ext=fusExtended(snapshot),set=fusSelection(snapshot);
+      sections[0]=["Standard-engine rolling window",[date(snapshot.run.started_at,true)+" · "+(standard?pct(standard.rate):"—"),standard?fmt(standard.hits)+" mentions in "+fmt(standard.returned)+" valid window answers.":"Window score unavailable for this engine selection.",fusStandardLabel(snapshot)]];
+      if(set.extendedIds.length)sections.splice(1,0,["Extended-engine rolling window",[ext?pct(ext.rate)+" · "+fmt(ext.hits)+"/"+fmt(ext.returned)+" valid answers":"Extended-engine window unavailable.",set.extendedIds.map(aaNames).join(" · "),"Excluded from the standard score."]]);
+    }
     return sections;
   }
   function previewBrief(source) {
