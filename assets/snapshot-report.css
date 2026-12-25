@@ -233,3 +233,9 @@
 .sr-method{padding:13px 15px}
 }
 @media(max-width:350px){.sr-hero h1{font-size:32px}.sr-decision{padding:13px}.sr-score{font-size:62px}.sr-decision-right h2{font-size:20px}.sr-class-stats span{font-size:10px}.sr-trend-row{grid-template-columns:minmax(78px,1fr) minmax(44px,.8fr) auto}.sr-engine-row{grid-template-columns:minmax(0,1fr) minmax(85px,.75fr)}.sr-qcell:before{font-size:8.5px}.sr-count small{display:block;margin-left:0}.sr-rival-row{grid-template-columns:minmax(96px,1fr) minmax(25px,.75fr) auto}}
+
+/* Keep classification words intact only at the narrow phone breakpoint. */
+@media(max-width:350px){
+  .sr-report .sr-class-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+  .sr-report .sr-class-stats span{overflow-wrap:normal;word-break:normal;hyphens:none}
+}

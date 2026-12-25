@@ -76,6 +76,21 @@
     });
     return {r,doc,standard,byEngine,answers,qs,qCount,rounds,app,plannedAio:app!=null?ao.planned:null,aioReturned:aio.filter(returned).length,aioN:av.length,aioHits:av.filter(a=>a.summary.brand_mentioned).length,aioKnown,primary,back,missing,thin,n,h,headline:complete?rate(h,n):null,historical,classified,recommended,only,not,optional};
   }
+  // Question coverage counts only questions with at least one actual
+  // valid mention judgment, never the planned question inventory.
+  function questionCoverage(s,brandName){
+    const measured=s.qs.filter(q=>q.n>0).length, mentioned=s.qs.filter(q=>q.n>0&&q.h>0).length;
+    const full=s.qCount!==null&&measured===s.qCount;
+    const title=measured===0?"No measured buyer questions in this snapshot.":full?
+      `${brandName} appeared in available answers to ${fmt(mentioned)} of ${fmt(s.qCount)} buyer questions.`:
+      `${brandName} appeared in available answers to ${fmt(mentioned)} of ${fmt(measured)} measured buyer questions.`;
+    const detail=s.qCount!==null&&measured<s.qCount?(measured===0?
+      `${fmt(s.qCount)} buyer questions were planned; no valid question measurements are available.`:
+      `${fmt(measured)} of ${fmt(s.qCount)} planned buyer questions have valid answers.`):"";
+    return {title,detail,full};
+  }
+  const answerBasis=(s,brief=false)=>s.n===0?"No valid answers available for this snapshot.":
+    `${fmt(s.h)} ${s.h===1?"mention":"mentions"} in ${fmt(s.n)} ${brief||s.headline===null?"available ":""}valid ${s.n===1?"answer":"answers"}`;
   function windowValue(point,id=null){
     if(!point||point.gap)return null;
     const w=point.window, v=id===null?w?.headline:id==="ai_mode"?w?.google?.aimode:w?.legs?.[id];
@@ -128,7 +143,7 @@
     const setLabel=s.historical?"Historical engine set":"Standard engine pool";
     const heroName=s.r.brand_name||ctx.brandName;
     const singleText=s.headline===null?"Single-snapshot headline unavailable. "+(s.missing.length?`${s.missing.join(", ")} detail unavailable for this snapshot. `:"")+(!s.aioKnown?"AI Overviews detail is incomplete. ":"")+(s.thin.length?"One or more engines have too few valid answers. ":"")+"The rolling-window score below is measured separately.":`${fmt(s.h)} mentions in ${fmt(s.n)} valid answers`;
-    const basis=s.headline!==null?`${fmt(s.h)} mentions in ${fmt(s.n)} valid answers`:`${fmt(s.h)} mentions in ${fmt(s.n)} available valid answers`;
+    const basis=answerBasis(s), qCoverage=questionCoverage(s,heroName);
     const composition=[s.qCount!=null?fmt(s.qCount)+" buyer questions":null,seats+" "+(s.historical?"historical":"standard")+" engines",s.rounds!=null?fmt(s.rounds)+" rounds":null].filter(Boolean).join(" · ");
     const recParts=[["Recommended",s.recommended,"rec"],["Mentioned, not recommended",s.only,"mention"],["Not mentioned",s.not,"absent"]];
     const unclassified=s.back-s.classified;
@@ -153,7 +168,7 @@
 <div class="sr-context"><div>${anchor("← "+ctx.originLabel,backHref,"sr-back")} <span class="sr-muted">/ Snapshot report</span></div><div>${button("Export brief","srExport")}${anchor("Read AI Answers →",answerHref(),"sr-btn sr-primary")}</div></div>
 <header class="sr-hero"><div><div class="sr-kicker">${ctx.latest?"Latest snapshot":"Historical snapshot"} · ${date(s.r.started_at,true)}</div><h1>${esc(heroName)}</h1><p>AI visibility report · ${esc(composition)}</p></div><span class="sr-tag ${status==="Partial"?"sr-partial":"sr-good"}">● ${status} snapshot</span></header>
 <section class="sr-decision sr-panel"><div class="sr-decision-main"><div class="sr-label">Mention rate <span class="sr-tag">This snapshot</span></div><div class="sr-score">${pct(s.headline)}</div><strong class="sr-basis">${esc(basis)}</strong><p>${esc(s.headline===null?singleText:"The rate measures where your brand was named, not whether it was recommended.")}</p>${s.headline!==null?`<div class="sr-meter"><i style="width:${s.headline}%"></i></div>`:""}</div>
-<div class="sr-decision-right"><h2>${s.qCount!==null&&s.qs.filter(q=>q.h>0).length<=s.qCount?`${esc(heroName)} appeared in available answers to ${fmt(s.qs.filter(q=>q.h>0).length)} of ${fmt(s.qCount)} buyer questions.`:`${esc(heroName)} appeared in answers to ${fmt(s.qs.filter(q=>q.h>0).length)} measured buyer questions.`}</h2>
+<div class="sr-decision-right"><h2>${esc(qCoverage.title)}</h2>${qCoverage.detail?`<p class="sr-small">${esc(qCoverage.detail)}</p>`:""}
 ${s.classified>0?`<p>${fmt(s.recommended)} of ${fmt(s.classified)} classified answers recommended the brand. ${s.classified<s.back?"Returned answers that have not been classified stay separate.":""}</p><div class="sr-split" aria-label="Answer classification">${recParts.map(([label,v,cls])=>`<i class="sr-${cls}" style="width:${v/s.back*100}%"></i>`).join("")}</div><div class="sr-class-stats">${recParts.map(([label,v,cls])=>`<div><strong>${fmt(v)}</strong><span><i class="sr-${cls}"></i>${label}</span></div>`).join("")}</div><p class="sr-small">${fmt(s.back)} returned answers in available ${s.historical?"historical":"standard"} records; ${fmt(s.classified)} classified.</p>`: `<p>Recommendation classifications are not available for these returned answers yet.</p>`} </div></section>
 <div class="sr-coverage"><span><b>${fmt(s.primary)}</b> main-engine answers returned</span>${s.app!=null?`<span><b>${fmt(s.app)} / ${fmt(s.plannedAio)}</b> AI Overviews appeared</span>`:""}<span>${esc(setLabel)} · ${fmt(s.n)} available valid answers</span></div><p class="sr-note">${esc(coverageNote)}</p>
 ${ctx.voiceHtml||""}
@@ -181,8 +196,9 @@ ${publishedRecords.length?`<div class="sr-panel sr-actions sr-pub">${publishedRe
 <section id="sr-method" class="sr-section">${heading("07 · Method","How this was measured")}<details class="sr-panel sr-method"><summary>Measurement rules and coverage</summary><p>Only returned answers with an available mention judgment contribute to the mention rate. Missing answers do not count as negative judgments. Rates from recent windows use the server projection, not extrapolated per-run values. Comparing snapshots requires the same question set, engine set and rounds; format changes split the trajectory.</p><p>AI Overviews only count when they appeared. If exact AI Mode records are unavailable for this snapshot, the single-snapshot aggregate is withheld rather than substituted with the window.</p></details></section></div>`;
   }
   function brief(ctx){
-    const s=recordSet(ctx.m),v=windowValue(ctx.m);
-    return [["Snapshot",[date(s.r.started_at,true),s.headline==null?"Single-snapshot headline unavailable.":"Mention rate: "+pct(s.headline),fmt(s.h)+" mentions in "+fmt(s.n)+" available valid answers."]],["Rolling window",[v?pct(v.rate)+" · "+fmt(v.h)+"/"+fmt(v.n)+" valid answers":"Window rate unavailable."]],["Actions",list(ctx.actions?.drafts).map(d=>d.title).concat(list(ctx.actions?.publications).map(d=>"Published "+date(d.at,true)+" — "+d.url))]];
+    const s=recordSet(ctx.m),v=windowValue(ctx.m),qCoverage=questionCoverage(s,s.r.brand_name||ctx.brandName);
+    const measuredBasis=answerBasis(s,true);
+    return [["Snapshot",[date(s.r.started_at,true),s.headline==null?"Single-snapshot headline unavailable.":"Mention rate: "+pct(s.headline),measuredBasis+(s.n>0?".":""),...(!qCoverage.full?[qCoverage.title,qCoverage.detail].filter(Boolean):[])]],["Rolling window",[v?pct(v.rate)+" · "+fmt(v.h)+"/"+fmt(v.n)+" valid answers":"Window rate unavailable."]],["Actions",list(ctx.actions?.drafts).map(d=>d.title).concat(list(ctx.actions?.publications).map(d=>"Published "+date(d.at,true)+" — "+d.url))]];
   }
   window.CitMarkSnapshotReport=Object.freeze({render,recordSet,windowValue,brief});
 })();

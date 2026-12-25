@@ -11,7 +11,7 @@ B=base.B; U=base.U; E=base.E; BRAND=base.BRAND; QS=base.QS
 OUT=Path(os.environ.get('CITMARK_QA_OUTPUT',tempfile.mkdtemp())); OUT.mkdir(parents=True,exist_ok=True)
 def fixture(mode):
     docs,_=base.fixtures('break' if mode in ('break','marker-break') else 'normal')
-    if mode in ('first','thin','no-aio','missing','active','empty'):docs=docs[:1]
+    if mode in ('first','thin','no-aio','missing','active','empty') or mode.startswith('sparse-'):docs=docs[:1]
     if mode=='empty':return [],[],{}
     for i,d in enumerate(docs):
         r=d['run'];d['questions']=[dict(id=base.pid(j),slot='Q'+str(j+1),question_text=q) for j,q in enumerate(QS)]
@@ -35,6 +35,40 @@ def fixture(mode):
         gemini=[a for a in docs[0]['answers'] if a['engine']=='gemini' and a['status']=='ok'];keep={a['answer_id'] for a in gemini[:13]}
         docs[0]['answers']=[a if a['engine']!='gemini' or a['answer_id'] in keep else {**a,'status':'error','summary':None} for a in docs[0]['answers']]
         h['hits']=sum(a['status']=='ok' and a['summary']['brand_mentioned'] for a in docs[0]['answers']);h['returned']=sum(a['status']=='ok' for a in docs[0]['answers'])
+    if mode.startswith('sparse-'):
+        # 15 planned, exactly two measured questions (+ true zero variant),
+        # or a returned answer with no mention judgment. Missing answers
+        # and an optional-only positive answer must not become negatives
+        # or inflate the standard denominator.
+        d=docs[0];valid_flags={} if mode=='sparse-none' else {'Q1':mode=='sparse-positive','Q2':False}
+        picked=set()
+        for a in d['answers']:
+            slot=a['slot'];a.update(status='error',summary=None,answer_text='',recommendation=None)
+            if a['engine']=='chatgpt' and slot in valid_flags and slot not in picked:
+                picked.add(slot);flag=valid_flags[slot]
+                a.update(status='ok',summary=dict(brand_mentioned=flag),answer_text='Fixture valid answer for '+a['question_text'],recommendation='mentioned_only' if flag else 'not_mentioned')
+            elif a['engine']=='chatgpt' and slot=='Q3' and slot not in picked:
+                picked.add(slot);a.update(status='ok',summary={},answer_text='Fixture returned answer without a measured mention judgment.')
+        optional_rows=[];optional_added=False
+        for j,a in enumerate(a for a in d['answers'] if a['engine']=='chatgpt'):
+            optional={**a,'answer_id':base.pid(1000+j),'engine':'claude','status':'error','summary':None,'answer_text':'','recommendation':None}
+            if a['slot']=='Q4' and not optional_added:
+                optional_added=True
+                optional.update(status='ok',summary=dict(brand_mentioned=True),recommendation='mentioned_only',answer_text='Fixture optional-only answer')
+            optional_rows.append(optional)
+        d['answers'].extend(optional_rows);d['run']['engines']=[*d['run']['engines'],'claude']
+        n=len(valid_flags);h=sum(valid_flags.values());d['run']['status']='partial'
+        d['recommendation']=None;d['competitor_share']=None;d['aio_run']=dict(planned=45,appeared=0)
+        w=d['window'];w['headline'].update(hits=h,returned=n,rate=None,point_ok=False)
+        for k,v in w['legs'].items():v.update(hits=h if k=='chatgpt' else 0,returned=n if k=='chatgpt' else 0,rate=None)
+        w['google']['aimode'].update(hits=0,returned=0,rate=None)
+        w['google']['aio'].update(appeared=0,mentions=0,mention_rate=None,state='zero')
+        progress=d['run'].get('progress') or {}
+        progress.update(total=len(d['answers']),done=len(d['answers']),succeeded=sum(a['status']=='ok' for a in d['answers']))
+        progress['failed']=progress['total']-progress['succeeded']
+        progress['per_engine']={e:dict(total=sum(a['engine']==e for a in d['answers']),done=sum(a['engine']==e for a in d['answers']),succeeded=sum(a['engine']==e and a['status']=='ok' for a in d['answers']),failed=sum(a['engine']==e and a['status']!='ok' for a in d['answers'])) for e in d['run']['engines']}
+        d['run']['progress']=progress
+        return docs,[],{}
     m=docs[-1];a=next(a for a in m['answers'] if a['status']=='ok' and a['recommendation']=='mentioned_only' and a['engine']=='chatgpt')
     draft=dict(draft_id=base.did(0),case_id=base.did(1),brand_id=B,brand_name=BRAND,template_id='page',purpose_label='Snapshot fix',case_class='unselected',action_title='Clarify steep slope specifications',claim_excerpt=a['question_text'],run_started_at=m['run']['started_at'],created_at=m['run']['started_at'],status='waiting',needs_confirmation=False,target_url='https://sunseekertech.com/faq',publish=None,published=False,case_evidence=dict(answers=[dict(answer_id=a['answer_id'],engine=a['engine'],verdict='mentioned_only',answer_text=a['answer_text'])]),content='Fixture-only precise candidate text',facts={},facts_form={})
     if mode=='published':
@@ -147,6 +181,16 @@ def verify(b,mode,w,h,light=False):
         assert 'Share report' not in text
         assert p.locator('.sr-plot [data-sr-point]').count()<=len(docs)
         assert p.locator('.sr-qrow').count()==15,(mode,p.locator('.sr-qrow').count())
+        if w==320 and p.locator('.sr-class-stats span').count():
+            words=p.locator('.sr-class-stats span').evaluate_all(r"""spans=>spans.flatMap(span=>{
+              const cell=span.getBoundingClientRect();
+              return [...span.childNodes].filter(n=>n.nodeType===3).flatMap(node=>[...node.textContent.matchAll(/\S+/g)].map(m=>{
+                const range=document.createRange();range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);
+                const rects=[...range.getClientRects()];
+                return {word:m[0],lines:rects.length,inBounds:rects.every(r=>r.left>=cell.left-1&&r.right<=cell.right+1)};
+              }));
+            })""")
+            assert words and all(x['lines']==1 and x['inBounds'] for x in words),(mode,w,light,words)
         if mode=='missing':
             assert 'Google AI Mode detail unavailable' in text
             assert p.locator('.sr-score').inner_text()=='—'
@@ -155,7 +199,45 @@ def verify(b,mode,w,h,light=False):
         if mode=='first':
             assert p.locator('.sr-plot [data-sr-point]').count()==1
             assert p.locator('.sr-plot [data-sr-segment]').count()==0
-        if mode=='normal':assert 'Clarify steep slope specifications' in text
+        if mode.startswith('sparse-'):
+            if mode=='sparse-none':
+                expected='No measured buyer questions in this snapshot.'
+                detail='15 buyer questions were planned; no valid question measurements are available.'
+                basis='No valid answers available for this snapshot.'
+            else:
+                numerator=1 if mode=='sparse-positive' else 0
+                expected=f'{BRAND} appeared in available answers to {numerator} of 2 measured buyer questions.'
+                detail='2 of 15 planned buyer questions have valid answers.'
+                basis=f'{numerator} '+('mention' if numerator==1 else 'mentions')+' in 2 available valid answers'
+            assert p.locator('.sr-decision-right h2').inner_text()==expected
+            assert detail in p.locator('.sr-decision-right').inner_text()
+            assert p.locator('.sr-basis').inner_text()==basis
+            assert p.locator('.sr-score').inner_text()=='—'
+            assert '0 mentions in 0 available valid answers' not in text
+            p.get_by_role('button',name='Export brief',exact=True).click()
+            p.wait_for_selector('.brief-content')
+            brief=p.locator('.brief-content').inner_text()
+            assert expected in brief and detail in brief and basis in brief
+            assert '0 mentions in 0 available valid answers' not in brief
+            if w==1280:
+                with p.expect_download() as downloaded:
+                    p.get_by_role('button',name='Download Markdown').click()
+                markdown=Path(downloaded.value.path()).read_text()
+                assert expected in markdown and detail in markdown and basis in markdown
+            p.keyboard.press('Escape')
+            if mode!='sparse-none':
+                title=p.locator('.sr-quick-grid article').first.locator('h3').inner_text()
+                p.locator('.sr-quick-grid article').first.locator('a[href*="snapshot_answers"]').click();ready('#aaQuestionTitle')
+                assert p.locator('#aaQuestionTitle').inner_text()==title
+                q=parse_qs(urlparse(p.url).query)
+                assert q['snapshot_answers']==[run] and q['question']==[next(x['id'] for x in latest['questions'] if x['question_text']==title)]
+                p.get_by_role('link',name='← Snapshot report',exact=True).click();ready('.sr-report')
+        if mode=='normal':
+            assert 'Clarify steep slope specifications' in text
+            measured={a['question_id'] for a in latest['answers'] if a['engine'] in E and a['status']=='ok' and isinstance((a.get('summary') or {}).get('brand_mentioned'),bool)}
+            mentioned={a['question_id'] for a in latest['answers'] if a['engine'] in E and a['status']=='ok' and (a.get('summary') or {}).get('brand_mentioned') is True}
+            assert len(measured)==15 and p.locator('.sr-decision-right h2').inner_text()==f'{BRAND} appeared in available answers to {len(mentioned)} of 15 buyer questions.'
+            assert 'planned buyer questions have valid answers' not in p.locator('.sr-decision-right').inner_text()
         bounds();shot('report')
         if mode=='monitoring':
             assert 'Clarify steep slope specifications' not in text
@@ -178,10 +260,12 @@ def verify(b,mode,w,h,light=False):
             p.wait_for_selector('.brief-content')
             assert 'Rolling window' in p.locator('.brief-content').inner_text()
             p.keyboard.press('Escape')
-            p.locator('.sr-quick-grid a[href*="snapshot_answers"]').first.click();ready('#aaQuestionTitle')
+            title=p.locator('.sr-quick-grid article').first.locator('h3').inner_text()
+            p.locator('.sr-quick-grid article').first.locator('a[href*="snapshot_answers"]').click();ready('#aaQuestionTitle')
             q=parse_qs(urlparse(p.url).query)
             assert q['snapshot_answers']==[run]
-            assert p.locator('#aaQuestionTitle').inner_text() in QS
+            assert p.locator('#aaQuestionTitle').inner_text()==title
+            assert q['question']==[next(x['id'] for x in latest['questions'] if x['question_text']==title)]
             p.get_by_role('link',name='← Snapshot report',exact=True).click();ready('.sr-report')
             p.locator('#sr-actions a[href*="snapshot_fix"]').first.click();ready('#draftArea')
             assert p.locator('#draftArea').input_value()==drafts[0]['content']
@@ -206,11 +290,13 @@ def verify(b,mode,w,h,light=False):
     assert not errors and not writes,(mode,w,errors,writes)
     p.close();print('PASS',mode,w,'light' if light else 'dark',flush=True)
 if __name__=='__main__':
-    states=sys.argv[1:] or ['normal','first','missing','thin','no-aio','break','active','empty','published','monitoring','marker-break']
+    states=sys.argv[1:] or ['normal','first','missing','thin','no-aio','break','active','empty','published','monitoring','marker-break','sparse-positive','sparse-zero','sparse-none']
     widths=[1280] if os.getenv('QA_FAST') else [1280,390,360,320]
     with sync_playwright() as q:
         b=q.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
         for state in states:
             for width in widths:verify(b,state,width,850 if width==1280 else 844)
-        if not os.getenv('QA_FAST'):verify(b,'normal',390,844,True)
+        if not os.getenv('QA_FAST'):
+            verify(b,'normal',390,844,True)
+            verify(b,'normal',320,844,True)
         b.close()
