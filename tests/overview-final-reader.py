@@ -114,7 +114,7 @@ def verify(browser,w,h,mode):
         if full:pg.set_viewport_size(dict(width=w,height=h))
     home();bounds()
     ov=pg.locator('.edov')
-    assert ov.locator('.ctx-links button').all_text_contents()==['Compare','Visibility score','Full report','Export brief']
+    assert ov.locator('.ctx-links button,.ctx-links a').all_text_contents()==['Compare','Visibility score','Full report','Export brief']
     assert ov.locator('.cover-head>.kicker').text_content().strip()=='Mention rate'
     assert ov.locator('.fusion-row .eng-name').all_text_contents()==['ChatGPT','Perplexity','Gemini','Google AIO / AI Mode','Bing AI Mode']
     assert ov.locator('.cover-kpis .ck-lbl').all_text_contents()==['Mentions','Fixes ready','Top rival']
@@ -127,8 +127,8 @@ def verify(browser,w,h,mode):
         if ov.locator('.ov-2col>section').count()>1:
             tops=ov.locator('.ov-2col>section').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().top)')
             assert tops[1]>tops[0]+50,(mode,w,tops)
-    if mode in ('new2',):assert ov.locator('.fusion-empty').count()==1
-    else:assert ov.locator('.fusion-plot').count()==1,(mode,ov.locator('[data-ov-timeline]').inner_text())
+    assert ov.locator('.fusion-plot').count()==1,(mode,ov.locator('[data-ov-timeline]').inner_text())
+    if mode=='new2':assert not ov.locator('[data-headline-segment]').count()
     if mode=='break':assert ov.locator('[data-breakpoint]').count()>=1
     paths=ov.locator('#ovActionQueue [data-open-draft]').all()
     expect=0 if mode in ('locked','unknown') else min(len(drafts),3)
