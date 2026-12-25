@@ -114,8 +114,10 @@ def verify(browser,w,h,mode):
         if full:pg.set_viewport_size(dict(width=w,height=h))
     home();bounds()
     ov=pg.locator('.edov')
-    assert ov.locator('.ctx-links button').all_text_contents()==['Compare','Visibility score','Full report','Export brief']
-    assert ov.locator('.cover-head>.kicker').text_content().strip()=='Mention rate'
+    assert ov.locator('.ov-report-actions button,.ov-report-actions a').all_text_contents()==['Export brief','Full report →']
+    assert ov.locator('.ov-context-jump').text_content().strip()=='Visibility score ↓'
+    assert ov.locator('.ov-trajectory-jump').text_content().strip()=='View trajectory ↓'
+    assert ov.locator('.ov-summary>.kicker').text_content().strip()=='Mention rate'
     assert ov.locator('.fusion-row .eng-name').all_text_contents()==['ChatGPT','Perplexity','Gemini','Google AIO / AI Mode','Bing AI Mode']
     assert ov.locator('.cover-kpis .ck-lbl').all_text_contents()==['Mentions','Fixes ready','Top rival']
     assert not pg.locator('#view .rv-fact').count() and 'Voice briefing' not in ov.inner_text()
@@ -123,17 +125,17 @@ def verify(browser,w,h,mode):
     assert ov.locator('.share-row.you').count()==0
     if w<=650:
         boxes=ov.locator('.cover-kpis>div').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().top)')
-        assert max(boxes)-min(boxes)<2,(mode,w,boxes)
+        assert (max(boxes)-min(boxes)<2 if w>350 else abs(boxes[0]-boxes[1])<2 and boxes[2]>boxes[0]),(mode,w,boxes)
         if ov.locator('.ov-2col>section').count()>1:
             tops=ov.locator('.ov-2col>section').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().top)')
             assert tops[1]>tops[0]+50,(mode,w,tops)
-    if mode in ('new2',):assert ov.locator('.fusion-empty').count()==1
-    else:assert ov.locator('.fusion-plot').count()==1,(mode,ov.locator('[data-ov-timeline]').inner_text())
+    assert ov.locator('.fusion-plot').count()==1,(mode,ov.locator('[data-ov-timeline]').inner_text())
+    if mode=='new2':assert not ov.locator('[data-headline-segment]').count()
     if mode=='break':assert ov.locator('[data-breakpoint]').count()>=1
     paths=ov.locator('#ovActionQueue [data-open-draft]').all()
-    expect=0 if mode in ('locked','unknown') else min(len(drafts),3)
+    expect=0 if mode=='unknown' else min(len(drafts),3)
     assert len(paths)==expect,(mode,len(paths),ov.inner_text())
-    if mode=='locked':assert ov.locator('#ovFixesVal').inner_text()=='—' and 'Page checkup' not in ov.inner_text()
+    if mode=='locked':assert ov.locator('#ovFixesVal').inner_text()=='3 open' and 'Page checkup' not in ov.inner_text() and all(x.inner_text()=='Preview fix' for x in paths)
     elif mode=='unknown':assert ov.locator('#ovFixesVal').inner_text()=='1 open' and 'Page checkup' not in ov.inner_text()
     elif not drafts:assert ov.locator('#ovActionQueue button').inner_text()=='Page checkup →'
     cards=ov.locator('.worth-card');kinds=cards.evaluate_all('cs=>cs.map(c=>c.dataset.worth)')
