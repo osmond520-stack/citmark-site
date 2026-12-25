@@ -1053,9 +1053,9 @@
   function runBanner() {
     if (runReady)
       return `<div class="run-bar ready" role="status"><div class="run-bar-l"><span class="run-dot-ok"></span><div><strong>Snapshot ready</strong>${lastRunFact ? `<span>${fmt(lastRunFact.back)} of ${fmt(lastRunFact.total)} answers returned.</span>` : ""}</div></div><div class="run-bar-r">${button("View summary", "viewReady", "", "btn-primary")}</div></div>`;
-    if (!rvWaitingState() || (!current && ["overview", "questions"].includes(view))) return "";
+    if (!rvWaitingState() || (!current && ["overview", "questions", "snapshot-report"].includes(view))) return "";
     const [step, phase] = rvCustomerPhase(liveRun);
-    return `<div class="run-bar rv-band cm-run-strip" role="status"><div class="run-bar-l"><span class="run-pulse" aria-hidden="true"></span><div><strong>${esc(phase)}</strong><span>${current ? "Your previous results remain available." : rvCustomerSentence(step)}${current && ["overview","questions"].includes(view) && current.run.started_at ? ` <time datetime="${esc(current.run.started_at)}">${esc(date(current.run.started_at))}</time>` : ""}</span></div></div>${rvCustomerSteps(step)}${rvCustomerMeter(step)}</div>`;
+    return `<div class="run-bar rv-band cm-run-strip" role="status"><div class="run-bar-l"><span class="run-pulse" aria-hidden="true"></span><div><strong>${esc(phase)}</strong><span>${current ? "Your previous results remain available." : rvCustomerSentence(step)}${current && ["overview","questions","snapshot-report"].includes(view) && current.run.started_at ? ` <time datetime="${esc(current.run.started_at)}">${esc(date(current.run.started_at))}</time>` : ""}</span></div></div>${rvCustomerSteps(step)}${rvCustomerMeter(step)}</div>`;
   }
   function openRunDrawer() {
     // Keep the existing action hook; the customer now sees status in-page.
@@ -1063,6 +1063,7 @@
   }
   function chrome() {
     if (stopped) return;
+    document.body.classList.toggle("snapshot-report-view", view==="snapshot-report");
     document.querySelector(".topbar").hidden = false;
     document.querySelector(".dock-wrap").hidden =
       view === "onboarding" || (!brand && !chapter());
@@ -1376,6 +1377,7 @@
     result.window = winOf(doc);
     result.aioRun = doc.aio_run || null;
     result.overviewAnswers = doc.answers;
+    result.snapshotReportCore = { questions: list(doc.questions), questionCount: doc.question_count, rounds: doc.rounds, voice: doc.voice || null };
     return result;
   }
   function diagnosisData(rep) {
@@ -1930,7 +1932,14 @@
       .sort((a, b) => timestamp(b.started_at) - timestamp(a.started_at));
     resumeInflight(data.runs);
     if (!runs.length) {
+      if (route.route === "snapshot-report" || route.object) current = null;
       if (data.runs.length) dataError = "No completed snapshot available.";
+      return;
+    }
+    const pinBrand = new URLSearchParams(location.search).get("brand");
+    if (route.route === "snapshot-report" && (!safeId(route.object) || (pinBrand && pinBrand !== brand.id))) {
+      current = null;
+      dataError = "This snapshot is unavailable for the current brand.";
       return;
     }
     const requested = finishedRun || (route.route === "tools-p6" ? null : route.object);
@@ -1940,6 +1949,7 @@
         current = null;
         return;
       }
+      if (route.route === "snapshot-report" || route.object) current = null;
       dataError = "This snapshot is unavailable for the current brand.";
       return;
     }
@@ -1957,8 +1967,8 @@
       runs.length >= 2
     );
     const backfill = backfillPending ? runBackfill(idx, end) : null;
-    const actions = loadOvActions();
-    if (finishedRun) await Promise.all([backfill, actions]);
+    const actions = route.route === "snapshot-report" ? null : loadOvActions();
+    if (finishedRun || route.route === "snapshot-report") await Promise.all([backfill, actions]);
   }
 
   let backfillEpoch = 0;
@@ -2738,9 +2748,9 @@
     const pts = fusPoints();
     const shown = pts.map((p) => ({ p, w: p.window || null, ok: !!(p.window && p.window.headline && p.window.headline.point_ok), rate: p.window?.headline?.rate ?? null, h: p.window?.headline?.hits ?? 0, n: p.window?.headline?.returned ?? 0 }));
     const comparable = shown.some((s,i)=>i>0 && fusSame(shown[i-1].p,s.p)) && shown.filter(s=>s.ok&&s.rate!=null).length>=2;
-    if (!comparable) return `<div class="fusion-empty">${goBtn("tools-p6", "Run a 2nd snapshot to compare", "btn-subtle")}</div>`;
+    if (!shown.length) return "";
     const W = innerWidth < 651 ? 430 : 900, H = 222;
-    const x = (j) => (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / Math.max(1, shown.length - 1);
+    const x = (j) => shown.length === 1 ? W / 2 : (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / (shown.length - 1);
     const y = (v) => 178 - v * 1.43;
     const grid = [0, 25, 50, 75, 100].map((k) => `<line x1="46" x2="${W - 20}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="3 5"/><text x="5" y="${y(k) + 5}">${k}%</text>`).join("");
     const breaks = shown.map((_,j) => {
@@ -2785,7 +2795,7 @@
     const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
     const nbY = swapAt != null ? (y(shown[swapAt].rate) - 12 >= 30 ? y(shown[swapAt].rate) - 12 : y(shown[swapAt].rate) + 24) : 0;
     const baselineNote = swapAt != null ? `<text x="${x(swapAt)}" y="${nbY}" text-anchor="middle" data-new-baseline>New baseline — new engine set</text>` : "";
-    return `<div class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}</svg></div>`;
+    return `<div class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}</svg>${!comparable ? `<p class="fusion-meta">${shown.length===1 && shown[0].ok ? "Your first measured window is your baseline." : "Not enough comparable measured windows to draw a trend."}</p>` : ""}</div>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2825,7 +2835,7 @@
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
     const open=ovWaitingDrafts(), w=m.window||null, brandName=esc(m.run.brand_name||b);
     return `<div class="edov">
- <div class="ctx-bar mono"><span>Measured ${date(m.run.started_at)} · 5 standard engines</span><div class="ctx-links">${button("Compare","ovScroll","trajectory","ctx-link")}${button("Visibility score","ovScroll","score","ctx-link")}${goBtn("questions","Full report","ctx-link")}${button("Export brief","brief","","ctx-link")}</div></div>
+ <div class="ctx-bar mono"><span>Measured ${date(m.run.started_at)} · 5 standard engines</span><div class="ctx-links">${button("Compare","ovScroll","trajectory","ctx-link")}${button("Visibility score","ovScroll","score","ctx-link")}${plan.track && safeId(m.run.run_id) ? `<a class="ctx-link" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report</a>` : goBtn("questions","Full report","ctx-link")}${button("Export brief","brief","","ctx-link")}</div></div>
  <div class="cover-head"><div class="kicker">Mention rate</div>
  <h1 class="cover-title">${w?.headline ? brandName+" is named in "+(w.headline.rate!=null ? `<strong>${pct(w.headline.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
  <section class="fusion-score" aria-label="Mention rate" id="fusion-score">
@@ -4090,7 +4100,7 @@
         const isBaseline = r.run_id === firstRunId;
         return `<article class="tl-node reading-history-record"><i class="tl-pin snap"></i>
           <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong><div class="reading-history-facts">${rowFact}${rowDone}</div></div>
-          ${button("View snapshot", "archive", r.run_id, "btn-subtle")}</div>
+          ${plan.track ? `<a class="btn-subtle" href="${esc(srReportHref(r.run_id,"history"))}">View snapshot</a>` : button("View snapshot", "archive", r.run_id, "btn-subtle")}</div>
           ${detail ? `<details class="reading-fold"><summary>View comparison evidence</summary><div class="reading-fold-body">${detail}</div></details>` : ""}</article>`;
       })
       .join("");
@@ -4263,6 +4273,7 @@
       presentation=pair=historyDiff=archivePoint=undefined;
     observationItems = [];
     brand=next;
+    if (view === "snapshot-report") view = "overview";
     history.replaceState({}, "", urlFor(view));
     $("guide").replaceChildren();
     $("view").dataset.ready="false";
@@ -6442,7 +6453,7 @@
         lastRunFact = null;
         if (dialog.dataset.presentation === "snapshot") close();
         chrome();
-        if (!current && ["overview", "questions"].includes(view)) await render();
+        if (!current && (["overview", "questions"].includes(view) || (view==="snapshot-report" && parseRoute().object===id))) await render();
         clearInterval(runTick);
 
       } else if (dialog.dataset.presentation === "snapshot") close();
@@ -6531,6 +6542,15 @@
           );
           if (stopped || brand?.id !== brandId) return;
           document.title = "✓ Report ready · CitMark";
+          if (view === "snapshot-report") {
+            pendingRun = false;
+            liveRun = null;
+            clearInterval(runTick);
+            if (!current && parseRoute().object === reportId) { location.reload(); return; }
+            runReady = true;
+            chrome();
+            return;
+          }
           if (chapter() || view === "facts") {
             pendingRun = false;
             runReady = true;
@@ -6639,6 +6659,14 @@
     "index.html": "overview",
   };
   function parseRoute() {
+    const root = /^\/dashboard\/(?:index\.html)?$/.test(location.pathname);
+    if (root) {
+      const q = new URLSearchParams(location.search);
+      if (q.has("snapshot_report")) return { raw:"snapshot-report", route:"snapshot-report", object:q.get("snapshot_report") || "__invalid__" };
+      if (q.has("snapshot_answers")) return { raw:"questions", route:"questions", object:q.get("snapshot_answers") || "__invalid__" };
+      if (q.has("snapshot_fix")) return { raw:"inbox", route:"inbox", object:null };
+      if (q.has("snapshot_history")) return { raw:"tools-p6", route:"tools-p6", object:null };
+    }
     const parts = location.pathname
       .split("/")
       .filter(Boolean)
@@ -6846,6 +6874,118 @@
         .join("")}</div>`
     );
   }
+  // A report URL pins a canonical, authorized published snapshot, not the
+  // global latest snapshot, nor a paid diagnosis order. All report reads
+  // reuse existing history/inbox contracts and their entitlement guards.
+  let srContext = null, srAnswerHint = null, srFixHint = false;
+  const srPath = params => {
+    const q = new URLSearchParams(params);
+    if (plan.team && brand) q.set("brand", brand.id);
+    return "/dashboard/?" + q.toString();
+  };
+  const srReportHref = (id,from="overview") => srPath({snapshot_report:id,from});
+  const srBackHref = from => from==="history" ? srPath({snapshot_history:"1"}) : urlFor("overview");
+  const srAnswersHref = (id,from,question) => srPath({snapshot_answers:id,from,...(question!=null?{question:String(question)}:{})});
+  const srFixHref = id => srPath({snapshot_fix:id});
+  const srCurrent = id => plan.track && current?.run?.run_id === id && current.run.brand_id === brand.id &&
+    RV_COMPLETE.has(rvStatus(current.run)) && runs.some(r=>r.run_id===id&&r.brand_id===brand.id);
+  const srSplit = (a,b) => !a||!b||a.gap||b.gap||!verified||
+    withheld.has(a.run.run_id)||withheld.has(b.run.run_id)||!fusSame(a,b);
+  function srUnavailable(message="This snapshot is unavailable for the current brand."){
+    const from=new URLSearchParams(location.search).get("from");
+    return `<div class="sr-report"><div class="sr-context"><a class="sr-back" href="${esc(srBackHref(from))}">← ${from==="history"?"History":"Overview"}</a></div><header class="sr-hero"><h1>Snapshot report</h1></header><section class="sr-panel sr-padded"><p>${esc(message)}</p></section></div>`;
+  }
+  function srVoiceTracks(m) {
+    const tracks=m.snapshotReportCore?.voice?.tracks, out={};
+    // Only an audio track actually returned in THIS authenticated history detail.
+    for (const lang of ["en","zh"]) {
+      const t=tracks?.[lang], value=typeof t==="string"?t:t?.url;
+      try { const u=new URL(value); if(u.protocol==="https:"&&!u.username&&!u.password) out[lang]=u.href; } catch {}
+    }
+    return out;
+  }
+  function srVoice(m){
+    const tracks=srVoiceTracks(m), keys=Object.keys(tracks);
+    if(!keys.length) return "";
+    return `<section class="sr-panel sr-padded sr-voice"><h3>Voice briefing</h3><p>${esc(date(m.run.started_at,true))} snapshot</p><div class="actions">${keys.length>1?keys.map(lang=>button(lang==="en"?"English":"中文","srVoice",lang,"btn-subtle")).join(""):""}</div><audio id="srVoiceAudio" controls preload="none" src="${esc(tracks[keys[0]])}"></audio></section>`;
+  }
+  async function srActions(m,token){
+    if (!plan.studio || !Array.isArray(draftList)) return {available:false,drafts:[],publications:[]};
+    const id=m.run.run_id, cutoff=byTime(m), ids=new Set(list(m.overviewAnswers).map(a=>String(a.answer_id)).filter(x=>x!=="undefined"));
+    const drafts=[],publications=[];
+    let available=true;
+    // The list has no source run ID on old documents. A date can narrow
+    // reads only, never establish membership. Require evidence answer IDs
+    // to intersect this exact authorized history record.
+    const candidates=list(draftList).filter(d=>d.brand_id===brand.id && (
+      timestamp(d.run_started_at)===cutoff || d.run_id===id ||
+      list(d.retest?.baseline?.run_ids).includes(id) ||
+      list(d.retest?.retest?.run_ids).includes(id)));
+    if (candidates.length>48 || publicationReadFailed()) available=false;
+    for(let i=0;i<Math.min(candidates.length,48);i+=4){
+      const docs=await Promise.all(candidates.slice(i,i+4).map(d=>optional(api("/agent/inbox/"+enc(d.draft_id)))));
+      if(token!==epoch||stopped||!srCurrent(id)) return {available:false,drafts:[],publications:[]};
+      for(let j=0;j<docs.length;j++){
+        const d=candidates[i+j],doc=docs[j];
+        if(!doc||doc.draft_id!==d.draft_id||doc.brand_id!==brand.id){available=false;continue;}
+        const evidence=caseEvidence(doc), evIds=list(doc.case_evidence?.answers).map(a=>String(a.answer_id));
+        const linked=!!evidence&&ids.has(String(evidence.answer_id))&&evIds.length>0&&evIds.every(x=>ids.has(x));
+        const name=actionTitle(doc), p=publication(doc);
+        if(linked&&name&&!requiresConfirmation(doc)&&doc.status==="waiting"&&!p){
+          drafts.push({id:d.draft_id,title:name,target:isLlms(doc)?"your llms.txt":doc.target_url,href:srFixHref(d.draft_id),evidenceId:evidence.answer_id});
+        }
+        const related=linked||list(doc.retest?.baseline?.run_ids).includes(id)||list(doc.retest?.retest?.run_ids).includes(id);
+        if(related&&p&&timestamp(p.published_at)<=(runs[0]?.run_id===id?Date.now():cutoff)&&name&&samePublicationRecord(doc,d)){
+          // Snapshot-scoped report never imports a later retest result.
+          const after=doc.comparison?.after, afterRun=after&&runs.find(r=>r.run_id===after.run_id);
+          const before=doc.comparison?.before, beforeRun=before&&runs.find(r=>r.run_id===before.run_id);
+          const measured=doc.retest?.state!=="failed"&&afterRun&&beforeRun&&timestamp(afterRun.started_at)<=cutoff&&timestamp(beforeRun.started_at)<=cutoff;
+          publications.push({id:d.draft_id,title:name,at:p.published_at,url:p.published_url,href:srFixHref(d.draft_id),
+            retestLabel:measured?(str(doc.retest?.note)||"Linked answer comparison available."):"No linked retest result recorded by this snapshot.",canCompare:!!measured});
+        }
+      }
+    }
+    return {available,drafts,publications};
+  }
+  async function snapshotReportPage(token){
+    srContext=null;
+    const id=parseRoute().object, q=new URLSearchParams(location.search), from=q.get("from")==="history"?"history":"overview";
+    if(!plan.track) return srUnavailable("A subscription snapshot report is unavailable for this workspace.");
+    if(!srCurrent(id)) {
+      if(!current&&inflight.some(r=>r.run_id===id)&&rvWaitingState()) return rvFullView("Snapshot report");
+      return srUnavailable(dataError||undefined);
+    }
+    const m=current;
+    if(!window.CitMarkSnapshotReport) return srUnavailable("Could not load this snapshot report. Please refresh.");
+    await joinAnswerVerdicts(id);
+    const actions=await srActions(m,token);
+    if(token!==epoch||stopped||!srCurrent(id)) return "";
+    // Reinsert missing history records as gaps so a failed detail cannot
+    // join two otherwise unrelated points. Never include a later snapshot.
+    const known=new Map(fusPoints().map(p=>[p.run.run_id,p]));
+    const relevant=runs.slice(runs.findIndex(r=>r.run_id===id)).filter(r=>timestamp(r.started_at)<=byTime(m)&&byTime(m)-timestamp(r.started_at)<=90*86400000);
+    const points=relevant.slice().reverse().map(r=>{
+      const p=known.get(r.run_id);
+      return p&&!withheld.has(r.run_id)?p:{run:r,gap:true};
+    });
+    const previous=points.length>1?points.at(-2):null;
+    const display=withheld.has(id)?{...m,window:m.window?{...m.window,headline:{...m.window.headline,point_ok:false},legs:null,google:null}:null}:m;
+    const href=(question)=>srAnswersHref(id,from,question);
+    const ctx={m:display,points,previous,split:srSplit,answerHref:href,backHref:srBackHref(from),
+      originLabel:from==="history"?"History":"Overview",latest:runs[0]?.run_id===id,brandName:brand.name,
+      compareHref:previous&&safeId(previous.run.run_id)?srPath({snapshot_history:"1",from_run:previous.run.run_id,to_run:id}):srBackHref("history"),
+      actions,sources:allowedSources(m),readText:aaText,canFix:plan.studio,engineName:aaNames,
+      voiceHtml:srVoice(m),fixHref:plan.studio?urlFor("inbox"):null};
+    srContext=ctx;
+    return window.CitMarkSnapshotReport.render(ctx);
+  }
+  function srExportBrief(source){
+    assert(view==="snapshot-report"&&srContext&&srCurrent(srContext.m.run.run_id));
+    const sections=window.CitMarkSnapshotReport.brief(srContext);
+    const html=sections.map(([label,lines])=>`<section><h3>${esc(label)}</h3><ul>${lines.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`).join("");
+    open("Snapshot brief",brand.name,`<article class="brief-content">${html}</article><div class="actions">${button("Print / save PDF","printBrief","","btn-primary")}${button("Download Markdown","srDownload")}</div>`,source);
+  }
+
   async function render(focus = false) {
     if (stopped) return;
     const token = ++epoch;
@@ -6862,7 +7002,7 @@
     panel.setAttribute("aria-busy", "true");
     main.scrollTop = 0;
     const label = view === "notifications" ? "Account & Alerts" :
-      chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard";
+      view === "snapshot-report" ? "Snapshot report" : chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard";
     document.title = label + " · CitMark";
     try {
       if (chapter()) {
@@ -6873,25 +7013,49 @@
         if (group()[0] !== view) $("part-" + view)?.scrollIntoView({ block: "start" });
       } else {
         panel.innerHTML = pageSkeleton("Loading this page…", label);
-        const needsSnapshot = ["overview", "questions", "competitors", "tools-p6"].includes(view) || plan === permissions.none;
+        const needsSnapshot = ["overview", "questions", "competitors", "tools-p6", "snapshot-report"].includes(view) || plan === permissions.none;
         const sourcesRead = view === "competitors" && plan.studio && brand
           ? optional(api("/tools/win-citations?brand_id=" + enc(brand.id))) : null;
         await Promise.allSettled([
           ...(needsSnapshot ? [snapshotLoad] : []),
-          ...(["overview", "questions", "tools-p6", ...workspaces].includes(view) ? [draftLoad] : []),
+          ...(["overview", "questions", "tools-p6", "snapshot-report", ...workspaces].includes(view) ? [draftLoad] : []),
           ...(diag() || (plan === permissions.none && brand?.audit_only) ? [diagnosisLoad] : []),
         ]);
         if (token !== epoch || stopped) return;
         let body;
         if (brandError) body = retry("Could not load your workspace brands.");
         else if (view === "onboarding" || !brand) body = onboardingWizard();
+        else if (view === "snapshot-report") body = await snapshotReportPage(token);
         else if (plan === permissions.none && !current && view !== "overview") body = noPlanStarter();
         else {
           const archiveBar = plan === permissions.none ? noPlanBanner() : "";
           if (view === "overview") body = archiveBar + dashboard();
-          else if (view === "questions") body = archiveBar + matrix() + (aaSelection ? "" : customQuestionsSection());
+          else if (view === "questions") {
+            const q = new URLSearchParams(location.search);
+            if (q.has("snapshot_answers")) {
+              const pin = q.get("snapshot_answers"), wanted = q.get("question");
+              if (!current || current.run.run_id !== pin || current.run.brand_id !== brand.id ||
+                (q.has("brand") && q.get("brand") !== brand.id)) body = retry("This snapshot is unavailable for the current brand.");
+              else {
+                if (wanted && !aaSelection && srAnswerHint !== pin+"|"+wanted) {
+                  srAnswerHint = pin+"|"+wanted;
+                  const i = aaQuestions().findIndex(x=>String(x.id)===wanted);
+                  if(i>=0) aaSelection = {model:current,i,engine:null,answer:null,scroll:0,origin:"focus"};
+                }
+                body = archiveBar + `<p class="sr-return"><a href="${esc(srReportHref(pin,q.get("from")==="history"?"history":"overview"))}">← Snapshot report</a></p>` + matrix() + (aaSelection ? "" : customQuestionsSection());
+              }
+            } else body = archiveBar + matrix() + (aaSelection ? "" : customQuestionsSection());
+          }
           else if (view === "competitors") body = archiveBar + await rivals(token, sourcesRead);
-          else if (workspaces.includes(view)) body = archiveBar + await studio(token);
+          else if (workspaces.includes(view)) {
+            const wanted = new URLSearchParams(location.search).get("snapshot_fix");
+            if (wanted && !srFixHint) {
+              srFixHint = true;
+              if (draftById(wanted)) selected = wanted;
+              else { body = retry("This draft is unavailable for the current brand."); }
+            }
+            if (!body) body = archiveBar + await studio(token);
+          }
           else if (view === "tools-p6") body = archiveBar + await historyView(token);
           else body = head("404", "Page", "unavailable.", "", "", false) + goBtn("overview", "Back to Overview");
         }
@@ -6932,7 +7096,7 @@
     const target = Object.hasOwn(alias, route) ? alias[route] : route;
     if (view === "questions" && target !== view) aaSelection = null;
     const url = urlFor(target, pair);
-    if (parseRoute().object && view !== "tools-p6" && target !== view) {
+    if ((view==="snapshot-report" || (parseRoute().object && view !== "tools-p6")) && target !== view) {
       location.assign(url);
       return;
     }
@@ -8309,6 +8473,7 @@
       case "runStatus":
         return openRunDrawer(el);
       case "viewReady":
+        if (view === "snapshot-report") { location.assign(urlFor("overview")); return; }
         runReady = false;
         await readSnapshots();
         await navigate("overview");
@@ -8398,6 +8563,20 @@
             await navigator.share(payload);
           } catch {}
         }, "image/png");
+        return;
+      }
+      case "srExport":
+        return srExportBrief(el);
+      case "srDownload": {
+        assert(srContext && view==="snapshot-report" && srCurrent(srContext.m.run.run_id));
+        const lines = ["# " + brand.name, ...window.CitMarkSnapshotReport.brief(srContext).flatMap(([title, entries]) => ["", "## " + title, ...entries.map(t => "- " + t)])];
+        return download(new Blob([lines.join("\n")],{type:"text/markdown"}),"citmark-snapshot-brief.md");
+      }
+      case "srVoice": {
+        assert(srContext && view==="snapshot-report");
+        const track = srVoiceTracks(srContext.m)[v];
+        const a = $("srVoiceAudio");
+        if (track && a) { a.src=track; a.load(); }
         return;
       }
       case "brief":
@@ -8516,10 +8695,15 @@
         return copy($("draftArea")?.value);
       case "publicationComparison": {
         const d = draftById(v);
-        assert(["inbox","tools-p6"].includes(view) && plan.studio && safeId(v) && publication(d));
+        assert((["inbox","tools-p6"].includes(view) || (view==="snapshot-report" && srContext && srContext.actions.publications.some(p=>p.id===v&&p.canCompare))) && plan.studio && safeId(v) && publication(d));
         const doc = await api("/agent/inbox/" + enc(v));
         if (token === epoch && !stopped && el.isConnected) {
           assert(samePublicationRecord(doc, d), "This publication record changed. Refresh History before continuing.");
+          if(view==="snapshot-report"){
+            const after=runs.find(r=>r.run_id===doc.comparison?.after?.run_id);
+            const before=runs.find(r=>r.run_id===doc.comparison?.before?.run_id);
+            assert(after&&before&&doc.retest?.state!=="failed"&&timestamp(after.started_at)<=byTime(current)&&timestamp(before.started_at)<=byTime(current),"No comparison is available for this snapshot.");
+          }
           showPublicationComparison(doc, el);
         }
         return;
