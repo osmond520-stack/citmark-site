@@ -2746,8 +2746,8 @@
   }
   function fusChart() {
     const pts = fusPoints();
-    const shown = pts.map((p) => ({ p, w: p.window || null, ok: !!(p.window && p.window.headline && p.window.headline.point_ok), rate: p.window?.headline?.rate ?? null, h: p.window?.headline?.hits ?? 0, n: p.window?.headline?.returned ?? 0 }));
-    const comparable = shown.some((s,i)=>i>0 && fusSame(shown[i-1].p,s.p)) && shown.filter(s=>s.ok&&s.rate!=null).length>=2;
+    const shown = pts.map((p) => ({ p, w: p.window || null, ok: !withheld.has(p.run.run_id) && !!(p.window && p.window.headline && p.window.headline.point_ok), rate: p.window?.headline?.rate ?? null, h: p.window?.headline?.hits ?? 0, n: p.window?.headline?.returned ?? 0 }));
+    const comparable = shown.some((s,i)=>i>0 && s.ok && s.rate!=null && shown[i-1].ok && shown[i-1].rate!=null && fusSame(shown[i-1].p,s.p));
     if (!shown.length) return "";
     const W = innerWidth < 651 ? 430 : 900, H = 222;
     const x = (j) => shown.length === 1 ? W / 2 : (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / (shown.length - 1);
@@ -2795,7 +2795,11 @@
     const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
     const nbY = swapAt != null ? (y(shown[swapAt].rate) - 12 >= 30 ? y(shown[swapAt].rate) - 12 : y(shown[swapAt].rate) + 24) : 0;
     const baselineNote = swapAt != null ? `<text x="${x(swapAt)}" y="${nbY}" text-anchor="middle" data-new-baseline>New baseline — new engine set</text>` : "";
-    return `<div class="chart-board"><div class="chart-top"><strong>5-Engine Mention Rate Trajectory</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}</svg>${!comparable ? `<p class="fusion-meta">${shown.length===1 && shown[0].ok ? "Your first measured window is your baseline." : "Not enough comparable measured windows to draw a trend."}</p>` : ""}</div>`;
+    const eligible=shown.filter(s=>s.ok&&s.rate!=null), single=shown.length===1&&eligible.length===1;
+    const baselineStatus=shown.length===1?(single?"Baseline recorded":"Building a baseline"):eligible.length===0?"Building a baseline":null;
+    const baselineDetail=shown.length===1?(single?"Your first completed snapshot is the baseline. A second comparable snapshot will show a trend.":"There are not enough returned answers to establish the window score yet."):eligible.length===0?"There are not enough returned answers to establish a comparable score yet.":"";
+    const labels=single?`<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate)-13}" text-anchor="middle">Baseline · ${pct(shown[0].rate)}</text>`:!eligible.length?`<text class="baseline-missing-label" x="${(W+46-20)/2}" y="101" text-anchor="middle">No baseline point yet</text>`:"";
+    return `<section class="chart-board ov-trajectory-board" aria-label="5-Engine Mention Rate Trajectory"><div class="chart-top"><div><h2>5-Engine Mention Rate Trajectory</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${comparable?goBtn("tools-p6","Compare snapshots →","ov-compare-action"):baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2835,15 +2839,15 @@
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
     const open=ovWaitingDrafts(), w=m.window||null, brandName=esc(m.run.brand_name||b);
     return `<div class="edov">
- <div class="ctx-bar mono"><span>Measured ${date(m.run.started_at)} · 5 standard engines</span><div class="ctx-links">${button("Compare","ovScroll","trajectory","ctx-link")}${button("Visibility score","ovScroll","score","ctx-link")}${plan.track && safeId(m.run.run_id) ? `<a class="ctx-link" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report</a>` : goBtn("questions","Full report","ctx-link")}${button("Export brief","brief","","ctx-link")}</div></div>
- <div class="cover-head"><div class="kicker">Mention rate</div>
+ <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · 5 standard engines</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions">${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
+ <div class="cover-head ov-cover"><section class="fusion-score ov-summary" aria-label="Mention rate" id="fusion-score">
+ <div class="kicker">Mention rate</div>
  <h1 class="cover-title">${w?.headline ? brandName+" is named in "+(w.headline.rate!=null ? `<strong>${pct(w.headline.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
- <section class="fusion-score" aria-label="Mention rate" id="fusion-score">
  <div class="mono fusion-window">${w?.headline ? "Last "+fmt(w.runs_included)+" runs · "+date(w.from)+" – "+date(w.to) : ""}</div>
- <p class="fusion-meta">${w?.headline ? fmt(w.headline.hits)+" mentions in "+fmt(w.headline.returned)+" valid answers, pooled across the window" : ""}</p>
- <p class="fusion-meta">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
- <div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div>
- </section></div>
+ <p class="fusion-meta" id="fusion-pool">${w?.headline ? fmt(w.headline.hits)+" mentions in "+fmt(w.headline.returned)+" valid answers, pooled across the window" : ""}</p>
+ <p class="fusion-meta ov-basis">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
+ <button type="button" data-act="ovScroll" data-val="trajectory" class="ov-trajectory-jump">View trajectory <span aria-hidden="true">↓</span></button>
+ </section><div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div></div>
  <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${w?.headline ? fmt(w.headline.hits)+" / "+fmt(w.headline.returned) : "—"}</div><div class="ck-sub">5 standard engines</div></div>
  <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
  <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${top ? pct(top.share*100)+" share" : ""}</div></div></div>
@@ -3973,7 +3977,7 @@
   function showPublicationComparison(doc,source){
     assert(doc?.draft_id===source.dataset.val && doc?.brand_id===brand.id && publication(doc) && doc.comparison);
     activePublicationComparison={doc,brand:brand.id,origin:view,open:null,scroll:main.scrollTop};
-    show(window.CitMarkFixRetest.compare(doc,view==="tools-p6"?"history":"case",null));
+    show(window.CitMarkFixRetest.compare(doc,view==="tools-p6"?"history":view==="snapshot-report"?"report":"case",null));
     main.scrollTop=0;
     $("view").querySelector('button')?.focus({preventScroll:true});
   }
@@ -8712,7 +8716,7 @@
         const ctx=activePublicationComparison;
         if (!ctx || ctx.origin!==view || ctx.brand!==brand.id) return;
         ctx.open=el.getAttribute("aria-expanded")==="true"?"":v;
-        show(window.CitMarkFixRetest.compare(ctx.doc,view==="tools-p6"?"history":"case",ctx.open));
+        show(window.CitMarkFixRetest.compare(ctx.doc,view==="tools-p6"?"history":view==="snapshot-report"?"report":"case",ctx.open));
         Array.from($("view").querySelectorAll(".engbtn")).find(n=>n.dataset.val===v)?.focus({preventScroll:true});
         return;
       }
