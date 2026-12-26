@@ -4789,9 +4789,9 @@
   function packDetails(pack, smallest) {
     const saving = Math.round((pack.units / smallest.units * smallest.price - pack.price) * 100) / 100;
     const snapshots = Math.floor(pack.units / 225);
-    const haikuChecks = Math.floor(pack.units / (225 + 15 * 3 * 8));
+    const haikuChecks = Math.floor(pack.units / (225 + 15 * 3 * 4));
     const haiku = plan.studio && haikuChecks
-      ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku (8×)</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
+      ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku (4×)</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
     return `<div>
       <div class="pack-amount-row">
         <span class="pack-runs mono">+${fmt(pack.units)} runs</span>
@@ -5608,7 +5608,7 @@
     competitors:["Citations","One domain may appear in multiple answers."],
     inbox:["Published","This records your publication date. It does not publish to your site."],
     "tools-p6":["Comparable runs","Use the same brand, question set and engine coverage."],
-    claude:["Optional Claude Haiku","Each Claude check uses 8× runs and does not affect the five-engine standard score."],
+    claude:["Optional Claude Haiku","Each Claude check uses 4× runs and does not affect the five-engine standard score."],
     "brand-edit":["Rival domains","Editing domains uses zero runs and helps identify third-party citations."],
     plan:["Monthly pool","Your plan allowance is separate from purchased packs."],
     team:["Viewer","A viewer can inspect reports without changing settings."],
