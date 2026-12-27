@@ -4776,14 +4776,16 @@
       pack.available !== false && (!pack.currency || pack.currency === "USD"),
     );
   }
-  const packTiers = [[1000, 19], [3000, 55], [5000, 89], [10000, 175]];
   let selectedPack = 2;
 
   function packChoices() {
-    const catalog = new Map(packOffers().map(([sku, pack]) => [
-      pack.units, { sku, units: pack.units, price: Number(pack.price_usd) },
-    ]));
-    return packTiers.map(([units, price]) => catalog.get(units) || { units, price });
+    return packOffers()
+      .map(([sku, pack]) => ({ sku, units: pack.units, price: Number(pack.price_usd) }))
+      .sort((a, b) => a.units - b.units);
+  }
+
+  function packTrackWidth(index, count) {
+    return count > 1 ? 100 * index / (count - 1) : 0;
   }
 
   function packDetails(pack, smallest) {
@@ -4805,11 +4807,9 @@
       </div>`;
   }
 
-  function packPurchase(pack) {
-    const canBuy = !!pack.sku && plan.track && editable();
-    const reason = pack.sku ? "Only a workspace editor can buy run packs."
-      : "This run pack is not available to purchase for your plan yet.";
-    return { disabled: !canBuy, title: canBuy ? "" : reason };
+  function packPurchase() {
+    const canBuy = plan.track && editable();
+    return { disabled: !canBuy, title: canBuy ? "" : "Only a workspace editor can buy run packs." };
   }
 
   function packBuyLabel(pack) {
@@ -4818,16 +4818,18 @@
 
   function packs() {
     const choices = packChoices();
-    const pack = choices[selectedPack];
-    const purchase = packPurchase(pack);
+    if (!choices.length) return "";
+    const index = Math.min(selectedPack, choices.length - 1);
+    const pack = choices[index];
+    const purchase = packPurchase();
     return billingSectionHead("One-time run packs", "Run packs are valid for 12 months.") +
       `<section class="pack-card" aria-label="One-time run packs">
         <div class="pack-top" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
         <div class="pack-slider">
-          <div class="pack-track" aria-hidden="true"><span style="width:${100 * selectedPack / (choices.length - 1)}%"></span></div>
+          <div class="pack-track" aria-hidden="true"><span style="width:${packTrackWidth(index, choices.length)}%"></span></div>
           <div class="pack-stops" role="group" aria-label="Run Pack Size">
-            ${choices.map((choice, index) => `<label class="pack-stop">
-              <input type="radio" name="run-pack" value="${index}" ${index === selectedPack ? "checked" : ""}>
+            ${choices.map((choice, position) => `<label class="pack-stop">
+              <input type="radio" name="run-pack" value="${position}" ${position === index ? "checked" : ""}>
               <span class="pack-dot" aria-hidden="true"></span>
               <span class="pack-tier-size"><span class="pack-sr-only">Run Pack: </span>${fmt(choice.units)}<span class="pack-sr-only"> Runs for</span></span>
               <span class="pack-tier-price">${usdPrice(choice.price)}</span>
@@ -4836,7 +4838,7 @@
         </div>
         <div class="pack-foot">
           <div class="pack-terms">One-time charge via Creem · 12-month expiry · Refundable before any run is used</div>
-          <button type="button" class="pack-buy" data-act="topup" data-val="${esc(pack.sku || "")}" ${purchase.disabled ? "disabled" : ""} title="${esc(purchase.title)}">
+          <button type="button" class="pack-buy" data-act="topup" data-val="${esc(pack.sku)}" ${purchase.disabled ? "disabled" : ""} title="${esc(purchase.title)}">
             <span class="pack-buy-label">${packBuyLabel(pack)}</span> <span class="pack-buy-arrow" aria-hidden="true">→</span>
           </button>
           <p class="settings-pack-message" aria-live="polite"${purchase.disabled ? "" : " hidden"}>${esc(purchase.title)}</p>
@@ -4846,14 +4848,16 @@
 
   function selectPack(input) {
     const choices = packChoices();
-    selectedPack = Number(input.value);
-    const pack = choices[selectedPack];
+    const index = Number(input.value);
+    const pack = choices[index];
+    if (!pack) return;
+    selectedPack = index;
     const card = input.closest(".pack-card");
     card.querySelector("[data-pack-details]").innerHTML = packDetails(pack, choices[0]);
-    card.querySelector(".pack-track span").style.width = 100 * selectedPack / (choices.length - 1) + "%";
+    card.querySelector(".pack-track span").style.width = packTrackWidth(index, choices.length) + "%";
     const button = card.querySelector(".pack-buy");
-    const purchase = packPurchase(pack);
-    button.dataset.val = pack.sku || "";
+    const purchase = packPurchase();
+    button.dataset.val = pack.sku;
     button.disabled = purchase.disabled;
     button.title = purchase.title;
     const message = card.querySelector(".settings-pack-message");
