@@ -346,6 +346,9 @@
     brand_domain_invalid: "Check the website domain.",
     brand_domain_taken: "That domain is already in use.",
     pack_cap_exceeded: "Run pack limit reached for this period.",
+    pack_not_available: "This run pack is unavailable.",
+    pack_upgrade_growth: "Upgrade to Growth ($99/month) instead of buying the $49 run pack.",
+    pack_upgrade_team: "A third $89 run pack would bring your total to $267. Upgrade to Team ($299/month).",
     no_active_subscription: "Run packs require an active plan.",
     seats_exceeded:
       "Member limit reached. Contact support to invite more people.",
@@ -2116,6 +2119,7 @@
       quotaRead = optional(api("/billing/points")).then(data => {
         if (!stopped) {
           credits = data;
+          updateMonthlyRunNotice();
           emit(credits ? "dashboard:quota" : "dashboard:quota-error", credits);
         }
       }).finally(() => { quotaRead = null; });
@@ -4723,6 +4727,38 @@
       "$299/mo · 15,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API",
     ],
   };
+  function canBuyRunPacks() {
+    return plan.track && editable() && packOffers().length > 0;
+  }
+
+  function updateMonthlyRunNotice() {
+    const notice = $("monthlyRunNotice");
+    if (!notice) return;
+    const { allocated_runs: allocated, used_runs: used } = credits?.monthly_usage || {};
+    const visible = plan.track && count(allocated) && allocated > 0 &&
+      count(used) && used * 5 >= allocated * 4;
+    notice.hidden = !visible;
+    if (!visible) return;
+    const message = used >= allocated
+      ? "You’ve used all of your monthly runs."
+      : "You’ve used at least 80% of your monthly runs.";
+    const action = canBuyRunPacks() ? "View Run Packs" : "View Plan & Runs";
+    notice.innerHTML = `<span>${message}</span> ${button(action, "viewRunPacks", "", "btn-ghost")}`;
+  }
+
+  async function viewRunPacks() {
+    if (dialog.open) close();
+    await navigate("plan");
+    const target = $("run-packs") || $("part-plan");
+    const heading = target?.previousElementSibling?.querySelector("h2") ||
+      $("chapter")?.querySelector("h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    target?.scrollIntoView({ block: "start" });
+  }
+
   function planBalance() {
     const available = num(balance());
     const lots = list(credits?.lots);
@@ -4740,7 +4776,7 @@
     const used = available && monthly.length ? fmt(Math.max(0, allowance - base)) : "—";
     return `<div class="bar-head">
       <span class="bar-label">Run balance
-        ${fieldTip("Run balance", "Monthly runs reset on your billing date. Unused packs roll over until their expiry. Runs that expire first are used first.", "q-icon")}
+        ${fieldTip("Run balance", "Monthly runs reset on your billing date. Monthly runs are used first. Unused packs roll over until their expiry.", "q-icon")}
       </span>
       </div>
       <div class="settings-balance-primary">
@@ -4822,8 +4858,8 @@
     const index = Math.min(selectedPack, choices.length - 1);
     const pack = choices[index];
     const purchase = packPurchase();
-    return billingSectionHead("One-time run packs", "Run packs are valid for 12 months.") +
-      `<section class="pack-card" aria-label="One-time run packs">
+    return billingSectionHead("One-time run packs", "Run packs are valid for 12 months from purchase.") +
+      `<section id="run-packs" class="pack-card" aria-label="One-time run packs">
         <div class="pack-top" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
         <div class="pack-slider">
           <div class="pack-track" aria-hidden="true"><span style="width:${packTrackWidth(index, choices.length)}%"></span></div>
@@ -4906,7 +4942,7 @@
           <ul>${perks.map(perk => `<li>${perk}</li>`).join("")}</ul>
           ${offerButton(key, featured ? "btn-primary" : "btn-outline")}
         </article>`;
-      }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($19 / 1,000 runs · $55 / 3,000 runs) unlock on active subscriptions. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p></section></div>`;
+      }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($10 / 500 runs · $27 / 1,500 runs · $49 / 3,000 runs · $89 / 6,000 runs) are for active subscribers. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p></section></div>`;
   }
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
@@ -4933,6 +4969,7 @@
         </div>
       </div>
       <div class="settings-plan-link"><span>Subscription</span><a class="btn-ghost" href="${esc(manageUrl)}">Manage billing →</a></div>
+      ${canBuyRunPacks() ? `<div class="settings-plan-link"><span>One-time run packs</span>${button("View Run Packs", "viewRunPacks", "", "btn-ghost")}</div>` : ""}
       <div class="settings-plan-link"><span>Billing history</span><a class="btn-ghost" href="#part-billing" data-act="settingsInvoices">View invoices ↓</a></div>
       ${plan.track ? "" : note("Manage your billing before starting a new subscription.")}
     </section></div>${plan.track ? packs() : ""}`;
@@ -6182,6 +6219,7 @@
       : `${cost.questions} question${cost.questions === 1 ? "" : "s"} × ${snapshotRounds} rounds · ${fmt(cost.standard)} standard` +
         cost.addons.map(addon => " + " + fmt(addon.runs) + " " + addon.label).join("");
     $("snapshotBuyRuns").hidden = !low || !plan.track;
+    $("snapshotBuyRuns").textContent = canBuyRunPacks() ? "View Run Packs" : "View Plan & Runs";
     $("snapshotRetryBalance").hidden = remaining !== null || !plan.track;
     start.disabled = !plan.track || setup.loadingQuestions || setup.loadingEngines || setup.launching ||
       !cost.questions || !setup.standard.size || remaining === null || low;
@@ -6334,7 +6372,7 @@
         <div class="rs-cost" role="status">
           <strong id="snapshotEstimate"></strong>
           <span class="rs-meta" id="snapshotDetails"></span>
-          <button type="button" class="rs-link" id="snapshotBuyRuns" data-go="plan" hidden>+ Buy runs</button>
+          <button type="button" class="rs-link" id="snapshotBuyRuns" data-act="viewRunPacks" hidden>View Plan &amp; Runs</button>
           <button type="button" class="rs-link" id="snapshotRetryBalance" data-act="snapshotRetryBalance" hidden>Retry balance</button>
         </div>
         <div class="rs-footer-actions">
@@ -7998,14 +8036,26 @@
         await render();
         document.querySelector('[data-act="pricingCycle"][aria-pressed="true"]')?.focus();
         return;
+      case "viewRunPacks":
+        return viewRunPacks();
       case "topup": {
         assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
-        const url = location.origin + "/dashboard/",
-          r = await post("/billing/checkout/pack", {
-            pack: v,
-            success_url: url,
-            cancel_url: url,
-          });
+        const message = el.closest(".pack-card").querySelector(".settings-pack-message");
+        message.hidden = true;
+        message.textContent = "";
+        const url = location.origin + "/dashboard/";
+        let r;
+        try {
+          r = await post("/billing/checkout/pack", { pack: v, success_url: url, cancel_url: url });
+        } catch (error) {
+          if (!["pack_upgrade_growth", "pack_upgrade_team"].includes(error.code)) throw error;
+          if (el.dataset.val === v) {
+            message.hidden = false;
+            message.textContent = error.message;
+            message.scrollIntoView({ block: "nearest" });
+          }
+          return;
+        }
         const to = cleanUrl(r.checkout_url, true);
         assert(
           to &&
@@ -9222,7 +9272,7 @@ let saved=[];
 const cleanBalance=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const fmt=v=>Number(v).toLocaleString("en-US");
 let stable=null;
-let draft=null, expanded=false, launching=false, launchError="", requestEpoch=0, editPane=null, seq=0;
+let draft=null, expanded=false, launching=false, launchError="", launchBalanceBlocked=false, requestEpoch=0, editPane=null, seq=0;
 let savedCfg=null, retestCfg=null, retestOn=false;
 let pristine=true, filledFor=null; let intentFilter="";
 function applyCfg(cfg){
@@ -9260,7 +9310,7 @@ configured=new Set((Array.isArray(bridge.availableAddons)?bridge.availableAddons
  applyCfg(savedCfg);
  retestCfg=buildRetestCfg(); retestOn=false;
  if(retestCfg&&bridge.startRetest){applyCfg(retestCfg);retestOn=true;filledFor=draft.category;}
- expanded=false; launching=false; launchError=""; gateState=null; requestEpoch++; editPane=null; seq=0;
+ expanded=false; launching=false; launchError=""; launchBalanceBlocked=false; gateState=null; requestEpoch++; editPane=null; seq=0;
  bankMore=false; bankData=null; undo=null; savedMore=false; bankOpen=false; pristine=true; filledFor=null; intentFilter="";
  $("brand").textContent=name(brand.name)||"Brand";
  $("tier").textContent=plan?.name??"No active plan";
@@ -9299,6 +9349,10 @@ function estimate(){
  $("balanceNow").textContent=draft.balance===null?"":fmt(draft.balance)+" runs "+(connected?"available":"entered for preview");
  const stop=blocked(c);
  $("reason").textContent=stop||(gateState?"":launchError||"Ready. Runs are charged only when you start.");
+ const packExit=$("runPackExit");
+ const needsRuns=draft.balance!==null&&c.total>draft.balance;
+ packExit.hidden=!connected||!bridge.canRun||launching||!(needsRuns||launchBalanceBlocked);
+ packExit.textContent=bridge.packActionLabel||"View Plan & Runs";
  const acknowledge=$("gateBox")?.querySelector("[data-ack]");
  if(acknowledge)acknowledge.disabled=!!stop;
  $("launchIcon").textContent=stop||gateState?"⊘":"✓";
@@ -9637,7 +9691,7 @@ async function attemptLaunch(ack){
    ...(q.source==="bank"&&q.segment?{segment:q.segment}:{})
  }));
  const submitted=gatePrint();
- gateState=null;launching=true;launchError="";pristine=false;
+ gateState=null;launching=true;launchError="";launchBalanceBlocked=false;pristine=false;
  drawGate();estimate();dialog.setAttribute("aria-busy","true");
  const controls=Array.from(dialog.querySelectorAll("button:not(:disabled),textarea:not(:disabled),select:not(:disabled)")).filter(n=>n.id!=="close");
  controls.forEach(n=>n.disabled=true);
@@ -9646,6 +9700,7 @@ async function attemptLaunch(ack){
     await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:ack===true});
     accepted=true;
  }catch(err){
+    launchBalanceBlocked=err?.code==="insufficient_points"||err?.message==="Insufficient run balance.";
     const items=Array.isArray(err?.items)?err.items.filter(item=>/^Q?\d+$/i.test(item?.slot)&&questions[Number(String(item.slot).replace(/^Q/i,""))-1]):[];
     if((err?.code==="direction_warning"||err?.code==="direction_blocked")&&items.length&&submitted===gatePrint()){
       gateState={kind:err.code==="direction_warning"?"warning":"blocked",items,print:submitted};
@@ -9662,6 +9717,10 @@ async function attemptLaunch(ack){
  if(dialog.open){target.focus({preventScroll:true});target.scrollIntoView({block:"nearest",behavior:"instant"});}
 }
 $("start").onclick=()=>{attemptLaunch(false);};
+$("runPackExit").onclick=()=>{
+  close();
+  void bridge?.showRunPacks?.();
+};
 return { open, close };
   }
 
@@ -9671,7 +9730,7 @@ return { open, close };
     assert(plan.track && editable() && !pendingRun);
     if (!brand) return navigate("brands-new");
     const brandId = brand.id;
-    const balanceRead = readBillingView();
+    const balanceRead = Promise.all([readBillingView(), quota()]);
     let config = null;
     const lastRow = (runs || []).find(r => r && r.status === "done" && str(r.run_id || r.snapshot_id) && (!r.brand_id || r.brand_id === brandId));
     const [savedSet, , , retestDoc] = await Promise.all([
@@ -9720,6 +9779,8 @@ return { open, close };
       standardNotes: config?.standard_engine_notes || {},
       availableExtras: config ? config.available_extended_engines : null,
       runsBalance: billingRuns(),
+      packActionLabel: canBuyRunPacks() ? "View Run Packs" : "View Plan & Runs",
+      showRunPacks: viewRunPacks,
       retest: retestQs.length ? { questions: retestQs, engines: retestEngs, label: lastRow?.started_at ? date(lastRow.started_at) : "" } : null,
       startRetest: !!(opts && opts.retest),
       canRun: true,
