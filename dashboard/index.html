@@ -24,7 +24,7 @@
     <script defer src="/assets/overview-worth-noting.js?v=83d792c0e4"></script>
     <link rel="stylesheet" href="/assets/snapshot-report.css?v=8318751df6" />
     <script defer src="/assets/snapshot-report.js?v=ca579f5391"></script>
-    <script defer src="/assets/dashboard-editorial.js?v=ba0efc3458"></script>
+    <script defer src="/assets/dashboard-editorial.js?v=bd8a9af278"></script>
   </head>
   <body class="app">
     <header class="topbar" hidden>
@@ -90,6 +90,7 @@
     <main class="main" tabindex="-1">
       <div class="content">
         <div id="banner"></div>
+        <div id="monthlyRunNotice" class="row" role="status" hidden></div>
         <div id="guide"></div>
         <div id="feedback" role="status" aria-live="polite"></div>
         <div id="view" aria-busy="true">
@@ -204,7 +205,7 @@
       </div>
       <div id="balanceEditor" class="redaction" hidden><label for="balanceInput">Balance for this preview (runs)</label><input id="balanceInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter a run balance"><p class="context" id="balanceInfo">Local calculation only. Your account is not connected.</p></div>
       <div id="gateBox" class="gate-box" hidden></div>
-      <div class="authorize"><div class="launch-detail"><span id="launchIcon" aria-hidden="true">⊘</span><span id="reason" role="status"></span></div><button type="button" id="start" class="primary" aria-describedby="reason" disabled>Start Snapshot <span aria-hidden="true">→</span></button></div>
+      <div class="authorize"><div class="launch-detail"><span id="launchIcon" aria-hidden="true">⊘</span><span id="reason" role="status"></span><button type="button" id="runPackExit" class="text-link" hidden>View Plan &amp; Runs</button></div><button type="button" id="start" class="primary" aria-describedby="reason" disabled>Start Snapshot <span aria-hidden="true">→</span></button></div>
     </footer>
   </article>
 </dialog>
