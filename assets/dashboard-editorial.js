@@ -1462,10 +1462,7 @@
     return m;
   }
   async function diagnosisReport() {
-    const [response, latest] = await Promise.all([
-      optional(api("/diagnosis/orders")),
-      optional(api("/diagnosis/report")),
-    ]);
+    const response = await api("/diagnosis/orders");
     if (stopped) return;
     const mine = list(response?.orders ?? response)
       .filter((r) => r.brand_id === brand.id)
@@ -1477,18 +1474,17 @@
     if (safeId(order?.order_id)) {
       try { localStorage.setItem("citmark:report-brand:"+order.order_id,brand.id) } catch {}
     }
-    const doc =
-      order?.status === "delivered" && safeId(order.order_id)
-        ? await optional(
-            api("/diagnosis/report?order_id=" + enc(order.order_id)),
-          )
-        : latest;
-    if (stopped) return;
-    if (doc?.view === "refunded" || order?.status === "refunded") {
+    if (order?.status === "refunded") {
       dataError = "This order has been refunded.";
       return;
     }
-    if (order && order.status !== "delivered") return;
+    if (order?.status !== "delivered" || !safeId(order.order_id)) return;
+    const doc = await optional(api("/diagnosis/report?order_id=" + enc(order.order_id)));
+    if (stopped) return;
+    if (doc?.view === "refunded") {
+      dataError = "This order has been refunded.";
+      return;
+    }
     const rep = doc?.report;
     if (
       !rep ||
@@ -2183,7 +2179,7 @@
       (!domainsSet() && !diag()
         ? guideRivals()
         : !current?.rivals.length
-          ? note("Rival mention rates unavailable.")
+          ? note("Rival mention rates unavailable. A rival rate needs a mention judgment for every valid standard-engine answer in this snapshot.")
           : "")
     );
   }
@@ -2683,10 +2679,15 @@
     };
     const google=()=>{
       const am=window.CitMarkSnapshotReport.windowLeg(m,"ai_mode"),aio=w?.google?.aio;
-      const zero=["AI Overviews didn't appear for any of your questions in this window, so there's no AI Overviews score yet.","Whether one appears is Google's call, question by question — it has nothing to do with your brand. When they appear, the score follows on its own."];
-      const checked=aio&&count(aio.appeared)&&count(aio.planned)&&aio.appeared<=aio.planned&&aio.planned>0;
-      const notes=!checked?["AI Overviews window data unavailable."]:aio.state==="zero"?zero:[`AI Overviews appeared for ${fmt(aio.appeared)} of ${fmt(aio.planned)} questions asked.`,...(num(aio.mention_rate)?[`Mentioned you in ${pct(aio.mention_rate)} of the ${aio.valid!=null&&aio.valid!==aio.appeared?"valid ":""}answers that appeared.`]:["AI Overviews mention judgments are unavailable."]),...(aio.state==="thin"?[`Only ${fmt(aio.appeared)} answers came back so far, so this rate will still move — don't treat it as settled yet.`]:[]),...(aio.valid!=null&&aio.valid!==aio.appeared?[`${fmt(aio.valid)} valid mention judgments.`]:[])];
-      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AIO / AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.${s.wire?am.returned?` ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand.`:" No valid mention judgments.":""}`:"AI Mode window data unavailable."}</p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
+      const appearanceRate=rate(aio?.appeared,aio?.planned);
+      const notes = appearanceRate === null ? ["Window data unavailable."] : [
+        `Appearance rate: ${pct(appearanceRate)} (${fmt(aio.appeared)} of ${fmt(aio.planned)} checks).`,
+        aio.state === "zero" ? "Mention rate unavailable because no AI Overviews appeared." :
+          num(aio.mention_rate) ? `Mention rate: ${pct(aio.mention_rate)} of AI Overviews with a valid mention judgment.` :
+          "Mention judgments are unavailable.",
+        ...(aio.state === "thin" ? [`Small sample: ${fmt(aio.appeared)} AI Overviews appeared.`] : []),
+      ];
+      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.${s.wire?am.returned?` ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand.`:" No valid mention judgments.":""}`:"AI Mode window data unavailable."}</p><p class="fusion-aio-label"><strong>AI Overviews</strong></p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
     };
     return s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("")||`<p class="fusion-meta">Engine selection unavailable.</p>`;
   }
@@ -2717,7 +2718,7 @@
     const hasShare = cs?.state === "done" && num(cs.brand?.share) && list(cs.competitors).some((c) => c?.name && num(c.share));
     if (!hasShare) return sourcesHalf ? `<div class="ov-2col">${sourcesHalf}</div>` : "";
     const row = (name, share, you) => `<div class="share-row"><span>${esc(name)}${you ? " (You)" : ""}</span><div class="bar-track"><div class="bar-fill" style="width:${share ? share * 100 : 0}%;background:${you ? "var(--cm-accent)" : "var(--cm-muted)"}"></div></div><span class="mono">${pct(share == null ? null : share * 100)}</span></div>`;
-    const shareHalf = `<section><div class="sec-row"><h2>Brand Share</h2>${goBtn("competitors", "Outreach board →", "sec-link")}</div>${row(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}${list(cs.competitors).filter((c) => c?.name && num(c.share)).map((c) => row(c.name, c.share, false)).join("")}</section>`;
+    const shareHalf = `<section><div class="sec-row"><h2>Brand Share</h2>${goBtn("competitors", "Outreach board →", "sec-link")}</div>${note(`Share of ${count(cs.total_answers) ? fmt(cs.total_answers) + " " : ""}answers measured for brand share in this snapshot.`)}${row(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}${list(cs.competitors).filter((c) => c?.name && num(c.share)).map((c) => row(c.name, c.share, false)).join("")}</section>`;
     return `<div class="ov-2col">${shareHalf}${sourcesHalf}</div>`;
   }
   function fusActionLabel(d) {
@@ -2873,7 +2874,7 @@
  <h1 class="cover-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
  <div class="mono fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
  <p class="fusion-meta" id="fusion-pool">${h ? fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window" : "Window score unavailable for this engine selection."}</p>
- <p class="fusion-meta ov-basis">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
+ <p class="fusion-meta ov-basis">The window pools valid standard-engine answers from up to five comparable runs. Google counts as one engine across AI Mode and AI Overviews that appeared.</p>
  <button type="button" data-act="ovScroll" data-val="trajectory" class="ov-trajectory-jump">View trajectory <span aria-hidden="true">↓</span></button>
  </section><div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div></div>
  ${fusExtendedBlock(m)}
@@ -3162,7 +3163,7 @@
       const rowLine = (label, x, v) => `<p class="aa-rec-line">${label} — ${fmt(x)} answers (${share(v, x)})</p>`;
       return `<section class="aa-rec" aria-label="Answer breakdown">
         <div class="aa-rec-head"><h2>Answer breakdown</h2><span class="mono">n=${fmt(n)} returned answers</span></div>
-        <p class="aa-rec-note">All measured engines, including any optional engines. This also applies to each question’s recommendation counts. The mention dots and /5 scores cover the five standard engines only.</p>
+        <p class="aa-rec-note">Rates in this breakdown use all returned answers in this snapshot, including optional engines and answers awaiting classification. Each question’s recommendation counts use the same engine scope. The mention dots and /5 scores cover the five standard engines.</p>
         ${rowLine("Recommended", rc, RT?.recommended_rate)}
         ${rowLine("Mentioned only", mo, RT?.mentioned_only_rate)}
         ${rowLine("Not mentioned", nm, RT?.not_mentioned_rate)}
@@ -3370,7 +3371,7 @@
         guides.competitors[0],
         competitorButton("Manage rival domains"),
       ) +
-      `<div class="reading-rivals ${citationMix ? "ov-2col" : ""}"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${race()}</section>${citationMix ? `<section><div class="kicker">Where rivals beat you · citation mix</div>${citationMix}</section>` : ""}</div>
+      `<div class="reading-rivals ${citationMix ? "ov-2col" : ""}"><section><div class="kicker">5 standard engines</div>${title("Brand mention race")}${current?.rivals.length ? note("Rates use valid standard-engine answers from the latest snapshot.") : ""}${race()}</section>${citationMix ? `<section><div class="kicker">Where rivals beat you · citation mix</div>${citationMix}</section>` : ""}</div>
  <section class="kanban-wrap"><div class="kicker">Win citations</div>${title("Research leads")}${
    unavailable ||
    `${data.domains_missing && domainsSet() ? guideRivals() : ""}<div id="rivalsSourceBoard" class="rs-board"></div>`
@@ -4015,7 +4016,7 @@
       "History · Evidence archive",
       "Snapshot history",
       "",
-      "Open a completed snapshot to review its tracked questions and evidence.",
+      "Each mention rate uses valid standard-engine answers from that snapshot. Open a snapshot to review its tracked questions and evidence.",
       (current ? button("Share card", "shareCard", "", "btn-outline") : "") +
       (plan.track && current ? button("Export brief", "brief") : "") +
         runButton(),
@@ -4132,7 +4133,7 @@
         if (!r) return publicationHistoryNode(d);
         const isBaseline = r.run_id === firstRunId;
         return `<article class="tl-node reading-history-record"><i class="tl-pin snap"></i>
-          <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong><div class="reading-history-facts">${rowFact}${rowDone}</div></div>
+          <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong><div class="reading-history-facts">${m && num(m.value) ? `<span>${fmt(m.h)} of ${fmt(m.n)} valid standard-engine answers</span>` : ""}${rowFact}${rowDone}</div></div>
           ${plan.track ? `<a class="btn-subtle" href="${esc(srReportHref(r.run_id,"history"))}">View snapshot</a>` : button("View snapshot", "archive", r.run_id, "btn-subtle")}</div>
           ${detail ? `<details class="reading-fold"><summary>View comparison evidence</summary><div class="reading-fold-body">${detail}</div></details>` : ""}</article>`;
       })
@@ -4185,17 +4186,19 @@
     const logo = stored(logoKey(b));
     const domain = String(b.domain || "").replace(/^https?:\/\//,"").split("/")[0];
     const valid = /^[\w.-]+\.[a-z]+$/i.test(domain);
-    const icon = valid ? "https://www.google.com/s2/favicons?domain="+domain+"&sz=128" : "";
-    const ico = valid ? "https://"+domain+"/favicon.ico" : "";
+    const icon = valid ? "https://www.google.com/s2/favicons?domain="+enc(domain)+"&sz=128" : "";
     const custom = logo?.startsWith("data:image/png;base64,") ? logo : "";
-    const src = custom || icon || ico;
-    const chain = (custom ? [icon, ico] : icon ? [ico] : []).filter(Boolean).join("|");
-    return `<span class="v-avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.52)}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" crossorigin="anonymous" referrerpolicy="no-referrer" src="${esc(src)}" data-chain="${esc(chain)}">` : ""}</span>`;
+    // Display-only images need no CORS permission. Fall back to the initial
+    // without probing an arbitrary brand website for /favicon.ico.
+    const src = custom || icon;
+    return `<span class="v-avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.52)}px">${esc(Array.from(b.name)[0])}${src ? `<img alt="" referrerpolicy="no-referrer" src="${esc(src)}" data-fallback="${esc(custom ? icon : "")}">` : ""}</span>`;
   }
   function avatarAdvance(t) {
-    const chain = (t.dataset.chain || "").split("|").filter(Boolean);
-    if (chain.length) { t.src = chain[0]; t.dataset.chain = chain.slice(1).join("|"); }
-    else t.remove();
+    const fallback = t.dataset.fallback;
+    if (fallback) {
+      delete t.dataset.fallback;
+      t.src = fallback;
+    } else t.remove();
   }
   document.addEventListener("error",({target:t})=>{
     if(!t.closest?.(".v-avatar")) return;
@@ -4531,7 +4534,7 @@
   }
 
   function brandEngineSection(config) {
-    const heading = brandSectionHead("AI Engines", "Per snapshot · The five standard engines define the Overview baseline.");
+    const heading = brandSectionHead("AI Engines", "Brand default · The five standard engines define the Overview baseline.");
     if (!config) return heading + note("Engine settings are temporarily unavailable. You can still run snapshots from the top bar.");
     const draft = brandEnginesDraft;
     const eff = draft ? { ...config, standard_engines: draft.standard_engines, extended_engines: draft.extended_engines } : config;
@@ -4550,7 +4553,7 @@
         }).join("")}
       </div>
       <div class="br-eng-head br-addon-head"><span>Optional engines · Growth &amp; Team</span>
-        ${brandCanUseAddons(config) && addons.length ? `<span>${addons.filter(([id]) => eff.extended_engines.includes(id)).length} selected</span>` : ""}
+        ${brandCanUseAddons(config) && addons.length ? `<span>${addons.filter(([id]) => eff.extended_engines.includes(id)).length} selected by default</span>` : ""}
       </div>
       ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
         ${addons.map(([id, label, mult, description]) => {
@@ -4565,7 +4568,7 @@
       </div>` : !plan.studio ? `<div class="br-upgrade">
         <span>Optional engines are available on Growth and Team.</span>${goBtn("plan", "View Growth →", "br-btn")}
       </div>` : note("Optional engines are temporarily unavailable.")}
-      ${note("Changes apply to your next run. The run in progress keeps its engine set.")}
+      ${note("Saved defaults prefill the Run Snapshot panel. Per-snapshot selection applies only to that run. Snapshots already started keep their selection.")}
       <div class="br-estimate" aria-live="polite">
         <span>Runs per snapshot (${snapshotQuestionLimit()} questions × 3 rounds)</span>
         <span class="mono">${esc(brandEstimate(eff).formula)}</span>
@@ -5093,7 +5096,7 @@
         ${roleControl}<span class="${pending ? "stat-pending" : "stat-active"}">${pending ? "Pending" : "Active"}</span>${action}
       </div>`;
     }
-    return inviteForm + billingSectionHead("Members", data.members.length + " members · Owner / Editor / Viewer") +
+    return inviteForm + billingSectionHead("Members", `${data.members.length} ${data.members.length === 1 ? "member" : "members"} · Owner / Editor / Viewer`) +
       '<section class="member-list" aria-label="Members">' +
       data.members.map(member => memberRow(member)).join("") +
       invites.map(member => memberRow(member, true)).join("") + '</section>';
@@ -7320,9 +7323,10 @@
         brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
-      if (brand && (diag() || (plan === permissions.none && brand.audit_only)))
+      if (brand && (diag() || (plan === permissions.none && brand.audit_only))) {
         diagnosisLoadFailed = false;
         diagnosisLoad = diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
+      }
       if (brand && (plan.track || plan === permissions.none)) {
         snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
            .then(() => {

@@ -1333,6 +1333,9 @@ audio{max-width:100%}
   white-space: nowrap;
   flex-shrink: 0;
 }
+:root[data-cm-theme="dark"] .pack-save {
+  color: var(--cm-ink);
+}
 .pack-sub { margin-top: 4px; color: var(--cm-muted); font-size: 12.5px; line-height: 19.5px; height: 39px; }
 .pack-sub b { color: var(--cm-ink); font-weight: 600; }
 .pack-price-box { display: flex; align-items: baseline; gap: 8px; text-align: right; flex-shrink: 0; }
@@ -3194,6 +3197,14 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   .dock-slider { transition: transform var(--dur-base) var(--cm-ease-in-out), width var(--dur-base) var(--cm-ease-in-out); }
   .wb-marker { transition: transform var(--dur-base) var(--cm-ease-in-out), width var(--dur-base) var(--cm-ease-in-out); }
   .v-pop.pop-opening { animation: cmPopGrow var(--dur-base) var(--ease-spring); }
+  :root[data-cm-theme="dark"] .v-pop[data-anchor="brandBtn"].pop-opening {
+    animation-name: cmBrandPopGrow;
+  }
+  :root[data-cm-theme="dark"] .v-pop[data-anchor="brandBtn"].pop-closing {
+    transition-property: transform;
+    opacity: 1;
+  }
+  @keyframes cmBrandPopGrow { from { transform: scale(.96) translateY(-4px); } }
   @keyframes cmPopGrow { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
   .v-pop.pop-closing { transition: transform var(--dur-fast) var(--cm-ease-in-out), opacity var(--dur-fast) var(--cm-ease-in-out); transform: scale(.96) translateY(-4px); opacity: 0; }
 }
@@ -3783,6 +3794,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .edov .fusion-meter{gap:7px}
 .edov .fusion-engine .fusion-meta{margin-bottom:4px}
 .edov .fusion-row .fusion-meta p:nth-child(n+2){border-left:1px solid var(--cm-line-strong);padding-left:10px}
+.edov .fusion-row .fusion-meta .fusion-aio-label{margin-top:8px;color:var(--cm-ink)}
 .edov .fusion-value{font-size:14px;letter-spacing:-.035em}
 .edov .cover-kpis{align-items:start;margin:0 0 24px;padding:20px 0}
 .edov .cover-kpis>div+div{border-left:1px solid var(--cm-line);padding-left:20px}
