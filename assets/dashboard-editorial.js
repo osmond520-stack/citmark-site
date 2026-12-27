@@ -347,8 +347,6 @@
     brand_domain_taken: "That domain is already in use.",
     pack_cap_exceeded: "Run pack limit reached for this period.",
     pack_not_available: "This run pack is unavailable.",
-    pack_upgrade_growth: "Upgrade to Growth ($99/month) instead of buying the $49 run pack.",
-    pack_upgrade_team: "A third $89 run pack would bring your total to $267. Upgrade to Team ($299/month).",
     no_active_subscription: "Run packs require an active plan.",
     seats_exceeded:
       "Member limit reached. Contact support to invite more people.",
@@ -4944,13 +4942,36 @@
         </article>`;
       }).join("")}</div><p class="settings-pricing-foot">One-time run packs ($10 / 500 runs · $27 / 1,500 runs · $49 / 3,000 runs · $89 / 6,000 runs) are for active subscribers. Cancel anytime. <span>Pack availability depends on the billing catalog.</span></p></section></div>`;
   }
+  function billingManageUrl(billingView) {
+    const portal = cleanUrl(billingView?.portal_url || billingView?.customer_portal_url || "");
+    return /^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(portal)
+      ? portal : "mailto:support@citmark.com?subject=Manage%20billing";
+  }
+
+  const packUpgradeBlocks = new WeakMap();
+  function openPackUpgrade(code, source) {
+    const growth = code === "pack_upgrade_growth";
+    const details = growth
+      ? `<p>Monitoring + a run pack: <strong>$49 + $49 = $98 for 6,000 runs</strong>.</p>
+         <p><strong>$99/month Growth</strong> gives you the same 6,000 runs for just $1 more. It also unlocks full source URLs export, monthly voice &amp; English rewrite drafts, and optional Claude Haiku.</p>`
+      : `<p>A third $89 run pack brings your run pack total to <strong>$267</strong>. Contact us to upgrade to <strong>$299/month Team</strong>.</p>
+         <p>Team includes <strong>15,000 runs/month</strong> in a shared pool across <strong>3–5 brand workspaces</strong>.</p>`;
+    const upgrade = growth
+      ? `<a class="btn-primary" href="${esc(billingManageUrl(liveBilling))}">Upgrade to Growth</a>`
+      : support("Contact Us to Upgrade", "Upgrade to Team", "btn-primary");
+    openCompact(
+      "Run Pack Checkout",
+      growth ? "Upgrade to Growth" : "Upgrade to Team",
+      details + `<div class="actions">${button("Close", "close", "", "btn-outline")}${upgrade}</div>`,
+      source,
+    );
+  }
+
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
     const [view] = await Promise.all([billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()), quotaRead]);
     if (stopped) return "";
-    const portal = cleanUrl(view?.portal_url || view?.customer_portal_url || "");
-    const manageUrl = /^https:\/\/(?:[\w-]+\.)*creem\.io\//.test(portal)
-      ? portal : "mailto:support@citmark.com?subject=Manage%20billing";
+    const manageUrl = billingManageUrl(view);
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
     const status = str(identity.subscription_status);
     const cancelling = view?.cancel_at_period_end === true;
@@ -8043,27 +8064,30 @@
         const message = el.closest(".pack-card").querySelector(".settings-pack-message");
         message.hidden = true;
         message.textContent = "";
+        const blocked = packUpgradeBlocks.get(el)?.get(v);
+        if (blocked) return openPackUpgrade(blocked, el);
         const url = location.origin + "/dashboard/";
-        let r;
         try {
-          r = await post("/billing/checkout/pack", { pack: v, success_url: url, cancel_url: url });
+          const r = await post("/billing/checkout/pack", { pack: v, success_url: url, cancel_url: url });
+          const to = cleanUrl(r.checkout_url, true);
+          assert(
+            to && (to.startsWith("https://") || new URL(to).origin === location.origin),
+            "Checkout unavailable.",
+          );
+          location.assign(to);
         } catch (error) {
-          if (!["pack_upgrade_growth", "pack_upgrade_team"].includes(error.code)) throw error;
-          if (el.dataset.val === v) {
+          if (stopped || !el.isConnected) return;
+          if (error.status === 422 && ["pack_upgrade_growth", "pack_upgrade_team"].includes(error.code)) {
+            const blocks = packUpgradeBlocks.get(el) || new Map();
+            blocks.set(v, error.code);
+            packUpgradeBlocks.set(el, blocks);
+            if (el.dataset.val === v) openPackUpgrade(error.code, el);
+          } else if (el.dataset.val === v) {
+            message.textContent = error.message || "Checkout unavailable.";
             message.hidden = false;
-            message.textContent = error.message;
             message.scrollIntoView({ block: "nearest" });
           }
-          return;
         }
-        const to = cleanUrl(r.checkout_url, true);
-        assert(
-          to &&
-            (to.startsWith("https://") ||
-              new URL(to).origin === location.origin),
-          "Checkout unavailable.",
-        );
-        location.assign(to);
         return;
       }
       case "brand":
