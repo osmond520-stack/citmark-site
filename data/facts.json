@@ -40,10 +40,10 @@
     "team": { "name": "Team", "price_usd": 299, "billing": "month", "runs": 15000, "availability": "by reservation" }
   },
   "addons": [
-    { "runs": 1000, "price_usd": 19 },
-    { "runs": 3000, "price_usd": 55 },
-    { "runs": 5000, "price_usd": 89 },
-    { "runs": 10000, "price_usd": 175 }
+    { "runs": 500, "price_usd": 10 },
+    { "runs": 1500, "price_usd": 27 },
+    { "runs": 3000, "price_usd": 49 },
+    { "runs": 6000, "price_usd": 89 }
   ],
   "retired_strings": ["Starter", "Teams", "$25", "$35", "$129/mo", "$169", "three engines", "Founding offer", "50% off", "optional daily watch"],
   "pending_owner": {
