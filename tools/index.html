@@ -31,6 +31,8 @@
 <script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
 <script type="module" src="/assets/citmark-p1.js?v=2e3fb0604b"></script>
 <style>
+.cm-doc-tool .ts-retry { border: 0; padding: .3rem 0; background: transparent; color: var(--cm-accent-text); font: inherit; font-size: .85rem; font-weight: 750; text-decoration: underline; cursor: pointer; }
+.cm-doc-tool .ts-fail-t { margin: 0; }
 #data .public-scan-list { list-style: none; padding: 0; }
 .public-scan-list > li {
   display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .6rem;
@@ -193,7 +195,7 @@
       <div class="f-field"><label for="domain">Website</label><input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" placeholder="trailweave.com" maxlength="253"><div class="err" id="errDomain">Please enter a valid domain (e.g. example.com).</div></div></div>
       <div class="f-field" id="compField"><label>Competitors — optional, up to 3</label><div id="compRows"></div><button type="button" id="addCompBtn">+ Add a competitor</button><p class="f-hint">We run the same 3 questions for each and show them next to your score.</p><div class="err" id="errComp"></div></div>
       <div class="f-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254"><div class="err" id="errEmail">Please enter a valid email address.</div></div>
-      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the Free public snapshot fair.</div></div>
+      <div class="ts-wrap"><div class="ts-loading" id="tsLoading">Loading verification…</div><div id="turnstile-widget"></div><div class="ts-failed" id="tsFailed" role="alert"><p class="ts-fail-t" id="tsFailText">Verification failed to load. Please check your connection and refresh the page, then complete the check before submitting.</p><button type="button" class="ts-retry" id="tsRetry">Retry</button></div><div class="ts-hint" id="tsHint">Please complete the verification above if it loads — it helps keep the Free public snapshot fair.</div></div>
       <input type="hidden" id="turnstileToken" name="turnstile_token" value="">
       <button class="button button-ink" id="submitBtn" type="submit">Get my free snapshot</button>
       <p class="f-fine">Rate-limited to one snapshot per email per day, to keep the Free public snapshot fair.</p>
@@ -283,7 +285,7 @@ function onTurnstileExpired() {
 
 function onTurnstileError() {
   setToken("");
-  document.getElementById("tsFailed").textContent = "Verification hit an error. Please try again and complete the check before submitting.";
+  document.getElementById("tsFailText").textContent = "Verification hit an error. Please try again and complete the check before submitting.";
   document.getElementById("tsFailed").classList.add("show");
 }
 
@@ -304,6 +306,28 @@ function onloadTurnstileCallback() {
     document.getElementById("tsFailed").classList.add("show");
   }
 }
+
+document.getElementById("tsRetry").addEventListener("click", function () {
+    document.getElementById("tsFailed").classList.remove("show");
+    document.getElementById("tsLoading").style.display = "";
+    if (window.turnstile) {
+      if (widgetId !== null) { try { window.turnstile.remove(widgetId); } catch (e) {} widgetId = null; }
+      onloadTurnstileCallback();
+      return;
+    }
+    var oldScript = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+    if (oldScript) oldScript.remove();
+    var sc = document.createElement("script");
+    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit";
+    sc.defer = true;
+    document.head.appendChild(sc);
+    setTimeout(function () {
+      if (widgetId === null) {
+        document.getElementById("tsLoading").style.display = "none";
+        document.getElementById("tsFailed").classList.add("show");
+      }
+    }, 10000);
+  });
 
 /* Graceful degradation: if the Cloudflare script never arrives, say so
    plainly. The form stays submittable — no silent failure, no dead form. */
