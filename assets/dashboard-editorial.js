@@ -2619,30 +2619,33 @@
   }
   function fusRefillWatch() {
     const slot = document.querySelector("[data-ov-watch]");
-    if (slot) slot.innerHTML = fusWatchRow();
-    const link = document.querySelector("[data-ov-watch-link]");
-    if (link) link.hidden = !dailyWatch;
+    if (slot) { slot.innerHTML = fusWatchRow(); if (dwStateKey) slot.dataset.selected = dwStateKey; }
   }
+  let dwStateKey = "";
   function fusWatchRow() {
     const d = dailyWatch;
-    if (!d) return "";
-    const label = (dot) => `<div class="dw-label"><i class="dw-dot ${dot}"></i>Daily Watch</div>`;
+    if (!d) { dwStateKey = ""; return ""; }
+    queueMicrotask(() => { const s = document.querySelector("#v62-dw-host"); if (s && dwStateKey) s.dataset.selected = dwStateKey; });
+    const label = (dot) => `<div class="watch-label"><i class="dot ${dot}"></i>Daily Watch</div>`;
+    if (!d.enabled) dwStateKey = "off";
     if (!d.enabled)
-      return `<section class="dw-watch">${label("off")}<div class="dw-copy"><strong>Daily Watch is off.</strong><p>Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs.</p></div><div class="dw-actions">${goBtn("plan", "Set up Daily Watch", "dw-link")}</div></section>`;
-    if (d.check_status === "done") {
+      return `<section class="watch" id="state-off">${label("off")}<div class="watch-copy"><strong>Daily Watch is off.</strong><p>Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs.</p></div><div class="watch-actions"><span class="text-link" data-go="plan">Set up Daily Watch</span></div></section>`;
+    if (d.check_status === "done") { dwStateKey = "done";
       const w = dwWhen(d.checked_at);
-      return `<section class="dw-watch">${label("green")}<div class="dw-copy"><strong>Last checked \u2014 ${w ? `<span class="dw-date">${esc(w.full)}</span>` : "\u2014"}</strong><p>Checks run once a day.</p></div><div class="dw-actions">${goBtn("status", "See each question \u2192", "dw-link")}</div></section>`;
+      return `<section class="watch" id="state-done">${label("green")}<div class="watch-copy"><strong>Last checked \u2014 ${w ? `<span class="watch-date">${esc(w.full)}</span>` : "\u2014"}</strong><p>Checks run once a day.</p></div><div class="watch-actions"><a class="text-link" data-go="status" href="#status">See each question \u2192</a></div></section>`;
     }
     if (d.check_status === "failed") {
       const w = dwWhen(d.checked_at);
       const balance = d.failure_reason === "insufficient_balance";
       const verb = balance ? "didn't run" : "couldn't finish";
       const main = w && !w.sameDay ? `The watch on ${w.date} ${verb}.` : `Today's watch ${verb}.`;
+      dwStateKey = (balance ? "balance" : "unknown") + (w && !w.sameDay ? "-old" : "");
       const reason = balance && str(d.failure_message) ? `<p>${esc(d.failure_message)}</p>` : "";
-      const actions = balance ? `<div class="dw-actions">${goBtn("plan", "Add runs", "dw-pill")}${goBtn("plan", "See plans", "dw-pill")}</div>` : "";
-      return `<section class="dw-watch">${label("orange")}<div class="dw-copy"><strong>${main}</strong>${reason}<p>A failed watch never uses runs. We'll try again tomorrow.</p></div>${actions}</section>`;
+      const actions = balance ? `<div class="watch-actions"><span class="pill" data-go="plan">Add runs</span><span class="pill" data-go="plan">See plans</span></div>` : "";
+      return `<section class="watch" id="state-${dwStateKey}">${label("orange")}<div class="watch-copy"><strong>${main}</strong>${reason}<p>A failed watch never uses runs. We'll try again tomorrow.</p></div>${actions}</section>`;
     }
-    return `<section class="dw-watch">${label("waiting")}<div class="dw-copy"><strong>Daily Watch is on.</strong><p>Your first check runs in the next daily batch \u2014 results will appear here by tomorrow.</p></div></section>`;
+    dwStateKey = "first";
+    return `<section class="watch" id="state-first">${label("waiting")}<div class="watch-copy"><strong>Daily Watch is on.</strong><p>Your first check runs in the next daily batch \u2014 results will appear here by tomorrow.</p></div></section>`;
   }
   function dwStatusRow(c, text) {
     if (!c || typeof c !== "object") return "";
@@ -2653,30 +2656,35 @@
     else if (c.status === "failed") { word = "Couldn't finish"; dot = "orange"; msg = "This check couldn't finish, and it didn't use any runs."; }
     const bare = !text;
     if (bare && !word && !msg) return "";
-    const result = word ? `<div class="dw-sresult"><i class="dw-dot ${dot}"></i><b>${word}</b></div>` : "";
-    const body = `<div class="dw-qbody">${text ? `<strong>${esc(text)}</strong>` : ""}${msg ? `<p>${esc(msg)}</p>` : ""}</div>`;
+    const result = word ? `<div class="status-result"><i class="dot ${dot}"></i><b>${word}</b></div>` : "";
+    const body = `<div class="qbody">${text ? `<strong>${esc(text)}</strong>` : ""}${msg ? `<p>${esc(msg)}</p>` : ""}</div>`;
     const time = w && word ? `<time class="mono">${esc(w.full)}</time>` : "";
-    if (!result && !time) return `<div class="dw-srow">${body}</div>`;
-    return `<div class="dw-srow${bare ? " bare" : ""}">${bare ? result + body + time : body + result + time}</div>`;
+    if (!result && !time) return `<div class="status-row">${body}</div>`;
+    return `<div class="status-row${bare ? " bare" : ""}">${bare ? result + body + time : body + result + time}</div>`;
   }
   function dwStatusPage() {
-    const head = `<div class="dw-status-head"><h1>Status</h1>${goBtn("overview", "Overview \u2192", "dw-pill")}</div>`;
+    const head = `<section id="status"><div class="context"><div><h1>Status</h1></div><a class="pill" data-go="overview" href="#overview">Overview \u2192</a></div>`;
     const d = dailyWatch;
-    if (!d) return head;
-    let panel;
+    if (!d) return `<section class="page" id="page-dw-status" data-selected="status-empty">` + head + "</section></section>";
+    let panel, selected;
     if (!d.enabled) {
-      panel = `<div class="dw-empty"><span>Daily Watch is off.</span>${goBtn("plan", "Set up Daily Watch", "dw-link")}</div>`;
+      selected = "status-off";
+      panel = `<div class="status-row"><div class="qbody"><strong>Daily Watch is off.</strong></div><span class="text-link" data-go="plan">Set up Daily Watch</span></div>`;
     } else if (d.check_status == null) {
-      panel = `<div class="dw-empty"><span>No checks yet. After your first daily watch, each question's latest result will appear here.</span></div>`;
+      selected = "status-empty";
+      panel = `<div class="status-row"><div class="qbody"><strong>No checks yet. After your first daily watch, each question's latest result will appear here.</strong></div></div>`;
     } else {
       const texts = new Map();
       for (const q of list(d.questions)) {
         const id = q && typeof q === "object" ? q.id : q;
         if (id != null) texts.set(String(id), q && typeof q === "object" ? str(q.text) || null : null);
       }
-      panel = list(d.checks).map((c) => dwStatusRow(c, c ? texts.get(String(c.question_id)) ?? null : null)).join("");
+      const rows = list(d.checks);
+      selected = rows.some((c) => c && c.status === "failed") ? "status-mixed" : "status-done";
+      panel = rows.map((c) => dwStatusRow(c, c ? texts.get(String(c.question_id)) ?? null : null)).join("");
     }
-    return head + `<section class="dw-ssection"><div class="dw-sec-head"><h2>Daily Watch</h2></div>${panel}</section>`;
+    return `<section class="page" id="page-dw-status" data-selected="${selected}">` + head +
+      `<section class="status-section"><div class="section-heading"><h2>Daily Watch</h2></div><div id="${selected}" class="status-panel">${panel}</div></section></section></section>`;
   }
   let ovLockedList = null, ovLockedFor = "", ovLockedBusy = false;
   async function loadOvLockedDrafts() {
@@ -2760,22 +2768,28 @@
   }
   function fusEngRows(m) {
     const s=fusSelection(m),w=m.window;
-    const coverage=leg=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned${s.wire?leg.returned?` · ${fmt(leg.hits)}/${fmt(leg.returned)} valid answers mentioned your brand`:" · No valid mention judgments.":""}`;
+    const coverage=leg=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned`;
     const legRow = (id, name, pool="standard") => {
       const leg=window.CitMarkSnapshotReport.windowLeg(m,id,pool),c=FUS_COLORS[id]||"#8ea7b2";
-      return `<div class="fusion-row" data-ov-${pool}-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(name)}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg?.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg?.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>${coverage(leg)}</p></div></div>`;
+      return `<div class="fusion-row"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(name)}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg?.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg?.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>${coverage(leg)}</p></div></div>`;
     };
     const google=()=>{
       const am=window.CitMarkSnapshotReport.windowLeg(m,"ai_mode"),aio=w?.google?.aio;
-      const appearanceRate=rate(aio?.appeared,aio?.planned);
-      const notes = appearanceRate === null ? ["Window data unavailable."] : [
-        `Appearance rate: ${pct(appearanceRate)} (${fmt(aio.appeared)} of ${fmt(aio.planned)} checks).`,
-        aio.state === "zero" ? "Mention rate unavailable because no AI Overviews appeared." :
-          num(aio.mention_rate) ? `Mention rate: ${pct(aio.mention_rate)} of AI Overviews with a valid mention judgment.` :
-          "Mention judgments are unavailable.",
-        ...(aio.state === "thin" ? [`Small sample: ${fmt(aio.appeared)} AI Overviews appeared.`] : []),
+      const appeared=num(aio?.appeared)?aio.appeared:null, asked=num(aio?.planned)?aio.planned:null;
+      let notes;
+      if(appeared===null||asked===null) notes=["Window data unavailable."];
+      else if(appeared===0||aio.state==="zero") notes=[
+        "AI Overviews didn't appear for any of your questions in this window, so there's no AI Overviews score yet.",
+        "Whether one appears is Google's call, question by question \u2014 it has nothing to do with your brand. When they appear, the score follows on its own.",
       ];
-      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.${s.wire?am.returned?` ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand.`:" No valid mention judgments.":""}`:"AI Mode window data unavailable."}</p><p class="fusion-aio-label"><strong>AI Overviews</strong></p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
+      else {
+        notes=[
+          `AI Overviews appeared for ${fmt(appeared)} of ${fmt(asked)} questions asked.`,
+          num(aio.mention_rate) ? `Mentioned you in ${pct(aio.mention_rate)} of the answers that appeared.` : "Mention judgments are unavailable.",
+        ];
+        if(aio.state==="thin"||appeared<20) notes.push(`Only ${fmt(appeared)} answers came back so far, so this rate will still move \u2014 don't treat it as settled yet.`);
+      }
+      return `<div class="fusion-row"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AIO / AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "\u2014" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.`:"AI Mode window data unavailable."}</p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
     };
     return s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("")||`<p class="fusion-meta">Engine selection unavailable.</p>`;
   }
@@ -2837,7 +2851,7 @@
     if (!open) return ""; // unavailable is not zero; locked rows arrive via the preview list loader
     if (!open.length && ovWaitingDrafts().length) return ""; // missing title is not zero
     return open.slice(0,3).map((d,i)=>
-      `<div class="act-row"><span class="act-num">0${i+1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${button(fusActionLabel(d),"ovDraft",d.draft_id,"btn-subtle",`data-open-draft="${esc(d.draft_id)}"`)}</div>`).join("") ||
+      `<div class="act-row"><span class="act-num">0${i+1}</span><div><div style="font-size:15px;font-weight:700">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div style="font-size:13px;color:var(--cm-muted);margin-top:3px">${esc(d.claim_excerpt)}</div>` : ""}</div>${button(fusActionLabel(d),"ovDraft",d.draft_id,"btn-subtle",`data-open-draft="${esc(d.draft_id)}"`)}</div>`).join("") ||
       `<div class="act-row"><span class="act-num">01</span><strong>Find pages that need a clearer answer</strong>${goBtn("inbox","Page checkup →","btn-subtle")}</div>`;
   }
   function fusSplitLabel(a, b) {
@@ -2865,7 +2879,7 @@
     const comparable = shown.some((s,i)=>i>0 && s.ok && s.rate!=null && shown[i-1].ok && shown[i-1].rate!=null && fusSame(shown[i-1].p,s.p));
     if (!shown.length) return "";
     const W = innerWidth < 651 ? 430 : 900, H = 222;
-    const x = (j) => shown.length === 1 ? W / 2 : (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / (shown.length - 1);
+    const x = (j) => (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / Math.max(1, shown.length - 1);
     const y = (v) => 178 - v * 1.43;
     const grid = [0, 25, 50, 75, 100].map((k) => `<line x1="46" x2="${W - 20}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="3 5"/><text x="5" y="${y(k) + 5}">${k}%</text>`).join("");
     const breaks = shown.map((_,j) => {
@@ -2909,14 +2923,8 @@
       event = `<g data-completed-action="${esc(done.done_at.slice(0, 10))}"><line x1="${f}" x2="${f}" y1="28" y2="178" stroke="var(--cm-accent)" stroke-opacity=".78" stroke-dasharray="4 4"/><text style="fill:var(--cm-accent-text)" x="${anchor}" y="${breaks ? 29 : 21}" text-anchor="${align}">Action completed · ${date(done.done_at)}</text></g>`;
     }
     const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
-    const nbY = swapAt != null ? (y(shown[swapAt].rate) - 12 >= 30 ? y(shown[swapAt].rate) - 12 : y(shown[swapAt].rate) + 24) : 0;
-    const baselineNote = swapAt != null ? `<text x="${x(swapAt)}" y="${nbY}" text-anchor="middle" data-new-baseline>New baseline — new engine set</text>` : "";
-    const eligible=shown.filter(s=>s.ok&&s.rate!=null), single=shown.length===1&&eligible.length===1;
-    const baselineStatus=shown.length===1?(single?"Baseline recorded":"Building a baseline"):eligible.length===0?"Building a baseline":null;
-    const baselineDetail=shown.length===1?(single?"Your first completed snapshot is the baseline. A second comparable snapshot will show a trend.":"There are not enough returned answers to establish the window score yet."):eligible.length===0?"There are not enough returned answers to establish a comparable score yet.":"";
-    const labels=single?`<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate)-13}" text-anchor="middle">Baseline · ${pct(shown[0].rate)}</text>`:!eligible.length?`<text class="baseline-missing-label" x="${(W+46-20)/2}" y="101" text-anchor="middle">No baseline point yet</text>`:"";
-    const chartTitle="Standard-engine mention rate trajectory";
-    return `<section class="chart-board ov-trajectory-board" aria-label="${chartTitle}"><div class="chart-top"><div><h2>${chartTitle}</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${comparable?goBtn("tools-p6","Compare snapshots →","ov-compare-action"):baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
+    const chartTitle="5-Engine Mention Rate Trajectory";
+    return `<div class="chart-board"><div class="chart-top"><strong>${chartTitle}</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p><svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg></div>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2956,16 +2964,15 @@
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
     const open=ovWaitingDrafts(), w=m.window||null, h=fusStandard(m), brandName=esc(m.run.brand_name||b),engineLabel=fusStandardLabel(m);
     return `<div class="edov">
- <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions"><span data-ov-watch-link${dailyWatch ? "" : " hidden"}>${goBtn("status","Status","ov-export")}</span>${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
- <div data-ov-watch>${fusWatchRow()}</div>
- <div class="cover-head ov-cover"><section class="fusion-score ov-summary" aria-label="Mention rate" id="fusion-score">
- <div class="kicker">Standard-engine mention rate</div>
- <h1 class="cover-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
- <div class="mono fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
+ <div class="ctx-bar mono"><span>Measured ${date(m.run.started_at)} · ${engineLabel}</span><div class="ctx-links"><button type="button" data-go="tools-p6">Compare</button><button type="button" data-act="ovScroll" data-val="score">Visibility score</button>${plan.track && safeId(m.run.run_id) ? `<button type="button" data-act="ovFullReport" data-val="${esc(srReportHref(m.run.run_id,"overview"))}">Full report</button>` : `<button type="button" data-go="questions">Full report</button>`}<button type="button" data-act="brief" id="ovExportBtn">Export brief</button></div></div>
+ <div data-ov-watch id="v62-dw-host">${fusWatchRow()}</div>
+ <div class="cover-head"><div class="kicker">Mention rate</div>
+ <h1 class="cover-title" id="fusion-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
+ <section class="fusion-score" id="fusion-score" aria-label="Mention rate">
+ <div class="mono fusion-window" id="fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
  <p class="fusion-meta" id="fusion-pool">${h ? fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window" : "Window score unavailable for this engine selection."}</p>
- <p class="fusion-meta ov-basis">The window pools valid standard-engine answers from up to five comparable runs. Google counts as one engine across AI Mode and AI Overviews that appeared.</p>
- <button type="button" data-act="ovScroll" data-val="trajectory" class="ov-trajectory-jump">View trajectory <span aria-hidden="true">↓</span></button>
- </section><div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div></div>
+ <p class="fusion-meta">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
+ <div class="fusion-eng" id="fusion-engines">${fusEngRows(m)}</div></section></div>
  ${fusExtendedBlock(m)}
  <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
  <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
@@ -4499,6 +4506,7 @@
     </section>
     <section class="br-section" id="brandCategory">${brandCategorySection()}</section>
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
+    <!-- snapshot-schedule-slot: the Snapshot schedule & question set section is inserted here by the scheduling-mechanism batch -->
     ${canDeleteBrand() ? `<section class="br-section br-danger">
       <div><h2>Delete Brand</h2><p>Removes this brand and its snapshots from your dashboard.</p></div>
       ${button("Delete Brand", "confirmDeleteBrand", brand.id, "br-btn br-delete")}
@@ -4560,20 +4568,18 @@
   }
 
   function brandCompetitors() {
-    const rivals = Object.entries(brand.competitor_domains || {});
-    const rows = rivals.map(([name, rivalDomain]) => `<div class="br-rival">
-      <span class="mono">${esc(rivalDomain)}</span>
-      ${editable() ? button("Remove", "brandRemoveRival", name, "br-remove", `aria-label="Remove ${esc(rivalDomain)}"`) : ""}
-    </div>`).join("");
-    return `<div class="br-head">
-      <h2>Competitors <span class="br-count">${rivals.length} / ${RIVAL_CAP}</span>${guideTip("brand-edit")}</h2>
-      <span>Editing this list uses 0 runs</span>
-    </div>
-    <div class="br-rivals">${rows || note("No rival domains yet. Add one to see which sites cite rivals instead of you.")}</div>
-    ${editable() && rivals.length < RIVAL_CAP ? `<div class="br-add">
-      <input id="brandRivalInput" class="mono" aria-label="Rival domain" inputmode="url" placeholder="e.g. mammotion.com">
-      ${button("Add Rival", "brandAddRival", "", "br-btn", "disabled")}
-    </div>` : rivals.length >= RIVAL_CAP ? note(`${rivals.length} of ${RIVAL_CAP} rival domains added.`) : ""}`;
+    const names = rivalNames();
+    const can = editable();
+    const fields = names.map((name) => {
+      const value = brand.competitor_domains?.[name] || "";
+      return `<div class="field" data-rival="${esc(name)}"><label>${esc(name || "Rival domain")}</label><input type="text" inputmode="url" value="${esc(value)}"${can ? "" : " readonly"}></div>`;
+    }).join("");
+    return `<div class="set-block">
+      <h2 style="margin:0;font-family:var(--cm-font-head);font-size:20px">Tracked competitors (${names.length})</h2>
+      <p style="margin:4px 0 0;color:var(--cm-muted);font-size:13px">CitMark measures share-of-voice against these brands and surfaces domains citing them but not you.</p>
+      <div class="form-2col" id="rivalRows">${fields}</div>
+      ${can ? `<div class="act-bar">${button("Save competitor domains", "domains", "", "btn-primary", 'id="saveRivalsBtn"')}${button("+ Add competitor", "addRivalField", "", "btn-outline")}</div>` : ""}
+    </div>`;
   }
 
   function normalizedRival(value) {
@@ -8488,6 +8494,12 @@
       }
       case "editCompetitors":
         return competitorEditor(el);
+      case "addRivalField": {
+        const rows = main.querySelector("#rivalRows");
+        assert(rows && rows.children.length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
+        rows.insertAdjacentHTML("beforeend", `<div class="field" data-rival=""><label>Rival domain</label><input type="text" inputmode="url" placeholder="example.com"></div>`);
+        return rows.lastElementChild.querySelector("input").focus();
+      }
       case "addRival": {
         const scope = el.closest(".competitor-editor") || main;
         const rows = scope.querySelector("#rivalRows");
@@ -8900,6 +8912,7 @@
         break;
       }
       case "ovScroll":
+      case "ovFullReport": window.location.href = el.dataset.val; return;
         if(view==="overview") (v==="trajectory"?$("fusTraj"):$("fusion-score"))?.scrollIntoView({block:"start"});
         return;
       case "ovDraft":
