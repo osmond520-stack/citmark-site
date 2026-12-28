@@ -2760,22 +2760,28 @@
   }
   function fusEngRows(m) {
     const s=fusSelection(m),w=m.window;
-    const coverage=leg=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned${s.wire?leg.returned?` · ${fmt(leg.hits)}/${fmt(leg.returned)} valid answers mentioned your brand`:" · No valid mention judgments.":""}`;
+    const coverage=leg=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned`;
     const legRow = (id, name, pool="standard") => {
       const leg=window.CitMarkSnapshotReport.windowLeg(m,id,pool),c=FUS_COLORS[id]||"#8ea7b2";
       return `<div class="fusion-row" data-ov-${pool}-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(name)}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg?.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg?.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>${coverage(leg)}</p></div></div>`;
     };
     const google=()=>{
       const am=window.CitMarkSnapshotReport.windowLeg(m,"ai_mode"),aio=w?.google?.aio;
-      const appearanceRate=rate(aio?.appeared,aio?.planned);
-      const notes = appearanceRate === null ? ["Window data unavailable."] : [
-        `Appearance rate: ${pct(appearanceRate)} (${fmt(aio.appeared)} of ${fmt(aio.planned)} checks).`,
-        aio.state === "zero" ? "Mention rate unavailable because no AI Overviews appeared." :
-          num(aio.mention_rate) ? `Mention rate: ${pct(aio.mention_rate)} of AI Overviews with a valid mention judgment.` :
-          "Mention judgments are unavailable.",
-        ...(aio.state === "thin" ? [`Small sample: ${fmt(aio.appeared)} AI Overviews appeared.`] : []),
+      const appeared=num(aio?.appeared)?aio.appeared:null, asked=num(aio?.planned)?aio.planned:null;
+      let notes;
+      if(appeared===null||asked===null) notes=["Window data unavailable."];
+      else if(appeared===0||aio.state==="zero") notes=[
+        "AI Overviews didn't appear for any of your questions in this window, so there's no AI Overviews score yet.",
+        "Whether one appears is Google's call, question by question \u2014 it has nothing to do with your brand. When they appear, the score follows on its own.",
       ];
-      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.${s.wire?am.returned?` ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand.`:" No valid mention judgments.":""}`:"AI Mode window data unavailable."}</p><p class="fusion-aio-label"><strong>AI Overviews</strong></p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
+      else {
+        notes=[
+          `AI Overviews appeared for ${fmt(appeared)} of ${fmt(asked)} questions asked.`,
+          num(aio.mention_rate) ? `Mentioned you in ${pct(aio.mention_rate)} of the answers that appeared.` : "Mention judgments are unavailable.",
+        ];
+        if(aio.state==="thin"||appeared<20) notes.push(`Only ${fmt(appeared)} answers came back so far, so this rate will still move \u2014 don't treat it as settled yet.`);
+      }
+      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AIO / AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "\u2014" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.`:"AI Mode window data unavailable."}</p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
     };
     return s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("")||`<p class="fusion-meta">Engine selection unavailable.</p>`;
   }
@@ -2915,8 +2921,8 @@
     const baselineStatus=shown.length===1?(single?"Baseline recorded":"Building a baseline"):eligible.length===0?"Building a baseline":null;
     const baselineDetail=shown.length===1?(single?"Your first completed snapshot is the baseline. A second comparable snapshot will show a trend.":"There are not enough returned answers to establish the window score yet."):eligible.length===0?"There are not enough returned answers to establish a comparable score yet.":"";
     const labels=single?`<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate)-13}" text-anchor="middle">Baseline · ${pct(shown[0].rate)}</text>`:!eligible.length?`<text class="baseline-missing-label" x="${(W+46-20)/2}" y="101" text-anchor="middle">No baseline point yet</text>`:"";
-    const chartTitle="Standard-engine mention rate trajectory";
-    return `<section class="chart-board ov-trajectory-board" aria-label="${chartTitle}"><div class="chart-top"><div><h2>${chartTitle}</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${comparable?goBtn("tools-p6","Compare snapshots →","ov-compare-action"):baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
+    const chartTitle="5-Engine Mention Rate Trajectory";
+    return `<section class="chart-board ov-trajectory-board" aria-label="${chartTitle}"><div class="chart-top"><div><h2>${chartTitle}</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${!comparable&&baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2963,8 +2969,7 @@
  <h1 class="cover-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
  <div class="mono fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
  <p class="fusion-meta" id="fusion-pool">${h ? fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window" : "Window score unavailable for this engine selection."}</p>
- <p class="fusion-meta ov-basis">The window pools valid standard-engine answers from up to five comparable runs. Google counts as one engine across AI Mode and AI Overviews that appeared.</p>
- <button type="button" data-act="ovScroll" data-val="trajectory" class="ov-trajectory-jump">View trajectory <span aria-hidden="true">↓</span></button>
+ <p class="fusion-meta ov-basis">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
  </section><div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div></div>
  ${fusExtendedBlock(m)}
  <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
