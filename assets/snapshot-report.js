@@ -42,17 +42,21 @@
     const v=pool==="extended"?w.extended?.headline:w.headline;
     if(!checkedCounts(v))return null;
     const ids=pool==="extended"?a.extendedIds:a.standardIds;
-    const legs=ids.map(id=>windowLeg(m,id,pool));
-    const allKnown=legs.every(Boolean);
-    let h=allKnown?legs.reduce((n,l)=>n+l.hits,0):null,n=allKnown?legs.reduce((n,l)=>n+l.returned,0):null;
-    if(pool==="standard"&&a.standardIds.includes("aio")&&allKnown){
+    // Zero-return legs (returned 0, or absent from the window entirely) are
+    // excluded from the headline pool and never disqualify it: the headline
+    // rate is computed over the legs that returned (PD ruling 2026-12-28,
+    // Overview headline caliber 格1). The wire sum check below still catches
+    // a real selection miss, whose returns the headline total would carry.
+    // A leg that returned >=20 checks with an unusable rate still blocks:
+    // that is a data inconsistency, not a failed return.
+    const legs=ids.map(id=>windowLeg(m,id,pool)||{hits:0,returned:0,planned:0,rate:null,zero:true});
+    let h=legs.reduce((n,l)=>n+l.hits,0),n=legs.reduce((n,l)=>n+l.returned,0);
+    if(pool==="standard"&&a.standardIds.includes("aio")){
       const g=w.google?.aio,validBase=count(g?.valid)?g.valid:g?.appeared;
       if(count(g?.appeared)&&count(validBase)&&validBase<=g.appeared&&count(g?.mentions)&&g.mentions<=validBase){h+=g.mentions;n+=validBase}else{h=n=null;}
     }
     if(a.wire&&(h!==v.hits||n!==v.returned))return null;
-    // Legacy full-five wire is compatible only when all five gates are established.
-    // Do not hide an actual selection miss by treating it as a failed return.
-    const eligible=v.point_ok===true&&allKnown&&legs.every(l=>l.rate!==null);
+    const eligible=v.point_ok===true&&legs.every(l=>l.rate!==null||l.returned<20);
     const value=eligible?checkedRate(v):null;
     return {...v,rate:value,point_ok:value!==null};
   }
