@@ -2799,7 +2799,15 @@
     const s = fusSelection(m);
     if (!s.extendedIds.length) return `<div id="v63-ext-host" hidden></div>`;
     const h = fusExtended(m);
-    if (!h) return `<div id="v63-ext-host" hidden></div>`;
+    // Y3 (V6.4): selection and availability are separate — a selected set
+    // always renders; an incomparable window or any selected leg without
+    // valid data puts the whole band in the no-data form (supersedes X8).
+    const legsNow = s.extendedIds.map(id => window.CitMarkSnapshotReport.windowLeg(m, id, "extended"));
+    if (!h || legsNow.some(l => !l || !(l.returned > 0) || l.rate == null)) {
+      const rows = s.extendedIds.map(id =>
+        `<div class="ext-engine" style="--engine:var(${FUS_EXT_VARS[id] || "--e-gpt"})"><div><span class="engine-name"><i></i>${esc(aaNames(id))}</span><strong class="rate mono">—</strong></div><div class="track"></div><small>— valid · — checks</small></div>`).join("");
+      return `<div id="v63-ext-host"><section class="ext-band"><div class="ext-overview"><div><div class="eyebrow">Extended-engine mention rate</div><strong class="ext-score">—</strong></div><p>No comparable data yet <br class="ext-break">Separate from the standard score · ${s.extendedIds.length} selected</p></div><div class="ext-ledger">${rows}</div></section></div>`;
+    }
     let plannedTotal = 0;
     const rows = s.extendedIds.map(id => {
       const l = window.CitMarkSnapshotReport.windowLeg(m, id, "extended");
@@ -2885,17 +2893,52 @@
     }
     return [...byId.values()].sort((a, b) => byTime(a) - byTime(b));
   }
+  function fusBaselineChart(shown) {
+    const narrow = innerWidth < 651, W = narrow ? Math.max(246, innerWidth - 56) : 900, H = 222;
+    const x = (j) => shown.length === 1 ? (W + 46 - 20) / 2 : (W < 500 ? 46 : 62) + j * (W - (W < 500 ? 66 : 100)) / Math.max(1, shown.length - 1);
+    const y = (v) => 178 - v * 1.43;
+    const grid = [0, 25, 50, 75, 100].map((k) => `<line x1="46" x2="${W - 20}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="3 5"/><text x="5" y="${y(k) + 5}">${k}%</text>`).join("");
+    const breaks = shown.map((_, j) => {
+      if (!j) return "";
+      const label = fusSplitLabel(shown[j - 1].p, shown[j].p);
+      if (!label) return "";
+      const mid = (x(j - 1) + x(j)) / 2;
+      return `<g data-breakpoint><line x1="${mid}" x2="${mid}" y1="20" y2="178" stroke="var(--cm-muted)" stroke-dasharray="4 5"/><text x="${mid}" y="14" text-anchor="middle">${label}</text></g>`;
+    }).join("");
+    const chunks = [];
+    for (const [j, s] of shown.entries()) {
+      if (!s.ok || s.rate == null) continue;
+      const prev = shown[j - 1], last = chunks.at(-1);
+      if (prev && prev.ok && prev.rate != null && last && fusSame(prev.p, s.p)) last.push({ s, j });
+      else chunks.push([{ s, j }]);
+    }
+    const wash = `<defs><linearGradient id="fusion-area-wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8541e" stop-opacity=".30"/><stop offset="100%" stop-color="#e8541e" stop-opacity="0"/></linearGradient></defs>`;
+    const areas = chunks.filter((c) => c.length >= 2).map((c) => `<polygon fill="url(#fusion-area-wash)" points="${x(c[0].j)},178 ${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")} ${x(c.at(-1).j)},178"/>`).join("");
+    const lines = chunks.filter((c) => c.length >= 2).map((c) => `<polyline data-headline-segment points="${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")}" fill="none" stroke="var(--cm-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+    const dots = shown.map((s, j) => s.ok && s.rate != null ? `<circle data-headline-point cx="${x(j)}" cy="${y(s.rate)}" r="4.6" fill="var(--cm-accent)" stroke="var(--cm-surface)" stroke-width="1.4" tabindex="0"><title>${date(s.p.run.started_at)} · ${pct(s.rate)} · ${fmt(s.h)}/${fmt(s.n)}</title></circle>` : "").join("");
+    const events = Array.isArray(draftList)
+      ? published().map((d) => ({ done_at: publishedDate(d) })).filter((a) => a.done_at)
+      : (ovActions && ovActionsFor === brand.id ? ovActions : []).filter((a) => a.status === "done" && a.done_at);
+    const done = events.filter((a) => Date.parse(a.done_at) >= Date.parse(shown[0].p.run.started_at) && Date.parse(a.done_at) <= Date.parse(shown.at(-1).p.run.started_at)).sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
+    let event = "";
+    if (done) {
+      const end = shown.findIndex((s) => Date.parse(s.p.run.started_at) >= Date.parse(done.done_at));
+      const later = shown[end], earlierP = shown[end - 1];
+      const f = !earlierP || later.p.run.started_at.slice(0, 10) === done.done_at.slice(0, 10) ? x(end) : x(end - 1) + (x(end) - x(end - 1)) * (Date.parse(done.done_at) - Date.parse(earlierP.p.run.started_at)) / (Date.parse(later.p.run.started_at) - Date.parse(earlierP.p.run.started_at));
+      const align = f > W * .63 ? "end" : f < W * .36 ? "start" : "middle", anchor = align === "end" ? f - 6 : align === "start" ? f + 6 : f;
+      event = `<g data-completed-action="${esc(done.done_at.slice(0, 10))}"><line x1="${f}" x2="${f}" y1="28" y2="178" stroke="var(--cm-accent)" stroke-opacity=".78" stroke-dasharray="4 4"/><text style="fill:var(--cm-accent-text)" x="${anchor}" y="${breaks ? 29 : 21}" text-anchor="${align}">Action completed · ${date(done.done_at)}</text></g>`;
+    }
+    const visibleTicks = shown.length > 4 && narrow ? new Set([0, Math.floor((shown.length - 1) / 2), shown.length - 1]) : null;
+    const dates = shown.map((s, j) => visibleTicks && !visibleTicks.has(j) ? "" : `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
+    const single = shown.length === 1 && shown[0].ok && shown[0].rate != null ? `<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate) - 13}" text-anchor="middle">Baseline · ${pct(shown[0].rate)}</text>` : "";
+    const unavailable = shown.some((s) => s.ok && s.rate != null) ? "" : `<text class="baseline-missing-label" x="${(W + 46 - 20) / 2}" y="101" text-anchor="middle">No baseline point yet</text>`;
+    return `<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Engine Mention Rate Trajectory" font-size="${narrow ? 12 : 13}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${single}${unavailable}${dates}</svg>`;
+  }
   function fusChart() {
     const pts = fusPoints();
     const shown=pts.map(p=>{const h=fusStandard(p);return {p,w:p.window||null,ok:fusEligible(p)&&h?.point_ok===true,rate:h?.rate??null,h:h?.hits??0,n:h?.returned??0};});
     const comparable = shown.some((s,i)=>i>0 && s.ok && s.rate!=null && shown[i-1].ok && shown[i-1].rate!=null && fusSame(shown[i-1].p,s.p));
     if (!shown.length) return "";
-    // Thin state (PD ruling 2026-12-28, trajectory cell): fewer than 2 runs
-    // in the window suppresses the whole board; only the hint line remains,
-    // verbatim from the settled file's state-4 form.
-    const winRuns = current?.window?.runs_included;
-    if ((typeof winRuns === "number" ? winRuns : shown.length) < 2)
-      return `<div class="fusion-empty"><button class="btn-subtle" data-go="history">Run a 2nd snapshot to compare</button></div>`;
     const W = innerWidth < 651 ? 430 : 900, H = 222;
     const x = (j) => (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / Math.max(1, shown.length - 1);
     const y = (v) => 178 - v * 1.43;
@@ -2942,7 +2985,14 @@
     }
     const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
     const chartTitle="5-Engine Mention Rate Trajectory";
-    return `<div class="chart-board"><div class="chart-top"><strong>${chartTitle}</strong></div><p class="fusion-meta">Each point covers up to 5 runs ending on that date.</p><svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg></div>`;
+    const svg = `<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg>`;
+    const head = (right) => `<section class="chart-board ov-trajectory-board" aria-label="${chartTitle}"><div class="chart-top"><div><h2>${chartTitle}</h2><p class="fusion-meta">Each point covers up to 5 runs ending on that date.</p></div>${right}</div>`;
+    if (comparable) return head(`<button class="ov-compare-action" data-go="history">Compare snapshots <span aria-hidden="true">→</span></button>`) + svg + `</section>`;
+    const dotsReady = shown.filter((s2) => s2.ok && s2.rate != null).length;
+    const singleRun = shown.length === 1, lastOk = singleRun && shown[0].ok && shown[0].rate != null;
+    const baselineStatus = singleRun ? (lastOk ? "Baseline recorded" : "Building a baseline") : dotsReady === 0 ? "Building a baseline" : null;
+    const baselineDetail = singleRun ? (lastOk ? "Your first completed snapshot is the baseline. A second comparable snapshot will show a trend." : "There are not enough returned answers to establish the window score yet.") : dotsReady === 0 ? "There are not enough returned answers to establish a comparable score yet." : "";
+    return head(baselineStatus ? `<span class="baseline-status">${baselineStatus}</span>` : "") + (baselineDetail ? `<p class="baseline-detail">${baselineDetail}</p>` : "") + fusBaselineChart(shown) + `</section>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2991,14 +3041,14 @@
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
     const open=ovWaitingDrafts(), w=m.window||null, h=fusStandard(m), brandName=esc(m.run.brand_name||b),engineLabel=fusStandardLabel(m);
     return `<div class="edov">
- <div class="ctx-bar mono"><span>Measured ${date(m.run.started_at)} · ${engineLabel}</span><div class="ctx-links"><button type="button" data-go="tools-p6">Compare</button><button type="button" data-act="ovScroll" data-val="score">Visibility score</button>${plan.track && safeId(m.run.run_id) ? `<button type="button" data-act="ovFullReport" data-val="${esc(srReportHref(m.run.run_id,"overview"))}">Full report</button>` : `<button type="button" data-go="questions">Full report</button>`}<button type="button" data-act="brief" id="ovExportBtn">Export brief</button></div></div>
+ <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" class="ov-context-jump" data-act="ovScroll" data-val="title">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions"><button type="button" data-act="brief" id="ovExportBtn" class="ov-export">Export brief</button><button type="button" class="ov-full-report">Full report <span aria-hidden="true">→</span></button></div></div>
  <div data-ov-watch id="v62-dw-host">${fusWatchRow()}</div>
  <div class="cover-head"><div class="kicker">Mention rate</div>
  <h1 class="cover-title" id="fusion-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
  <section class="fusion-score" id="fusion-score" aria-label="Mention rate">
  <div class="mono fusion-window" id="fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+(date(w.from) === date(w.to) ? date(w.from) : date(w.from)+" – "+date(w.to)) : ""}</div>
  <p class="fusion-meta" id="fusion-pool">${h ? (h.returned === 0 ? "0 of " + fmt(fusPlannedTotal(m)) + " answers returned \u2014 not measured." : fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window") : "Window score unavailable for this engine selection."}</p>
- <p class="fusion-meta">${w && w.runs_included === 1 ? "Scores are calculated over your first run." : "Scores are calculated over your last " + (w ? fmt(w.runs_included) : "5") + " runs, not just the latest snapshot."}</p>
+ <p class="fusion-meta"><span>${w && w.runs_included === 1 ? "Scores are calculated over your first run." : "Scores are calculated over your last " + (w ? fmt(w.runs_included) : "5") + " runs, not just the latest snapshot."}</span><span class="v64-trajectory-link"><button type="button" class="ov-trajectory-jump" data-act="ovScroll" data-val="trajectory">View trajectory <span aria-hidden="true">↓</span></button></span></p>
  <div class="fusion-eng" id="fusion-engines">${fusEngRows(m)}</div></section></div>
  <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
  <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
@@ -8948,10 +8998,11 @@
         if (t) t.setAttribute("aria-expanded", String(t.getAttribute("aria-expanded") !== "true"));
         break;
       }
-      case "ovScroll":
-      case "ovFullReport": window.location.href = el.dataset.val; return;
-        if(view==="overview") (v==="trajectory"?$("fusTraj"):$("fusion-score"))?.scrollIntoView({block:"start"});
+      case "ovScroll": {
+        if (view === "overview") (v === "trajectory" ? $("fusTraj") : v === "title" ? $("fusion-title") : $("fusion-score"))?.scrollIntoView({ block: "start" });
         return;
+      }
+      case "ovFullReport": window.location.href = el.dataset.val; return;
       case "ovDraft":
         if(view!=="overview" || !ovOpenDrafts()?.some(d=>d.draft_id===v)) return;
         if(!plan.studio) return openFixPreview(v, el);
