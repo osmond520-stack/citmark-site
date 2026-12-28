@@ -2794,15 +2794,26 @@
     };
     return s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("")||`<p class="fusion-meta">Engine selection unavailable.</p>`;
   }
-  function fusExtendedBlock(m) {
-    const s=fusSelection(m),h=fusExtended(m),w=m.window;
-    if(!s.extendedIds.length)return "";
-    const rows=s.extendedIds.map(id=>{
-      const l=window.CitMarkSnapshotReport.windowLeg(m,id,"extended"),c=FUS_COLORS[id]||"#8ea7b2";
-      const cov=!l?"Window data unavailable.":l.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(l))} of ${fmt(l.planned)} checks returned${l.returned?` · ${fmt(l.hits)}/${fmt(l.returned)} valid answers mentioned your brand`:" · No valid mention judgments."}`;
-      return `<div class="fusion-row" data-ov-extended-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(aaNames(id))}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${l?.rate??0}%;background:${c}"></div></div><strong class="mono fusion-value">${l?.rate==null?"—":pct(l.rate)}</strong></div><div class="fusion-meta"><p>${cov}</p></div></div>`;
+  const FUS_EXT_VARS = { claude: "--e-aio", grok_web: "--e-pplx", deepseek: "--e-gem", meta_ai: "--e-gpt" };
+  function fusExtBand(m) {
+    const s = fusSelection(m);
+    if (!s.extendedIds.length) return `<div id="v63-ext-host" hidden></div>`;
+    const h = fusExtended(m);
+    if (!h) return `<div id="v63-ext-host" hidden></div>`;
+    let plannedTotal = 0;
+    const rows = s.extendedIds.map(id => {
+      const l = window.CitMarkSnapshotReport.windowLeg(m, id, "extended");
+      const hits = l?.hits ?? 0, returned = l?.returned ?? 0, planned = l?.planned ?? 0, rate = l?.rate ?? null;
+      plannedTotal += planned;
+      const small = returned === 0
+        ? `0/${fmt(planned)} valid \u00b7 0/${fmt(planned)} checks`
+        : `${fmt(hits)}/${fmt(returned)} valid \u00b7 ${fmt(returned)}/${fmt(planned)} checks`;
+      return `<div class="ext-engine" style="--engine:var(${FUS_EXT_VARS[id] || "--e-gpt"});--score:${rate == null ? 0 : rate}%"><div><span class="engine-name"><i></i>${esc(aaNames(id))}</span><strong class="rate mono">${rate == null ? "\u2014" : pct(rate)}</strong></div><div class="track"><i></i></div><small>${small}</small></div>`;
     }).join("");
-    return `<section class="ov-extended" aria-label="Selected extended engines"><div class="ov-extended-summary"><div class="kicker">Extended-engine mention rate</div><strong class="ov-extended-value" data-ov-extended-score>${h?.rate==null?"—":pct(h.rate)}</strong>${h?`<div class="mono fusion-window">Last ${fmt(w.runs_included)} ${w.runs_included===1?"run":"runs"} · ${date(w.from) === date(w.to) ? date(w.from) : date(w.from) + " – " + date(w.to)}</div><p class="fusion-meta">${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers, pooled across the window.</p>`:`<p class="fusion-meta">Extended-engine window data is unavailable.</p>`}<p class="fusion-meta">Separate from the standard score · ${s.extendedIds.length} selected.</p></div><div class="ov-extended-rows">${rows}</div></section>`;
+    const pool = h.returned === 0
+      ? `0 of ${fmt(plannedTotal)} answers returned \u2014 not measured.`
+      : `${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers`;
+    return `<div id="v63-ext-host"><section class="ext-band"><div class="ext-overview"><div><div class="eyebrow">Extended-engine mention rate</div><strong class="ext-score">${h.rate == null ? "\u2014" : pct(h.rate)}</strong></div><p>${pool} <br class="ext-break">Separate from the standard score \u00b7 ${s.extendedIds.length} selected</p></div><div class="ext-ledger">${rows}</div></section></div>`;
   }
   function fusMovers(m) {
     const p = earlier(), prev = ovPreviousMeta(m);
@@ -2989,10 +3000,10 @@
  <p class="fusion-meta" id="fusion-pool">${h ? (h.returned === 0 ? "0 of " + fmt(fusPlannedTotal(m)) + " answers returned \u2014 not measured." : fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window") : "Window score unavailable for this engine selection."}</p>
  <p class="fusion-meta">${w && w.runs_included === 1 ? "Scores are calculated over your first run." : "Scores are calculated over your last " + (w ? fmt(w.runs_included) : "5") + " runs, not just the latest snapshot."}</p>
  <div class="fusion-eng" id="fusion-engines">${fusEngRows(m)}</div></section></div>
- ${fusExtendedBlock(m)}
  <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
  <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
  <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${top ? pct(top.share*100)+" share" : ""}</div></div></div>
+ ${fusExtBand(m)}
  <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
  <div data-ov-movers>${fusMovers(m)}</div>
  ${fusWorth(m)}
