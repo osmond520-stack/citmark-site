@@ -7469,12 +7469,15 @@
       const requested = new URLSearchParams(location.search).get("brand");
       brand = (plan.team && brands.find(b => b.id === requested)) ||
         brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
-      // Pointer guard (PD ruling 2026-12-28): a present brand_id is proof
-      // the account has a brand. A malformed pointer, or one the brand list
-      // cannot resolve, is a load failure - never a new account, so the
-      // onboarding wizard must not render for it.
-      const ptr = identity.brand_id;
-      pointerError = !!ptr && (!safeId(ptr) || !brands.some(b => b.id === ptr));
+      // Pointer guard (revised 2026-12-28): /auth/me carries no brand
+      // pointer - its body is {user_id, email, team_id, tier,
+      // subscription_status, verified, signup_payload, guide_seen,
+      // claude_haiku_enabled}. The established-account signal is the
+      // membership itself: an account with a team whose brand list
+      // resolves to nothing is a load failure, never a new account, so
+      // the onboarding wizard must not render for it. Teamless accounts
+      // (team_id null) keep the wizard.
+      pointerError = !!identity.team_id && !brand;
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
       if (brand && !pointerError && (diag() || (plan === permissions.none && brand.audit_only))) {
