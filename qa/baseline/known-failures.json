@@ -2164,5 +2164,6 @@
 {"check":"X-01","page":"/tools/ai-crawler-robots-checker/","key":"X-01|/tools/ai-crawler-robots-checker/|check crawlers|dead check crawlers","width":"390","issue":"TBD:dead-control","reason":"Control “Check crawlers” produced no observable change","added":"2026-12-05"},
 {"check":"X-01","page":"/tools/faq-schema-generator/","key":"X-01|/tools/faq-schema-generator/|copy script|dead copy script","width":"1440","issue":"TBD:dead-control","reason":"Control “Copy script” produced no observable change","added":"2026-12-05"},
 {"check":"X-01","page":"/tools/faq-schema-generator/","key":"X-01|/tools/faq-schema-generator/|generate json-ld|dead generate json-ld","width":"1440","issue":"TBD:dead-control","reason":"Control “Generate JSON-LD” produced no observable change","added":"2026-12-05"},
-{"check":"X-06","page":"/free-snapshot/","key":"X-06|/free-snapshot/|#turnstile-widget|turnstile fallback","width":null,"issue":"TBD:turnstile-language-fallback","reason":"Turnstile failure has no Retry control","added":"2026-12-05"}
+{"check":"X-06","page":"/free-snapshot/","key":"X-06|/free-snapshot/|#turnstile-widget|turnstile fallback","width":null,"issue":"TBD:turnstile-language-fallback","reason":"Turnstile failure has no Retry control","added":"2026-12-05"},
+{"check":"T-02","page":"/dashboard/","key":"T-02|/dashboard/|p.provenance|vale.spelling fordemo p.provenance","width":null,"issue":"TBD:vale","reason":"Vale.Spelling: Did you really mean 'forDemo'?","added":"2026-12-28"}
 ]
