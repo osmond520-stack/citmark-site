@@ -133,6 +133,69 @@ def verify(b,mode,w,h,light=False):
         p.wait_for_timeout(120)
         p.screenshot(path=OUT/f'{mode}_{w}_{"light" if light else "dark"}_{label}.png',animations='disabled')
         p.set_viewport_size(dict(width=w,height=h))
+    def assert_dock(origin):
+        nav=p.locator('.dock-wrap .dock')
+        nav.wait_for(state='visible')
+        assert nav.locator('.dock-item').evaluate_all("els=>els.map(e=>e.dataset.go)")==['overview','questions','competitors','inbox','tools-p6']
+        assert nav.locator('.dock-item.on').count()==1
+        assert nav.locator('.dock-item[aria-current="page"]').get_attribute('data-go')==origin
+        geo=nav.evaluate("""n=>{const r=n.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();
+          return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,mainBottom:m.bottom,w:innerWidth,h:innerHeight,
+            buttons:[...n.querySelectorAll('.dock-item')].map(e=>{const a=e.getBoundingClientRect();return {left:a.left,right:a.right,top:a.top,bottom:a.bottom,w:a.width,h:a.height};})};
+        }""")
+        assert geo['left']>=0 and geo['right']<=geo['w']+1 and geo['bottom']<=geo['h']+1,geo
+        assert geo['mainBottom']<=geo['top']+1,geo
+        assert all(b['w']>0 and b['h']>0 and b['left']>=geo['left']-1 and b['right']<=geo['right']+1 for b in geo['buttons']),geo
+        return geo
+    def verify_report_dock():
+        report_url='/dashboard/?'+urlencode({'snapshot_report':run,'from':'overview'})
+        p.evaluate("document.querySelector('main').scrollTop=0")
+        geo=assert_dock('overview')
+        assert p.locator('.sr-context .sr-back').inner_text()=='← Overview'
+        assert p.locator('.sr-nav a').all_text_contents()==['Changes','Trends','By engine','Buyer questions','Rivals & sources','Actions & retests']
+        theme='light' if light else 'dark'
+        p.screenshot(path=OUT/f'menu_{w}_{theme}_top.png',animations='disabled')
+        # Fixed menu is clear of the last interactive section at actual viewport.
+        method=p.locator('#sr-method details summary')
+        method.scroll_into_view_if_needed()
+        assert method.evaluate("(e)=>e.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top + 1")
+        method.click()
+        assert p.locator('#sr-method details').get_attribute('open') is not None
+        p.evaluate("document.querySelector('main').scrollTop=document.querySelector('main').scrollHeight")
+        p.screenshot(path=OUT/f'menu_{w}_{theme}_bottom.png',animations='disabled')
+        assert_dock('overview')
+        def section_visible(section):
+            p.wait_for_function("""id=>{const e=document.getElementById(id),main=document.querySelector('main');if(!e||!main)return false;const r=e.getBoundingClientRect(),m=main.getBoundingClientRect();return r.top>=m.top-1&&r.top<m.bottom}""",arg=section)
+            assert urlparse(p.url).fragment==section
+            assert parse_qs(urlparse(p.url).query)['snapshot_report']==[run]
+            assert_dock('overview')
+        detail_path='/snapshots/history/'+run
+        reads=seen.count(detail_path)
+        p.locator('.sr-nav a[href="#sr-trend"]').click();section_visible('sr-trend')
+        p.locator('.sr-nav a[href="#sr-engines"]').click();section_visible('sr-engines')
+        p.go_back();section_visible('sr-trend')
+        p.go_back();ready('.sr-report #sr-method')
+        assert urlparse(p.url).fragment==''
+        assert seen.count(detail_path)==reads,seen
+        assert_dock('overview')
+        goto(report_url+'#sr-questions','#sr-questions');section_visible('sr-questions')
+        p.reload();ready('#sr-questions');section_visible('sr-questions')
+        routes={'overview':'.edov','questions':'#view-questions','competitors':'#view-competitors','inbox':'#view-inbox','tools-p6':'#view-tools-p6'}
+        for target,selector in routes.items():
+            p.locator(f'.dock-item[data-go="{target}"]').click();ready(selector)
+            assert not p.locator('.sr-report').count()
+            assert not p.locator('body.snapshot-report-view').count()
+            assert 'snapshot_report' not in parse_qs(urlparse(p.url).query)
+            assert p.locator('.dock-item[aria-current="page"]').get_attribute('data-go')==target
+            if target=='inbox':assert p.locator('#draftArea').input_value()==drafts[0]['content']
+            goto(report_url,'.sr-report #sr-method')
+            assert_dock('overview')
+        p.get_by_role('link',name='← Overview',exact=True).click();ready('.edov')
+        assert p.locator('.dock-item[aria-current="page"]').get_attribute('data-go')=='overview'
+        p.get_by_role('link',name='Full report',exact=True).click();ready('.sr-report #sr-method')
+        assert_dock('overview')
+        print('DOCK_GEOMETRY',w,theme,json.dumps(geo),flush=True)
+        print('DOCK_PASS',w,theme,'five real menu clicks, in-place anchors/direct hash/back, Overview return, bottom clearance',flush=True)
     if mode=='empty':
         goto('/dashboard/?snapshot_report='+run,'.sr-report')
         assert 'unavailable' in p.locator('.sr-report').inner_text().lower()
@@ -181,6 +244,7 @@ def verify(b,mode,w,h,light=False):
         assert 'Share report' not in text
         assert p.locator('.sr-plot [data-sr-point]').count()<=len(docs)
         assert p.locator('.sr-qrow').count()==15,(mode,p.locator('.sr-qrow').count())
+        assert_dock('overview')
         if w==320 and p.locator('.sr-class-stats span').count():
             words=p.locator('.sr-class-stats span').evaluate_all(r"""spans=>spans.flatMap(span=>{
               const cell=span.getBoundingClientRect();
@@ -238,6 +302,7 @@ def verify(b,mode,w,h,light=False):
             mentioned={a['question_id'] for a in latest['answers'] if a['engine'] in E and a['status']=='ok' and (a.get('summary') or {}).get('brand_mentioned') is True}
             assert len(measured)==15 and p.locator('.sr-decision-right h2').inner_text()==f'{BRAND} appeared in available answers to {len(mentioned)} of 15 buyer questions.'
             assert 'planned buyer questions have valid answers' not in p.locator('.sr-decision-right').inner_text()
+            verify_report_dock()
         bounds();shot('report')
         if mode=='monitoring':
             assert 'Clarify steep slope specifications' not in text
@@ -277,10 +342,17 @@ def verify(b,mode,w,h,light=False):
             expected=docs[0]['run']['run_id']
             assert parse_qs(urlparse(p.url).query)['snapshot_report']==[expected]
             assert 'historical snapshot' in p.locator('.sr-report').inner_text().lower()
+            assert_dock('tools-p6')
+            p.screenshot(path=OUT/f'menu_{w}_{"light" if light else "dark"}_history.png',animations='disabled')
             assert p.locator('.sr-plot [data-sr-point]').count()==1
             assert 'Clarify steep slope specifications' not in p.locator('.sr-report').inner_text()
             bounds();shot('history')
             p.get_by_role('link',name='← History',exact=True).click();ready('#view-tools-p6')
+            p.go_back();ready('.sr-report #sr-method')
+            assert parse_qs(urlparse(p.url).query)['snapshot_report']==[expected]
+            assert_dock('tools-p6')
+            p.go_forward();ready('#view-tools-p6')
+            assert not p.locator('.sr-report').count()
         if mode=='active':
             p.wait_for_function("document.querySelector('#banner').innerText.includes('Your previous results remain available')")
     bounds()

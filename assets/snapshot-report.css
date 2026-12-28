@@ -1,7 +1,5 @@
 /* Scoped to the independent subscription snapshot report. Existing dashboard
    navigation, Overview and workspaces retain their styles. */
-.snapshot-report-view .dock-wrap{display:none!important}
-.snapshot-report-view .main{margin-bottom:0}
 .snapshot-report-view #runBtn:not(.is-running):not(.is-ready){display:none}
 .sr-report{max-width:1180px;width:100%;margin:auto;padding:0 0 42px;color:var(--cm-ink);font-family:var(--cm-font-body);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .sr-report *{box-sizing:border-box;min-width:0}
