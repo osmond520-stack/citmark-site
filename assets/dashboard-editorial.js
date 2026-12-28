@@ -2628,7 +2628,7 @@
     if (!d) return "";
     const label = (dot) => `<div class="dw-label"><i class="dw-dot ${dot}"></i>Daily Watch</div>`;
     if (!d.enabled)
-      return `<section class="dw-watch">${label("off")}<div class="dw-copy"><strong>Daily Watch is off.</strong><p>Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs.</p></div><div class="dw-actions">${goBtn("plan", "Set up Daily Watch", "dw-link")}</div></section>`;
+      return `<section class="dw-watch">${label("off")}<div class="dw-copy"><strong>Daily Watch is off.</strong><p>Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs.</p></div><div class="dw-actions">${button("Set up Daily Watch", "dwSetup", "", "dw-link")}</div></section>`;
     if (d.check_status === "done") {
       const w = dwWhen(d.checked_at);
       return `<section class="dw-watch">${label("green")}<div class="dw-copy"><strong>Last checked \u2014 ${w ? `<span class="dw-date">${esc(w.full)}</span>` : "\u2014"}</strong><p>Checks run once a day.</p></div><div class="dw-actions">${goBtn("status", "See each question \u2192", "dw-link")}</div></section>`;
@@ -2665,7 +2665,7 @@
     if (!d) return head;
     let panel;
     if (!d.enabled) {
-      panel = `<div class="dw-empty"><span>Daily Watch is off.</span>${goBtn("plan", "Set up Daily Watch", "dw-link")}</div>`;
+      panel = `<div class="dw-empty"><span>Daily Watch is off.</span>${button("Set up Daily Watch", "dwSetup", "", "dw-link")}</div>`;
     } else if (d.check_status == null) {
       panel = `<div class="dw-empty"><span>No checks yet. After your first daily watch, each question's latest result will appear here.</span></div>`;
     } else {
@@ -2677,6 +2677,63 @@
       panel = list(d.checks).map((c) => dwStatusRow(c, c ? texts.get(String(c.question_id)) ?? null : null)).join("");
     }
     return head + `<section class="dw-ssection"><div class="dw-sec-head"><h2>Daily Watch</h2></div>${panel}</section>`;
+  }
+  // Daily Watch settings (Plan & Runs chapter; 定格册 §12): the backend is
+  // the real gate — an enable without workspace/questions comes back 422
+  // and its buyer sentence is shown verbatim from the response.
+  const dwBank = new Map();
+  let dwDraft = null, dwMsg = "";
+  async function dwQuestionsFor(brandId) {
+    if (dwBank.has(brandId)) return dwBank.get(brandId);
+    let qs = [];
+    const hist = await optional(api(historyPath + "?brand=" + enc(brandId) + "&limit=50"));
+    const runs = list(hist?.runs).filter(r => r && (r.run_id || r.snapshot_id));
+    runs.sort((a, b) => (timestamp(b.started_at) || 0) - (timestamp(a.started_at) || 0));
+    if (runs.length) {
+      const doc = await optional(api(historyPath + "/" + enc(runs[0].run_id || runs[0].snapshot_id)));
+      qs = list(doc?.questions).filter(q => q && q.id != null && str(q.text))
+        .map(q => ({ id: String(q.id), text: str(q.text) }));
+    }
+    dwBank.set(brandId, qs);
+    return qs;
+  }
+  function dwDraftInit() {
+    const d = dailyWatch;
+    const selected = new Map();
+    for (const q of list(d?.questions)) {
+      const id = q && typeof q === "object" ? q.id : q;
+      if (id != null) selected.set(String(id), q && typeof q === "object" ? str(q.text) : "");
+    }
+    dwDraft = { enabled: !!d?.enabled, workspace_id: str(d?.workspace_id) || brand?.id || "", selected };
+  }
+  async function dwSettingsSection() {
+    const d = await dwData();
+    if (!d) return "";
+    if (!dwDraft) dwDraftInit();
+    await dwQuestionsFor(dwDraft.workspace_id);
+    return `<section class="dw-settings" id="dwSettings">${dwSettingsInner()}</section>`;
+  }
+  function dwSettingsInner() {
+    const dr = dwDraft, can = editable();
+    const bank = dwBank.get(dr.workspace_id) || [];
+    const inBank = new Set(bank.map(q => q.id));
+    const extra = [...dr.selected].filter(([id, tx]) => tx && !inBank.has(id));
+    const qrow = (id, tx, on) => `<label class="dw-qrow"><input type="checkbox" class="dw-qcheck" value="${esc(id)}"${on ? " checked" : ""}${can ? "" : " disabled"}><span>${esc(tx)}</span></label>`;
+    const qrows = bank.map(q => qrow(q.id, q.text, dr.selected.has(q.id))).join("") +
+      extra.map(([id, tx]) => qrow(id, tx, true)).join("");
+    return billingSectionHead("Daily Watch", "Checks run once a day.") + `
+    <div class="dw-set-row"><span>Daily Watch</span>${settingsSwitch("Daily Watch", "dwToggle", "", dr.enabled, can)}</div>
+    <div class="dw-set-row"><label for="dwWorkspace">Workspace <span class="dw-req" aria-hidden="true">*</span></label>
+      <select id="dwWorkspace" class="dw-select"${can ? "" : " disabled"}>${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${b.id === dr.workspace_id ? " selected" : ""}>${esc(b.name || b.domain || b.id)}</option>`).join("")}</select></div>
+    <fieldset class="dw-qset"><legend>Questions <span class="dw-req" aria-hidden="true">*</span></legend>
+      ${qrows || note("No saved questions for this workspace yet.")}
+    </fieldset>
+    ${dwMsg ? `<p class="dw-set-msg" role="status">${esc(dwMsg)}</p>` : ""}
+    <div class="actions">${button("Save Daily Watch", "dwSave", "", "br-btn", can ? "" : "disabled")}</div>`;
+  }
+  function paintDwSettings() {
+    const el = $("dwSettings");
+    if (el && dwDraft) el.innerHTML = dwSettingsInner();
   }
   let ovLockedList = null, ovLockedFor = "", ovLockedBusy = false;
   async function loadOvLockedDrafts() {
@@ -5672,8 +5729,10 @@
         brandEnginesDraft = null; brandCadenceStop = undefined;
         return enginesPage();
       }
-      case "plan":
-        return billing();
+      case "plan": {
+        const planBody = await billing();
+        return planBody + (await dwSettingsSection());
+      }
       case "billing":
         return invoices();
       case "notifications":
@@ -8387,6 +8446,36 @@
         return;
       }
       case "brandToggleStandard":
+      case "dwToggle": {
+        assert(editable() && dwDraft);
+        dwDraft.enabled = !dwDraft.enabled;
+        dwMsg = "";
+        paintDwSettings();
+        return;
+      }
+      case "dwSetup": {
+        await navigate("plan");
+        $("dwSettings")?.scrollIntoView({ block: "start" });
+        return;
+      }
+      case "dwSave": {
+        assert(editable() && dwDraft);
+        const payload = { enabled: dwDraft.enabled, workspace_id: dwDraft.workspace_id || null,
+          questions: [...dwDraft.selected].map(([id, tx]) => tx ? { id, text: tx } : id) };
+        try {
+          const saved = await api("/billing/daily-watch", "PUT", payload);
+          dailyWatch = { ...(dailyWatch || {}), enabled: !!saved?.enabled,
+            workspace_id: saved?.workspace_id ?? payload.workspace_id, questions: list(saved?.questions) };
+          dwDraftInit();
+          dwMsg = "Saved.";
+          fusRefillWatch();
+        } catch (err) {
+          dwMsg = err?.status === 422 && str(err?.code) && !Object.hasOwn(errors, err.code)
+            ? err.code : (err?.message || "Request failed. Please retry.");
+        }
+        paintDwSettings();
+        return;
+      }
       case "brandToggleAddon": {
         assert(editable() && brandSettings?.id === brand?.id && brandSettings.engines);
         const settings = brandSettings, config = settings.engines;
@@ -9306,6 +9395,22 @@
     }
     if (e.target.matches('.pack-stop input[name="run-pack"]')) {
       selectPack(e.target);
+      return;
+    }
+    if (e.target.id === "dwWorkspace" && dwDraft) {
+      dwDraft.workspace_id = e.target.value;
+      dwMsg = "";
+      paintDwSettings();
+      void dwQuestionsFor(dwDraft.workspace_id).then(() => paintDwSettings());
+      return;
+    }
+    if (e.target.matches(".dw-qcheck") && dwDraft) {
+      const id = e.target.value;
+      if (e.target.checked) {
+        const q = (dwBank.get(dwDraft.workspace_id) || []).find(x => x.id === id);
+        dwDraft.selected.set(id, q?.text || dwDraft.selected.get(id) || "");
+      } else dwDraft.selected.delete(id);
+      dwMsg = "";
       return;
     }
     if (

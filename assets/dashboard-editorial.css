@@ -4109,3 +4109,13 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
   .dw-copy strong{font-size:12px}
   .dw-link{font-size:10.5px}
 }
+.dw-settings{margin-top:34px}
+.dw-set-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--cm-line)}
+.dw-set-row label{font-size:14px;font-weight:650}
+.dw-req{color:var(--cm-accent-text)}
+.dw-select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--cm-line-strong);border-radius:8px;background:var(--cm-surface);color:var(--cm-ink);max-width:100%}
+.dw-qset{border:none;margin:0;padding:10px 0 4px;border-top:1px solid var(--cm-line)}
+.dw-qset legend{font-size:14px;font-weight:650;padding:0}
+.dw-qrow{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.45;cursor:pointer}
+.dw-qrow input{margin-top:3px;flex:none}
+.dw-set-msg{font-size:13.5px;color:var(--cm-accent-text);margin:10px 0 0}
