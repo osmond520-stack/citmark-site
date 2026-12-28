@@ -294,6 +294,7 @@
     if (p === "/notifications" && read) return true;
     if (p.startsWith("/notifications")) return plan.track;
     if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
+    if (p === "/billing/daily-watch") return read || editable();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
       return plan.track && (read || editable());
     if (!read && !editable()) return false;
@@ -2592,6 +2593,91 @@
     ovActionsFor = forBrand;
     refillOverview();
   }
+  // Daily Watch display (定格册 v1.0): visibility and state come only from
+  // GET /billing/daily-watch — 403 or any failure hides every surface.
+  let dailyWatch, dwPromise = null;
+  function dwData() {
+    if (!dwPromise) dwPromise = (async () => {
+      const d = await optional(api("/billing/daily-watch"));
+      dailyWatch = d && typeof d === "object" ? d : null;
+      fusRefillWatch();
+      return dailyWatch;
+    })();
+    return dwPromise;
+  }
+  const DW_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DW_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dwWhen(v) {
+    const t = timestamp(v);
+    if (!num(t)) return null;
+    const d = new Date(t);
+    const date = DW_DAYS[d.getUTCDay()] + ", " + d.getUTCDate() + " " + DW_MONTHS[d.getUTCMonth()];
+    const time = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+    const now = new Date();
+    const today = DW_DAYS[now.getUTCDay()] + ", " + now.getUTCDate() + " " + DW_MONTHS[now.getUTCMonth()];
+    return { date, time, full: date + ", " + time, sameDay: date === today };
+  }
+  function fusRefillWatch() {
+    const slot = document.querySelector("[data-ov-watch]");
+    if (slot) slot.innerHTML = fusWatchRow();
+    const link = document.querySelector("[data-ov-watch-link]");
+    if (link) link.hidden = !dailyWatch;
+  }
+  function fusWatchRow() {
+    const d = dailyWatch;
+    if (!d) return "";
+    const label = (dot) => `<div class="dw-label"><i class="dw-dot ${dot}"></i>Daily Watch</div>`;
+    if (!d.enabled)
+      return `<section class="dw-watch">${label("off")}<div class="dw-copy"><strong>Daily Watch is off.</strong><p>Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs.</p></div><div class="dw-actions">${goBtn("plan", "Set up Daily Watch", "dw-link")}</div></section>`;
+    if (d.check_status === "done") {
+      const w = dwWhen(d.checked_at);
+      return `<section class="dw-watch">${label("green")}<div class="dw-copy"><strong>Last checked \u2014 ${w ? `<span class="dw-date">${esc(w.full)}</span>` : "\u2014"}</strong><p>Checks run once a day.</p></div><div class="dw-actions">${goBtn("status", "See each question \u2192", "dw-link")}</div></section>`;
+    }
+    if (d.check_status === "failed") {
+      const w = dwWhen(d.checked_at);
+      const balance = d.failure_reason === "insufficient_balance";
+      const verb = balance ? "didn't run" : "couldn't finish";
+      const main = w && !w.sameDay ? `The watch on ${w.date} ${verb}.` : `Today's watch ${verb}.`;
+      const reason = balance && str(d.failure_message) ? `<p>${esc(d.failure_message)}</p>` : "";
+      const actions = balance ? `<div class="dw-actions">${goBtn("plan", "Add runs", "dw-pill")}${goBtn("plan", "See plans", "dw-pill")}</div>` : "";
+      return `<section class="dw-watch">${label("orange")}<div class="dw-copy"><strong>${main}</strong>${reason}<p>A failed watch never uses runs. We'll try again tomorrow.</p></div>${actions}</section>`;
+    }
+    return `<section class="dw-watch">${label("waiting")}<div class="dw-copy"><strong>Daily Watch is on.</strong><p>Your first check runs in the next daily batch \u2014 results will appear here by tomorrow.</p></div></section>`;
+  }
+  function dwStatusRow(c, text) {
+    if (!c || typeof c !== "object") return "";
+    const w = dwWhen(c.checked_at);
+    let word = "", dot = "", msg = "";
+    if (c.status === "done") { word = "Checked"; dot = "green"; }
+    else if (c.status === "failed" && c.failure_reason) { word = "Didn't run"; dot = "orange"; msg = str(c.failure_message); }
+    else if (c.status === "failed") { word = "Couldn't finish"; dot = "orange"; msg = "This check couldn't finish, and it didn't use any runs."; }
+    const bare = !text;
+    if (bare && !word && !msg) return "";
+    const result = word ? `<div class="dw-sresult"><i class="dw-dot ${dot}"></i><b>${word}</b></div>` : "";
+    const body = `<div class="dw-qbody">${text ? `<strong>${esc(text)}</strong>` : ""}${msg ? `<p>${esc(msg)}</p>` : ""}</div>`;
+    const time = w && word ? `<time class="mono">${esc(w.full)}</time>` : "";
+    if (!result && !time) return `<div class="dw-srow">${body}</div>`;
+    return `<div class="dw-srow${bare ? " bare" : ""}">${bare ? result + body + time : body + result + time}</div>`;
+  }
+  function dwStatusPage() {
+    const head = `<div class="dw-status-head"><h1>Status</h1>${goBtn("overview", "Overview \u2192", "dw-pill")}</div>`;
+    const d = dailyWatch;
+    if (!d) return head;
+    let panel;
+    if (!d.enabled) {
+      panel = `<div class="dw-empty"><span>Daily Watch is off.</span>${goBtn("plan", "Set up Daily Watch", "dw-link")}</div>`;
+    } else if (d.check_status == null) {
+      panel = `<div class="dw-empty"><span>No checks yet. After your first daily watch, each question's latest result will appear here.</span></div>`;
+    } else {
+      const texts = new Map();
+      for (const q of list(d.questions)) {
+        const id = q && typeof q === "object" ? q.id : q;
+        if (id != null) texts.set(String(id), q && typeof q === "object" ? str(q.text) || null : null);
+      }
+      panel = list(d.checks).map((c) => dwStatusRow(c, c ? texts.get(String(c.question_id)) ?? null : null)).join("");
+    }
+    return head + `<section class="dw-ssection"><div class="dw-sec-head"><h2>Daily Watch</h2></div>${panel}</section>`;
+  }
   let ovLockedList = null, ovLockedFor = "", ovLockedBusy = false;
   async function loadOvLockedDrafts() {
     if (ovLockedBusy || !brand) return;
@@ -2870,7 +2956,8 @@
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
     const open=ovWaitingDrafts(), w=m.window||null, h=fusStandard(m), brandName=esc(m.run.brand_name||b),engineLabel=fusStandardLabel(m);
     return `<div class="edov">
- <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions">${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
+ <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions"><span data-ov-watch-link${dailyWatch ? "" : " hidden"}>${goBtn("status","Status","ov-export")}</span>${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
+ <div data-ov-watch>${fusWatchRow()}</div>
  <div class="cover-head ov-cover"><section class="fusion-score ov-summary" aria-label="Mention rate" id="fusion-score">
  <div class="kicker">Standard-engine mention rate</div>
  <h1 class="cover-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
@@ -7120,7 +7207,8 @@
     panel.dataset.ready = "false";
     panel.setAttribute("aria-busy", "true");
     main.scrollTop = 0;
-    const label = view === "notifications" ? "Account & Alerts" :
+    const label = view === "status" ? "Status" :
+      view === "notifications" ? "Account & Alerts" :
       view === "snapshot-report" ? "Snapshot report" : chapter()?.[1] || menu.find(([k]) => k === view)?.[1] || "Dashboard";
     document.title = label + " · CitMark";
     try {
@@ -7148,7 +7236,8 @@
         else if (plan === permissions.none && !current && view !== "overview") body = noPlanStarter();
         else {
           const archiveBar = plan === permissions.none ? noPlanBanner() : "";
-          if (view === "overview") body = archiveBar + dashboard();
+          if (view === "overview") { void dwData(); body = archiveBar + dashboard(); }
+          else if (view === "status") { await dwData(); body = archiveBar + dwStatusPage(); }
           else if (view === "questions") {
             const q = new URLSearchParams(location.search);
             if (q.has("snapshot_answers")) {
