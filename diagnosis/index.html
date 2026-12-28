@@ -317,8 +317,12 @@ function startDiagnosis(domain, email, errId, btn) {
     return;
   }
   var mail = String(email || "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || mail.length > 120) {
+  if (!mail) {
     showFieldErr(errId, "Enter an email like you@yourbrand.com.");
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || mail.length > 120) {
+    showFieldErr(errId, "Enter a valid email address — your diagnosis will be delivered to it.");
     return;
   }
   showFieldErr("err-hero", "");
@@ -349,7 +353,10 @@ function startDiagnosis(domain, email, errId, btn) {
     return resp.json().catch(function () { return {}; }).then(function (body) {
       var detail = (body && body.detail) || "";
       var code = (detail && typeof detail === "object" ? (detail.code || detail.reason || "") : String(detail)) || (body && body.code) || "";
-      if (code === "invalid_customer_email" || code === "customer_email required") {
+      if (code === "invalid_customer_email") {
+        showFieldErr(errId, "Enter a valid email address — your diagnosis will be delivered to it.");
+        document.getElementById("email-hero").focus();
+      } else if (code === "customer_email required") {
         showFieldErr(errId, "Enter an email like you@yourbrand.com.");
         document.getElementById("email-hero").focus();
       } else if (code === "invalid_brand_domain") {
@@ -359,7 +366,7 @@ function startDiagnosis(domain, email, errId, btn) {
         buyBusy = false;
         return null;
       } else if (resp.status === 429 || code === "rate_limited") {
-        showToast("Too many attempts right now. Wait a moment, then try again.");
+        showToast("Too many attempts — wait a moment and try again.");
       } else {
         showToast("Checkout is unavailable right now. Try again in a moment.");
       }
