@@ -76,7 +76,7 @@ def layout(route, kind, label, title, deck, metadata, detail, *, intro="", hero_
     reasons = editorial_rows("Why teams choose CitMark", REASONS) if kind == "product" else cards("Why teams choose CitMark", REASONS)
     if kind == "compare":
         end_title = ("Start with", "your own baseline.")
-        end_note = "Get 225 runs for $29. Apply the full $29 once toward Growth within 30 days."
+        end_note = "Get 75 runs for $29. Apply the full $29 once toward Growth within 30 days."
         reasons = ""
     endcap = section(
         f'<div><h2 class="cm-section-title">{title_html(end_title)}</h2>'
@@ -175,7 +175,7 @@ def products(records):
 
 def comparison_summary(vendor, context):
     rows = [
-        ("Start with $29", "Get a 225-run baseline. Apply the full $29 once toward Growth within 30 days."),
+        ("Start with $29", "Get a 75-run baseline. Apply the full $29 once toward Growth within 30 days."),
         ("Five engines. No engine fees.", "All five standard engines come with every CitMark plan."),
         ("Publish a rewrite. Re-test it.", "Growth delivers English copy ready to publish and re-runs the same buyer questions to measure what changed."),
     ]
