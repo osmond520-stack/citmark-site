@@ -112,7 +112,8 @@
     facts,
     tools,
     colData,
-    brandError = false;
+    brandError = false,
+    pointerError = false;
   let past = [],
     runs = [],
     current,
@@ -7251,7 +7252,7 @@
         ]);
         if (token !== epoch || stopped) return;
         let body;
-        if (brandError) body = retry("Could not load your workspace brands.");
+        if (brandError || pointerError) body = retry("Could not load your workspace brands.");
         else if (view === "onboarding" || !brand) body = onboardingWizard();
         else if (view === "snapshot-report") body = await snapshotReportPage(token);
         else if (plan === permissions.none && !current && view !== "overview") body = noPlanStarter();
@@ -7457,13 +7458,19 @@
       const requested = new URLSearchParams(location.search).get("brand");
       brand = (plan.team && brands.find(b => b.id === requested)) ||
         brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
+      // Pointer guard (PD ruling 2026-12-28): a present brand_id is proof
+      // the account has a brand. A malformed pointer, or one the brand list
+      // cannot resolve, is a load failure - never a new account, so the
+      // onboarding wizard must not render for it.
+      const ptr = identity.brand_id;
+      pointerError = !!ptr && (!safeId(ptr) || !brands.some(b => b.id === ptr));
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
-      if (brand && (diag() || (plan === permissions.none && brand.audit_only))) {
+      if (brand && !pointerError && (diag() || (plan === permissions.none && brand.audit_only))) {
         diagnosisLoadFailed = false;
         diagnosisLoad = diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
       }
-      if (brand && (plan.track || plan === permissions.none)) {
+      if (brand && !pointerError && (plan.track || plan === permissions.none)) {
         snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
            .then(() => {
             if (stopped) return;
