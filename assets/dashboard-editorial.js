@@ -2924,7 +2924,7 @@
     }
     const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
     const chartTitle="5-Engine Mention Rate Trajectory";
-    return `<div class="chart-board"><div class="chart-top"><strong>${chartTitle}</strong></div><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p><svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg></div>`;
+    return `<div class="chart-board"><div class="chart-top"><strong>${chartTitle}</strong></div><p class="fusion-meta">Each point covers up to 5 runs ending on that date.</p><svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${dates}</svg></div>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2955,6 +2955,15 @@
     fusAvoidLabelCollision();
     if (!fusResizeBound) { fusResizeBound = true; window.addEventListener("resize", () => fusDrawTraj()); }
   }
+  function fusPlannedTotal(m) {
+    const w = m?.window;
+    if (!w) return 0;
+    let total = 0;
+    for (const leg of Object.values(w.legs || {})) total += Number(leg?.planned) || 0;
+    total += Number(w.google?.aimode?.planned) || 0;
+    total += Number(w.google?.aio?.planned) || 0;
+    return total;
+  }
   function dashboard() {
     const m=current,b=brand.name;
     if (!m && rvWaitingState()) return rvFullView("Overview");
@@ -2970,8 +2979,8 @@
  <h1 class="cover-title" id="fusion-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
  <section class="fusion-score" id="fusion-score" aria-label="Mention rate">
  <div class="mono fusion-window" id="fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
- <p class="fusion-meta" id="fusion-pool">${h ? fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window" : "Window score unavailable for this engine selection."}</p>
- <p class="fusion-meta">Scores are calculated over your last 5 runs, not just the latest snapshot.</p>
+ <p class="fusion-meta" id="fusion-pool">${h ? (h.returned === 0 ? "0 of " + fmt(fusPlannedTotal(m)) + " answers returned \u2014 not measured." : fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window") : "Window score unavailable for this engine selection."}</p>
+ <p class="fusion-meta">${w && w.runs_included === 1 ? "Scores are calculated over your first run." : "Scores are calculated over your last " + (w ? fmt(w.runs_included) : "5") + " runs, not just the latest snapshot."}</p>
  <div class="fusion-eng" id="fusion-engines">${fusEngRows(m)}</div></section></div>
  ${fusExtendedBlock(m)}
  <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
