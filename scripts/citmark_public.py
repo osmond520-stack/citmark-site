@@ -3,7 +3,7 @@ from html import escape
 
 ENGINES = "ChatGPT, Gemini, Google AI Overviews (AIO) & AI Mode, Perplexity, and DeepSeek"
 REASONS = [
-    ("Start with $29", "Measure 225 runs first. Apply the full $29 as a one-time Growth credit within 30 days."),
+    ("Start with $29", "Measure 75 runs first. Apply the full $29 as a one-time Growth credit within 30 days."),
     ("Five engines included", ENGINES + ". They come standard with no separate engine fee."),
     ("Publish, then verify", "Growth delivers publishable English rewrites. After you publish, re-test the same buyer questions and compare mentions and citations."),
 ]

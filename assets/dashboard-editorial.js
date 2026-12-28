@@ -4931,7 +4931,7 @@
         <span class="pack-runs mono">+${fmt(pack.units)} runs</span>
         ${saving > 0 ? `<span class="pack-save">Save ${usdPrice(saving)}</span>` : ""}
       </div>
-      <div class="pack-sub">About <b>${fmt(snapshots)} full 5-engine snapshots</b> (225 runs each)${haiku}</div>
+      <div class="pack-sub">About <b>${fmt(snapshots)} full 5-engine snapshots</b> (75 runs each)${haiku}</div>
       </div>
       <div class="pack-price-box">
         <span class="pack-price mono">${usdPrice(pack.price)}</span>
@@ -5015,12 +5015,12 @@
       ? `<section class="settings-diagnosis">
           <div><div class="kicker">Deep Diagnosis · Paid</div>
           <h2>${hasCredit ? "$29 Credit Active" : "Deep Diagnosis"}</h2>
-          <p>15 questions × 5 engines × 3 rounds (225 runs).</p>
+          <p>15 questions × 5 engines × 3 rounds (75 runs).</p>
           ${note(hasCredit ? "$29 applies to Growth only" + (count(voucher.daysLeft) ? " · " + voucher.daysLeft + " days left." : ".") : "Eligible diagnosis credits apply to Growth within 30 days.")}</div>
         </section>`
       : `<section class="settings-diagnosis">
           <div><div class="kicker">One-time check · No subscription</div>
-          <h2>Deep Diagnosis — $29 once</h2><p>15 questions × 5 engines × 3 rounds (225 runs). Credit the $29 toward Growth within 30 days.</p></div>
+          <h2>Deep Diagnosis — $29 once</h2><p>15 questions × 5 engines × 3 rounds (75 runs). Credit the $29 toward Growth within 30 days.</p></div>
           <a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>
         </section>`;
     return `<div class="settings-plan-picker"><div class="settings-diagnosis-slot">${diagnosisStrip}</div>
@@ -6913,7 +6913,7 @@
         name: "Diagnosis",
         price: "$29",
         cadence: "once",
-        desc: "15 questions × 5 engines × 3 rounds (225 runs). Includes $29 credit toward Growth within 30 days.",
+        desc: "15 questions × 5 engines × 3 rounds (75 runs). Includes $29 credit toward Growth within 30 days.",
         cta: `<a class="btn-outline" href="${esc(diagnosisHref())}">Get $29 Diagnosis →</a>`,
       },
       {
