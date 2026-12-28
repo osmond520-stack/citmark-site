@@ -726,8 +726,12 @@
     $("headTier").textContent = tier || "—";
     $("headTier").setAttribute("aria-label", tier || "Plan unavailable");
     const remaining = billingRuns();
+    const totalRuns = plan && num(plan.runs) ? plan.runs : null;
+    const usedRuns = remaining !== null && totalRuns !== null && totalRuns >= remaining ? totalRuns - remaining : null;
     $("quota").innerHTML = remaining !== null
-      ? `<span>${fmt(remaining)} runs available</span><strong>+ Add</strong>`
+      ? (usedRuns !== null
+        ? `<span>${fmt(usedRuns)} / ${fmt(totalRuns)} runs</span><span class="qbar"><i style="width:${totalRuns ? Math.round(usedRuns / totalRuns * 100) : 0}%"></i></span><strong>+ Add</strong>`
+        : `<span>${fmt(remaining)} runs available</span><strong>+ Add</strong>`)
       : '<span aria-label="Run balance unavailable">—</span><strong>Plan &amp; Runs</strong>';
     all(".billing-nav-badge").forEach(badge => {
       badge.textContent = fmt(remaining);
@@ -2760,34 +2764,38 @@
   }
   function fusEngRows(m) {
     const s=fusSelection(m),w=m.window;
-    const coverage=leg=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned${s.wire?leg.returned?` · ${fmt(leg.hits)}/${fmt(leg.returned)} valid answers mentioned your brand`:" · No valid mention judgments.":""}`;
-    const legRow = (id, name, pool="standard") => {
-      const leg=window.CitMarkSnapshotReport.windowLeg(m,id,pool),c=FUS_COLORS[id]||"#8ea7b2";
-      return `<div class="fusion-row" data-ov-${pool}-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(name)}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${leg?.rate ?? 0}%;background:${c}"></div></div><strong class="mono fusion-value">${leg?.rate == null ? "—" : pct(leg.rate)}</strong></div><div class="fusion-meta"><p>${coverage(leg)}</p></div></div>`;
+    const base=(leg)=>!leg?"Window data unavailable.":leg.planned===0?"No check records in this window.":`${fmt(window.CitMarkSnapshotReport.rawReturned(leg))} of ${fmt(leg.planned)} checks returned${s.wire?leg.returned?` \u00b7 ${fmt(leg.hits)}/${fmt(leg.returned)} valid answers mentioned your brand`:" \u00b7 No valid mention judgments.":""}`;
+    const legRow = (id, name) => {
+      const leg=window.CitMarkSnapshotReport.windowLeg(m,id,"standard"),c=FUS_COLORS[id]||"#8ea7b2";
+      return `<div class="engine" style="--engine:${c};--score:${leg?.rate ?? 0}%" data-ov-standard-engine="${esc(id)}"><div class="engine-line"><span class="engine-name"><i></i>${esc(name)}</span><span class="track"><i></i></span><strong class="rate mono">${leg?.rate == null ? "\u2014" : pct(leg.rate)}</strong></div><div class="engine-base">${base(leg)}</div></div>`;
     };
     const google=()=>{
-      const am=window.CitMarkSnapshotReport.windowLeg(m,"ai_mode"),aio=w?.google?.aio;
-      const appearanceRate=rate(aio?.appeared,aio?.planned);
-      const notes = appearanceRate === null ? ["Window data unavailable."] : [
-        `Appearance rate: ${pct(appearanceRate)} (${fmt(aio.appeared)} of ${fmt(aio.planned)} checks).`,
-        aio.state === "zero" ? "Mention rate unavailable because no AI Overviews appeared." :
-          num(aio.mention_rate) ? `Mention rate: ${pct(aio.mention_rate)} of AI Overviews with a valid mention judgment.` :
-          "Mention judgments are unavailable.",
-        ...(aio.state === "thin" ? [`Small sample: ${fmt(aio.appeared)} AI Overviews appeared.`] : []),
-      ];
-      return `<div class="fusion-row" data-ov-standard-engine="aio"><span class="eng-name"><i class="swatch" style="background:${FUS_COLORS.google}"></i>Google AI Mode</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${am?.rate ?? 0}%;background:${FUS_COLORS.google}"></div></div><strong class="mono fusion-value">${am?.rate == null ? "—" : pct(am.rate)}</strong></div><div class="fusion-meta"><p>${am&&am.planned>0?`In this window: AI Mode ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned.${s.wire?am.returned?` ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand.`:" No valid mention judgments.":""}`:"AI Mode window data unavailable."}</p><p class="fusion-aio-label"><strong>AI Overviews</strong></p>${notes.map(t=>`<p>${t}</p>`).join("")}</div></div>`;
+      const am=window.CitMarkSnapshotReport.windowLeg(m,"ai_mode"),aio=w?.google?.aio,c=FUS_COLORS.google;
+      const gbase=!am?"AI Mode window data unavailable.":am.planned===0?"No check records in this window.":`AI Mode: ${fmt(window.CitMarkSnapshotReport.rawReturned(am))} of ${fmt(am.planned)} checks returned${s.wire?am.returned?` \u00b7 ${fmt(am.hits)}/${fmt(am.returned)} valid answers mentioned your brand`:" \u00b7 No valid mention judgments.":""}`;
+      let aioLine="";
+      if (aio && num(aio.planned)) {
+        const appearanceRate=rate(aio.appeared,aio.planned);
+        if (aio.state === "zero" || !num(aio.appeared)) {
+          aioLine=`<div class="aio"><b>AI Overviews</b> \u00b7 Appearance ${appearanceRate===null?"\u2014":pct(appearanceRate)} (${fmt(aio.appeared||0)}/${fmt(aio.planned)}) \u00b7 Mention rate unavailable because no AI Overviews appeared.</div>`;
+        } else {
+          const mHits = num(aio.hits) ? aio.hits : (num(aio.mention_rate) && num(aio.appeared) ? Math.round(aio.mention_rate * aio.appeared / 100) : null);
+          aioLine=`<div class="aio"><b>AI Overviews</b> \u00b7 Appearance ${pct(appearanceRate)} (${fmt(aio.appeared)}/${fmt(aio.planned)}) \u00b7 Mention rate ${num(aio.mention_rate)?pct(aio.mention_rate):"\u2014"}${mHits!==null?` (${fmt(mHits)}/${fmt(aio.appeared)})`:""}</div>${aio.state==="thin"?`<div class="aio">Small sample: ${fmt(aio.appeared)} AI Overviews appeared.</div>`:""}`;
+        }
+      }
+      return `<div class="engine" style="--engine:${c};--score:${am?.rate ?? 0}%" data-ov-standard-engine="aio"><div class="engine-line"><span class="engine-name"><i></i>Google AI Mode</span><span class="track"><i></i></span><strong class="rate mono">${am?.rate == null ? "\u2014" : pct(am.rate)}</strong></div><div class="engine-base">${gbase}</div>${aioLine}</div>`;
     };
-    return s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("")||`<p class="fusion-meta">Engine selection unavailable.</p>`;
+    const rows = s.standard.map(([id,name])=>id==="ai_mode"?google():legRow(id,name)).join("");
+    return `<div class="engine-head mono"><span>Standard engines \u00b7 ${s.standard.length}</span><span>Mention rate</span></div>${rows||`<p class="fusion-meta">Engine selection unavailable.</p>`}`;
   }
   function fusExtendedBlock(m) {
     const s=fusSelection(m),h=fusExtended(m),w=m.window;
     if(!s.extendedIds.length)return "";
     const rows=s.extendedIds.map(id=>{
       const l=window.CitMarkSnapshotReport.windowLeg(m,id,"extended"),c=FUS_COLORS[id]||"#8ea7b2";
-      const cov=!l?"Window data unavailable.":l.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(l))} of ${fmt(l.planned)} checks returned${l.returned?` · ${fmt(l.hits)}/${fmt(l.returned)} valid answers mentioned your brand`:" · No valid mention judgments."}`;
-      return `<div class="fusion-row" data-ov-extended-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(aaNames(id))}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${l?.rate??0}%;background:${c}"></div></div><strong class="mono fusion-value">${l?.rate==null?"—":pct(l.rate)}</strong></div><div class="fusion-meta"><p>${cov}</p></div></div>`;
+      const cov=!l?"Window data unavailable.":l.planned===0?"No check records in this window.":`${fmt(l.hits)}/${fmt(l.returned)} valid \u00b7 ${fmt(window.CitMarkSnapshotReport.rawReturned(l))}/${fmt(l.planned)} checks`;
+      return `<div class="ext-engine" style="--engine:${c};--score:${l?.rate??0}%"><div><span class="engine-name"><i></i>${esc(aaNames(id))}</span><strong class="rate mono">${l?.rate==null?"\u2014":pct(l.rate)}</strong></div><div class="track"><i></i></div><small>${cov}</small></div>`;
     }).join("");
-    return `<section class="ov-extended" aria-label="Selected extended engines"><div class="ov-extended-summary"><div class="kicker">Extended-engine mention rate</div><strong class="ov-extended-value" data-ov-extended-score>${h?.rate==null?"—":pct(h.rate)}</strong>${h?`<div class="mono fusion-window">Last ${fmt(w.runs_included)} ${w.runs_included===1?"run":"runs"} · ${date(w.from)} – ${date(w.to)}</div><p class="fusion-meta">${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers, pooled across the window.</p>`:`<p class="fusion-meta">Extended-engine window data is unavailable.</p>`}<p class="fusion-meta">Separate from the standard score · ${s.extendedIds.length} selected.</p></div><div class="ov-extended-rows">${rows}</div></section>`;
+    return `<section class="ext-band"><div class="ext-overview"><div><div class="eyebrow">Extended-engine mention rate</div><strong class="ext-score">${h?.rate==null?"\u2014":pct(h.rate)}</strong></div>${h?`<p>${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers <br class="ext-break">Separate from the standard score \u00b7 ${s.extendedIds.length} selected</p>`:`<p>Extended-engine window data is unavailable.</p>`}</div><div class="ext-ledger">${rows}</div></section>`;
   }
   function fusMovers(m) {
     const p = earlier(), prev = ovPreviousMeta(m);
@@ -2802,12 +2810,12 @@
     const site = (m.run.brand_domain || "").toLowerCase().replace(/^www[.]/, "");
     const own = m.sources.find((s) => s.domain === site || s.domain === "www." + site);
     const top = [...m.sources].sort((a, b) => b.count - a.count).slice(0, 4);
-    const sourcesHalf = top.length ? `<section><div class="sec-row"><h2>Top Cited Sources</h2>${goBtn("competitors", "Win citations →", "sec-link")}</div>${top.map((s) => `<div class="src-mini-row"><span>${esc(s.domain)}${s === own ? " · Your site" : ""}</span><span class="mono">${fmt(s.count)} cites</span></div>`).join("")}</section>` : "";
+    const sourcesHalf = top.length ? `<section><div class="section-heading"><h2>Top Cited Sources</h2>${goBtn("competitors", "Win citations \u2192", "text-link")}</div>${top.map((s) => `<div class="source-row"><span>${esc(s.domain)}${s === own ? " \u00b7 Your site" : ""}</span><span class="mono">${fmt(s.count)} cites</span></div>`).join("")}</section>` : "";
     const hasShare = cs?.state === "done" && num(cs.brand?.share) && list(cs.competitors).some((c) => c?.name && num(c.share));
-    if (!hasShare) return sourcesHalf ? `<div class="ov-2col">${sourcesHalf}</div>` : "";
-    const row = (name, share, you) => `<div class="share-row"><span>${esc(name)}${you ? " (You)" : ""}</span><div class="bar-track"><div class="bar-fill" style="width:${share ? share * 100 : 0}%;background:${you ? "var(--cm-accent)" : "var(--cm-muted)"}"></div></div><span class="mono">${pct(share == null ? null : share * 100)}</span></div>`;
-    const shareHalf = `<section><div class="sec-row"><h2>Brand Share</h2>${goBtn("competitors", "Outreach board →", "sec-link")}</div>${note(`Share of ${count(cs.total_answers) ? fmt(cs.total_answers) + " " : ""}answers measured for brand share in this snapshot.`)}${row(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}${list(cs.competitors).filter((c) => c?.name && num(c.share)).map((c) => row(c.name, c.share, false)).join("")}</section>`;
-    return `<div class="ov-2col">${shareHalf}${sourcesHalf}</div>`;
+    if (!hasShare) return sourcesHalf ? `<div class="evidence-split">${sourcesHalf}</div>` : "";
+    const row = (name, share, you) => `<div class="brand-row${you ? " you" : ""}"><span>${esc(name)}${you ? " (You)" : ""}</span><div class="rival-track"><i style="width:${share ? share * 100 : 0}%"></i></div><span class="mono">${pct(share == null ? null : share * 100)}</span></div>`;
+    const shareHalf = `<section><div class="section-heading"><h2>Brand Share</h2>${goBtn("competitors", "Outreach board \u2192", "text-link")}</div>${row(cs.brand?.name || m.run.brand_name || brand.name, cs.brand?.share, true)}${list(cs.competitors).filter((c) => c?.name && num(c.share)).map((c) => row(c.name, c.share, false)).join("")}</section>`;
+    return `<div class="evidence-split">${shareHalf}${sourcesHalf}</div>`;
   }
   function fusActionLabel(d) {
     const title = draftName(d);
@@ -2836,9 +2844,11 @@
     const open=ovOpenDrafts();
     if (!open) return ""; // unavailable is not zero; locked rows arrive via the preview list loader
     if (!open.length && ovWaitingDrafts().length) return ""; // missing title is not zero
-    return open.slice(0,3).map((d,i)=>
-      `<div class="act-row"><span class="act-num">0${i+1}</span><div><div class="fus-act-t">${esc(draftName(d))}</div>${d.claim_excerpt ? `<div class="fus-act-sub">${esc(d.claim_excerpt)}</div>` : ""}</div>${button(fusActionLabel(d),"ovDraft",d.draft_id,"btn-subtle",`data-open-draft="${esc(d.draft_id)}"`)}</div>`).join("") ||
-      `<div class="act-row"><span class="act-num">01</span><strong>Find pages that need a clearer answer</strong>${goBtn("inbox","Page checkup →","btn-subtle")}</div>`;
+    return open.slice(0,3).map((d,i)=>{
+      const target = str(d?.target_url || "").replace(/^https?:\/\//, "");
+      return `<details class="step" id="draft-${esc(d.draft_id)}"><summary><span class="index mono">0${i+1}</span><span class="step-copy"><b>${esc(draftName(d))}</b>${d.claim_excerpt ? `<small>${esc(d.claim_excerpt)}</small>` : ""}</span>${button(fusActionLabel(d),"ovDraft",d.draft_id,"subtle",`data-open-draft="${esc(d.draft_id)}"`)}</summary>${target ? `<div class="step-inline"><strong>${esc(target)}</strong></div>` : ""}</details>`;
+    }).join("") ||
+      `<div class="step step-flat"><span class="index mono">01</span><span class="step-copy"><b>Find pages that need a clearer answer</b></span>${goBtn("inbox","Page checkup \u2192","subtle")}</div>`;
   }
   function fusSplitLabel(a, b) {
     const ak = enginesKey(a.run), bk = enginesKey(b.run);
@@ -2864,18 +2874,6 @@
     const shown=pts.map(p=>{const h=fusStandard(p);return {p,w:p.window||null,ok:fusEligible(p)&&h?.point_ok===true,rate:h?.rate??null,h:h?.hits??0,n:h?.returned??0};});
     const comparable = shown.some((s,i)=>i>0 && s.ok && s.rate!=null && shown[i-1].ok && shown[i-1].rate!=null && fusSame(shown[i-1].p,s.p));
     if (!shown.length) return "";
-    const W = innerWidth < 651 ? 430 : 900, H = 222;
-    const x = (j) => shown.length === 1 ? W / 2 : (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / (shown.length - 1);
-    const y = (v) => 178 - v * 1.43;
-    const grid = [0, 25, 50, 75, 100].map((k) => `<line x1="46" x2="${W - 20}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="3 5"/><text x="5" y="${y(k) + 5}">${k}%</text>`).join("");
-    const breaks = shown.map((_,j) => {
-      if (!j) return "";
-      const prevJ=j-1;
-      const label = fusSplitLabel(shown[prevJ].p, shown[j].p);
-      if (!label) return "";
-      const mid = (x(prevJ) + x(j)) / 2;
-      return `<g data-breakpoint><line x1="${mid}" x2="${mid}" y1="20" y2="178" stroke="var(--cm-muted)" stroke-dasharray="4 5"/><text x="${mid}" y="14" text-anchor="middle">${label}</text></g>`;
-    }).join("");
     const okIdx = shown.map((s,j)=>(s.ok && s.rate!=null)?j:-1).filter(j=>j>=0);
     const swapAt = okIdx.find((j, k) => {
       if (!k) return false;
@@ -2892,31 +2890,47 @@
       if (prev && prev.ok && prev.rate != null && last && fusSame(prev.p,s.p)) last.push({ s, j });
       else chunks.push([{ s, j }]);
     }
-    const wash = `<defs><linearGradient id="fusion-area-wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8541e" stop-opacity=".30"/><stop offset="100%" stop-color="#e8541e" stop-opacity="0"/></linearGradient></defs>`;
-    const areas = chunks.filter((c) => c.length >= 2).map((c) => `<polygon fill="url(#fusion-area-wash)" points="${x(c[0].j)},178 ${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")} ${x(c.at(-1).j)},178"/>`).join("");
-    const lines = chunks.filter((c) => c.length >= 2).map((c) => `<polyline data-headline-segment points="${c.map(({ s, j }) => x(j) + "," + y(s.rate)).join(" ")}" fill="none" stroke="var(--cm-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
-    const dots = shown.map((s, j) => s.ok && s.rate != null ? `<circle data-headline-point cx="${x(j)}" cy="${y(s.rate)}" r="4.6" fill="var(--cm-accent)" stroke="var(--cm-surface)" stroke-width="1.4"><title>${date(s.p.run.started_at)} · ${pct(s.rate)} · ${fmt(s.h)}/${fmt(s.n)}</title></circle>` : "").join("");
     const events = Array.isArray(draftList)
       ? published().map((d) => ({ done_at: publishedDate(d) })).filter((a) => a.done_at)
       : (ovActions && ovActionsFor === brand.id ? ovActions : []).filter((a) => a.status === "done" && a.done_at);
     const done = events.filter((a) => Date.parse(a.done_at) >= Date.parse(shown[0].p.run.started_at) && Date.parse(a.done_at) <= Date.parse(shown.at(-1).p.run.started_at)).sort((a, b) => Date.parse(b.done_at) - Date.parse(a.done_at))[0];
-    let event = "";
-    if (done) {
-      const end = shown.findIndex((s) => Date.parse(s.p.run.started_at) >= Date.parse(done.done_at));
-      const later = shown[end], earlier = shown[end - 1];
-      const f = !earlier || later.p.run.started_at.slice(0, 10) === done.done_at.slice(0, 10) ? x(end) : x(end - 1) + (x(end) - x(end - 1)) * (Date.parse(done.done_at) - Date.parse(earlier.p.run.started_at)) / (Date.parse(later.p.run.started_at) - Date.parse(earlier.p.run.started_at));
-      const align = f > W * .63 ? "end" : f < W * .36 ? "start" : "middle", anchor = align === "end" ? f - 6 : align === "start" ? f + 6 : f;
-      event = `<g data-completed-action="${esc(done.done_at.slice(0, 10))}"><line x1="${f}" x2="${f}" y1="28" y2="178" stroke="var(--cm-accent)" stroke-opacity=".78" stroke-dasharray="4 4"/><text style="fill:var(--cm-accent-text)" x="${anchor}" y="${breaks ? 29 : 21}" text-anchor="${align}">Action completed · ${date(done.done_at)}</text></g>`;
-    }
-    const dates = shown.map((s, j) => `<text x="${x(j)}" y="204" text-anchor="middle">${date(s.p.run.started_at)}</text>`).join("");
-    const nbY = swapAt != null ? (y(shown[swapAt].rate) - 12 >= 30 ? y(shown[swapAt].rate) - 12 : y(shown[swapAt].rate) + 24) : 0;
-    const baselineNote = swapAt != null ? `<text x="${x(swapAt)}" y="${nbY}" text-anchor="middle" data-new-baseline>New baseline — new engine set</text>` : "";
     const eligible=shown.filter(s=>s.ok&&s.rate!=null), single=shown.length===1&&eligible.length===1;
-    const baselineStatus=shown.length===1?(single?"Baseline recorded":"Building a baseline"):eligible.length===0?"Building a baseline":null;
     const baselineDetail=shown.length===1?(single?"Your first completed snapshot is the baseline. A second comparable snapshot will show a trend.":"There are not enough returned answers to establish the window score yet."):eligible.length===0?"There are not enough returned answers to establish a comparable score yet.":"";
-    const labels=single?`<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate)-13}" text-anchor="middle">Baseline · ${pct(shown[0].rate)}</text>`:!eligible.length?`<text class="baseline-missing-label" x="${(W+46-20)/2}" y="101" text-anchor="middle">No baseline point yet</text>`:"";
-    const chartTitle="Standard-engine mention rate trajectory";
-    return `<section class="chart-board ov-trajectory-board" aria-label="${chartTitle}"><div class="chart-top"><div><h2>${chartTitle}</h2><p class="fusion-meta">Each point covers the 5 runs ending on that date.</p></div>${comparable?goBtn("tools-p6","Compare snapshots →","ov-compare-action"):baselineStatus?`<span class="baseline-status">${baselineStatus}</span>`:""}</div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}<svg class="fusion-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chartTitle}" font-size="${W < 500 ? 14 : 16}">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg></section>`;
+    const chartTitle="5-Engine Mention Rate Trajectory";
+    const PLOTS=[
+      { cls: "plot-wide", W: 1120, H: 238, x0: 55, x1: 1095, yBase: 209, yScale: 1.74, gridX: 46, dateY: 229, r: 4.5, fs: 12 },
+      { cls: "plot-mobile", W: 330, H: 191, x0: 35, x1: 315, yBase: 162, yScale: 1.27, gridX: 26, dateY: 182, r: 3.5, fs: 10 },
+    ];
+    const renderPlot=(P)=>{
+      const x=(j)=>shown.length===1?(P.x0+P.x1)/2:P.x0+j*(P.x1-P.x0)/(shown.length-1);
+      const y=(v)=>P.yBase-v*P.yScale;
+      const grid=[0,25,50,75,100].map((k)=>`<line x1="${P.x0}" x2="${P.x1}" y1="${y(k)}" y2="${y(k)}" stroke="var(--cm-line)" stroke-dasharray="${k===0?"0":"3 5"}"/><text x="${P.gridX}" y="${y(k)+4}" text-anchor="end">${k}%</text>`).join("");
+      const breaks=shown.map((_,j)=>{
+        if (!j) return "";
+        const label=fusSplitLabel(shown[j-1].p,shown[j].p);
+        if (!label) return "";
+        const mid=(x(j-1)+x(j))/2;
+        return `<g data-breakpoint><line x1="${mid}" x2="${mid}" y1="27" y2="${P.yBase}" stroke="var(--cm-muted)" stroke-dasharray="4 5"/><text x="${mid}" y="19" text-anchor="middle">${label}</text></g>`;
+      }).join("");
+      const wash=`<defs><linearGradient id="wash${P.cls}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--cm-accent)" stop-opacity=".13"/><stop offset="100%" stop-color="var(--cm-accent)" stop-opacity="0"/></linearGradient></defs>`;
+      const areas=chunks.filter((c)=>c.length>=2).map((c)=>`<polygon fill="url(#wash${P.cls})" points="${x(c[0].j)},${P.yBase} ${c.map(({s,j})=>x(j)+","+y(s.rate)).join(" ")} ${x(c.at(-1).j)},${P.yBase}"/>`).join("");
+      const lines=chunks.filter((c)=>c.length>=2).map((c)=>`<polyline data-headline-segment points="${c.map(({s,j})=>x(j)+","+y(s.rate)).join(" ")}" fill="none" stroke="var(--cm-accent)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+      const dots=shown.map((s,j)=>s.ok&&s.rate!=null?`<circle data-headline-point cx="${x(j)}" cy="${y(s.rate)}" r="${P.r}" fill="var(--cm-accent)" stroke="var(--cm-surface)" stroke-width="1.2"><title>${date(s.p.run.started_at)} \u00b7 ${pct(s.rate)} \u00b7 ${fmt(s.h)}/${fmt(s.n)}</title></circle>`:"").join("");
+      let event="";
+      if (done) {
+        const end=shown.findIndex((s)=>Date.parse(s.p.run.started_at)>=Date.parse(done.done_at));
+        const later=shown[end], earlier=shown[end-1];
+        const f=!earlier||later.p.run.started_at.slice(0,10)===done.done_at.slice(0,10)?x(end):x(end-1)+(x(end)-x(end-1))*(Date.parse(done.done_at)-Date.parse(earlier.p.run.started_at))/(Date.parse(later.p.run.started_at)-Date.parse(earlier.p.run.started_at));
+        const align=f>P.W*.63?"end":f<P.W*.36?"start":"middle", anchor=align==="end"?f-4:align==="start"?f+4:f;
+        event=`<g data-completed-action="${esc(done.done_at.slice(0,10))}"><line x1="${f}" x2="${f}" y1="27" y2="${P.yBase}" stroke="var(--cm-accent)" stroke-width="1.2" stroke-dasharray="4 5"/><text x="${anchor}" y="19" fill="var(--cm-accent-text)" text-anchor="${align}" font-size="${P.fs}" class="event">Action completed \u00b7 ${date(done.done_at)}</text></g>`;
+      }
+      const dates=shown.map((s,j)=>`<text x="${x(j)}" y="${P.dateY}" text-anchor="${j===0?"start":j===shown.length-1?"end":"middle"}">${date(s.p.run.started_at)}</text>`).join("");
+      const nbY=swapAt!=null?(y(shown[swapAt].rate)-12>=30?y(shown[swapAt].rate)-12:y(shown[swapAt].rate)+24):0;
+      const baselineNote=swapAt!=null?`<text x="${x(swapAt)}" y="${nbY}" text-anchor="middle" data-new-baseline>New baseline \u2014 new engine set</text>`:"";
+      const labels=single?`<text class="baseline-dot-label" x="${x(0)}" y="${y(shown[0].rate)-13}" text-anchor="middle">Baseline \u00b7 ${pct(shown[0].rate)}</text>`:!eligible.length?`<text class="baseline-missing-label" x="${(P.x0+P.x1)/2}" y="${(P.yBase+y(100))/2}" text-anchor="middle">No baseline point yet</text>`:"";
+      return `<svg class="${P.cls}" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="${chartTitle}" style="font-size:${P.fs}px">${wash}${grid}${areas}${breaks}${event}${lines}${dots}${baselineNote}${dates}${labels}</svg>`;
+    };
+    return `<section class="trajectory"><div class="section-heading"><h2>${chartTitle}</h2><p>Each point covers the 5 runs ending on that date.</p></div>${swapAt != null ? `<p class="fusion-meta">On Dec 18, 2026, the standard engine set changed: Bing AI Mode replaced DeepSeek.</p>` : ""}${baselineDetail?`<p class="baseline-detail">${baselineDetail}</p>`:""}${PLOTS.map(renderPlot).join("")}</section>`;
   }
   function fusAvoidLabelCollision() {
     const svg = document.querySelector("#fusTraj svg");
@@ -2955,26 +2969,19 @@
     const cs=m.run.competitor_share;
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
     const open=ovWaitingDrafts(), w=m.window||null, h=fusStandard(m), brandName=esc(m.run.brand_name||b),engineLabel=fusStandardLabel(m);
+    const sCount=fusSelection(m).standard.length;
+    const ctxWindow = w ? `<span class="nowrap">Last ${fmt(w.runs_included)} ${w.runs_included===1?"run":"runs"} (${date(w.from)} \u2013 ${date(w.to)})</span> \u00b7 ` : "";
     return `<div class="edov">
- <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" data-act="ovScroll" data-val="score" class="ov-context-jump">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions"><span data-ov-watch-link${dailyWatch ? "" : " hidden"}>${goBtn("status","Status","ov-export")}</span>${button("Export brief","brief","","ov-export")}${plan.track && safeId(m.run.run_id) ? `<a class="ov-full-report" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">→</span></a>` : goBtn("questions","Full report","ov-full-report")}</div></div>
+ <div class="context"><div><h1>Overview</h1><p class="mono"><b class="nowrap">Measured ${date(m.run.started_at)}</b> \u00b7 ${ctxWindow}<span class="nowrap">${engineLabel}</span></p></div><div class="actions"><div class="minor-actions"><span data-ov-watch-link${dailyWatch ? "" : " hidden"}>${goBtn("status","Status","secondary")}</span>${button("Export brief","brief","","secondary")}</div>${plan.track && safeId(m.run.run_id) ? `<a class="pill" href="${esc(srReportHref(m.run.run_id,"overview"))}">Full report <span aria-hidden="true">\u2192</span></a>` : goBtn("questions","Full report","pill")}</div></div>
  <div data-ov-watch>${fusWatchRow()}</div>
- <div class="cover-head ov-cover"><section class="fusion-score ov-summary" aria-label="Mention rate" id="fusion-score">
- <div class="kicker">Standard-engine mention rate</div>
- <h1 class="cover-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
- <div class="mono fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
- <p class="fusion-meta" id="fusion-pool">${h ? fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window" : "Window score unavailable for this engine selection."}</p>
- <p class="fusion-meta ov-basis">The window pools valid standard-engine answers from up to five comparable runs. Google counts as one engine across AI Mode and AI Overviews that appeared.</p>
- <button type="button" data-act="ovScroll" data-val="trajectory" class="ov-trajectory-jump">View trajectory <span aria-hidden="true">↓</span></button>
- </section><div class="fusion-eng" data-ov-engines>${fusEngRows(m)}</div></div>
+ <section class="score-board"><div class="summary"><div class="eyebrow">Standard-engine mention rate</div>${h && h.rate!=null ? `<div class="score-sentence"><span class="score-before">${brandName} is named in</span> <div class="score-value"><strong class="score-big">${pct(h.rate)}</strong> <span class="score-after">of buyer answers.</span></div></div><p class="score-base">${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers across ${sCount} standard engines. Google counts as one engine across AI Mode and AI Overviews that appeared.</p>` : `<div class="score-sentence"><span class="score-before">${brandName} \u00b7 Mention rate unavailable</span></div><p class="score-base">Window score unavailable for this engine selection.</p>`}<div class="summary-kpis"><div><span>Mentions</span><b>${h ? fmt(h.hits)+" / "+fmt(h.returned) : "\u2014"}</b><small>${engineLabel}</small></div><div><span>Fixes ready</span><b id="ovFixesVal">${open ? fmt(open.length)+" open" : "\u2014"}</b><small>Ready to apply</small></div><div><span>Top rival</span><b>${top ? esc(top.name) : "\u2014"}</b><small>${top ? pct(top.share*100)+" share" : ""}</small></div></div></div><div class="standard-engines" data-ov-engines>${fusEngRows(m)}</div></section>
  ${fusExtendedBlock(m)}
- <div class="cover-kpis"><div><div class="ck-lbl">Mentions</div><div class="ck-val num">${h ? fmt(h.hits)+" / "+fmt(h.returned) : "—"}</div><div class="ck-sub">${engineLabel}</div></div>
- <div><div class="ck-lbl">Fixes ready</div><div class="ck-val num" id="ovFixesVal">${open ? fmt(open.length)+" open" : "—"}</div></div>
- <div><div class="ck-lbl">Top rival</div><div class="ck-val">${top ? esc(top.name) : "—"}</div><div class="ck-sub">${top ? pct(top.share*100)+" share" : ""}</div></div></div>
  <div data-ov-timeline data-ov-run="${esc(m.run.run_id)}"><div id="fusTraj"></div></div>
  <div data-ov-movers>${fusMovers(m)}</div>
  ${fusWorth(m)}
  <div data-ov-share>${fusShare(m)}</div>
- <div><div class="sec-row"><h2>Next steps</h2>${goBtn("inbox","Open Fix & Rewrite →","sec-link")}</div><div id="ovActionQueue" data-ov-actions>${fusActions()}</div></div></div>`;
+ <section class="next-steps"><div class="section-heading"><h2>Next steps</h2>${goBtn("inbox","Open Fix & Rewrite \u2192","text-link")}</div><div id="ovActionQueue" data-ov-actions>${fusActions()}</div></section></div>`;
+
   }
 
   const questions = () => current?.questions || [];
