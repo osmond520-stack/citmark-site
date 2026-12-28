@@ -7469,15 +7469,16 @@
       const requested = new URLSearchParams(location.search).get("brand");
       brand = (plan.team && brands.find(b => b.id === requested)) ||
         brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
-      // Pointer guard (revised 2026-12-28): /auth/me carries no brand
-      // pointer - its body is {user_id, email, team_id, tier,
-      // subscription_status, verified, signup_payload, guide_seen,
-      // claude_haiku_enabled}. The established-account signal is the
-      // membership itself: an account with a team whose brand list
-      // resolves to nothing is a load failure, never a new account, so
-      // the onboarding wizard must not render for it. Teamless accounts
-      // (team_id null) keep the wizard.
-      pointerError = !!identity.team_id && !brand;
+      // Pointer guard (PD ruling 2026-12-28, real-field edition):
+      // /auth/me carries no brand pointer - its body is {user_id, email,
+      // team_id, tier, subscription_status, verified, signup_payload,
+      // guide_seen, claude_haiku_enabled}. An empty brand list is a load
+      // failure, not a new account, when the account still bears a
+      // trace of having been here: the post-purchase guide was seen, or
+      // a subscription is live (the handler's own tier-showing set).
+      // Both traces absent = a genuinely new account: wizard as usual.
+      pointerError = !brand && (identity.guide_seen === true ||
+        ["active", "trialing", "past_due"].includes(identity.subscription_status));
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
       if (brand && !pointerError && (diag() || (plan === permissions.none && brand.audit_only))) {
