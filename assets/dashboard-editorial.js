@@ -2801,7 +2801,7 @@
       const cov=!l?"Window data unavailable.":l.planned===0?"No check records in this window.":`based on ${fmt(window.CitMarkSnapshotReport.rawReturned(l))} of ${fmt(l.planned)} checks returned${l.returned?` · ${fmt(l.hits)}/${fmt(l.returned)} valid answers mentioned your brand`:" · No valid mention judgments."}`;
       return `<div class="fusion-row" data-ov-extended-engine="${esc(id)}"><span class="eng-name"><i class="swatch" style="background:${c}"></i>${esc(aaNames(id))}</span><div class="fusion-meter"><div class="bar-track"><div class="bar-fill" style="width:${l?.rate??0}%;background:${c}"></div></div><strong class="mono fusion-value">${l?.rate==null?"—":pct(l.rate)}</strong></div><div class="fusion-meta"><p>${cov}</p></div></div>`;
     }).join("");
-    return `<section class="ov-extended" aria-label="Selected extended engines"><div class="ov-extended-summary"><div class="kicker">Extended-engine mention rate</div><strong class="ov-extended-value" data-ov-extended-score>${h?.rate==null?"—":pct(h.rate)}</strong>${h?`<div class="mono fusion-window">Last ${fmt(w.runs_included)} ${w.runs_included===1?"run":"runs"} · ${date(w.from)} – ${date(w.to)}</div><p class="fusion-meta">${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers, pooled across the window.</p>`:`<p class="fusion-meta">Extended-engine window data is unavailable.</p>`}<p class="fusion-meta">Separate from the standard score · ${s.extendedIds.length} selected.</p></div><div class="ov-extended-rows">${rows}</div></section>`;
+    return `<section class="ov-extended" aria-label="Selected extended engines"><div class="ov-extended-summary"><div class="kicker">Extended-engine mention rate</div><strong class="ov-extended-value" data-ov-extended-score>${h?.rate==null?"—":pct(h.rate)}</strong>${h?`<div class="mono fusion-window">Last ${fmt(w.runs_included)} ${w.runs_included===1?"run":"runs"} · ${date(w.from) === date(w.to) ? date(w.from) : date(w.from) + " – " + date(w.to)}</div><p class="fusion-meta">${fmt(h.hits)} mentions in ${fmt(h.returned)} valid answers, pooled across the window.</p>`:`<p class="fusion-meta">Extended-engine window data is unavailable.</p>`}<p class="fusion-meta">Separate from the standard score · ${s.extendedIds.length} selected.</p></div><div class="ov-extended-rows">${rows}</div></section>`;
   }
   function fusMovers(m) {
     const p = earlier(), prev = ovPreviousMeta(m);
@@ -2878,6 +2878,12 @@
     const shown=pts.map(p=>{const h=fusStandard(p);return {p,w:p.window||null,ok:fusEligible(p)&&h?.point_ok===true,rate:h?.rate??null,h:h?.hits??0,n:h?.returned??0};});
     const comparable = shown.some((s,i)=>i>0 && s.ok && s.rate!=null && shown[i-1].ok && shown[i-1].rate!=null && fusSame(shown[i-1].p,s.p));
     if (!shown.length) return "";
+    // Thin state (PD ruling 2026-12-28, trajectory cell): fewer than 2 runs
+    // in the window suppresses the whole board; only the hint line remains,
+    // verbatim from the settled file's state-4 form.
+    const winRuns = current?.window?.runs_included;
+    if ((typeof winRuns === "number" ? winRuns : shown.length) < 2)
+      return `<div class="fusion-empty"><button class="btn-subtle" data-go="history">Run a 2nd snapshot to compare</button></div>`;
     const W = innerWidth < 651 ? 430 : 900, H = 222;
     const x = (j) => (W < 500 ? 50 : 62) + j * (W - (W < 500 ? 77 : 100)) / Math.max(1, shown.length - 1);
     const y = (v) => 178 - v * 1.43;
@@ -2978,7 +2984,7 @@
  <div class="cover-head"><div class="kicker">Mention rate</div>
  <h1 class="cover-title" id="fusion-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
  <section class="fusion-score" id="fusion-score" aria-label="Mention rate">
- <div class="mono fusion-window" id="fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+date(w.from)+" – "+date(w.to) : ""}</div>
+ <div class="mono fusion-window" id="fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+(date(w.from) === date(w.to) ? date(w.from) : date(w.from)+" – "+date(w.to)) : ""}</div>
  <p class="fusion-meta" id="fusion-pool">${h ? (h.returned === 0 ? "0 of " + fmt(fusPlannedTotal(m)) + " answers returned \u2014 not measured." : fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window") : "Window score unavailable for this engine selection."}</p>
  <p class="fusion-meta">${w && w.runs_included === 1 ? "Scores are calculated over your first run." : "Scores are calculated over your last " + (w ? fmt(w.runs_included) : "5") + " runs, not just the latest snapshot."}</p>
  <div class="fusion-eng" id="fusion-engines">${fusEngRows(m)}</div></section></div>
