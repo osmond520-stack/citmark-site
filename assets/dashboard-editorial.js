@@ -742,7 +742,7 @@
 
   function readBillingView() {
     if (!billingRead) {
-      billingRead = optional(api("/billing/view")).then(data => {
+      billingRead = optional(api("/billing/view").catch(() => api("/billing/view"))).then(data => {
         if (!stopped) {
           liveBilling = data?.source === "live" && Object.hasOwn(data, "current_tier") ? data : null;
           updateBillingChrome();
@@ -1468,7 +1468,7 @@
     return m;
   }
   async function diagnosisReport() {
-    const response = await api("/diagnosis/orders");
+    const response = await api("/diagnosis/orders").catch(() => api("/diagnosis/orders"));
     if (stopped) return;
     const mine = list(response?.orders ?? response)
       .filter((r) => r.brand_id === brand.id)
@@ -1671,7 +1671,7 @@
     const key = meta.run_id;
     assert(safeId(key));
     if (!details.has(key)) {
-      const doc = await api(historyPath + "/" + enc(key));
+      const doc = await api(historyPath + "/" + enc(key)).catch(() => api(historyPath + "/" + enc(key)));
       const point = measure(doc, meta);
       details.set(key, point);
     }
@@ -1734,7 +1734,7 @@
     assert(safeId(key));
     if (details.has(key)) return details.get(key);
     if (scorePoints.has(key)) return scorePoints.get(key);
-    const doc = await api(historyPath + "/" + enc(key));
+    const doc = await api(historyPath + "/" + enc(key)).catch(() => api(historyPath + "/" + enc(key)));
     let point = null, err = null;
     try { point = measure(doc, meta); } catch (e) { err = e; }
     if (!point || !(point.n > 0)) {
@@ -1904,9 +1904,8 @@
   }
   async function readSnapshots({ finishedRun = null } = {}) {
     const route = parseRoute();
-    const data = await api(
-      historyPath + "?brand=" + enc(brand.id) + "&limit=50",
-    );
+    const histUrl = historyPath + "?brand=" + enc(brand.id) + "&limit=50";
+    const data = await api(histUrl).catch(() => api(histUrl));
     assert(Array.isArray(data.runs));
     limitWeeks = data.locked_weeks;
     inflight = data.runs.filter(
@@ -2499,7 +2498,7 @@
     const showUnavailable = (copy) => { zone.innerHTML = `<p class="entry-q-foot">${esc(copy)}</p>`; };
     try {
       const q = new URLSearchParams({ category_key: key, category_label: categoryLabel(key) });
-      const r = await api(brandPath() + "/suggested-questions?" + q.toString());
+      const r = await api(brandPath() + "/suggested-questions?" + q.toString()).catch(() => api(brandPath() + "/suggested-questions?" + q.toString()));
       if (!stillCurrent()) return;
       if (!r || String(r.brand_id) !== String(brandId) || !Array.isArray(r.items) ||
           typeof r.fallback !== "boolean" || r.category_key !== key) {
@@ -5511,7 +5510,7 @@
       return renderDeveloperSection();
     }
     try {
-      const data = await api(teamPath() + "/api-keys");
+      const data = await api(teamPath() + "/api-keys").catch(() => api(teamPath() + "/api-keys"));
       const raw = Array.isArray(data)
         ? data
         : Array.isArray(data?.keys)
@@ -5680,7 +5679,7 @@
       return;
     }
     try {
-      const data = await api(teamPath() + "/mcp-tokens");
+      const data = await api(teamPath() + "/mcp-tokens").catch(() => api(teamPath() + "/mcp-tokens"));
       const raw = Array.isArray(data)
         ? data
         : Array.isArray(data?.tokens)
@@ -5805,7 +5804,7 @@
         if (brandError || !brand || view === "brands-new") return editBrand();
         const id = brand.id, token = epoch;
         const [engineConfig, scheduleConfig] = await Promise.all([
-          optional(api(brandPath() + "/engines")), optional(api("/workspaces/" + id + "/snapshot-schedule")),
+          optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))), optional(api("/workspaces/" + id + "/snapshot-schedule").catch(() => api("/workspaces/" + id + "/snapshot-schedule"))),
         ]);
         if (stopped || token !== epoch || brand?.id !== id) return "";
         brandSettings = {
@@ -5823,7 +5822,7 @@
         if (brandError || !brand) return enginesPage();
         const id = brand.id, token = epoch;
         const [engineConfig, scheduleConfig] = await Promise.all([
-          optional(api(brandPath() + "/engines")), optional(api("/workspaces/" + id + "/snapshot-schedule")),
+          optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))), optional(api("/workspaces/" + id + "/snapshot-schedule").catch(() => api("/workspaces/" + id + "/snapshot-schedule"))),
         ]);
         if (stopped || token !== epoch || brand?.id !== id) return "";
         brandSettings = {
@@ -6684,7 +6683,7 @@
         all("#snapshotQuestionForm :disabled", dialog).forEach(el => { el.disabled = false; });
         snapshotQuestionList();
       }),
-      optional(api(brandPath() + "/engines")).then(data => {
+      optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))).then(data => {
         if (!stillOpen()) return;
         const config = validBrandEngines(data, brandId) ? data : null;
         if (config) {
@@ -7576,7 +7575,7 @@
       // Identity and the brand list are independent session reads: fire
       // both together. Only brand-dependent work waits for brandRead.
       const meRead = api("/auth/me");
-      const brandRead = optional(api("/brands"));
+      const brandRead = optional(api("/brands").catch(() => api("/brands")));
       identity = await meRead;
       assert(safeId(identity.user_id), "We couldn\u2019t load your account. Refresh to try again.");
       initCrisp();
@@ -10126,7 +10125,7 @@ return { open, close };
       Promise.resolve(snapshotLoad)
         .then(() => savedSnapshotQuestions())
         .catch(() => []),
-      optional(api(brandPath() + "/engines")).then((data) => {
+      optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))).then((data) => {
         if (validBrandEngines(data, brandId)) { config = data; noteEngineCatalog(data); }
       }),
       balanceRead,
