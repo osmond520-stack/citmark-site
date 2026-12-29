@@ -40,7 +40,7 @@ const FORBIDDEN = new Set(["#F4F4F1", "#F4F1EA", "#FBF9F4", "#E2DBCD", "#F6F1E7"
 const TOKEN_HEX = {
   "--bg": ["#FAF9F6", "#101014"],
   "--paper": ["#FFFFFF", "#18191F"],
-  "--line": ["#DDDDE2", "#333540"],
+  "--line": ["#DDDDE2", "#333540", "#DCDAD2"],
   "--dark": ["#141311", "#12110F", "#F1F1F4", "#1B1D26"],
   "--on-dark": ["#FAF9F6", "#F6F6FA", "#151516", "#141311"],
   "--bg-sink": ["#F6F6F7", "#13141A", "#ECECEA"]
