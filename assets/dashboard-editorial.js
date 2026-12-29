@@ -5197,8 +5197,6 @@
         </div>
       </div>
       <div class="settings-plan-link"><span>Subscription</span><a class="btn-ghost" href="${esc(manageUrl)}">Manage billing →</a></div>
-      ${canBuyRunPacks() ? `<div class="settings-plan-link"><span>One-time run packs</span>${button("View Run Packs", "viewRunPacks", "", "btn-ghost")}</div>` : ""}
-      <div class="settings-plan-link"><span>Billing history</span><a class="btn-ghost" href="#part-billing" data-act="settingsInvoices">View invoices ↓</a></div>
       ${plan.track ? "" : note("Manage your billing before starting a new subscription.")}
     </section></div>${plan.track ? packs() : ""}`;
   }
