@@ -2191,13 +2191,20 @@
     plan.studio ? m.sources : m.sources.slice(0, 3);
   function sources(m, full = false) {
     const records = allowedSources(m);
+    const rowOf = (s, withUrls) =>
+      `<div class="src-mini-row ${within(s.domain, domain(brand.domain)) ? "you" : ""}"><div>${esc(s.domain)}${within(s.domain, domain(brand.domain)) ? " · Your site" : ""}${withUrls ? [...(s.urls || [])].map((u) => `<p class="mono small">${link(u, u)}</p>`).join("") : ""}</div><span class="mono">${fmt(s.count)} cites</span></div>`;
+    if (full === "top8" && records.length > 8) {
+      const k = records.length - 8;
+      return (
+        records.slice(0, 8).map((s) => rowOf(s, false)).join("") +
+        `<div id="srcMore" hidden>${records.slice(8).map((s) => rowOf(s, false)).join("")}</div>` +
+        `<button type="button" class="btn-subtle" data-act="srcMore" data-val="${k}" aria-expanded="false" aria-controls="srcMore">+ ${k} more sources</button>`
+      );
+    }
     return (
       records
         .slice(0, full ? records.length : 4)
-        .map(
-          (s) =>
-            `<div class="src-mini-row ${within(s.domain, domain(brand.domain)) ? "you" : ""}"><div>${esc(s.domain)}${within(s.domain, domain(brand.domain)) ? " · Your site" : ""}${full && plan.studio ? [...(s.urls || [])].map((u) => `<p class="mono small">${link(u, u)}</p>`).join("") : ""}</div><span class="mono">${fmt(s.count)} cites</span></div>`,
-        )
+        .map((s) => rowOf(s, full && plan.studio))
         .join("") || note("No source domains recorded.")
     );
   }
@@ -3614,7 +3621,7 @@
         : !ok
           ? current ? note("No outreach data for this snapshot.") : note("No snapshot available for outreach.")
           : "";
-    let citationMix = !ok && current?.sources.length ? title("Top Cited Sources") + sources(current) : "";
+    let citationMix = !ok && current?.sources.length ? title("Top Cited Sources") + sources(current, "top8") : "";
     mountRivalsList = null;
     if (ok) {
       const {sourceRows, mountSourceBoard, address} = await import("/assets/rivals-source-board.mjs?v=23db390587");
@@ -8712,6 +8719,15 @@
         assert(rows && rows.children.length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
         rows.insertAdjacentHTML("beforeend", rivalRow("", Date.now(), true));
         return rows.lastElementChild.querySelector("input").focus();
+      }
+      case "srcMore": {
+        const box = $("srcMore");
+        assert(box, "Source list unavailable.");
+        const open = box.hidden;
+        box.hidden = !open;
+        el.setAttribute("aria-expanded", String(open));
+        el.textContent = open ? "Hide" : `+ ${v} more sources`;
+        return;
       }
       case "dropRival":return el.closest("[data-rival]").remove();
       case "domains": {
