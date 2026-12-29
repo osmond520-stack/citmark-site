@@ -967,7 +967,7 @@
   function upgrade(report) {
     var showVoucherNote = page.voucher && page.voucher.status === "active";
     var rows = [
-      ["Measured runs", "225, one time", "6,000 a month"],
+      ["Measured runs", "225, one time", "18,000 a month"],
       ["Source URLs", "Top 3 source domains", "Full original source URLs (Growth and Team)"],
       ["English rewrite drafts", "Fix list only", "2\u20133 drafts a month"],
       ["Voice briefing", "Once, with this report", "Every month"],
@@ -1462,7 +1462,7 @@
       '<div class="cl"><span class="cl-no">2</span><span class="eyebrow cl-eyebrow">' + esc(tr("DIAGNOSIS CREDIT APPLIES")) + '</span><h3>Growth</h3>' +
       '<p class="cl-ctx">' + esc(tr("Step 1 handed you the diagnosis and the fix list. This step keeps watch after it.")) + '</p>' +
       '<p class="cl-price">' + esc(tr("$99/mo \u2014 or $249 prepaid for 90 days (save $48). With your $29 diagnosis credit:")) + ' <b>' + esc(tr("$70 for the first month")) + '</b>' + esc(tr(", or")) + ' <b>' + esc(tr("$220 for the 90 days")) + '</b>' + (isZh() ? '\u3002' : '.') + '</p>' +
-      '<ul class="cl-perks"><li>' + esc(tr("6,000 runs/mo")) + '</li><li>' + esc(tr("1 brand \u00b7 ~240 prompts/wk")) + '</li><li>' + esc(tr("Full source URLs + monthly voice briefing + English rewrites")) + '</li></ul>' +
+      '<ul class="cl-perks"><li>' + esc(tr("18,000 runs/mo")) + '</li><li>' + esc(tr("1 brand \u00b7 ~240 prompts/wk")) + '</li><li>' + esc(tr("Full source URLs + monthly voice briefing + English rewrites")) + '</li></ul>' +
       '<p class="cl-retest">' + esc(tr("Re-tests of your fix-list questions are included whenever you ship a change \u2014 one part of the weekly watch, not a one-off product.")) + '</p>' +
       '<a class="btn ghost" data-slot="after-fix" data-target="pricing" href="/pricing/">' + esc(tr("See plans")) + '</a></div></div></section>';
   }
