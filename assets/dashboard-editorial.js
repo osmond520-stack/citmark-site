@@ -2796,25 +2796,33 @@
   }
   const FUS_EXT_VARS = { claude: "--e-aio", grok_web: "--e-pplx", deepseek: "--e-gem", meta_ai: "--e-gpt" };
   // Y1c (Full report binding, PD grid f6e43551): the report target is the
-  // latest done run inside the current window block. Members are filtered
-  // from the history LIST by the block gate — same brand, started no later
-  // than the anchor run, not older than the backend window's from, and
-  // format-equal to the anchor (engines / question-set hash / mix_version /
-  // rounds, the fusSplitLabel keys); ordering started_at DESC, run_id DESC.
-  // A newer run outside this window never replaces the target.
+  // latest done/partial run inside the current window block, selected from
+  // the detail points already loaded on this page (trajPast / fusWindowPast
+  // / current) — the same source and the same keys the window path itself
+  // uses: format equality against the anchor run on engines / question-set
+  // CONTENT hash / mix_version / rounds (the fusSplitLabel keys), status in
+  // the window gate's own set ("done", "partial"), started_at inside the
+  // backend window's span and no later than the anchor; ordering
+  // started_at DESC, run_id DESC. A newer run outside this window never
+  // replaces the target.
   function fusReportTarget() {
     const anchor = current?.run;
     if (!anchor) return null;
     if (!count(current.window?.runs_included)) return null;
-    const meta = runs.find((r) => r.run_id === anchor.run_id) || anchor;
     const fromT = current.window?.from ? timestamp(current.window.from) : null;
     const same = (r) =>
-      enginesKey(r) === enginesKey(meta) && hashKey(r) === hashKey(meta) &&
-      r.mix_version === meta.mix_version &&
-      !(count(r.rounds) && count(meta.rounds) && r.rounds !== meta.rounds);
-    const done = runs
-      .filter((r) => r.brand_id === brand.id && (r.status === "done" || r.status === "partial") && r.started_at <= meta.started_at && same(r) && (fromT == null || timestamp(r.started_at) >= fromT))
-      .sort((a, b) => (b.started_at === a.started_at ? (b.run_id < a.run_id ? -1 : 1) : b.started_at < a.started_at ? -1 : 1));
+      enginesKey(r) === enginesKey(anchor) && hashKey(r) === hashKey(anchor) &&
+      r.mix_version === anchor.mix_version &&
+      !(count(r.rounds) && count(anchor.rounds) && r.rounds !== anchor.rounds);
+    const seen = new Set();
+    const done = [];
+    for (const p of [...trajPast, ...fusWindowPast, current]) {
+      const r = p?.run;
+      if (!r || seen.has(r.run_id)) continue;
+      seen.add(r.run_id);
+      if (r.brand_id === brand.id && (r.status === "done" || r.status === "partial") && r.started_at <= anchor.started_at && same(r) && (fromT == null || timestamp(r.started_at) >= fromT)) done.push(r);
+    }
+    done.sort((a, b) => (b.started_at === a.started_at ? (b.run_id < a.run_id ? -1 : 1) : b.started_at < a.started_at ? -1 : 1));
     return done.length ? done[0].run_id : null;
   }
   function fusExtBand(m) {
