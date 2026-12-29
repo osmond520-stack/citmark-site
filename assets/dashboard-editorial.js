@@ -2769,7 +2769,7 @@
           <p class="hint">Choose a workspace and the questions to watch.</p>
           <p class="contract-note">Daily Watch checks the selected questions. Full snapshots follow a separate schedule.</p></div>
         <fieldset class="qfieldset"><legend class="field-label"><span class="qtitle"><span>Questions <span class="required" aria-hidden="true">*</span></span><span class="count">${dr.selected.size} selected</span></span></legend>
-          <div class="qbank" tabindex="0" aria-label="Saved questions">${dwBankFailed.has(dr.workspace_id) ? `<div class="row" role="alert"><div>Could not load the saved questions.</div>${button("Retry", "dwRetryBank")}</div>` : (qrows || note("No saved questions for this workspace yet."))}</div>
+          <div class="qbank" tabindex="0" aria-label="Saved questions">${dwBankFailed.has(dr.workspace_id) ? `<div class="row" role="alert"><div>Could not load your saved questions.</div>${button("Retry", "dwRetryBank")}</div>` : (qrows || note("No saved questions for this workspace yet."))}</div>
           ${dwBankFailed.has(dr.workspace_id) ? "" : `<div class="qmeta"><span>From the latest snapshot</span><span>Scroll for all ${total} questions</span></div>`}</fieldset>
       </div>
       <div class="dw-foot"><p class="dw-message" role="status">${esc(dwMsg)}</p>${button("Save Daily Watch", "dwSave", "", "", can ? "" : "disabled")}</div>
