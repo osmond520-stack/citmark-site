@@ -2200,7 +2200,7 @@
       return (
         records.slice(0, 8).map((s) => rowOf(s, false)).join("") +
         `<div id="srcMore" hidden>${records.slice(8).map((s) => rowOf(s, false)).join("")}</div>` +
-        `<button type="button" class="btn-subtle" data-act="srcMore" data-val="${k}" aria-expanded="false" aria-controls="srcMore">+ ${k} more sources</button>`
+        `<button type="button" class="btn-subtle src-more-btn" data-act="srcMore" data-val="${k}" aria-expanded="false" aria-controls="srcMore">+ ${k} more sources</button>`
       );
     }
     return (
