@@ -4751,7 +4751,7 @@
     const can = editable();
     const fields = names.map((name) => {
       const value = brand.competitor_domains?.[name] || "";
-      return `<div class="field" data-rival="${esc(name)}"><label>${esc(name || "Rival domain")}</label><input type="text" inputmode="url" value="${esc(value)}"${can ? "" : " readonly"}></div>`;
+      return `<div class="field" data-rival="${esc(name)}"><label>${esc(name || "Rival domain")}</label><input type="text" inputmode="url" value="${esc(value)}"${can ? "" : " readonly"}>${can ? button("\u00d7", "dropRival", "", "del-btn", 'aria-label="Remove competitor"') : ""}</div>`;
     }).join("");
     return `<div class="set-block">
       <h2 style="margin:0;font-family:var(--cm-font-head);font-size:20px">Tracked competitors (${names.length})</h2>
@@ -8687,7 +8687,7 @@
       case "addRivalField": {
         const rows = main.querySelector("#rivalRows");
         assert(rows && rows.children.length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
-        rows.insertAdjacentHTML("beforeend", `<div class="field" data-rival=""><label>Rival domain</label><input type="text" inputmode="url" placeholder="example.com"></div>`);
+        rows.insertAdjacentHTML("beforeend", `<div class="field" data-rival=""><label>Rival domain</label><input type="text" inputmode="url" placeholder="example.com"><button type="button" class="del-btn" data-act="dropRival" data-val="" aria-label="Remove competitor">×</button></div>`);
         return rows.lastElementChild.querySelector("input").focus();
       }
       case "addRival": {
