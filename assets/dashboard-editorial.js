@@ -8863,8 +8863,8 @@
         return;
       }
       case "deleteAccountConfirm": {
-        openCompact("Account & Security", "Request sent.",
-          note("We\u2019ve received your account deletion request. Support will process it and confirm by email when it\u2019s done.") +
+        openCompact("Account & Security", "Request deletion",
+          note("Your mail app should open with your request \u2014 it reaches us when you press send.") +
           '<div class="actions">' + button("Done", "close") + '</div>', el);
         setTimeout(() => { location.href = "mailto:support@citmark.com?subject=" + enc("Account deletion request"); }, 350);
         return;
