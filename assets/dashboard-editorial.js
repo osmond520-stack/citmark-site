@@ -2604,11 +2604,17 @@
   }
   // Daily Watch display (定格册 v1.0): visibility and state come only from
   // GET /billing/daily-watch — 403 or any failure hides every surface.
-  let dailyWatch, dwPromise = null;
+  let dailyWatch, dwPromise = null, dwLoadFailed = false;
   function dwData() {
     if (!dwPromise) dwPromise = (async () => {
-      const d = await optional(api("/billing/daily-watch"));
-      dailyWatch = d && typeof d === "object" ? d : null;
+      try {
+        const d = await api("/billing/daily-watch").catch(() => api("/billing/daily-watch"));
+        dailyWatch = d && typeof d === "object" ? d : null;
+        dwLoadFailed = false;
+      } catch (err) {
+        dailyWatch = null;
+        dwLoadFailed = !(err && err.status === 403);
+      }
       fusRefillWatch();
       return dailyWatch;
     })();
@@ -2725,6 +2731,9 @@
   }
   async function dwSettingsSection() {
     const d = await dwData();
+    if (!d && dwLoadFailed) return `<section class="prv" id="dwSettings"><section class="block">
+    <div class="section-head"><h2>Daily Watch</h2><p>Checks run once a day.</p></div>
+    <div class="panel"><div class="row" role="alert"><div>Could not load your Daily Watch settings.</div>${button("Retry", "dwRetryLoad")}</div></div></section></section>`;
     if (!d) return "";
     if (!dwDraft) dwDraftInit();
     await dwQuestionsFor(dwDraft.workspace_id);
@@ -5357,18 +5366,22 @@
   }
   async function notifications() {
     const token = epoch;
-    const [data, alerts] = await Promise.all([plan.track ? optional(api("/notifications/prefs")) : null, optional(api("/notifications?limit=3"))]);
+    let data = null, prefsFailed = false;
+    if (plan.track) { try { data = await api("/notifications/prefs").catch(() => api("/notifications/prefs")); } catch { prefsFailed = true; } }
+    const alerts = await optional(api("/notifications?limit=3"));
     if (token !== epoch) return "";
     prefs = data;
     const activity = `<div class="settings-account-activity"><h3>Recent alerts</h3>${accountAlerts(alerts)}</div>`;
     if (!plan.track) return accountBlock("Email Alerts", `<p class="account-alert-note">Email alerts come with Monitoring. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>${activity}`);
     const options = [["email_negative", "Negative Mentions", "Email me when a new snapshot finds AI answers saying something negative about this brand."]];
     if (plan.studio) options.push(["email_changes", plan.team ? "Daily Change Digest" : "Daily Visibility Digest", plan.team ? "One email a day across your brands when your score drops, a tracked question stops naming you, or a rival moves ahead." : "One email a day when your visibility score drops in a new snapshot."]);
-    const rows = options.map(([key, label, description]) => accountRow(label, description,
-      button("", "pref", key, "switch", `role="switch" aria-label="${esc(label)}" aria-describedby="account-pref-${key}" aria-checked="${data?.[key] === true}" ${typeof data?.[key] === "boolean" ? "" : "disabled"}`), false, "account-pref-" + key)).join("");
-    const message = options.some(([key]) => typeof data?.[key] !== "boolean") ? `<p class="account-alert-note">Email settings didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>` : "";
+    const rows = prefsFailed
+      ? `<div class="row" role="alert"><div>Could not load your alert settings.</div>${button("Retry", "retryAccount", "", "btn-ghost")}</div>`
+      : options.map(([key, label, description]) => accountRow(label, description,
+        button("", "pref", key, "switch", `role="switch" aria-label="${esc(label)}" aria-describedby="account-pref-${key}" aria-checked="${data?.[key] === true}" ${typeof data?.[key] === "boolean" ? "" : "disabled"}`), false, "account-pref-" + key)).join("");
+    const message = !prefsFailed && options.some(([key]) => typeof data?.[key] !== "boolean") ? `<p class="account-alert-note">Email settings didn't load. ${button("Retry", "retryAccount", "", "btn-ghost")}</p>` : "";
     const upgrade = !plan.studio ? `<p class="account-alert-note">Daily digests come with Growth and above. ${button("See Plans →", "goPlan", "", "btn-ghost")}</p>` : "";
-    return accountBlock("Email Alerts", `${rows}${upgrade}${message}${activity}`);
+    return accountBlock("Email Alerts", `<p class="account-alert-error" role="alert" id="prefSaveError"></p>${rows}${upgrade}${message}${activity}`);
   }
   function accountBlock(label, content) { return `<div class="block"><h2 class="block-title">${esc(label)}</h2>${content}</div>`; }
   function accountRow(label, description, action, mono = false, descriptionId = "") {
@@ -8574,6 +8587,13 @@
         $("dwSettings")?.scrollIntoView({ block: "start" });
         return;
       }
+      case "dwRetryLoad": {
+        dwPromise = null; dwLoadFailed = false;
+        await dwData();
+        const host = $("dwSettings");
+        if (host) { const html = await dwSettingsSection(); if (html) host.outerHTML = html; else host.remove(); }
+        return;
+      }
       case "dwSave": {
         assert(editable() && dwDraft);
         const payload = { enabled: dwDraft.enabled, workspace_id: dwDraft.workspace_id || null,
@@ -8587,7 +8607,7 @@
           fusRefillWatch();
         } catch (err) {
           dwMsg = err?.status === 422 && str(err?.code) && !Object.hasOwn(errors, err.code)
-            ? err.code : (err?.message || "Request failed. Please retry.");
+            ? err.code : "Could not save your Daily Watch settings. Your changes are still here \u2014 try again.";
         }
         paintDwSettings();
         return;
@@ -8832,9 +8852,10 @@
           assert(typeof result?.[v] === "boolean");
           prefs[v] = result[v];
           el.setAttribute("aria-checked", prefs[v]);
+          { const slot = $("prefSaveError"); if (slot) slot.textContent = ""; }
           toast("Preferences saved.");
         } catch {
-          if (epoch === token && !stopped) toast("Couldn’t save your preferences. Please try again.");
+          if (epoch === token && !stopped) { const slot = $("prefSaveError"); if (slot) slot.textContent = "Could not save your alert settings. Your changes are still here — try again."; }
         } finally {
           switches.forEach(control => control.removeAttribute("aria-disabled"));
           el.removeAttribute("aria-busy");
