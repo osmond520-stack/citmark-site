@@ -150,7 +150,7 @@
     monitoring: {
       name: "Monitoring",
       price: "$49/mo",
-      runs: 9000,
+      runs: 3000,
       track: true,
       studio: false,
       team: false,
@@ -158,7 +158,7 @@
     growth: {
       name: "Growth",
       price: "$99/mo",
-      runs: 18000,
+      runs: 6000,
       track: true,
       studio: true,
       team: false,
@@ -166,7 +166,7 @@
     team: {
       name: "Team",
       price: "$299/mo",
-      runs: 45000,
+      runs: 15000,
       track: true,
       studio: true,
       team: true,
@@ -2412,19 +2412,19 @@
   const offers = {
     monitoring: [
       "Monitoring",
-      "$49/mo · 9,000 runs/mo · Snapshots, alerts and diffs",
+      "$49/mo · 3,000 runs/mo · Snapshots, alerts and diffs",
     ],
     growth: [
       "Growth",
-      "$99/mo · 18,000 runs/mo · English drafts, outreach, Site Health and llms.txt",
+      "$99/mo · 6,000 runs/mo · English drafts, outreach, Site Health and llms.txt",
     ],
     "growth-90": [
       "Growth · 90 days",
-      "$249/qtr · 18,000 runs/mo · All Growth features",
+      "$249/qtr · 6,000 runs/mo · All Growth features",
     ],
     team: [
       "Team",
-      "$299/mo · 45,000 runs/mo · 3–5 brands, read-only reporting, members and Workspace API · By reservation",
+      "$299/mo · 15,000 runs/mo · 3–5 brands, read-only reporting, members and Workspace API · By reservation",
     ],
   };
   function packs() {
