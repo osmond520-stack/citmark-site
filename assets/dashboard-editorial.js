@@ -323,7 +323,9 @@
     if (p === brandPath()) return method === "DELETE" ? canDeleteBrand() : editable();
     if (p === brandPath() + "/competitor-domains") return editable();
     if (p === brandPath() + "/pages/import") return plan.studio && editable();
-    if (["/engines", "/cadence", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
+    if (["/engines", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
+      return read || (method === "PUT" && editable());
+    if (p === "/workspaces/" + brand.id + "/snapshot-schedule")
       return read || (method === "PUT" && editable());
     if (p.startsWith(brandPath() + "/facts")) return plan.studio;
     if (p === brandPath() + "/site-health/citations") return read && plan.studio;
@@ -4679,7 +4681,7 @@
     </section>
     <section class="br-section" id="brandCategory">${brandCategorySection()}</section>
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
-    <!-- snapshot-schedule-slot: the Snapshot schedule & question set section is inserted here by the scheduling-mechanism batch -->
+    <section class="br-section" id="brandSchedulePanel">${brandSchedulePanelInner(brandSettings.schedule)}</section>
     ${canDeleteBrand() ? `<section class="br-section br-danger">
       <div><h2>Delete Brand</h2><p>Removes this brand and its snapshots from your dashboard.</p></div>
       ${button("Delete Brand", "confirmDeleteBrand", brand.id, "br-btn br-delete")}
@@ -4703,16 +4705,11 @@
     if (!entries) return brandAddonsFallback;
     return entries.filter(e => e && typeof e.engine === "string").map(e => [e.engine, e.label || addonShort[e.engine] || e.engine, Number.isFinite(e.multiplier) ? e.multiplier : 1, addonDesc[e.engine] || "", addonShort[e.engine] || e.label || e.engine]);
   }
-  const brandRunDays = [
-    ["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"],
-    ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"],
-  ];
-  const validScheduleTime = value => /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
-  let brandSettings, brandEnginesDraft = null, brandCadenceStop;
+  let brandSettings, brandEnginesDraft = null, schedQCount = 0, schedPanelCadence = "";
 
   function canDeleteBrand() {
     return ["owner", "admin"].includes(role) && brandSettings?.id === brand?.id &&
-      !!brandSettings?.engines && !!brandSettings.cadence;
+      !!brandSettings?.engines && !!brandSettings.scheduleLoaded;
   }
 
   function brandSectionHead(label, caption) {
@@ -4737,7 +4734,7 @@
     if (brandError) return retry("Could not load brands.");
     if (!brand) return note("Engine settings are per brand — add or pick a brand first.");
     return `<section class="br-section" id="brandEngines">${brandEngineSection(brandSettings.engines)}</section>
-    <section class="br-section" id="brandCadence">${brandScheduleSection(brandSettings.cadence)}</section>`;
+    <section class="br-section" id="brandCadence">${brandScheduleSection(brandSettings.schedule)}</section>`;
   }
 
   function brandCompetitors() {
@@ -4772,12 +4769,6 @@
       typeof data.can_enable_extended === "boolean";
   }
 
-  function validBrandCadence(data, brandId) {
-    return data?.brand_id === brandId &&
-      (["manual", "weekly"].includes(data.mode) ||
-        (data.mode === "interval" && [1, 3].includes(data.cadence_interval_days))) &&
-      brandRunDays.some(([key]) => key === data.day_of_week) && validScheduleTime(data.time_utc);
-  }
 
   function brandCanUseAddons(config) {
     return plan.studio && config.can_enable_extended === true;
@@ -4845,69 +4836,105 @@
     </div>`;
   }
 
-  const cadenceStops = [
-    ["weekly", "Weekly", "≈4–5 / month", 4.33],
-    ["3d", "Every 3 days", "≈10 / month", 10],
-    ["daily", "Every day", "≈30 / month", 30],
+  // Snapshot schedule (定时快照机制细则 §3): the single source is
+  // GET/PUT /workspaces/{brand}/snapshot-schedule; the legacy brand
+  // cadence surface is retired (Pause fix 定格 2ee575a9, route 乙).
+  const schedCadences = [
+    ["monthly", "Monthly", "≈1 / month"],
+    ["biweekly", "Every 2 weeks", "≈2 / month"],
+    ["weekly", "Weekly", "≈4–5 / month"],
+    ["daily", "Daily", "≈30 / month"],
   ];
-  function cadenceStopOf(config) {
-    if (config.mode === "weekly") return "weekly";
-    if (config.mode === "interval") return config.cadence_interval_days === 1 ? "daily" : "3d";
-    return "manual";
+  function validScheduleDoc(data, brandId) {
+    return data?.workspace_id === brandId && typeof data.enabled === "boolean" &&
+      (data.cadence === null || schedCadences.some(([key]) => key === data.cadence)) &&
+      (data.next_run_on === null || typeof data.next_run_on === "string") &&
+      !!data.monthly_equiv && Number.isFinite(data.monthly_equiv.checks) &&
+      Number.isFinite(data.monthly_equiv.points) &&
+      (data.last_run === null || (typeof data.last_run === "object" && typeof data.last_run.status === "string"));
   }
-
-  function brandScheduleSection(config) {
+  function schedWord(cadence) {
+    return schedCadences.find(([key]) => key === cadence)?.[1] || "Weekly";
+  }
+  function schedDate(isoDate) {
+    const d = new Date(isoDate + "T00:00:00Z");
+    return isNaN(d) ? "" : new Intl.DateTimeFormat("en-US",
+      { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+  }
+  function schedNextLine(doc) {
+    return doc.enabled && doc.next_run_on
+      ? `<p class="cd-next">Next run: ${esc(schedDate(doc.next_run_on))}</p>` : "";
+  }
+  function schedLastLine(doc) {
+    const lr = doc.last_run;
+    if (!lr) return "";
+    const when = lr.finished_at ? date(lr.finished_at) : "";
+    if (lr.status === "skipped_insufficient")
+      return `<p class="cd-warn">${esc(lr.failure_message || "This check couldn't finish, and it didn't use any runs.")}</p>` +
+        `<p class="cd-ok">${goBtn("plan", "Add runs", "text-link")}</p>`;
+    if (lr.status === "failed")
+      return `<p class="cd-ok">Last run — ${esc(when)} · Couldn't finish</p>`;
+    return `<p class="cd-ok">Last run — ${esc(when)}</p>`;
+  }
+  async function putSchedule(payload) {
+    const doc = await api("/workspaces/" + brand.id + "/snapshot-schedule", "PUT", payload);
+    assert(validScheduleDoc(doc, brand.id));
+    if (brandSettings?.id === brand.id) brandSettings.schedule = doc;
+    schedPanelCadence = "";
+    if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(doc), "", "");
+    if ($("brandSchedulePanel")) updateBrandSection("brandSchedulePanel", brandSchedulePanelInner(doc), "", "");
+    say("Schedule saved.");
+  }
+  function brandScheduleSection(doc) {
     const heading = brandSectionHead("Snapshot Schedule", "Auto-run · saving a cadence uses 0 runs");
-    if (!config) return heading + note("Scheduling is temporarily unavailable. You can still run snapshots from the top bar.");
-    const savedStop = cadenceStopOf(config);
-    const stop = brandCadenceStop ?? savedStop;
-    const dirty = stop !== savedStop;
-    const stopDef = cadenceStops.find(([key]) => key === stop);
-    const freq = stopDef ? stopDef[3] : 0;
-    const engines = brandSettings.engines;
-    const effEngines = engines && brandEnginesDraft
-      ? { ...engines, standard_engines: brandEnginesDraft.standard_engines, extended_engines: brandEnginesDraft.extended_engines }
-      : engines;
-    const per = effEngines ? brandEstimate(effEngines).total : null;
-    const burn = per == null ? null : Math.round(per * freq);
-    const quota = plan.runs;
-    const over = quota != null && burn != null && burn > quota;
-    const pct = quota && burn != null ? Math.min(100, Math.round(burn / quota * 100)) : 0;
-    const nextDate = config.mode !== "manual" && config.next_run_at ? new Date(config.next_run_at) : null;
-    const next = nextDate && !isNaN(nextDate)
-      ? new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(nextDate) +
-        " · " + String(nextDate.getUTCHours()).padStart(2, "0") + ":" + String(nextDate.getUTCMinutes()).padStart(2, "0") + " UTC"
-      : "";
-    const anchorDay = stop === "weekly"
-      ? (config.mode === "weekly"
-          ? (brandRunDays.find(([key]) => key === config.day_of_week)?.[1] || "")
-          : new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date()))
-      : "";
-    const fill = stop === "weekly" ? 0 : stop === "3d" ? 50 : stop === "daily" ? 100 : 0;
-    return heading + `<div class="br-sched-card">
-      <div class="cd-track">
-        <span class="cd-fill" style="width:${fill}%"></span>
-        ${cadenceStops.map(([key, label], i) => `<button type="button" class="cd-stop${key === stop ? " on" : ""}" style="left:${i * 50}%" data-act="brandCadenceStop" data-val="${key}" aria-pressed="${key === stop}" aria-label="${label}" ${editable() ? "" : "disabled"}></button>`).join("")}
+    if (!doc) return heading + note("Scheduling is temporarily unavailable. You can still run snapshots from the top bar.");
+    const can = editable();
+    const cur = doc.enabled ? doc.cadence || "weekly" : "";
+    const track = `<div class="cd-track">
+        <span class="cd-fill" style="width:${doc.enabled ? (schedCadences.findIndex(([k]) => k === cur) / (schedCadences.length - 1)) * 100 : 0}%"></span>
+        ${schedCadences.map(([key, label], i) => `<button type="button" class="cd-stop${key === cur ? " on" : ""}" style="left:${(i / (schedCadences.length - 1)) * 100}%" data-act="schedSetCadence" data-val="${key}" aria-pressed="${key === cur}" aria-label="${label}" ${can ? "" : "disabled"}></button>`).join("")}
       </div>
       <div class="cd-labels">
-        ${cadenceStops.map(([key, label, sub]) => `<button type="button" class="cd-slbl${key === stop ? " on" : ""}" data-act="brandCadenceStop" data-val="${key}" ${editable() ? "" : "disabled"}><strong>${label}</strong><span>${sub}</span></button>`).join("")}
-      </div>
-      ${stop === "manual" ? `<div class="cd-detail">
+        ${schedCadences.map(([key, label, sub]) => `<button type="button" class="cd-slbl${key === cur ? " on" : ""}" data-act="schedSetCadence" data-val="${key}" ${can ? "" : "disabled"}><strong>${label}</strong><span>${sub}</span></button>`).join("")}
+      </div>`;
+    if (!doc.enabled) return heading + `<div class="br-sched-card">
+      ${track}
+      <div class="cd-detail">
         <div class="cd-burn"><span class="mono cd-burn-num">0</span><span>runs / month projected · auto-run paused</span></div>
         <p class="cd-ok">Snapshots run on demand from the top bar.</p>
-      </div>` : `<div class="cd-detail">
-        <div class="cd-burn"><span class="mono cd-burn-num">${burn == null ? "—" : fmt(burn)}</span><span>runs / month projected${quota != null ? ` · of ${fmt(quota)} ${esc(plan.name)} quota` : ""}</span></div>
-        ${quota != null && burn != null ? `<div class="cd-bar${over ? " over" : ""}"><i style="width:${pct}%"></i></div>` : ""}
-        ${over ? `<div class="cd-warn">Projected to exceed your ${esc(plan.name)} monthly quota (${fmt(quota)} runs). Nothing is hard-stopped — when the month's runs are used up, later snapshots are skipped automatically.</div>`
-          : quota != null ? `<p class="cd-ok">Within your ${esc(plan.name)} monthly quota. If a month ever runs dry, that round is skipped automatically.</p>` : ""}
-        ${stop === "weekly" && anchorDay ? `<p class="cd-anchor">Runs every ${esc(anchorDay)} · anchored to the day you save.</p>` : ""}
-        ${next ? `<p class="cd-next">Next run: ${esc(next)}</p>` : ""}
-      </div>`}
-      <div class="cd-foot">
-        ${stop !== "manual" && editable() ? button("Pause auto-run", "brandPauseCadence", "", "br-remove") : "<span></span>"}
-        ${editable() ? button("Save schedule", "brandSaveCadence", "", "br-btn", dirty ? "" : "disabled") : ""}
+        ${schedLastLine(doc)}
+      </div>
+      <div class="cd-foot"><span></span>
+        ${can ? button("Turn on auto-run", "schedResume", "", "br-btn") : ""}
       </div>
     </div>`;
+    const eq = doc.monthly_equiv;
+    return heading + `<div class="br-sched-card">
+      ${track}
+      <div class="cd-detail">
+        <p class="cd-ok">≈${fmt(eq.checks)} checks / ${fmt(eq.points)} runs a month at ${schedQCount} questions</p>
+        ${schedNextLine(doc)}
+        ${schedLastLine(doc)}
+      </div>
+      <div class="cd-foot">
+        ${can ? button("Pause auto-run", "schedPause", "", "br-remove") : "<span></span>"}
+        <span></span>
+      </div>
+    </div>`;
+  }
+  function brandSchedulePanelInner(doc) {
+    const head = brandSectionHead("Snapshot schedule & question set",
+      doc ? (doc.enabled ? schedWord(doc.cadence) : "Auto-run off") + (schedQCount ? ` · ${schedQCount} buyer questions` : "") : "");
+    if (!doc) return head + note("Scheduling is temporarily unavailable. You can still run snapshots from the top bar.");
+    const can = editable();
+    const sel = schedPanelCadence || doc.cadence || "weekly";
+    return head + `
+    ${schedQCount ? `<p class="cd-ok">Each run tests all ${schedQCount} questions across 5 standard engines × 3 rounds (${schedQCount * 5} runs). Optional Claude Haiku runs separately.</p>` : ""}
+    ${doc.enabled ? schedNextLine(doc) : `<p class="cd-ok">Auto-run is off. Snapshots run on demand from the top bar.</p>`}
+    ${schedLastLine(doc)}
+    ${can ? `<div class="dw-set-row"><label for="schedPanelCadence">Cadence</label>
+      <select id="schedPanelCadence" class="dw-select">${schedCadences.map(([key, label]) => `<option value="${key}"${key === sel ? " selected" : ""}>${label}</option>`).join("")}</select></div>
+    <div class="actions">${doc.enabled ? button("Pause auto-run", "schedPanelToggle", "", "br-remove") : button("Turn on auto-run", "schedPanelToggle", "", "br-btn")}</div>` : ""}`;
   }
 
   function updateBrandSection(id, html, action, value) {
@@ -5820,33 +5847,37 @@
       case "brand-edit": {
         if (brandError || !brand || view === "brands-new") return editBrand();
         const id = brand.id, token = epoch;
-        const [engineConfig, cadenceConfig] = await Promise.all([
-          optional(api(brandPath() + "/engines")), optional(api(brandPath() + "/cadence")),
+        const [engineConfig, scheduleConfig] = await Promise.all([
+          optional(api(brandPath() + "/engines")), optional(api("/workspaces/" + id + "/snapshot-schedule")),
         ]);
         if (stopped || token !== epoch || brand?.id !== id) return "";
         brandSettings = {
           id,
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
-          cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
+          schedule: validScheduleDoc(scheduleConfig, id) ? scheduleConfig : null,
+          scheduleLoaded: true,
         };
         noteEngineCatalog(brandSettings.engines);
-        brandEnginesDraft = null; brandCadenceStop = undefined;
+        brandEnginesDraft = null; schedPanelCadence = "";
+        schedQCount = (await dwQuestionsFor(id)).length;
         return editBrand();
       }
       case "engines": {
         if (brandError || !brand) return enginesPage();
         const id = brand.id, token = epoch;
-        const [engineConfig, cadenceConfig] = await Promise.all([
-          optional(api(brandPath() + "/engines")), optional(api(brandPath() + "/cadence")),
+        const [engineConfig, scheduleConfig] = await Promise.all([
+          optional(api(brandPath() + "/engines")), optional(api("/workspaces/" + id + "/snapshot-schedule")),
         ]);
         if (stopped || token !== epoch || brand?.id !== id) return "";
         brandSettings = {
           id,
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
-          cadence: validBrandCadence(cadenceConfig, id) ? cadenceConfig : null,
+          schedule: validScheduleDoc(scheduleConfig, id) ? scheduleConfig : null,
+          scheduleLoaded: true,
         };
         noteEngineCatalog(brandSettings.engines);
-        brandEnginesDraft = null; brandCadenceStop = undefined;
+        brandEnginesDraft = null; schedPanelCadence = "";
+        schedQCount = (await dwQuestionsFor(id)).length;
         return enginesPage();
       }
       case "plan": {
@@ -8629,7 +8660,7 @@
         }
         draft[key] = enabled ? current.filter(id => id !== v) : [...current, v];
         updateBrandSection("brandEngines", brandEngineSection(config), k, v);
-        if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.cadence));
+        if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.schedule));
         return;
       }
       case "brandSaveEngines": {
@@ -8645,38 +8676,31 @@
         settings.engines = result;
         brandEnginesDraft = null;
         updateBrandSection("brandEngines", brandEngineSection(result), "brandSaveEngines", "");
-        if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.cadence));
+        if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.schedule));
         say("Engine settings saved.");
         return;
       }
-      case "brandCadenceStop": {
-        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence &&
-          cadenceStops.some(([key]) => key === v));
-        brandCadenceStop = v;
-        updateBrandSection("brandCadence", brandScheduleSection(brandSettings.cadence), k, v);
+      case "schedSetCadence": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.schedule &&
+          schedCadences.some(([key]) => key === v));
+        await putSchedule({ enabled: true, cadence: v });
         return;
       }
-      case "brandPauseCadence": {
-        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence);
-        brandCadenceStop = "manual";
-        updateBrandSection("brandCadence", brandScheduleSection(brandSettings.cadence), k, "");
+      case "schedPause": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.schedule);
+        await putSchedule({ enabled: false });
         return;
       }
-      case "brandSaveCadence": {
-        assert(editable() && brandSettings?.id === brand?.id && brandSettings.cadence);
-        const settings = brandSettings;
-        const stop = brandCadenceStop ?? cadenceStopOf(settings.cadence);
-        const payload = stop === "weekly" ? { mode: "weekly" }
-          : stop === "3d" ? { mode: "interval", cadence_interval_days: 3 }
-          : stop === "daily" ? { mode: "interval", cadence_interval_days: 1 }
-          : { mode: "manual" };
-        const result = await api(brandPath() + "/cadence", "PUT", payload);
-        assert(validBrandCadence(result, settings.id));
-        if (brandSettings !== settings || !el.isConnected) return;
-        settings.cadence = result;
-        brandCadenceStop = undefined;
-        updateBrandSection("brandCadence", brandScheduleSection(result), "brandSaveCadence", "");
-        say("Schedule saved.");
+      case "schedResume": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.schedule);
+        await putSchedule({ enabled: true, cadence: brandSettings.schedule.cadence || "weekly" });
+        return;
+      }
+      case "schedPanelToggle": {
+        assert(editable() && brandSettings?.id === brand?.id && brandSettings.schedule);
+        const doc = brandSettings.schedule;
+        if (doc.enabled) await putSchedule({ enabled: false });
+        else await putSchedule({ enabled: true, cadence: schedPanelCadence || doc.cadence || "weekly" });
         return;
       }
       case "gotoRivals": {
@@ -9549,6 +9573,11 @@
       dwMsg = "";
       paintDwSettings();
       void dwQuestionsFor(dwDraft.workspace_id).then(() => paintDwSettings());
+      return;
+    }
+    if (e.target.id === "schedPanelCadence" && brandSettings?.schedule) {
+      if (brandSettings.schedule.enabled) void putSchedule({ enabled: true, cadence: e.target.value });
+      else schedPanelCadence = e.target.value;
       return;
     }
     if (e.target.matches(".dw-qcheck") && dwDraft) {
