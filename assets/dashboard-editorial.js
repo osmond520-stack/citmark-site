@@ -2705,18 +2705,25 @@
   // the real gate — an enable without workspace/questions comes back 422
   // and its buyer sentence is shown verbatim from the response.
   const dwBank = new Map();
+  const dwBankFailed = new Set();
+  const dwBuckets = new Map();
   let dwDraft = null, dwMsg = "";
   async function dwQuestionsFor(brandId) {
     if (dwBank.has(brandId)) return dwBank.get(brandId);
-    let qs = [];
-    const hist = await optional(api(historyPath + "?brand=" + enc(brandId) + "&limit=50"));
-    const runs = list(hist?.runs).filter(r => r && (r.run_id || r.snapshot_id));
-    runs.sort((a, b) => (timestamp(b.started_at) || 0) - (timestamp(a.started_at) || 0));
-    if (runs.length) {
-      const doc = await optional(api(historyPath + "/" + enc(runs[0].run_id || runs[0].snapshot_id)));
-      qs = list(doc?.questions).filter(q => q && q.id != null && str(q.text))
-        .map(q => ({ id: String(q.id), text: str(q.text) }));
-    }
+    let qs = null;
+    try {
+      const hist = await api(historyPath + "?brand=" + enc(brandId) + "&limit=50");
+      const runs = list(hist?.runs).filter(r => r && (r.run_id || r.snapshot_id));
+      runs.sort((a, b) => (timestamp(b.started_at) || 0) - (timestamp(a.started_at) || 0));
+      qs = [];
+      if (runs.length) {
+        const doc = await api(historyPath + "/" + enc(runs[0].run_id || runs[0].snapshot_id));
+        qs = list(doc?.questions).filter(q => q && q.id != null && str(q.text))
+          .map(q => ({ id: String(q.id), text: str(q.text) }));
+      }
+    } catch { qs = null; }
+    if (qs === null) { dwBankFailed.add(brandId); return []; }
+    dwBankFailed.delete(brandId);
     dwBank.set(brandId, qs);
     return qs;
   }
@@ -2727,7 +2734,9 @@
       const id = q && typeof q === "object" ? q.id : q;
       if (id != null) selected.set(String(id), q && typeof q === "object" ? str(q.text) : "");
     }
-    dwDraft = { enabled: !!d?.enabled, workspace_id: str(d?.workspace_id) || brand?.id || "", selected };
+    const ws = str(d?.workspace_id) || brand?.id || "";
+    dwBuckets.set(ws, selected);
+    dwDraft = { enabled: !!d?.enabled, workspace_id: ws, selected };
   }
   async function dwSettingsSection() {
     const d = await dwData();
@@ -2760,8 +2769,8 @@
           <p class="hint">Choose a workspace and the questions to watch.</p>
           <p class="contract-note">Daily Watch checks the selected questions. Full snapshots follow a separate schedule.</p></div>
         <fieldset class="qfieldset"><legend class="field-label"><span class="qtitle"><span>Questions <span class="required" aria-hidden="true">*</span></span><span class="count">${dr.selected.size} selected</span></span></legend>
-          <div class="qbank" tabindex="0" aria-label="Saved questions">${qrows || note("No saved questions for this workspace yet.")}</div>
-          <div class="qmeta"><span>From the latest snapshot</span><span>Scroll for all ${total} questions</span></div></fieldset>
+          <div class="qbank" tabindex="0" aria-label="Saved questions">${dwBankFailed.has(dr.workspace_id) ? `<div class="row" role="alert"><div>Could not load the saved questions.</div>${button("Retry", "dwRetryBank")}</div>` : (qrows || note("No saved questions for this workspace yet."))}</div>
+          ${dwBankFailed.has(dr.workspace_id) ? "" : `<div class="qmeta"><span>From the latest snapshot</span><span>Scroll for all ${total} questions</span></div>`}</fieldset>
       </div>
       <div class="dw-foot"><p class="dw-message" role="status">${esc(dwMsg)}</p>${button("Save Daily Watch", "dwSave", "", "", can ? "" : "disabled")}</div>
     </div></section>`;
@@ -8634,6 +8643,14 @@
         $("dwSettings")?.scrollIntoView({ block: "start" });
         return;
       }
+      case "dwRetryBank": {
+        if (dwDraft) {
+          dwBankFailed.delete(dwDraft.workspace_id);
+          await dwQuestionsFor(dwDraft.workspace_id);
+          paintDwSettings();
+        }
+        return;
+      }
       case "dwRetryLoad": {
         dwPromise = null; dwLoadFailed = false;
         await dwData();
@@ -9655,6 +9672,8 @@
     }
     if (e.target.id === "dwWorkspace" && dwDraft) {
       dwDraft.workspace_id = e.target.value;
+      if (!dwBuckets.has(dwDraft.workspace_id)) dwBuckets.set(dwDraft.workspace_id, new Map());
+      dwDraft.selected = dwBuckets.get(dwDraft.workspace_id);
       dwMsg = "";
       paintDwSettings();
       void dwQuestionsFor(dwDraft.workspace_id).then(() => paintDwSettings());
