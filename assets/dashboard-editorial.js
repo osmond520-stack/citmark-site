@@ -2808,7 +2808,7 @@
   function fusReportTarget() {
     const anchor = current?.run;
     if (!anchor) return null;
-    if (!count(current.window?.runs_included)) return null;
+    if (!(current.window?.runs_included > 0)) return null;
     const fromT = current.window?.from ? timestamp(current.window.from) : null;
     const same = (r) =>
       enginesKey(r) === enginesKey(anchor) && (str(r.question_set_hash) || null) === (str(anchor.question_set_hash) || null) &&
