@@ -2811,7 +2811,7 @@
     if (!count(current.window?.runs_included)) return null;
     const fromT = current.window?.from ? timestamp(current.window.from) : null;
     const same = (r) =>
-      enginesKey(r) === enginesKey(anchor) && hashKey(r) === hashKey(anchor) &&
+      enginesKey(r) === enginesKey(anchor) && (str(r.question_set_hash) || null) === (str(anchor.question_set_hash) || null) &&
       r.mix_version === anchor.mix_version &&
       !(count(r.rounds) && count(anchor.rounds) && r.rounds !== anchor.rounds);
     const seen = new Set();
