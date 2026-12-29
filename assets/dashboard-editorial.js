@@ -8823,6 +8823,7 @@
         }
         const d = await api(brandPath() + "/competitor-domains", "PUT", { domains });
         brand.competitor_domains = d.competitor_domains || domains;
+        brand.competitors = Object.keys(brand.competitor_domains);
         rivalsDraft = null;
         paintRivals();
         say("Competitor domains saved.");
