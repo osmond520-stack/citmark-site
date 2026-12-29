@@ -155,7 +155,7 @@
     monitoring: {
       name: "Monitoring",
       price: "$49/mo",
-      runs: 3000,
+      runs: 9000,
       track: true,
       studio: false,
       team: false,
@@ -163,7 +163,7 @@
     growth: {
       name: "Growth",
       price: "$99/mo",
-      runs: 6000,
+      runs: 18000,
       track: true,
       studio: true,
       team: false,
@@ -171,7 +171,7 @@
     pro: {
       name: "Pro",
       price: "$129/mo",
-      runs: 8660,
+      runs: 25980,
       track: true,
       studio: true,
       team: false,
@@ -179,7 +179,7 @@
     team: {
       name: "Team",
       price: "$299/mo",
-      runs: 15000,
+      runs: 45000,
       track: true,
       studio: true,
       team: true,
@@ -694,7 +694,7 @@
       ? credits.standard_runs_remaining
       : null;
   }
-  const runsPerPoint = 5; // /billing/view points.balance is a ledger point count.
+  const runsPerPoint = 15; // /billing/view points.balance is a ledger point count.
   let liveBilling, billingRead, quotaRead, snapshotLoad, draftLoad, diagnosisLoad, diagnosisLoadFailed;
 
   function billingRuns() {
@@ -4923,7 +4923,7 @@
     return heading + `<div class="br-sched-card">
       ${track}
       <div class="cd-detail">
-        <p class="cd-ok">≈${fmt(eq.points * 5)} runs a month at ${schedQCount} questions</p>
+        <p class="cd-ok">≈${fmt(eq.points * 15)} runs a month at ${schedQCount} questions</p>
         ${schedNextLine(doc)}
         ${schedLastLine(doc)}
       </div>
@@ -4943,7 +4943,7 @@
     ${schedQCount ? `<p class="cd-ok">Each run tests all ${schedQCount} questions across 5 standard engines × 3 rounds (${schedQCount * 5} runs). Optional Claude Haiku runs separately.</p>` : ""}
     ${doc.enabled ? schedNextLine(doc) : `<p class="cd-ok">Auto-run is off. Snapshots run on demand from the top bar.</p>`}
     ${schedLastLine(doc)}
-    ${can && doc.enabled ? `<p class="cd-ok">≈${fmt(doc.monthly_equiv.points * 5)} runs a month at ${schedQCount} questions</p>` : ""}
+    ${can && doc.enabled ? `<p class="cd-ok">≈${fmt(doc.monthly_equiv.points * 15)} runs a month at ${schedQCount} questions</p>` : ""}
     ${can ? `<div class="dw-set-row"><label for="schedPanelCadence">Cadence</label>
       <select id="schedPanelCadence" class="dw-select">${schedCadences.map(([key, label]) => `<option value="${key}"${key === sel ? " selected" : ""}>${label}</option>`).join("")}</select></div>
     <div class="actions">${doc.enabled ? button("Pause auto-run", "schedPanelToggle", "", "br-remove") : button("Turn on auto-run", "schedPanelToggle", "", "br-btn")}</div>` : ""}`;
@@ -5018,19 +5018,19 @@
   const offers = {
     monitoring: [
       "Monitoring",
-      "$49/mo · 3,000 runs/mo · Snapshots, alerts and diffs",
+      "$49/mo · 9,000 runs/mo · Snapshots, alerts and diffs",
     ],
     growth: [
       "Growth",
-      "$99/mo · 6,000 runs/mo · English drafts, outreach, Site Health and llms.txt",
+      "$99/mo · 18,000 runs/mo · English drafts, outreach, Site Health and llms.txt",
     ],
     "growth-90": [
       "Growth · 90 days",
-      "$249/qtr · 6,000 runs/mo · All Growth features",
+      "$249/qtr · 18,000 runs/mo · All Growth features",
     ],
     team: [
       "Team",
-      "$299/mo · 15,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API",
+      "$299/mo · 45,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API",
     ],
   };
   function canBuyRunPacks() {
@@ -5089,14 +5089,14 @@
 
   function packDetails(pack, smallest) {
     const saving = Math.round((pack.units / smallest.units * smallest.price - pack.price) * 100) / 100;
-    const snapshots = Math.floor(pack.units / 75);
-    const haikuCount = Math.floor(pack.units / 135);
+    const snapshots = Math.floor(pack.units / 225);
+    const haikuCount = Math.floor(pack.units / 405);
     const haiku = plan.studio && haikuCount
-      ? `<p class="estimate-note">With Claude Haiku added: <b>${fmt(haikuCount)} full snapshots</b> (135 runs each).</p>` : "";
+      ? `<p class="estimate-note">With Claude Haiku added: <b>${fmt(haikuCount)} full snapshots</b> (405 runs each).</p>` : "";
     const purchase = packPurchase();
     return `<div>
       <h3><span>${fmt(snapshots)}</span> full standard snapshots</h3>
-      <p>Example: 15 questions \u00d7 5 standard engines \u00d7 3 rounds (75 runs per snapshot).</p>
+      <p>Example: 15 questions \u00d7 5 standard engines \u00d7 3 rounds (225 runs per snapshot).</p>
       ${haiku}</div>
       <div class="pack-action"><span class="saving">${saving > 0 ? `Save ${usdPrice(saving)} vs. the ${fmt(smallest.units)}-run rate` : " "}</span>
       <button type="button" class="primary buy-button" data-act="topup" data-val="${esc(pack.sku)}"${purchase.disabled ? " disabled" : ""} title="${esc(purchase.title)}">Buy ${fmt(pack.units)} runs \u00b7 ${usdPrice(pack.price)} \u2192</button>
@@ -5144,9 +5144,9 @@
   function subscriptionPlans() {
     const quarterly = pricingCycle === "quarterly";
     const cards = [
-      ["Monitoring", "$49", "/mo", ["3,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
-      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["6,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku"], quarterly ? "growth-90" : "growth"],
-      ["Team", "$299", "/mo", ["Up to 5 brands & 15,000 runs/mo", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt"], "team", "Multi-brand teams & agencies"],
+      ["Monitoring", "$49", "/mo", ["9,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
+      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["18,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku"], quarterly ? "growth-90" : "growth"],
+      ["Team", "$299", "/mo", ["Up to 5 brands & 45,000 runs/mo", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt"], "team", "Multi-brand teams & agencies"],
     ];
     const hasCredit = diagnosisCreditActive();
     const diagnosisStrip = diag()
@@ -5191,7 +5191,7 @@
       ? `<p>Monitoring + a run pack: <strong>$49 + $49 = $98 for 6,000 runs</strong>.</p>
          <p><strong>$99/month Growth</strong> gives you the same 6,000 runs for just $1 more. It also unlocks full source URLs export, monthly voice &amp; English rewrite drafts, and optional Claude Haiku.</p>`
       : `<p>A third $89 run pack brings your run pack total to <strong>$267</strong>. Contact us to upgrade to <strong>$299/month Team</strong>.</p>
-         <p>Team includes <strong>15,000 runs/month</strong> in a shared pool across <strong>3–5 brand workspaces</strong>.</p>`;
+         <p>Team includes <strong>45,000 runs/month</strong> in a shared pool across <strong>3–5 brand workspaces</strong>.</p>`;
     const upgrade = growth
       ? `<a class="btn-primary" href="${esc(billingManageUrl(liveBilling))}">Upgrade to Growth</a>`
       : support("Contact Us to Upgrade", "Upgrade to Team", "btn-primary");
@@ -5314,7 +5314,7 @@
     const token = epoch;
     if (!plan.team) return `<section class="upgrade-card">
       <div><h3 class="up-title">Collaborate with your marketing team &amp; agency</h3>
-      <p class="up-desc">Unlock multi-member seats with Editor/Viewer roles, up to 5 tracked brands, and 15,000 runs/mo.</p></div>
+      <p class="up-desc">Unlock multi-member seats with Editor/Viewer roles, up to 5 tracked brands, and 45,000 runs/mo.</p></div>
       ${offerButton("team", "btn-primary")}
     </section>`;
     const data = await readMembers();
@@ -7082,7 +7082,7 @@
         name: "Monitoring",
         price: "$49",
         cadence: "/mo",
-        desc: "3,000 runs/mo. Scheduled snapshots, engine alerts, and before/after visibility diffs.",
+        desc: "9,000 runs/mo. Scheduled snapshots, engine alerts, and before/after visibility diffs.",
         cta: offerButton("monitoring", "btn-outline"),
       },
       {
@@ -7090,7 +7090,7 @@
         name: "Growth",
         price: "$99",
         cadence: "/mo · or $249/qtr",
-        desc: "6,000 runs/mo. Everything in Monitoring plus English rewrite drafts, Win Citations outreach, Site Health & llms.txt.",
+        desc: "18,000 runs/mo. Everything in Monitoring plus English rewrite drafts, Win Citations outreach, Site Health & llms.txt.",
         cta: offerButton("growth", "btn-primary"),
         featured: true,
       },
@@ -7099,7 +7099,7 @@
         name: "Team",
         price: "$299",
         cadence: "/mo",
-        desc: "15,000 runs/mo. Up to 5 brands, team members, and read-only executive reporting.",
+        desc: "45,000 runs/mo. Up to 5 brands, team members, and read-only executive reporting.",
         cta: offerButton("team", "btn-outline"),
       },
     ];

@@ -132,7 +132,7 @@
     "$70 for the first month": "首月实付 $70",
     ", or": "，或",
     "$220 for the 90 days": "90 天实付 $220",
-    "6,000 runs/mo": "每月 6,000 runs",
+    "18,000 runs/mo": "每月 18,000 runs",
     "1 brand · ~240 prompts/wk": "1 个品牌 · 每周约 240 题",
     "Full source URLs + monthly voice briefing + English rewrites": "完整信源 URL + 每月语音简报 + 英文改稿",
     "Re-tests of your fix-list questions are included whenever you ship a change — one part of the weekly watch, not a one-off product.": "改完页面后，修改清单对应的题目可随时复测——它包含在每周的持续监测里，是其中一项，不是一次性产品。",
