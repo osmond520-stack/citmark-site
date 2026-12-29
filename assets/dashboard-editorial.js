@@ -5305,7 +5305,9 @@
   }
   let membersRead;
   function readMembers() {
-    if (!membersRead) membersRead = api(teamPath() + "/members").finally(() => { membersRead = null; });
+    if (!membersRead) membersRead = api(teamPath() + "/members")
+      .catch(() => api(teamPath() + "/members"))
+      .finally(() => { membersRead = null; });
     return membersRead;
   }
   async function team() {
