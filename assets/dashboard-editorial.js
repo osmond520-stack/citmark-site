@@ -2729,25 +2729,34 @@
     if (!d) return "";
     if (!dwDraft) dwDraftInit();
     await dwQuestionsFor(dwDraft.workspace_id);
-    return `<section class="dw-settings" id="dwSettings">${dwSettingsInner()}</section>`;
+    return `<section class="prv" id="dwSettings">${dwSettingsInner()}</section>`;
   }
   function dwSettingsInner() {
     const dr = dwDraft, can = editable();
     const bank = dwBank.get(dr.workspace_id) || [];
     const inBank = new Set(bank.map(q => q.id));
     const extra = [...dr.selected].filter(([id, tx]) => tx && !inBank.has(id));
-    const qrow = (id, tx, on) => `<label class="dw-qrow"><input type="checkbox" class="dw-qcheck" value="${esc(id)}"${on ? " checked" : ""}${can ? "" : " disabled"}><span>${esc(tx)}</span></label>`;
+    const qrow = (id, tx, on) => `<label class="qrow"><input type="checkbox" class="dw-qcheck" value="${esc(id)}"${on ? " checked" : ""}${can ? "" : " disabled"}><span>${esc(tx)}</span></label>`;
     const qrows = bank.map(q => qrow(q.id, q.text, dr.selected.has(q.id))).join("") +
       extra.map(([id, tx]) => qrow(id, tx, true)).join("");
-    return billingSectionHead("Daily Watch", "Checks run once a day.") + `
-    <div class="dw-set-row"><span>Daily Watch</span>${settingsSwitch("Daily Watch", "dwToggle", "", dr.enabled, can)}</div>
-    <div class="dw-set-row"><label for="dwWorkspace">Workspace <span class="dw-req" aria-hidden="true">*</span></label>
-      <select id="dwWorkspace" class="dw-select"${can ? "" : " disabled"}>${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${b.id === dr.workspace_id ? " selected" : ""}>${esc(b.name || b.domain || b.id)}</option>`).join("")}</select></div>
-    <fieldset class="dw-qset"><legend>Questions <span class="dw-req" aria-hidden="true">*</span></legend>
-      ${qrows || note("No saved questions for this workspace yet.")}
-    </fieldset>
-    ${dwMsg ? `<p class="dw-set-msg" role="status">${esc(dwMsg)}</p>` : ""}
-    <div class="actions">${button("Save Daily Watch", "dwSave", "", "br-btn", can ? "" : "disabled")}</div>`;
+    const total = bank.length + extra.length;
+    return `<section class="block">
+    <div class="section-head"><h2>Daily Watch</h2><p>Checks run once a day.</p></div>
+    <div class="panel">
+      <div class="dw-intro"><div class="dw-intro-left"><p class="dw-heading">${dr.enabled ? "Daily Watch is on." : "Daily Watch is off."}</p>
+        <p>${dr.enabled ? "A failed watch never uses runs." : "Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs."}</p></div>
+        <div class="switchbox"><span class="switch-label">${dr.enabled ? "On" : "Off"}</span>${settingsSwitch("Daily Watch", "dwToggle", "", dr.enabled, can)}</div></div>
+      <div class="dw-grid">
+        <div class="dw-workspace"><label for="dwWorkspace" class="field-label">Workspace <span class="required" aria-hidden="true">*</span></label>
+          <select id="dwWorkspace" class="workspace-select"${can ? "" : " disabled"}>${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${b.id === dr.workspace_id ? " selected" : ""}>${esc(b.name || b.domain || b.id)}</option>`).join("")}</select>
+          <p class="hint">Choose a workspace and the questions to watch.</p>
+          <p class="contract-note">Daily Watch checks the selected questions. Full snapshots follow a separate schedule.</p></div>
+        <fieldset class="qfieldset"><legend class="field-label"><span class="qtitle"><span>Questions <span class="required" aria-hidden="true">*</span></span><span class="count">${dr.selected.size} selected</span></span></legend>
+          <div class="qbank" tabindex="0" aria-label="Saved questions">${qrows || note("No saved questions for this workspace yet.")}</div>
+          <div class="qmeta"><span>From the latest snapshot</span><span>Scroll for all ${total} questions</span></div></fieldset>
+      </div>
+      <div class="dw-foot"><p class="dw-message" role="status">${esc(dwMsg)}</p>${button("Save Daily Watch", "dwSave", "", "", can ? "" : "disabled")}</div>
+    </div></section>`;
   }
   function paintDwSettings() {
     const el = $("dwSettings");
@@ -4986,25 +4995,23 @@
   async function invoices() {
     const data = await api("/billing/invoices");
     assert(Array.isArray(data.invoices));
-    const headers = ["Date", "Item", "Amount", "Status", "Document"];
     const rows = data.invoices.map(invoice => {
       const item = invoice.description || invoice.item_name || "Subscription invoice";
       const status = str(invoice.status);
       const paid = status.toLowerCase() === "paid";
       const documentUrl = cleanUrl(invoice.url, true);
-      return `<div class="inv-row" role="row">
-        <span role="cell" class="inv-date">${esc(date(invoice.created_at, true))}</span>
-        <span role="cell">${esc(item)}</span>
-        <span role="cell" class="inv-amt">${esc(invoiceAmount(invoice))}</span>
-        <span role="cell" class="inv-stat${paid ? " is-paid" : ""}">${esc(paid ? "Paid" : (status || "—"))}</span>
-        <span role="cell" class="inv-pdf">${documentUrl ? `<a href="${esc(documentUrl)}" target="_blank" rel="noopener noreferrer"
-          title="Open invoice to print or save as PDF">PDF ↓</a>` : "—"}</span>
+      return `<div class="invoice-row">
+        <span class="date">${esc(date(invoice.created_at, true))}</span>
+        <span class="invoice-kind">${esc(item)}</span>
+        <span class="amt">${esc(invoiceAmount(invoice))}</span>
+        ${paid ? `<span class="paid">Paid</span>` : `<span>${esc(status || "\u2014")}</span>`}
+        ${documentUrl ? `<a href="${esc(documentUrl)}" target="_blank" rel="noopener noreferrer" title="Open invoice to print or save as PDF">PDF \u2193</a>` : "<span>\u2014</span>"}
       </div>`;
     }).join("");
-    return billingSectionHead("Invoices", "Billing handled via Creem") +
-      (rows ? `<section class="inv-table" role="table" aria-label="Invoices">
-        <div class="inv-headers" role="row">${headers.map(label => `<span role="columnheader">${label}</span>`).join("")}</div>
-        ${rows}</section>` : note("No invoices yet."));
+    return `<div class="prv"><section class="block" aria-labelledby="invoiceTitle">
+      <div class="section-head"><h2 id="invoiceTitle">Invoices</h2><p>Billing handled via Creem</p></div>
+      ${rows ? `<div class="invoices">${rows}</div>` : note("No invoices yet.")}
+    </section></div>`;
   }
   const offers = {
     monitoring: [
@@ -5056,45 +5063,6 @@
     target?.scrollIntoView({ block: "start" });
   }
 
-  function planBalance() {
-    const available = num(balance());
-    const lots = list(credits?.lots);
-    const monthly = lots.filter(lot => lot.source === "tier_monthly");
-    const sum = items => items.reduce((total, lot) => total + (Number(lot.standard_runs_remaining) || 0), 0);
-    const base = sum(monthly);
-    const extras = sum(lots.filter(lot => lot.source?.startsWith("pack_")));
-    const allowance = plan.runs || 0;
-    const scale = Math.max(allowance + extras || 0, balance() || 0, base + extras, 1);
-    const reset = credits?.reset_at || monthly[0]?.expires_at;
-    const batches = lots.filter(lot => lot.expires_at).map(lot =>
-      `<span><span class="mono">${fmt(lot.standard_runs_remaining)} runs</span> · ${esc(date(lot.expires_at))}</span>`,
-    );
-    const remaining = available ? fmt(balance()) : "—";
-    const used = available && monthly.length ? fmt(Math.max(0, allowance - base)) : "—";
-    return `<div class="bar-head">
-      <span class="bar-label">Run balance
-        ${fieldTip("Run balance", "Monthly runs reset on your billing date. Monthly runs are used first. Unused packs roll over until their expiry.", "q-icon")}
-      </span>
-      </div>
-      <div class="settings-balance-primary">
-        <div><div class="kpi-lbl">Runs remaining</div><div class="kpi-val mono-num">${esc(remaining)}</div></div>
-        <div><div class="kpi-lbl">Next reset</div><div class="kpi-val">${reset ? esc(date(reset)) : "—"}</div></div>
-      </div>
-      <div class="bar-head"><span class="bar-legend">
-        <span><i class="leg-dot" aria-hidden="true"></i>Monthly pool (${available && monthly.length ? fmt(base) : "—"})</span>
-        <span><i class="leg-dot is-rollover" aria-hidden="true"></i>Rollover packs (${available ? fmt(extras) : "—"})</span>
-      </span>
-      </div>
-      <div class="seg-track" aria-hidden="true">
-        <div class="seg-monthly" style="width:${100 * base / scale}%"></div>
-        <div class="seg-rollover" style="width:${100 * extras / scale}%"></div>
-      </div>
-      <div class="settings-balance-meta"><span>Used this cycle: <b>${esc(used)}</b></span></div>
-      <div class="expiry-strip">
-        <span>Expiring batches: ${batches.length ? batches.join(" · ") : available ? "None scheduled" : "Unavailable"}</span>
-        ${plan.runs ? `<span class="mono">${fmt(plan.runs)} / mo included</span>` : ""}
-      </div>`;
-  }
   function packOffers() {
     const catalog = credits?.packs;
     if (!catalog || typeof catalog !== "object") return [];
@@ -5117,27 +5085,21 @@
       .sort((a, b) => a.units - b.units);
   }
 
-  function packTrackWidth(index, count) {
-    return count > 1 ? 100 * index / (count - 1) : 0;
-  }
-
   function packDetails(pack, smallest) {
     const saving = Math.round((pack.units / smallest.units * smallest.price - pack.price) * 100) / 100;
-    const snapshots = Math.floor(pack.units / 225);
-    const haikuChecks = Math.floor(pack.units / (225 + 15 * 3 * 4));
-    const haiku = plan.studio && haikuChecks
-      ? ` · or <b>${fmt(haikuChecks)} full Claude Haiku (4×)</b> ${haikuChecks === 1 ? "check" : "checks"}` : "";
+    const snapshots = Math.floor(pack.units / 75);
+    const haikuCount = Math.floor(pack.units / 135);
+    const haiku = plan.studio && haikuCount
+      ? `<p class="estimate-note">With Claude Haiku added: <b>${fmt(haikuCount)} full snapshots</b> (135 runs each).</p>` : "";
+    const purchase = packPurchase();
     return `<div>
-      <div class="pack-amount-row">
-        <span class="pack-runs mono">+${fmt(pack.units)} runs</span>
-        ${saving > 0 ? `<span class="pack-save">Save ${usdPrice(saving)}</span>` : ""}
-      </div>
-      <div class="pack-sub">About <b>${fmt(snapshots)} full 5-engine snapshots</b> (225 runs each)${haiku}</div>
-      </div>
-      <div class="pack-price-box">
-        <span class="pack-price mono">${usdPrice(pack.price)}</span>
-        <span class="pack-unit">$${(pack.price / pack.units).toFixed(4)} / run · one-time</span>
-      </div>`;
+      <h3><span>${fmt(snapshots)}</span> full standard snapshots</h3>
+      <p>Example: 15 questions \u00d7 5 standard engines \u00d7 3 rounds (75 runs per snapshot).</p>
+      ${haiku}</div>
+      <div class="pack-action"><span class="saving">${saving > 0 ? `Save ${usdPrice(saving)} vs. the ${fmt(smallest.units)}-run rate` : " "}</span>
+      <button type="button" class="primary buy-button" data-act="topup" data-val="${esc(pack.sku)}"${purchase.disabled ? " disabled" : ""} title="${esc(purchase.title)}">Buy ${fmt(pack.units)} runs \u00b7 ${usdPrice(pack.price)} \u2192</button>
+      <span class="unit-price">$${(pack.price / pack.units).toFixed(4)} / run \u00b7 one-time</span>
+      <p class="settings-pack-message" aria-live="polite"${purchase.disabled ? "" : " hidden"}>${esc(purchase.title)}</p></div>`;
   }
 
   function packPurchase() {
@@ -5145,38 +5107,21 @@
     return { disabled: !canBuy, title: canBuy ? "" : "Only a workspace editor can buy run packs." };
   }
 
-  function packBuyLabel(pack) {
-    return `Buy +${fmt(pack.units)} runs`;
-  }
-
   function packs() {
     const choices = packChoices();
     if (!choices.length) return "";
     const index = Math.min(selectedPack, choices.length - 1);
     const pack = choices[index];
-    const purchase = packPurchase();
-    return billingSectionHead("One-time run packs", "Run packs are valid for 12 months from purchase.") +
-      `<section id="run-packs" class="pack-card" aria-label="One-time run packs">
-        <div class="pack-top" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
-        <div class="pack-slider">
-          <div class="pack-track" aria-hidden="true"><span style="width:${packTrackWidth(index, choices.length)}%"></span></div>
-          <div class="pack-stops" role="group" aria-label="Run Pack Size">
-            ${choices.map((choice, position) => `<label class="pack-stop">
-              <input type="radio" name="run-pack" value="${position}" ${position === index ? "checked" : ""}>
-              <span class="pack-dot" aria-hidden="true"></span>
-              <span class="pack-tier-size"><span class="pack-sr-only">Run Pack: </span>${fmt(choice.units)}<span class="pack-sr-only"> Runs for</span></span>
-              <span class="pack-tier-price">${usdPrice(choice.price)}</span>
-            </label>`).join("")}
-          </div>
+    return `<div class="prv"><section class="block" id="run-packs" aria-labelledby="packTitle">
+      <div class="section-head"><h2 id="packTitle">One-time run packs</h2><p>Run packs are valid for 12 months from purchase.</p></div>
+      <div class="panel panel-inner">
+        <div class="pack-options" role="group" aria-label="Run pack size">
+          ${choices.map((choice, position) => `<label class="pack-option"><input type="radio" name="run-pack" value="${position}"${position === index ? " checked" : ""}><span class="pack-size">${fmt(choice.units)} <small>runs</small></span><span class="pack-price">${usdPrice(choice.price)}</span></label>`).join("")}
         </div>
-        <div class="pack-foot">
-          <div class="pack-terms">One-time charge via Creem · 12-month expiry · Refundable before any run is used</div>
-          <button type="button" class="pack-buy" data-act="topup" data-val="${esc(pack.sku)}" ${purchase.disabled ? "disabled" : ""} title="${esc(purchase.title)}">
-            <span class="pack-buy-label">${packBuyLabel(pack)}</span> <span class="pack-buy-arrow" aria-hidden="true">→</span>
-          </button>
-          <p class="settings-pack-message" aria-live="polite"${purchase.disabled ? "" : " hidden"}>${esc(purchase.title)}</p>
-        </div>
-      </section>`;
+        <div class="pack-details" data-pack-details aria-live="polite">${packDetails(pack, choices[0])}</div>
+        <p class="terms">One-time charge via Creem \u00b7 12-month expiry \u00b7 Refundable before any run is used</p>
+      </div>
+    </section></div>`;
   }
 
   function selectPack(input) {
@@ -5185,18 +5130,8 @@
     const pack = choices[index];
     if (!pack) return;
     selectedPack = index;
-    const card = input.closest(".pack-card");
+    const card = input.closest(".block");
     card.querySelector("[data-pack-details]").innerHTML = packDetails(pack, choices[0]);
-    card.querySelector(".pack-track span").style.width = packTrackWidth(index, choices.length) + "%";
-    const button = card.querySelector(".pack-buy");
-    const purchase = packPurchase();
-    button.dataset.val = pack.sku;
-    button.disabled = purchase.disabled;
-    button.title = purchase.title;
-    const message = card.querySelector(".settings-pack-message");
-    message.hidden = !purchase.disabled;
-    message.textContent = purchase.title;
-    button.querySelector(".pack-buy-label").textContent = packBuyLabel(pack);
   }
   let pricingCycle = "monthly";
   function diagnosisCreditActive() {
@@ -5279,18 +5214,35 @@
     const statusLabel = cancelling
       ? (num(timestamp(end)) ? "Cancels " + date(end) : "Cancellation scheduled")
       : active ? "Active" : status.replaceAll("_", " ") || "No subscription";
-    return `<div class="settings-plan-grid">${plan.track ? `<section class="plan-card settings-balance-card">${planBalance()}</section>` : ""}
-      <section class="plan-card settings-current-plan">
-      <div class="kicker">Current plan</div><div class="plan-top">
-        <div class="plan-id">
-          <span class="plan-name">${esc(plan.name)}</span>
-          ${price ? `<span class="plan-price">${esc(price)}</span>` : ""}
-          <span class="status-pill${active ? " is-active" : ""}">${esc(statusLabel)}</span>
-        </div>
-      </div>
-      <div class="settings-plan-link"><span>Subscription</span><a class="btn-ghost" href="${esc(manageUrl)}">Manage billing →</a></div>
-      ${plan.track ? "" : note("Manage your billing before starting a new subscription.")}
-    </section></div>${plan.track ? packs() : ""}`;
+    const lots = list(credits?.lots);
+    const monthlyLots = lots.filter(lot => lot.source === "tier_monthly");
+    const packLots = lots.filter(lot => lot.source?.startsWith("pack_"));
+    const lotSum = items => items.reduce((total, lot) => total + (Number(lot.standard_runs_remaining) || 0), 0);
+    const base = lotSum(monthlyLots), extras = lotSum(packLots);
+    const allowance = plan.runs || 0;
+    const usedRuns = Math.max(0, allowance - base);
+    const resetAt = credits?.reset_at || monthlyLots[0]?.expires_at;
+    const packExpiries = packLots.map(lot => lot.expires_at).filter(Boolean).sort();
+    const remaining = balance();
+    return `<div class="prv"><section class="panel" aria-label="Current plan and run balance">
+      <div class="plan-top"><div><p class="kicker">Current plan</p><div class="plan-id">
+        <span class="plan">${esc(plan.name)}</span>
+        ${price ? `<span class="price mono">${esc(price)}</span>` : ""}
+        <span class="status">${esc(statusLabel)}</span>
+      </div></div><a href="${esc(manageUrl)}">Manage billing →</a></div>
+      ${plan.track ? `<div class="panel-inner balance-grid">
+        <div><p class="balance-label">Runs remaining</p>
+          <p class="balance-number">${num(remaining) ? fmt(remaining) + ' <span class="unit">runs</span>' : "—"}</p>
+          <p class="reset">Monthly runs reset ${resetAt ? `<b>${esc(date(resetAt))}</b>` : "—"}</p></div>
+        <div class="balance-detail">
+          <div class="lot-top"><span class="lot-label"><span class="lot-dot"></span>Monthly allowance</span>
+            <span class="lot-amt">${fmt(base)} <span>/ ${fmt(allowance)}</span></span></div>
+          <div class="meter" role="img" aria-label="${fmt(base)} of ${fmt(allowance)} monthly runs remaining"><span style="width:${allowance ? Math.min(100, 100 * base / allowance) : 0}%"></span></div>
+          <div class="lot-note"><span>${fmt(usedRuns)} monthly runs used</span></div>
+          <div class="roll-row"><span class="lot-label"><span class="lot-dot roll"></span>Rollover packs</span>
+            <div class="lot-amt">${fmt(extras)}${packExpiries.length ? `<small>Expires ${esc(date(packExpiries[0]))}</small>` : ""}</div></div>
+        </div></div>` : note("Manage your billing before starting a new subscription.")}
+    </section></div>`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
@@ -5883,7 +5835,7 @@
       }
       case "plan": {
         const planBody = await billing();
-        return planBody + (await dwSettingsSection());
+        return planBody + (await dwSettingsSection()) + (plan.track ? packs() : "");
       }
       case "billing":
         return invoices();
@@ -5960,7 +5912,7 @@
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
     "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to 10 rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
     engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Haiku adds 360 runs to each full snapshot.","engines","Review engines"],
-    plan:["Check your run balance, buy rollover packs, and manage billing or invoices.","Check remaining runs|Check expiry|Review invoices","One full snapshot: Monitoring 10 × 5 × 3 = 150 runs · Growth 15 × 5 × 3 = 225 · Team 20 × 5 × 3 = 300.","overview","Open overview"],
+    plan:["Manage your run balance, Daily Watch, and billing.","Check remaining runs|Check expiry|Review invoices","One full snapshot: Monitoring 10 × 5 × 3 = 150 runs · Growth 15 × 5 × 3 = 225 · Team 20 × 5 × 3 = 300.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     developer:["Manage API keys and MCP tokens for your CitMark workspace.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
     connections:["Create API keys to pull snapshot data into your own scripts or BI tools.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
@@ -9565,7 +9517,7 @@
     if (e.target.id === "aaEngineSelect" || e.target.id === "aaAnswerSelect") {
       await action(e.target.id === "aaEngineSelect" ? "aaEngine" : "aaAnswer", e.target.value, e.target); return;
     }
-    if (e.target.matches('.pack-stop input[name="run-pack"]')) {
+    if (e.target.matches('.pack-option input[name="run-pack"]')) {
       selectPack(e.target);
       return;
     }
@@ -9588,6 +9540,8 @@
         dwDraft.selected.set(id, q?.text || dwDraft.selected.get(id) || "");
       } else dwDraft.selected.delete(id);
       dwMsg = "";
+      const dwCount = document.querySelector("#dwSettings .count");
+      if (dwCount) dwCount.textContent = dwDraft.selected.size + " selected";
       return;
     }
     if (
