@@ -4431,3 +4431,6 @@ body:has(#page-snapshot-report.active)>.topbar,body:has(#page-snapshot-report.ac
 .prv .plan-top a{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--cm-ink);min-height:42px;border:1px solid var(--cm-line-strong);border-radius:8px;background:transparent;font-weight:650;padding:0 16px;text-decoration:none}.prv .invoice-row a{font:500 12px/1.3 var(--cm-font-data);color:var(--cm-accent-text);min-height:36px;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:0;background:transparent;text-decoration:none}
 .prv{color:var(--cm-ink);font:14px/1.5 var(--cm-font-body);-webkit-font-smoothing:antialiased}
 .prv *{box-sizing:border-box}
+.cm-scope-line{font-size:16px;line-height:1.5;color:var(--cm-ink);margin:6px 0 2px}
+.edov .ov-scope{font-size:17px;margin-top:8px}
+.br-eng-scope{font-size:14px;line-height:1.55;color:var(--cm-ink);margin:2px 0 6px}

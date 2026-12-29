@@ -80,6 +80,7 @@
 .sr-padded{padding:17px 19px}
 .sr-padded h3{margin-bottom:10px}
 .sr-padded p{font-size:12.5px;color:var(--cm-muted);line-height:1.6}
+.sr-padded .sr-scope{color:var(--cm-ink);font-weight:600;margin-bottom:6px}
 .sr-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:11px;align-items:center;margin:10px 0 15px}
 .sr-pair strong{font:800 31px/1 var(--cm-font-head);display:block}
 .sr-pair small{display:block;color:var(--cm-muted);font-size:11px;margin-top:7px}

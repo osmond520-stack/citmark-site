@@ -3152,6 +3152,7 @@
  <div data-ov-watch id="v62-dw-host">${fusWatchRow()}</div>
  <div class="cover-head"><div class="kicker">Mention rate</div>
  <h1 class="cover-title" id="fusion-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
+ ${h ? `<p class="cm-scope-line ov-scope">Pooled from every snapshot in this window.</p>` : ""}
  <section class="fusion-score" id="fusion-score" aria-label="Mention rate">
  <div class="mono fusion-window" id="fusion-window">${h ? "Last "+fmt(w.runs_included)+(w.runs_included===1?" run":" runs")+" · "+(date(w.from) === date(w.to) ? date(w.from) : date(w.from)+" – "+date(w.to)) : ""}</div>
  <p class="fusion-meta" id="fusion-pool">${h ? (h.returned === 0 ? "0 of " + fmt(fusPlannedTotal(m)) + " answers returned \u2014 not measured." : fmt(h.hits)+" mentions in "+fmt(h.returned)+" valid answers, pooled across the window") : "Window score unavailable for this engine selection."}</p>
@@ -4413,7 +4414,7 @@
         if (!r) return publicationHistoryNode(d);
         const isBaseline = r.run_id === firstRunId;
         return `<article class="tl-node reading-history-record"><i class="tl-pin snap"></i>
-          <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong><div class="reading-history-facts">${m && num(m.value) ? `<span>${fmt(m.h)} of ${fmt(m.n)} valid standard-engine answers</span>` : ""}${rowFact}${rowDone}</div></div>
+          <div class="reading-history-line"><div><div class="tl-date">${stamp(time)}${isBaseline ? tag("Baseline") : ""}</div><strong>${m && num(m.value) ? `${pct(m.value)} mention rate` : "Snapshot"}</strong>${m && num(m.value) ? `` : ""}<div class="reading-history-facts">${m && num(m.value) ? `<span>${fmt(m.h)} of ${fmt(m.n)} valid standard-engine answers</span>` : ""}${rowFact}${rowDone}</div></div>
           ${plan.track ? `<a class="btn-subtle" href="${esc(srReportHref(r.run_id,"history"))}">View snapshot</a>` : button("View snapshot", "archive", r.run_id, "btn-subtle")}</div>
           ${detail ? `<details class="reading-fold"><summary>View comparison evidence</summary><div class="reading-fold-body">${detail}</div></details>` : ""}</article>`;
       })
@@ -4823,6 +4824,7 @@
       <div class="br-eng-head br-addon-head"><span>Optional engines · Growth &amp; Team</span>
         ${brandCanUseAddons(config) && addons.length ? `<span>${addons.filter(([id]) => eff.extended_engines.includes(id)).length} selected by default</span>` : ""}
       </div>
+      <p class="br-eng-scope">Your selection here applies to future snapshots. Past snapshots keep the engines each run actually used, including engines added for that run only.</p>
       ${brandCanUseAddons(config) && addons.length ? `<div class="br-addons">
         ${addons.map(([id, label, mult, description]) => {
           const enabled = eff.extended_engines.includes(id);
