@@ -4912,7 +4912,7 @@
     return heading + `<div class="br-sched-card">
       ${track}
       <div class="cd-detail">
-        <p class="cd-ok">≈${fmt(eq.checks)} checks / ${fmt(eq.points)} runs a month at ${schedQCount} questions</p>
+        <p class="cd-ok">≈${fmt(eq.points * 5)} runs a month at ${schedQCount} questions</p>
         ${schedNextLine(doc)}
         ${schedLastLine(doc)}
       </div>
@@ -4932,6 +4932,7 @@
     ${schedQCount ? `<p class="cd-ok">Each run tests all ${schedQCount} questions across 5 standard engines × 3 rounds (${schedQCount * 5} runs). Optional Claude Haiku runs separately.</p>` : ""}
     ${doc.enabled ? schedNextLine(doc) : `<p class="cd-ok">Auto-run is off. Snapshots run on demand from the top bar.</p>`}
     ${schedLastLine(doc)}
+    ${can && doc.enabled ? `<p class="cd-ok">≈${fmt(doc.monthly_equiv.points * 5)} runs a month at ${schedQCount} questions</p>` : ""}
     ${can ? `<div class="dw-set-row"><label for="schedPanelCadence">Cadence</label>
       <select id="schedPanelCadence" class="dw-select">${schedCadences.map(([key, label]) => `<option value="${key}"${key === sel ? " selected" : ""}>${label}</option>`).join("")}</select></div>
     <div class="actions">${doc.enabled ? button("Pause auto-run", "schedPanelToggle", "", "br-remove") : button("Turn on auto-run", "schedPanelToggle", "", "br-btn")}</div>` : ""}`;
