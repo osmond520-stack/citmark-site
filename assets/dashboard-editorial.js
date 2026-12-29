@@ -5026,7 +5026,7 @@
     ],
     "growth-90": [
       "Growth · 90 days",
-      "$249/qtr · 18,000 runs/mo · All Growth features",
+      "$249/qtr · 25,980 runs / 90 days · All Growth features",
     ],
     team: [
       "Team",
@@ -5145,7 +5145,7 @@
     const quarterly = pricingCycle === "quarterly";
     const cards = [
       ["Monitoring", "$49", "/mo", ["9,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
-      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["18,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku"], quarterly ? "growth-90" : "growth"],
+      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", [quarterly ? "25,980 runs / 90 days" : "18,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku"], quarterly ? "growth-90" : "growth"],
       ["Team", "$299", "/mo", ["Up to 5 brands & 45,000 runs/mo", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt"], "team", "Multi-brand teams & agencies"],
     ];
     const hasCredit = diagnosisCreditActive();
@@ -5188,8 +5188,8 @@
   function openPackUpgrade(code, source) {
     const growth = code === "pack_upgrade_growth";
     const details = growth
-      ? `<p>Monitoring + a run pack: <strong>$49 + $49 = $98 for 6,000 runs</strong>.</p>
-         <p><strong>$99/month Growth</strong> gives you the same 6,000 runs for just $1 more. It also unlocks full source URLs export, monthly voice &amp; English rewrite drafts, and optional Claude Haiku.</p>`
+      ? `<p>Monitoring + a run pack: <strong>$49 + $49 = $98 for 12,000 runs</strong>.</p>
+         <p><strong>$99/month Growth</strong> gives you the same 18,000 runs for just $1 more. It also unlocks full source URLs export, monthly voice &amp; English rewrite drafts, and optional Claude Haiku.</p>`
       : `<p>A third $89 run pack brings your run pack total to <strong>$267</strong>. Contact us to upgrade to <strong>$299/month Team</strong>.</p>
          <p>Team includes <strong>45,000 runs/month</strong> in a shared pool across <strong>3–5 brand workspaces</strong>.</p>`;
     const upgrade = growth
@@ -5915,7 +5915,7 @@
     inbox:["Review drafts, publish verified corrections and measure what changes.","Check the source|Edit your copy|Record publication","Correct an outdated battery specification using your product documentation.","questions","Find gaps"],
     "tools-p6":["Compare answers from two snapshots with matching questions.","Choose a baseline|Select a comparable run|Read changed answers","A gained mention means the newer answer names you.","questions","Review answers"],
     "brand-edit":["Manage your tracked brand, its domains, and the rivals you track.","Use your official domain so AI citations match your brand.|Add up to 10 rivals to find the sites citing them.|Set your category so suggested questions match your market.","Adding mammotion.com lets Rivals & Sources isolate review sites that cite Mammotion but skip your brand.","brands-new","Add brand"],
-    engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Haiku adds 360 runs to each full snapshot.","engines","Review engines"],
+    engines:["Choose the engines for your snapshots and review the estimated runs before saving.","Toggle any of the 5 standard engines or add the optional pool.|Set the snapshot cadence and watch the monthly projection.|Review the estimate, then save \u2014 saving uses 0 runs.","Turning on Claude Haiku adds 180 runs to each full snapshot.","engines","Review engines"],
     plan:["Manage your run balance, Daily Watch, and billing.","Check remaining runs|Check expiry|Review invoices","One full snapshot: Monitoring 10 × 5 × 3 = 150 runs · Growth 15 × 5 × 3 = 225 · Team 20 × 5 × 3 = 300.","overview","Open overview"],
     team:["Invite teammates and control who can edit copy or manage billing.","Check your plan|Enter an email|Select a role","A viewer can review results without editing them.","plan","Review plan"],
     developer:["Manage API keys and MCP tokens for your CitMark workspace.","Create an API key|Copy it once and store it on your server|Revoke immediately if leaked","Use API keys only on your server or private scripts—never expose them in browser code or public repos.","plan","Review plan"],
