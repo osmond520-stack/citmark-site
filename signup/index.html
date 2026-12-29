@@ -26,6 +26,8 @@
 #authCard.mode-register.mode-free-register :is(.name-field, .pw-field, .cf-field) { display: block; }
 #authCard.mode-register.mode-free-register .points-checkout { display: none; }
 #authCard.mode-register:not(.mode-free-register) .points-free { display: none; }
+.auth-plan-line { margin: .65rem 0 0; font-weight: 650; color: var(--cm-ink); }
+#authCard.mode-free-register .auth-plan-line { display: none; }
 @media (min-width: 72rem) {
   html[data-cm-page="signup"] #authCard.auth-stage {
     grid-template-columns: minmax(0, 1fr) minmax(32rem, 36rem);
@@ -44,6 +46,7 @@
     <p class="cm-eyebrow">CitMark account</p>
     <h1>Create your <em>account.</em></h1>
     <p class="cm-hero-deck">Start tracking how AI search recommends your brand.</p>
+    <p class="auth-plan-line" id="planLine" hidden></p>
   </header>
     <header class="cm-hero auth-head head-login">
     <p class="cm-eyebrow">CitMark account</p>
@@ -489,6 +492,12 @@
     if (q && ["monitoring", "growth", "growth-90", "team"].indexOf(q.toLowerCase()) >= 0) {
       window.__citmarkTier = q.toLowerCase();
       sessionStorage.setItem("citmark_pending_tier", window.__citmarkTier);
+      var planNames = { monitoring: "Monitoring — $49/mo", growth: "Growth — $99/mo", "growth-90": "Growth Quarterly — $249 / 90 days", team: "Team — $299/mo" };
+      var planLine = document.getElementById("planLine");
+      if (planLine && planNames[window.__citmarkTier]) {
+        planLine.textContent = "Plan: " + planNames[window.__citmarkTier];
+        planLine.hidden = false;
+      }
     } else {
       sessionStorage.removeItem("citmark_pending_tier");
     }
