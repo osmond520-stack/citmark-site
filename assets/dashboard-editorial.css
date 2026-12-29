@@ -4309,6 +4309,3 @@ body:has(#page-snapshot-report.active)>.topbar,body:has(#page-snapshot-report.ac
 #v64-report-frame[hidden],#v64-report-missing[hidden]{display:none!important}
 #v64-report-missing{max-width:var(--max-w);padding:40px 24px;margin:0 auto}
 
-#page-overview .ov-full-report[disabled]{flex-direction:column;align-items:flex-start;gap:2px;opacity:.55;cursor:default}
-#page-overview .ov-full-report[disabled]:hover{border-color:var(--cm-line-strong);color:var(--cm-ink)}
-#page-overview .ov-full-report-why{display:block;font-size:10.5px;font-weight:500;color:var(--cm-muted)}

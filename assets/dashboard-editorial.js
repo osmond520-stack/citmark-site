@@ -2805,6 +2805,7 @@
   function fusReportTarget() {
     const anchor = current?.run;
     if (!anchor) return null;
+    if (!count(current.window?.runs_included)) return null;
     const meta = runs.find((r) => r.run_id === anchor.run_id) || anchor;
     const fromT = current.window?.from ? timestamp(current.window.from) : null;
     const same = (r) =>
@@ -2812,7 +2813,7 @@
       r.mix_version === meta.mix_version &&
       !(count(r.rounds) && count(meta.rounds) && r.rounds !== meta.rounds);
     const done = runs
-      .filter((r) => r.brand_id === brand.id && r.status === "done" && r.started_at <= meta.started_at && same(r) && (fromT == null || timestamp(r.started_at) >= fromT))
+      .filter((r) => r.brand_id === brand.id && (r.status === "done" || r.status === "partial") && r.started_at <= meta.started_at && same(r) && (fromT == null || timestamp(r.started_at) >= fromT))
       .sort((a, b) => (b.started_at === a.started_at ? (b.run_id < a.run_id ? -1 : 1) : b.started_at < a.started_at ? -1 : 1));
     return done.length ? done[0].run_id : null;
   }
@@ -3064,7 +3065,7 @@
     return `<div class="edov">
  <div class="ctx-bar ov-context"><div class="ov-context-left"><span class="mono">Measured ${date(m.run.started_at)} · ${engineLabel}</span><button type="button" class="ov-context-jump" data-act="ovScroll" data-val="title">Visibility score <span aria-hidden="true">↓</span></button></div><div class="ctx-links ov-report-actions"><button type="button" data-act="brief" id="ovExportBtn" class="ov-export">Export brief</button>${(() => { const rid = fusReportTarget(); return rid
         ? `<button type="button" class="ov-full-report" data-act="ovFullReport" data-val="${esc(srReportHref(rid, "overview"))}">Full report <span aria-hidden="true">→</span></button>`
-        : `<button type="button" class="ov-full-report" disabled aria-disabled="true"><span>Full report <span aria-hidden="true">→</span></span><span class="ov-full-report-why">No completed snapshot in this window yet.</span></button>`; })()}</div></div>
+        : ``; })()}</div></div>
  <div data-ov-watch id="v62-dw-host">${fusWatchRow()}</div>
  <div class="cover-head"><div class="kicker">Mention rate</div>
  <h1 class="cover-title" id="fusion-title">${h ? brandName+" is named in "+(h.rate!=null ? `<strong>${pct(h.rate)}</strong>` : "—")+" of buyer answers." : brandName+" · Mention rate unavailable"}</h1>
