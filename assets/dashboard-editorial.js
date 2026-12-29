@@ -4755,19 +4755,66 @@
     <section class="br-section" id="brandCadence">${brandScheduleSection(brandSettings.schedule)}</section>`;
   }
 
-  function brandCompetitors() {
-    const names = rivalNames();
-    const can = editable();
-    const fields = names.map((name) => {
-      const value = brand.competitor_domains?.[name] || "";
-      return `<div class="field" data-rival="${esc(name)}"><label>${esc(name || "Rival domain")}</label><input type="text" inputmode="url" value="${esc(value)}"${can ? "" : " readonly"}>${can ? button("\u00d7", "dropRival", "", "del-btn", 'aria-label="Remove competitor"') : ""}</div>`;
-    }).join("");
-    return `<div class="set-block">
-      <h2 style="margin:0;font-family:var(--cm-font-head);font-size:20px">Tracked competitors (${names.length})</h2>
-      <p style="margin:4px 0 0;color:var(--cm-muted);font-size:13px">CitMark measures share-of-voice against these brands and surfaces domains citing them but not you.</p>
-      <div class="form-2col" id="rivalRows">${fields}</div>
-      ${can ? `<div class="act-bar">${button("Save competitor domains", "domains", "", "btn-primary", 'id="saveRivalsBtn"')}${button("+ Add competitor", "addRivalField", "", "btn-outline")}</div>` : ""}
+  let rivalsDraft = null;
+  function rivalsRows() {
+    if (rivalsDraft) return rivalsDraft;
+    return rivalNames().map(name => ({ name, domain: brand.competitor_domains?.[name] || "", pending: false, isNew: false }));
+  }
+  function rivalsEnsureDraft() {
+    if (!rivalsDraft) rivalsDraft = rivalsRows().map(r => ({ ...r }));
+    return rivalsDraft;
+  }
+  function rivalsDirty() {
+    if (!rivalsDraft) return false;
+    const saved = rivalNames().map(name => ({ name, domain: brand.competitor_domains?.[name] || "" }));
+    if (rivalsDraft.length !== saved.length) return true;
+    return rivalsDraft.some((r, i) => r.pending || r.isNew || r.domain !== saved[i].domain || r.name !== saved[i].name);
+  }
+  function rivalsDetailText() {
+    const marks = (rivalsDraft || []).filter(r => r.pending).map(r => `${r.name} is marked for removal.`);
+    return marks.length ? marks.join(" \u00b7 ") : "Changes not saved yet.";
+  }
+  function rivalRowB(r, i, can) {
+    if (r.pending) return `<div class="rv-row rv-pending">
+      <div class="rv-name"><span class="rv-nm">${esc(r.name)}</span><span class="rv-tag">Marked for removal</span></div>
+      <input class="rv-dom rv-strike" type="text" inputmode="url" value="${esc(r.domain)}" disabled aria-label="Domain for ${esc(r.name)}">
+      ${can ? button("Undo", "rivalUndo", String(i), "rv-undo") : "<span></span>"}
     </div>`;
+    const nameCell = r.isNew
+      ? `<input class="rv-namein" type="text" value="${esc(r.name)}" placeholder="Name" data-rival-name="${i}" aria-label="Competitor name" ${can ? "" : "disabled"}>`
+      : `<div class="rv-name"><span class="rv-nm">${esc(r.name)}</span></div>`;
+    return `<div class="rv-row">
+      ${nameCell}
+      <input class="rv-dom" type="text" inputmode="url" value="${esc(r.domain)}" placeholder="example.com" data-rival-domain="${i}" aria-label="Domain for ${esc(r.name || "new competitor")}" ${can ? "" : "disabled"}>
+      ${can ? button("\u00d7", r.isNew ? "rivalDropNew" : "rivalStage", String(i), "rv-del", 'aria-label="Remove competitor"') : "<span></span>"}
+    </div>`;
+  }
+  function brandCompetitors() {
+    const can = editable();
+    const rows = rivalsRows();
+    const dirty = rivalsDirty();
+    const atCap = rows.filter(r => !r.pending).length >= RIVAL_CAP;
+    return `<div class="set-block rv-block">
+      <div class="rv-head"><h2>Rivals</h2><span class="rv-count" id="rivalsCount">${rows.length} COMPETITORS</span></div>
+      <p class="rv-sub">Domains are used to match each competitor in AI answers.</p>
+      <div class="rv-cols"><span>Competitor</span><span>Domain</span><span></span></div>
+      <div id="rivalRows">${rows.map((r, i) => rivalRowB(r, i, can)).join("")}</div>
+      ${can ? `<div class="rv-addrow">${button("+ Add competitor", "rivalAdd", "", "rv-add", atCap ? "disabled" : "")}</div>
+      <div class="rv-savebar">
+        <div class="rv-unsaved" id="rivalsHint" ${dirty ? "" : "hidden"}><span class="rv-dot"></span><span>Unsaved changes<small id="rivalsDetail">${esc(rivalsDetailText())}</small></span></div>
+        <span class="rv-savebar-spacer"></span>
+        <div class="rv-btns">${button("Cancel", "rivalsCancel", "", "btn-ghost")}${button("Save changes", "rivalsSave", "", "btn-primary", `id="rivalsSaveBtn" ${dirty ? "" : "disabled"}`)}</div>
+      </div>` : ""}
+    </div>`;
+  }
+  function paintRivals() { updateBrandSection("brandCompetitors", brandCompetitors()); }
+  function paintRivalsBar() {
+    const rows = rivalsRows();
+    const count = $("rivalsCount"); if (count) count.textContent = `${rows.length} COMPETITORS`;
+    const hint = $("rivalsHint"); if (hint) hint.hidden = !rivalsDirty();
+    const detail = $("rivalsDetail"); if (detail) detail.textContent = rivalsDetailText();
+    const save = $("rivalsSaveBtn"); if (save) save.disabled = !rivalsDirty();
+    const add = document.querySelector('[data-act="rivalAdd"]'); if (add) add.disabled = rows.filter(r => !r.pending).length >= RIVAL_CAP;
   }
 
   function normalizedRival(value) {
@@ -5827,7 +5874,7 @@
           scheduleLoaded: true,
         };
         noteEngineCatalog(brandSettings.engines);
-        brandEnginesDraft = null; schedPanelCadence = "";
+        brandEnginesDraft = null; schedPanelCadence = ""; rivalsDraft = null;
         schedQCount = (await dwQuestionsFor(id)).length;
         return editBrand();
       }
@@ -5845,7 +5892,7 @@
           scheduleLoaded: true,
         };
         noteEngineCatalog(brandSettings.engines);
-        brandEnginesDraft = null; schedPanelCadence = "";
+        brandEnginesDraft = null; schedPanelCadence = ""; rivalsDraft = null;
         schedQCount = (await dwQuestionsFor(id)).length;
         return enginesPage();
       }
@@ -8730,6 +8777,57 @@
         return;
       }
       case "dropRival":return el.closest("[data-rival]").remove();
+      case "rivalStage": {
+        const draft = rivalsEnsureDraft();
+        if (draft[Number(v)]) draft[Number(v)].pending = true;
+        paintRivals();
+        return;
+      }
+      case "rivalUndo": {
+        const draft = rivalsEnsureDraft();
+        if (draft[Number(v)]) draft[Number(v)].pending = false;
+        paintRivals();
+        return;
+      }
+      case "rivalDropNew": {
+        const draft = rivalsEnsureDraft();
+        draft.splice(Number(v), 1);
+        paintRivals();
+        return;
+      }
+      case "rivalAdd": {
+        const draft = rivalsEnsureDraft();
+        assert(draft.filter(r => !r.pending).length < RIVAL_CAP, `This list is full (${RIVAL_CAP} competitor domains). Remove one to add another.`);
+        draft.push({ name: "", domain: "", pending: false, isNew: true });
+        paintRivals();
+        document.querySelector(`[data-rival-name="${draft.length - 1}"]`)?.focus();
+        return;
+      }
+      case "rivalsCancel": {
+        rivalsDraft = null;
+        paintRivals();
+        return;
+      }
+      case "rivalsSave": {
+        const rows = rivalsDraft || rivalsRows();
+        const domains = Object.create(null);
+        for (const r of rows) {
+          if (r.pending) continue;
+          const val = (r.domain || "").trim().toLowerCase();
+          if (!val) continue;
+          assert(validRival(val), "Enter a domain like example.com.");
+          assert(!Object.values(domains).includes(val), "Enter each domain only once.");
+          const name = (r.name || "").trim() || val;
+          assert(!Object.hasOwn(domains, name), "Duplicate rival.");
+          domains[name] = val;
+        }
+        const d = await api(brandPath() + "/competitor-domains", "PUT", { domains });
+        brand.competitor_domains = d.competitor_domains || domains;
+        rivalsDraft = null;
+        paintRivals();
+        say("Competitor domains saved.");
+        return;
+      }
       case "domains": {
         const domains=Object.create(null);
         for(const item of all("[data-rival]", el.closest(".competitor-editor") || main)){
@@ -9509,6 +9607,15 @@
   document.addEventListener("input", (e) => {
     const t = e.target;
     if(t.closest("[data-rival]"))t.setAttribute("aria-invalid",!!t.value&&!validRival(t.value.trim()));
+    if (t.matches("[data-rival-domain], [data-rival-name]")) {
+      const draft = rivalsEnsureDraft();
+      const i = Number(t.dataset.rivalDomain ?? t.dataset.rivalName);
+      if (draft[i]) {
+        if (t.matches("[data-rival-domain]")) draft[i].domain = t.value;
+        else draft[i].name = t.value;
+        paintRivalsBar();
+      }
+    }
     if (t.id === "brandRivalInput") {
       const valid = !!normalizedRival(t.value.trim());
       t.setAttribute("aria-invalid", t.value.trim() && !valid ? "true" : "false");
