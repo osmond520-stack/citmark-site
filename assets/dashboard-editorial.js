@@ -4923,7 +4923,8 @@
     ["daily", "Daily", "≈30 / month"],
   ];
   function validScheduleDoc(data, brandId) {
-    return typeof data?.workspace_id === "string" && data.workspace_id.length > 0 && typeof data.enabled === "boolean" &&
+    return typeof data?.workspace_id === "string" && data.workspace_id.length > 0 &&
+      (!has(data?.brand_id) || String(data.brand_id) === String(brandId)) && typeof data.enabled === "boolean" &&
       (data.cadence === null || schedCadences.some(([key]) => key === data.cadence)) &&
       (data.next_run_on === null || typeof data.next_run_on === "string") &&
       !!data.monthly_equiv && Number.isFinite(data.monthly_equiv.checks) &&
