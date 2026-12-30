@@ -2798,7 +2798,7 @@
       extra.map(([id, tx]) => qrow(id, tx, true)).join("");
     const total = bank.length + extra.length;
     return `<section class="block">
-    <div class="section-head"><h2>Daily Watch</h2><p>Checks run once a day.</p></div>
+    <div class="section-head"><h2>Daily Watch</h2><p>Each question you watch uses 15 runs a day, and only on days the check completes.</p></div>
     <div class="panel">
       <div class="dw-intro"><div class="dw-intro-left"><p class="dw-heading">${dr.enabled ? "Daily Watch is on." : "Daily Watch is off."}</p>
         <p>${dr.enabled ? "A failed watch never uses runs." : "Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs."}</p></div>
