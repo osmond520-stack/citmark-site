@@ -3,7 +3,7 @@ import {animateDisclosure, motionTime, slidingPill, springIn} from "./citmark-in
 for (const component of document.querySelectorAll(".cm-pricing")) {
   const periods = {
     monthly: {price: "$99", unit: "/mo", tier: "growth", runs: "18,000 runs/mo", alternative: "Quarterly: $249 / 90 days ($83/mo · Save $48)", otherTier: "growth-90"},
-    quarterly: {price: "$249", unit: "/90 days", tier: "growth-90", runs: "25,980 runs / 90 days", alternative: "$83/mo · Save $48 · Monthly ($99/mo)", otherTier: "growth"},
+    quarterly: {price: "$249", unit: "/90 days", tier: "growth-90", runs: "18,000 runs/mo", alternative: "$83/mo · Save $48 · Monthly ($99/mo)", otherTier: "growth"},
   };
   const billing = component.querySelector(".billing-toggle");
   const billingOptions = billing.querySelector(".billing-options");
