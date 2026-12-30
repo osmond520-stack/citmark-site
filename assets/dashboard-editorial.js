@@ -2736,7 +2736,10 @@
       const id = q && typeof q === "object" ? q.id : q;
       if (id != null) selected.set(String(id), q && typeof q === "object" ? str(q.text) : "");
     }
-    const ws = str(d?.workspace_id) || brand?.id || "";
+    const legacyWs = str(d?.workspace_id);
+    const ws = str(d?.brand_id) ||
+      (legacyWs && brands.some(b => b?.id === legacyWs) ? legacyWs : "") ||
+      dwDraft?.workspace_id || brand?.id || "";
     dwBuckets.set(ws, selected);
     dwDraft = { enabled: !!d?.enabled, workspace_id: ws, selected };
   }
@@ -8682,7 +8685,9 @@
         try {
           const saved = await api("/billing/daily-watch", "PUT", payload);
           dailyWatch = { ...(dailyWatch || {}), enabled: !!saved?.enabled,
-            workspace_id: saved?.workspace_id ?? payload.workspace_id, questions: list(saved?.questions) };
+            workspace_id: saved?.workspace_id ?? payload.workspace_id,
+            brand_id: saved?.brand_id ?? dailyWatch?.brand_id ?? payload.workspace_id,
+            questions: list(saved?.questions) };
           dwDraftInit();
           dwMsg = "Saved.";
           fusRefillWatch();
