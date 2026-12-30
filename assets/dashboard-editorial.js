@@ -8689,7 +8689,14 @@
             brand_id: saved?.brand_id ?? dailyWatch?.brand_id ?? payload.workspace_id,
             questions: list(saved?.questions) };
           dwDraftInit();
-          dwMsg = "Saved.";
+          const sentIds = payload.questions.map(q => String(q && typeof q === "object" ? q.id : q)).sort();
+          const keptIds = list(saved?.questions).map(q => String(q && typeof q === "object" ? q.id : q)).sort();
+          const dropped = !saved?.enabled &&
+            ((has(saved?.brand_id) && String(saved.brand_id) !== String(payload.workspace_id)) ||
+              sentIds.join("\n") !== keptIds.join("\n"));
+          dwMsg = dropped
+            ? "Daily Watch is off. Your workspace and question changes weren't saved \u2014 turn it back on and save to apply them."
+            : "Saved.";
           fusRefillWatch();
         } catch (err) {
           dwMsg = err?.status === 422 && str(err?.code) && !Object.hasOwn(errors, err.code)
