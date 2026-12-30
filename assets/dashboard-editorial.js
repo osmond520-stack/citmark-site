@@ -2804,7 +2804,7 @@
         <div class="switchbox"><span class="switch-label">${dr.enabled ? "On" : "Off"}</span>${settingsSwitch("Daily Watch", "dwToggle", "", dr.enabled, can)}</div></div>
       <div class="dw-grid">
         <div class="dw-workspace"><label for="dwWorkspace" class="field-label">Workspace <span class="required" aria-hidden="true">*</span></label>
-          <select id="dwWorkspace" class="workspace-select"${can ? "" : " disabled"}>${(dwBrandListed(dr.workspace_id) || !str(dr.workspace_id) ? "" : `<option value="${esc(dr.workspace_id)}" selected>${esc(dr.workspace_id)}</option>`)}${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${String(b.id) === String(dr.workspace_id) ? " selected" : ""}>${esc(b.name || b.domain || b.id)}</option>`).join("")}</select>
+          <select id="dwWorkspace" class="workspace-select"${can ? "" : " disabled"}>${(dwBrandListed(dr.workspace_id) || !str(dr.workspace_id) ? "" : `<option value="${esc(dr.workspace_id)}" selected>Brand no longer available</option>`)}${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${String(b.id) === String(dr.workspace_id) ? " selected" : ""}>${esc(b.name || b.domain || "Brand")}</option>`).join("")}</select>
           <p class="hint">Choose a workspace and the questions to watch.</p>
           <p class="contract-note">Daily Watch checks the selected questions. Full snapshots follow a separate schedule.</p></div>
         <fieldset class="qfieldset"><legend class="field-label"><span class="qtitle"><span>Questions <span class="required" aria-hidden="true">*</span></span><span class="count">${dr.selected.size} selected</span></span></legend>
