@@ -25,7 +25,7 @@ Source of truth: the pricing page (https://citmark.com/pricing/).
 - Deep diagnosis ($29, one-off): 15 buyer questions × 5 engines × 3 rounds = 225 runs, a 3–5 minute voice briefing, a 3-step fix list and the competitor share table. Usually delivered within 3 business days. Includes a voucher equal to the $29 paid, good for 30 days toward Growth monthly or Growth · 90 days; single use, never toward Monitoring, no balance refunded.
 - Monitoring ($49/month): 9,000 runs a month, with a Top 3 source preview.
 - Growth ($99/month): 18,000 runs a month, with full source URLs, monthly voice and English rewrite drafts.
-- Growth · 90 days ($249 per 90 days, $83/mo · Save $48): the same benefits as Growth, for 90 days, with 18,000 runs/mo.
+- Growth · 90 days ($249 per 90 days, $83/mo · Save $48): the same benefits as Growth, for 90 days, with 18,000 runs per month.
 - Team ($299/month, by request): Up to 5 brands, 45,000 runs/mo, team member roles (Owner / Editor / Viewer), full source URLs, and English rewrites.
 - Subscriber run packs, one-off, for paying subscribers only: $10 / 500 · $27 / 1,500 · $49 / 3,000 · $89 / 6,000 runs. Valid for 12 months from purchase, used only after your monthly pool, and refundable before any pack run is used.
 - Not charged per seat.
