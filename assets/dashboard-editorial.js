@@ -2713,7 +2713,9 @@
     let qs = null;
     try {
       const hist = await api(historyPath + "?brand=" + enc(brandId) + "&limit=50");
-      const runs = list(hist?.runs).filter(r => r && (r.run_id || r.snapshot_id));
+      const runs = list(hist?.runs).filter(r => r && (r.run_id || r.snapshot_id) &&
+        (r.status === "done" || r.status === "partial") &&
+        !(r.surface === "ai_mode" || (r.engines?.length === 1 && r.engines[0] === "ai_mode")));
       runs.sort((a, b) => (timestamp(b.started_at) || 0) - (timestamp(a.started_at) || 0));
       qs = [];
       if (runs.length) {
@@ -4921,7 +4923,8 @@
     ["daily", "Daily", "≈30 / month"],
   ];
   function validScheduleDoc(data, brandId) {
-    return data?.workspace_id === brandId && typeof data.enabled === "boolean" &&
+    return typeof data?.workspace_id === "string" && data.workspace_id.length > 0 &&
+      (!has(data?.brand_id) || String(data.brand_id) === String(brandId)) && typeof data.enabled === "boolean" &&
       (data.cadence === null || schedCadences.some(([key]) => key === data.cadence)) &&
       (data.next_run_on === null || typeof data.next_run_on === "string") &&
       !!data.monthly_equiv && Number.isFinite(data.monthly_equiv.checks) &&
@@ -4951,9 +4954,22 @@
       return `<p class="cd-ok">Last run — ${esc(when)} · Couldn't finish</p>`;
     return `<p class="cd-ok">Last run — ${esc(when)}</p>`;
   }
+  let schedLoadFailed = false;
+  async function loadScheduleDoc(id) {
+    let raw = null, failed = false;
+    try {
+      raw = await api("/workspaces/" + id + "/snapshot-schedule").catch(() => api("/workspaces/" + id + "/snapshot-schedule"));
+    } catch { failed = true; }
+    schedLoadFailed = failed;
+    return validScheduleDoc(raw, id) ? raw : null;
+  }
+  function schedFailureBlock() {
+    return `<div class="row" role="alert"><div>Could not load your snapshot schedule.</div>${button("Retry", "schedRetryLoad", "", "btn-ghost")}</div>`;
+  }
   async function putSchedule(payload) {
     const doc = await api("/workspaces/" + brand.id + "/snapshot-schedule", "PUT", payload);
     assert(validScheduleDoc(doc, brand.id));
+    schedLoadFailed = false;
     if (brandSettings?.id === brand.id) brandSettings.schedule = doc;
     schedPanelCadence = "";
     if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(doc), "", "");
@@ -4962,6 +4978,7 @@
   }
   function brandScheduleSection(doc) {
     const heading = brandSectionHead("Snapshot Schedule", "Auto-run · saving a cadence uses 0 runs");
+    if (!doc && schedLoadFailed) return heading + schedFailureBlock();
     if (!doc) return heading + note("Scheduling is temporarily unavailable. You can still run snapshots from the top bar.");
     const can = editable();
     const cur = doc.enabled ? doc.cadence || "weekly" : "";
@@ -5000,6 +5017,7 @@
   function brandSchedulePanelInner(doc) {
     const head = brandSectionHead("Snapshot schedule & question set",
       doc ? (doc.enabled ? schedWord(doc.cadence) : "Auto-run off") + (schedQCount ? ` · ${schedQCount} buyer questions` : "") : "");
+    if (!doc && schedLoadFailed) return head + schedFailureBlock();
     if (!doc) return head + note("Scheduling is temporarily unavailable. You can still run snapshots from the top bar.");
     const can = editable();
     const sel = schedPanelCadence || doc.cadence || "weekly";
@@ -5872,14 +5890,14 @@
       case "brand-edit": {
         if (brandError || !brand || view === "brands-new") return editBrand();
         const id = brand.id, token = epoch;
-        const [engineConfig, scheduleConfig] = await Promise.all([
-          optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))), optional(api("/workspaces/" + id + "/snapshot-schedule").catch(() => api("/workspaces/" + id + "/snapshot-schedule"))),
+        const [engineConfig, scheduleDoc] = await Promise.all([
+          optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))), loadScheduleDoc(id),
         ]);
         if (stopped || token !== epoch || brand?.id !== id) return "";
         brandSettings = {
           id,
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
-          schedule: validScheduleDoc(scheduleConfig, id) ? scheduleConfig : null,
+          schedule: scheduleDoc,
           scheduleLoaded: true,
         };
         noteEngineCatalog(brandSettings.engines);
@@ -5890,14 +5908,14 @@
       case "engines": {
         if (brandError || !brand) return enginesPage();
         const id = brand.id, token = epoch;
-        const [engineConfig, scheduleConfig] = await Promise.all([
-          optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))), optional(api("/workspaces/" + id + "/snapshot-schedule").catch(() => api("/workspaces/" + id + "/snapshot-schedule"))),
+        const [engineConfig, scheduleDoc] = await Promise.all([
+          optional(api(brandPath() + "/engines").catch(() => api(brandPath() + "/engines"))), loadScheduleDoc(id),
         ]);
         if (stopped || token !== epoch || brand?.id !== id) return "";
         brandSettings = {
           id,
           engines: validBrandEngines(engineConfig, id) ? engineConfig : null,
-          schedule: validScheduleDoc(scheduleConfig, id) ? scheduleConfig : null,
+          schedule: scheduleDoc,
           scheduleLoaded: true,
         };
         noteEngineCatalog(brandSettings.engines);
@@ -8718,6 +8736,15 @@
         updateBrandSection("brandEngines", brandEngineSection(result), "brandSaveEngines", "");
         if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(settings.schedule));
         say("Engine settings saved.");
+        return;
+      }
+      case "schedRetryLoad": {
+        if (brand) {
+          const doc = await loadScheduleDoc(brand.id);
+          if (brandSettings?.id === brand.id) brandSettings.schedule = doc;
+          if ($("brandCadence")) updateBrandSection("brandCadence", brandScheduleSection(doc), "", "");
+          if ($("brandSchedulePanel")) updateBrandSection("brandSchedulePanel", brandSchedulePanelInner(doc), "", "");
+        }
         return;
       }
       case "schedSetCadence": {
