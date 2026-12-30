@@ -126,6 +126,9 @@ if (scoped.includes(untouchedText)) throw new Error("a text row is out of scope 
 if (!keepFinding({ id: "F-01", page: "/data/facts.json" }, { changedPages: new Set(), siteRow: (row) => siteRowAllowed(row, new Set(["data/facts.json"])) })) {
   throw new Error("a facts.json row is in scope when data/facts.json changed");
 }
+if (siteRowAllowed({ id: "A-02", page: "/assets/dashboard-editorial.js" }, new Set(["assets/dashboard-editorial.js"]))) {
+  throw new Error("a JS asset row must stay out of PR scope because scripts are not scanned");
+}
 if (prCheckIds(new Set(["about/index.html"])).includes("F-01")) throw new Error("F-01 must not run when data/ is untouched");
 if (!prCheckIds(new Set(["data/facts.json"])).includes("F-01")) throw new Error("F-01 must run when data/facts.json changed");
 if (!prCheckIds(new Set(["llms.txt"])).includes("A-07")) throw new Error("A-07 must run when llms.txt changed");

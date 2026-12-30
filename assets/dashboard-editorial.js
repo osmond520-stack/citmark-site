@@ -2707,7 +2707,44 @@
   const dwBank = new Map();
   const dwBankFailed = new Set();
   const dwBuckets = new Map();
-  let dwDraft = null, dwMsg = "";
+  let dwDraft = null, dwMsg = "", dwMsgKind = "";
+  const DW_CLOSE_UNSAVED = "Daily Watch is off. Your brand or question changes weren't saved.";
+  function dwQuestionIds(qs) {
+    return list(qs).map((q) => {
+      const id = q && typeof q === "object" ? q.id : q;
+      return id == null ? "" : String(id);
+    }).filter(Boolean).sort();
+  }
+  function dwQuestionsMatch(saved, submitted) {
+    const a = dwQuestionIds(saved), b = dwQuestionIds(submitted);
+    return a.length === b.length && a.every((id, i) => id === b[i]);
+  }
+  function dwBrandListed(id) {
+    const key = str(id);
+    return !!key && brands.some((b) => String(b.id) === key);
+  }
+  // Restore the brand the customer actually watches. GET/PUT workspace_id is
+  // the real workspace, not the dropdown value. Prefer brand_id; legacy docs
+  // without brand_id fall back to a brand whose id or workspace_id matches,
+  // then to the brand currently open in the dashboard.
+  function dwSelectedBrandId(d) {
+    const savedBrand = str(d?.brand_id);
+    if (savedBrand) return savedBrand;
+    const ws = str(d?.workspace_id);
+    if (ws) {
+      if (dwBrandListed(ws)) return ws;
+      const match = brands.find((b) => str(b.workspace_id) && String(b.workspace_id) === ws);
+      if (match) return String(match.id);
+    }
+    return str(brand?.id) || "";
+  }
+  function dwCloseSelectionSaved(saved, payload) {
+    if (saved?.selection_saved === false) return false;
+    if (saved?.selection_saved === true) return true;
+    const returnedBrand = str(saved?.brand_id);
+    if (returnedBrand && String(returnedBrand) !== String(payload.brand_id || "")) return false;
+    return dwQuestionsMatch(saved?.questions, payload.questions);
+  }
   async function dwQuestionsFor(brandId) {
     if (dwBank.has(brandId)) return dwBank.get(brandId);
     let qs = null;
@@ -2736,7 +2773,7 @@
       const id = q && typeof q === "object" ? q.id : q;
       if (id != null) selected.set(String(id), q && typeof q === "object" ? str(q.text) : "");
     }
-    const ws = str(d?.workspace_id) || brand?.id || "";
+    const ws = dwSelectedBrandId(d);
     dwBuckets.set(ws, selected);
     dwDraft = { enabled: !!d?.enabled, workspace_id: ws, selected };
   }
@@ -2767,14 +2804,14 @@
         <div class="switchbox"><span class="switch-label">${dr.enabled ? "On" : "Off"}</span>${settingsSwitch("Daily Watch", "dwToggle", "", dr.enabled, can)}</div></div>
       <div class="dw-grid">
         <div class="dw-workspace"><label for="dwWorkspace" class="field-label">Workspace <span class="required" aria-hidden="true">*</span></label>
-          <select id="dwWorkspace" class="workspace-select"${can ? "" : " disabled"}>${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${b.id === dr.workspace_id ? " selected" : ""}>${esc(b.name || b.domain || b.id)}</option>`).join("")}</select>
+          <select id="dwWorkspace" class="workspace-select"${can ? "" : " disabled"}>${(dwBrandListed(dr.workspace_id) || !str(dr.workspace_id) ? "" : `<option value="${esc(dr.workspace_id)}" selected>Brand no longer available</option>`)}${brands.filter(b => safeId(b?.id)).map(b => `<option value="${esc(b.id)}"${String(b.id) === String(dr.workspace_id) ? " selected" : ""}>${esc(b.name || b.domain || "Brand")}</option>`).join("")}</select>
           <p class="hint">Choose a workspace and the questions to watch.</p>
           <p class="contract-note">Daily Watch checks the selected questions. Full snapshots follow a separate schedule.</p></div>
         <fieldset class="qfieldset"><legend class="field-label"><span class="qtitle"><span>Questions <span class="required" aria-hidden="true">*</span></span><span class="count">${dr.selected.size} selected</span></span></legend>
           <div class="qbank" tabindex="0" aria-label="Saved questions">${dwBankFailed.has(dr.workspace_id) ? `<div class="row" role="alert"><div>Could not load your saved questions.</div>${button("Retry", "dwRetryBank")}</div>` : (qrows || note("No saved questions for this workspace yet."))}</div>
           ${dwBankFailed.has(dr.workspace_id) ? "" : `<div class="qmeta"><span>From the latest snapshot</span><span>Scroll for all ${total} questions</span></div>`}</fieldset>
       </div>
-      <div class="dw-foot"><p class="dw-message" role="status">${esc(dwMsg)}</p>${button("Save Daily Watch", "dwSave", "", "", can ? "" : "disabled")}</div>
+      <div class="dw-foot"><p class="dw-message" role="status"${dwMsgKind ? ` data-kind="${esc(dwMsgKind)}"` : ""}>${esc(dwMsg)}</p>${button("Save Daily Watch", "dwSave", "", "", can ? "" : "disabled")}</div>
     </div></section>`;
   }
   function paintDwSettings() {
@@ -8652,6 +8689,7 @@
         assert(editable() && dwDraft);
         dwDraft.enabled = !dwDraft.enabled;
         dwMsg = "";
+        dwMsgKind = "";
         paintDwSettings();
         return;
       }
@@ -8677,18 +8715,46 @@
       }
       case "dwSave": {
         assert(editable() && dwDraft);
-        const payload = { enabled: dwDraft.enabled, workspace_id: dwDraft.workspace_id || null,
+        const brandId = dwDraft.workspace_id || null;
+        const payload = { enabled: dwDraft.enabled, brand_id: brandId, workspace_id: brandId,
           questions: [...dwDraft.selected].map(([id, tx]) => tx ? { id, text: tx } : id) };
+        const closing = payload.enabled === false;
         try {
           const saved = await api("/billing/daily-watch", "PUT", payload);
-          dailyWatch = { ...(dailyWatch || {}), enabled: !!saved?.enabled,
-            workspace_id: saved?.workspace_id ?? payload.workspace_id, questions: list(saved?.questions) };
-          dwDraftInit();
-          dwMsg = "Saved.";
+          if (closing) {
+            const turnedOff = saved?.enabled === false;
+            const selectionSaved = turnedOff && dwCloseSelectionSaved(saved, payload);
+            dailyWatch = { ...(dailyWatch || {}), enabled: !!saved?.enabled,
+              workspace_id: saved?.workspace_id ?? dailyWatch?.workspace_id ?? payload.workspace_id,
+              brand_id: selectionSaved ? (str(saved?.brand_id) || payload.brand_id) : (dailyWatch?.brand_id || null),
+              questions: selectionSaved ? list(saved?.questions) : list(dailyWatch?.questions),
+              selection_saved: saved?.selection_saved, selection_error: saved?.selection_error ?? null };
+            if (selectionSaved) {
+              dwDraftInit();
+              dwMsg = "Saved.";
+              dwMsgKind = "";
+            } else if (turnedOff) {
+              dwDraft.enabled = false;
+              dwMsg = DW_CLOSE_UNSAVED;
+              dwMsgKind = "error";
+            } else {
+              dwMsg = "Could not save your Daily Watch settings. Your changes are still here \u2014 try again.";
+              dwMsgKind = "error";
+            }
+          } else {
+            dailyWatch = { ...(dailyWatch || {}), enabled: !!saved?.enabled,
+              workspace_id: saved?.workspace_id ?? payload.workspace_id,
+              brand_id: str(saved?.brand_id) || payload.brand_id,
+              questions: list(saved?.questions) };
+            dwDraftInit();
+            dwMsg = "Saved.";
+            dwMsgKind = "";
+          }
           fusRefillWatch();
         } catch (err) {
           dwMsg = err?.status === 422 && str(err?.code) && !Object.hasOwn(errors, err.code)
             ? err.code : "Could not save your Daily Watch settings. Your changes are still here \u2014 try again.";
+          dwMsgKind = "error";
         }
         paintDwSettings();
         return;
@@ -9701,6 +9767,7 @@
       if (!dwBuckets.has(dwDraft.workspace_id)) dwBuckets.set(dwDraft.workspace_id, new Map());
       dwDraft.selected = dwBuckets.get(dwDraft.workspace_id);
       dwMsg = "";
+      dwMsgKind = "";
       paintDwSettings();
       void dwQuestionsFor(dwDraft.workspace_id).then(() => paintDwSettings());
       return;
@@ -9717,6 +9784,7 @@
         dwDraft.selected.set(id, q?.text || dwDraft.selected.get(id) || "");
       } else dwDraft.selected.delete(id);
       dwMsg = "";
+      dwMsgKind = "";
       const dwCount = document.querySelector("#dwSettings .count");
       if (dwCount) dwCount.textContent = dwDraft.selected.size + " selected";
       return;

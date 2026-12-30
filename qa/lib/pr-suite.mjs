@@ -38,6 +38,9 @@ export function prCheckIds(changedFiles) {
 /** A finding that is not on a page is in scope when its own file changed, or when the check says so. */
 export function siteRowAllowed(row, changedFiles) {
   const rel = String(row.page || "").replace(/^\/+/, "");
+  // PR gate lists changed JS and does not scan it (skipAssetFileScan). A
+  // baseline row on that script must not become stale just because the file changed.
+  if (rel && /\.(?:js|mjs)$/.test(rel)) return false;
   if (rel && changedFiles.has(rel)) return true;
   const map = SITE_INPUTS[row.id];
   if (!map) return false;
