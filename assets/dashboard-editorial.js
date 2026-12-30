@@ -2657,7 +2657,7 @@
       const main = w && !w.sameDay ? `The watch on ${w.date} ${verb}.` : `Today's watch ${verb}.`;
       dwStateKey = (balance ? "balance" : "unknown") + (w && !w.sameDay ? "-old" : "");
       const reason = balance && str(d.failure_message) ? `<p>${esc(d.failure_message)}</p>` : "";
-      const actions = balance ? `<div class="watch-actions"><span class="pill" data-go="plan">Add runs</span><span class="pill" data-go="plan">See plans</span></div>` : "";
+      const actions = balance ? `<div class="watch-actions">${goBtn("plan", "Add runs", "pill")}${goBtn("plan", "See plans", "pill")}</div>` : "";
       return `<section class="watch" id="state-${dwStateKey}">${label("orange")}<div class="watch-copy"><strong>${main}</strong>${reason}<p>A failed watch never uses runs. We'll try again tomorrow.</p></div>${actions}</section>`;
     }
     dwStateKey = "first";
@@ -2798,7 +2798,7 @@
       extra.map(([id, tx]) => qrow(id, tx, true)).join("");
     const total = bank.length + extra.length;
     return `<section class="block">
-    <div class="section-head"><h2>Daily Watch</h2><p>Checks run once a day.</p></div>
+    <div class="section-head"><h2>Daily Watch</h2><p>Each question you watch uses 15 runs a day, and only on days the check completes.</p></div>
     <div class="panel">
       <div class="dw-intro"><div class="dw-intro-left"><p class="dw-heading">${dr.enabled ? "Daily Watch is on." : "Daily Watch is off."}</p>
         <p>${dr.enabled ? "A failed watch never uses runs." : "Turn it on and CitMark checks your brand's AI answers every day, automatically \u2014 a check that fails never uses runs."}</p></div>
@@ -5059,7 +5059,7 @@
     const can = editable();
     const sel = schedPanelCadence || doc.cadence || "weekly";
     return head + `
-    ${schedQCount ? `<p class="cd-ok">Each run tests all ${schedQCount} questions across 5 standard engines × 3 rounds (${schedQCount * 5} runs). Optional Claude Haiku runs separately.</p>` : ""}
+    ${schedQCount ? `<p class="cd-ok">Each run tests all ${schedQCount} questions across 5 standard engines × 3 rounds (${schedQCount * 15} runs). Optional Claude Haiku runs separately.</p>` : ""}
     ${doc.enabled ? schedNextLine(doc) : `<p class="cd-ok">Auto-run is off. Snapshots run on demand from the top bar.</p>`}
     ${schedLastLine(doc)}
     ${can && doc.enabled ? `<p class="cd-ok">≈${fmt(doc.monthly_equiv.runs)} runs a month at ${schedQCount} questions</p>` : ""}
