@@ -108,20 +108,26 @@
     const google=set.standardIds.includes("aio");
     const ids=new Set([...standard.map(x=>x[0]),...(google?["aio"]:[])]);
     const answers=all.filter(a=>ids.has(a.engine)),validRows=answers.filter(valid);
+    const aimodeBlock=m?.window?.google?.aimode||null;
     const byEngine=new Map(standard.map(([id,name,color])=>{
       const rows=answers.filter(a=>a.engine===id),v=rows.filter(valid);
+      if(id==="ai_mode"&&!rows.length&&aimodeBlock){
+        // AI Mode 答案在姊妹跑：主跑 doc 只有后端折叠块
+        // window.google.aimode，本行据块呈示（读源对位）。
+        return [id,{id,name,color,observed:true,rows,returned:aimodeBlock.answers_returned??aimodeBlock.returned,n:aimodeBlock.returned,h:aimodeBlock.hits}];
+      }
       return [id,{id,name,color,observed:rows.length>0,rows,returned:rows.filter(returned).length,n:v.length,h:v.filter(a=>mention(a)).length}];
     }));
     const aio=answers.filter(a=>a.engine==="aio"),av=aio.filter(valid);
     const ao=m?.aioRun,app=count(ao?.appeared)&&count(ao?.planned)&&ao.appeared<=ao.planned?ao.appeared:null;
     const aioKnown=app!=null?app===aio.filter(returned).length:aio.length>0;
     const n=validRows.length,h=validRows.filter(a=>mention(a)).length;
-    // The current history endpoint may contain only AIO, not its AI Mode sibling.
-    // Only issue a single-snapshot headline with the actual five main legs, not
-    // a heuristic sibling or the 5-run window numbers.
+    // 主数直渲后端标题块（doc.headline）：前端零自判——扣下与
+    // 否只认后端 point_ok＋reason 原文，逐腿找行判据已废除
+    // （GM 2026-12-30 读源对位）。旧文档无块时按有返回腿合算。
+    const headlineBlock=m?.headline||null;
     const missing=[...byEngine.values()].filter(x=>!x.observed).map(x=>x.name);
     const thin=[...byEngine.values()].filter(x=>x.observed&&x.n<20).map(x=>x.name);
-    const complete=set.known&&standard.length>0&&missing.length===0&&thin.length===0&&(!google||aioKnown);
     const questions=new Map();
     for(const q of [...list(doc.questions),...list(m?.questions)]){
       let id=key(q);if(!id)continue;const alias=[...questions].find(([,v])=>q.id!=null&&sameId(v.id,q.id));if(alias)id=alias[0];const prev=questions.get(id);
@@ -161,7 +167,7 @@
     });
     const extendedN=optional.reduce((a,b)=>a+b.n,0),extendedH=optional.reduce((a,b)=>a+b.h,0);
     const extendedBack=optional.every(x=>x.known)?optional.reduce((a,b)=>a+b.returned,0):null;
-    const extendedHeadline=optional.length&&optional.every(x=>x.known&&x.n>=20)?rate(extendedH,extendedN):null;
+    const extendedHeadline=optional.length&&extendedN>0?rate(extendedH,extendedN):null;
     // Preserve actual question inventory when the only returned evidence is an extended engine.
     const extQuestions=new Map(qs.map(q=>[key(q),{...q,rows:[]}]))
     for(const o of optional)for(const a of o.rows){
@@ -170,7 +176,7 @@
       if(!extQuestions.has(id))extQuestions.set(id,{id:a.question_id,slot:a.slot,text:a.question_text||"Question wording unavailable",rows:[]});
       extQuestions.get(id).rows.push(a);
     }
-    return {r,doc,set,google,standard,byEngine,answers,qs,qCount,rounds,app:google?app:null,plannedAio:google&&app!=null?ao.planned:null,aioReturned:aio.filter(returned).length,aioN:av.length,aioHits:av.filter(a=>mention(a)).length,aioKnown,primary,back,missing,thin,n,h,headline:complete?rate(h,n):null,historical,classified,recommended,only,not,optional,extendedN,extendedH,extendedBack,extendedHeadline,extQuestions:[...extQuestions.values()]};
+    return {r,doc,set,google,standard,byEngine,answers,qs,qCount,rounds,app:google?app:null,plannedAio:google&&app!=null?ao.planned:null,aioReturned:aio.filter(returned).length,aioN:av.length,aioHits:av.filter(a=>mention(a)).length,aioKnown,primary,back,missing,thin,n:headlineBlock&&headlineBlock.point_ok?headlineBlock.returned:n,h:headlineBlock&&headlineBlock.point_ok?headlineBlock.hits:h,headlineBlock,headline:headlineBlock?(headlineBlock.point_ok?headlineBlock.rate:null):(n>0?rate(h,n):null),historical,classified,recommended,only,not,optional,extendedN,extendedH,extendedBack,extendedHeadline,extQuestions:[...extQuestions.values()]};
   }
   // Question coverage counts only questions with at least one actual
   // valid mention judgment, never the planned question inventory.
@@ -265,7 +271,7 @@
     const seats=s.standard.length;
     const setLabel=s.historical?"Historical engine set":"Standard engine pool";
     const heroName=s.r.brand_name||ctx.brandName;
-    const singleText=s.headline===null?"Single-snapshot headline unavailable. "+(!s.set.known?"Engine selection could not be verified. ":"")+(s.missing.length?`${s.missing.join(", ")} detail unavailable for this snapshot. `:"")+(s.google&&!s.aioKnown?"AI Overviews detail is incomplete. ":"")+(s.thin.length?"One or more engines have too few valid answers. ":"")+"The rolling-window score below is measured separately.":`${fmt(s.h)} mentions in ${fmt(s.n)} valid answers`;
+    const singleText=s.headline===null?(s.headlineBlock?.reason||"Single-snapshot headline unavailable.")+" The rolling-window score below is measured separately.":`${fmt(s.h)} mentions in ${fmt(s.n)} valid answers`;
     const basis=answerBasis(s), qCoverage=questionCoverage(s,heroName);
     const composition=[s.qCount!=null?fmt(s.qCount)+" buyer questions":null,(seats?seats+" "+(s.historical?"historical":"standard")+(seats===1?" engine":" engines"):"Engine selection unavailable")+(s.optional.length?" + "+s.optional.length+" extended" : ""),s.rounds!=null?fmt(s.rounds)+" rounds":null].filter(Boolean).join(" · ");
     const recParts=[["Recommended",s.recommended,"rec"],["Mentioned, not recommended",s.only,"mention"],["Not mentioned",s.not,"absent"]];
@@ -322,7 +328,10 @@ ${publishedRecords.length?`<div class="sr-panel sr-actions sr-pub">${publishedRe
     const s=recordSet(ctx.m),v=windowValue(ctx.m),qCoverage=questionCoverage(s,s.r.brand_name||ctx.brandName);
     const measuredBasis=answerBasis(s,true);
     const x=windowHeadline(ctx.m,"extended"),standardHead=windowHeadline(ctx.m);
-    return [["Snapshot",[date(s.r.started_at,true),s.headline==null?"Single-snapshot headline unavailable.":"Mention rate: "+pct(s.headline),measuredBasis+(s.n>0?".":""),...(!qCoverage.full?[qCoverage.title,qCoverage.detail].filter(Boolean):[])]],["Rolling window",[standardHead?pct(standardHead.rate)+" · "+fmt(standardHead.hits)+"/"+fmt(standardHead.returned)+" valid answers":"Window rate unavailable."]],...(s.optional.length?[["Selected extended engines",["This snapshot: "+pct(s.extendedHeadline)+" · "+fmt(s.extendedH)+"/"+fmt(s.extendedN)+" valid answers",...s.optional.map(o=>o.name+": "+(o.known?fmt(o.h)+"/"+fmt(o.n)+" valid, "+fmt(o.returned)+" returned":"answer detail unavailable")),x?"Rolling window: "+pct(x.rate)+" · "+fmt(x.hits)+"/"+fmt(x.returned)+" valid answers":"Extended-engine window unavailable.","Excluded from the standard mention rate."]]]:[]),["Actions",list(ctx.actions?.drafts).map(d=>d.title).concat(list(ctx.actions?.publications).map(d=>"Published "+date(d.at,true)+" — "+d.url))]];
+    const actionLines=list(ctx.actions?.drafts).map(d=>d.title).concat(list(ctx.actions?.publications).map(d=>"Published "+date(d.at,true)+" — "+d.url));
+    // 空态回退与报告页 #sr-actions 逐字对齐：简报 Actions 节永不裸空。
+    const actionFallback=[!ctx.canFix?"Review your original answers":ctx.actions?.available===true?"No evidence-linked draft ready":"Linked draft records unavailable","Inspect buyer questions and their original evidence before deciding whether your own site needs to change."];
+    return [["Snapshot",[date(s.r.started_at,true),s.headline==null?(s.headlineBlock?.reason||"Single-snapshot headline unavailable."):"Mention rate: "+pct(s.headline),measuredBasis+(s.n>0?".":""),...(!qCoverage.full?[qCoverage.title,qCoverage.detail].filter(Boolean):[])]],["Rolling window",[standardHead?pct(standardHead.rate)+" · "+fmt(standardHead.hits)+"/"+fmt(standardHead.returned)+" valid answers":"Window rate unavailable."]],...(s.optional.length?[["Selected extended engines",["This snapshot: "+pct(s.extendedHeadline)+" · "+fmt(s.extendedH)+"/"+fmt(s.extendedN)+" valid answers",...s.optional.map(o=>o.name+": "+(o.known?fmt(o.h)+"/"+fmt(o.n)+" valid, "+fmt(o.returned)+" returned":"answer detail unavailable")),x?"Rolling window: "+pct(x.rate)+" · "+fmt(x.hits)+"/"+fmt(x.returned)+" valid answers":"Extended-engine window unavailable.","Excluded from the standard mention rate."]]]:[]),["Actions",actionLines.length?actionLines:actionFallback]];
   }
   window.CitMarkSnapshotReport=Object.freeze({render,recordSet,selection,windowHeadline,windowLeg,windowValue,rawReturned,brief});
 })();

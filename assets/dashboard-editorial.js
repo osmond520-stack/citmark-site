@@ -1382,6 +1382,7 @@
       if (a.status === "ok") result.readingEngineBase.set(a.engine, (result.readingEngineBase.get(a.engine) || 0) + 1);
     }
     result.window = winOf(doc);
+    result.headline = doc.headline || null;
     result.aioRun = doc.aio_run || null;
     result.overviewAnswers = doc.answers;
     result.snapshotReportCore = { questions: list(doc.questions), questionCount: doc.question_count, rounds: doc.rounds, voice: doc.voice || null };
@@ -7476,7 +7477,7 @@
   }
   function srExportBrief(source){
     assert(view==="snapshot-report"&&srContext&&srCurrent(srContext.m.run.run_id));
-    const sections=window.CitMarkSnapshotReport.brief(srContext);
+    const sections=window.CitMarkSnapshotReport.brief(srContext).filter(([,lines])=>lines&&lines.length);
     const html=sections.map(([label,lines])=>`<section><h3>${esc(label)}</h3><ul>${lines.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`).join("");
     open("Snapshot brief",brand.name,`<article class="brief-content">${html}</article><div class="actions">${button("Print / save PDF","printBrief","","btn-primary")}${button("Download Markdown","srDownload")}</div>`,source);
   }
