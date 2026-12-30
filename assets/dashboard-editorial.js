@@ -4927,8 +4927,7 @@
       (!has(data?.brand_id) || String(data.brand_id) === String(brandId)) && typeof data.enabled === "boolean" &&
       (data.cadence === null || schedCadences.some(([key]) => key === data.cadence)) &&
       (data.next_run_on === null || typeof data.next_run_on === "string") &&
-      !!data.monthly_equiv && Number.isFinite(data.monthly_equiv.checks) &&
-      Number.isFinite(data.monthly_equiv.points) &&
+      !!data.monthly_equiv && Number.isFinite(data.monthly_equiv.runs) &&
       (data.last_run === null || (typeof data.last_run === "object" && typeof data.last_run.status === "string"));
   }
   function schedWord(cadence) {
@@ -5004,7 +5003,7 @@
     return heading + `<div class="br-sched-card">
       ${track}
       <div class="cd-detail">
-        <p class="cd-ok">≈${fmt(eq.points * 15)} runs a month at ${schedQCount} questions</p>
+        <p class="cd-ok">≈${fmt(eq.runs)} runs a month at ${schedQCount} questions</p>
         ${schedNextLine(doc)}
         ${schedLastLine(doc)}
       </div>
@@ -5025,7 +5024,7 @@
     ${schedQCount ? `<p class="cd-ok">Each run tests all ${schedQCount} questions across 5 standard engines × 3 rounds (${schedQCount * 5} runs). Optional Claude Haiku runs separately.</p>` : ""}
     ${doc.enabled ? schedNextLine(doc) : `<p class="cd-ok">Auto-run is off. Snapshots run on demand from the top bar.</p>`}
     ${schedLastLine(doc)}
-    ${can && doc.enabled ? `<p class="cd-ok">≈${fmt(doc.monthly_equiv.points * 15)} runs a month at ${schedQCount} questions</p>` : ""}
+    ${can && doc.enabled ? `<p class="cd-ok">≈${fmt(doc.monthly_equiv.runs)} runs a month at ${schedQCount} questions</p>` : ""}
     ${can ? `<div class="dw-set-row"><label for="schedPanelCadence">Cadence</label>
       <select id="schedPanelCadence" class="dw-select">${schedCadences.map(([key, label]) => `<option value="${key}"${key === sel ? " selected" : ""}>${label}</option>`).join("")}</select></div>
     <div class="actions">${doc.enabled ? button("Pause auto-run", "schedPanelToggle", "", "br-remove") : button("Turn on auto-run", "schedPanelToggle", "", "br-btn")}</div>` : ""}`;
