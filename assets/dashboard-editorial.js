@@ -2708,7 +2708,7 @@
   const dwBankFailed = new Set();
   const dwBuckets = new Map();
   let dwDraft = null, dwMsg = "", dwMsgKind = "";
-  const DW_CLOSE_UNSAVED = "Daily Watch is off. Your brand or question changes weren't saved.";
+  const DW_CLOSE_UNSAVED = "Daily Watch is off. Your workspace and question changes weren't saved — turn it back on and save to apply them.";
   function dwQuestionIds(qs) {
     return list(qs).map((q) => {
       const id = q && typeof q === "object" ? q.id : q;
