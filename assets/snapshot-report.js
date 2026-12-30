@@ -331,7 +331,19 @@ ${publishedRecords.length?`<div class="sr-panel sr-actions sr-pub">${publishedRe
     const actionLines=list(ctx.actions?.drafts).map(d=>d.title).concat(list(ctx.actions?.publications).map(d=>"Published "+date(d.at,true)+" — "+d.url));
     // 空态回退与报告页 #sr-actions 逐字对齐：简报 Actions 节永不裸空。
     const actionFallback=[!ctx.canFix?"Review your original answers":ctx.actions?.available===true?"No evidence-linked draft ready":"Linked draft records unavailable","Inspect buyer questions and their original evidence before deciding whether your own site needs to change."];
-    return [["Snapshot",[date(s.r.started_at,true),s.headline==null?(s.headlineBlock?.reason||"Single-snapshot headline unavailable."):"Mention rate: "+pct(s.headline),measuredBasis+(s.n>0?".":""),...(!qCoverage.full?[qCoverage.title,qCoverage.detail].filter(Boolean):[])]],["Rolling window",[standardHead?pct(standardHead.rate)+" · "+fmt(standardHead.hits)+"/"+fmt(standardHead.returned)+" valid answers":"Window rate unavailable."]],...(s.optional.length?[["Selected extended engines",["This snapshot: "+pct(s.extendedHeadline)+" · "+fmt(s.extendedH)+"/"+fmt(s.extendedN)+" valid answers",...s.optional.map(o=>o.name+": "+(o.known?fmt(o.h)+"/"+fmt(o.n)+" valid, "+fmt(o.returned)+" returned":"answer detail unavailable")),x?"Rolling window: "+pct(x.rate)+" · "+fmt(x.hits)+"/"+fmt(x.returned)+" valid answers":"Extended-engine window unavailable.","Excluded from the standard mention rate."]]]:[]),["Actions",actionLines.length?actionLines:actionFallback]];
+    // ②单成员窗并一（PD 定字）：n=1 时窗即本跑——删滚动行、快照行
+    // 并作一句；n>=2 时滚动行标签带成员数。标准池与扩展区同规。
+    // {x} of {y} = returned of planned，planned 按题数×轮数×腿数推导
+    // （与后端 {m} 同口径）；推导不出则不并一、不编数。
+    const winN=count(ctx.m?.window?.runs_included)?ctx.m.window.runs_included:null;
+    const plannedFor=legs=>s.qCount&&s.rounds?s.qCount*s.rounds*legs:null;
+    const mergedLine=(rateVal,ret,planned)=>rateVal!=null&&ret!=null&&planned?`This snapshot · the only one in the window: ${pct(rateVal)} · ${fmt(ret)} of ${fmt(planned)} answers returned.`:null;
+    const stdMerged=winN===1?mergedLine(s.headline,s.n,plannedFor(s.set.standardIds.length)):null;
+    const extMerged=winN===1?mergedLine(s.extendedHeadline,s.extendedBack,plannedFor(s.set.extendedIds.length)):null;
+    const rollingTitle=winN!=null&&winN>=2?`Rolling window · ${fmt(winN)} snapshots`:"Rolling window";
+    const snapLine=s.headline==null?(s.headlineBlock?.reason||"Single-snapshot headline unavailable."):(stdMerged||"Mention rate: "+pct(s.headline));
+    const extRolling=winN===1?(extMerged?[extMerged]:x?[]:["Extended-engine window unavailable."]):[x?`${rollingTitle}: ${pct(x.rate)} · ${fmt(x.hits)}/${fmt(x.returned)} valid answers`:"Extended-engine window unavailable."];
+    return [["Snapshot",[date(s.r.started_at,true),snapLine,measuredBasis+(s.n>0?".":""),...(!qCoverage.full?[qCoverage.title,qCoverage.detail].filter(Boolean):[])]],...(winN===1?[]:[[rollingTitle,[standardHead?pct(standardHead.rate)+" · "+fmt(standardHead.hits)+"/"+fmt(standardHead.returned)+" valid answers":"Window rate unavailable."]]]),...(s.optional.length?[["Selected extended engines",["This snapshot: "+pct(s.extendedHeadline)+" · "+fmt(s.extendedH)+"/"+fmt(s.extendedN)+" valid answers",...s.optional.map(o=>o.name+": "+(o.known?fmt(o.h)+"/"+fmt(o.n)+" valid, "+fmt(o.returned)+" returned":"answer detail unavailable")),...extRolling,"Excluded from the standard mention rate."]]]:[]),["Actions",actionLines.length?actionLines:actionFallback]];
   }
   window.CitMarkSnapshotReport=Object.freeze({render,recordSet,selection,windowHeadline,windowLeg,windowValue,rawReturned,brief});
 })();
