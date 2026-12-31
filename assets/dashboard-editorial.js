@@ -4928,7 +4928,7 @@
     }
     async function card(format) {
       const sharedPath = await ensureLink();
-      const image = await api(sharedPath + "/card.png?format=" + format + "&metric=" + metric,
+      const { blob: image } = await api(sharedPath + "/card.png?format=" + format + "&metric=" + metric,
         "GET", undefined, true);
       assert(image.type === "image/png", "The server did not return a PNG.");
       return image;
