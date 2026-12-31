@@ -758,20 +758,6 @@ audio{max-width:100%}
 .wordmark .cm-logo-dark{display:none}
 :root[data-cm-theme="dark"] .wordmark .cm-logo-light{display:none}
 :root[data-cm-theme="dark"] .wordmark .cm-logo-dark{display:block}
-.sc-preview{margin:0 0 18px;border-radius:var(--cm-radius-md);overflow:hidden;border:1px solid var(--cm-line);background:var(--cm-page);box-shadow:var(--cm-shadow-surface)}
-.sc-preview canvas{display:block;width:100%;height:auto}
-.sc-controls{display:grid;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--cm-line)}
-.sc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.sc-lbl{font-size:12.5px;font-weight:600;color:var(--cm-muted)}
-.sc-select{flex:1;min-width:200px;padding:8px 10px;border-radius:var(--cm-radius-sm);border:1px solid var(--cm-line-strong);background:var(--cm-surface);color:var(--cm-ink);font-size:13px}
-.sc-check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cm-muted);cursor:pointer}
-.sc-check input{accent-color:var(--cm-accent)}
-.sc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.sc-actions button{white-space:nowrap;flex-shrink:0}
-.sc-platforms{padding-top:16px;border-top:1px solid var(--cm-line);display:grid;gap:10px}
-.sc-plat-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sc-plat-row button{white-space:nowrap;flex-shrink:0}
-.sc-plat-note{margin:0;font-size:12px;color:var(--cm-muted);line-height:1.5}
 .run-pulse,.run-pulse-sm{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--cm-accent);box-shadow:0 0 0 4px rgb(232 84 30 / 22%);flex-shrink:0;animation:cm-pulse 1.8s ease-in-out infinite}
 .run-pulse-sm{width:7px;height:7px;margin-right:6px}
 .run-dot-ok{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--cm-green);box-shadow:0 0 0 4px var(--cm-green-soft);flex-shrink:0}
@@ -2028,3 +2014,41 @@ audio{max-width:100%}
   .rs-footer-actions { width: 100%; }
   .rs-footer-actions button { flex: 1 0 auto; }
 }
+
+/* V3-B Share Report modal, scoped to the dashboard entry. */
+.v3b-share {
+  --bg: #F4F4F1;
+  --ink: #141519;
+  --accent: #E8490F;
+  --accent-deep: #C23A08;
+  --bg-raise: #FFFFFF;
+  --line: #DCDAD2;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 520px;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  background: var(--bg-raise);
+  color: var(--ink);
+  font: 16px/1.5 var(--font-sans);
+  border: 1px solid var(--ink);
+  border-top: 5px solid var(--accent);
+  padding: 24px;
+}
+.v3b-share::backdrop { background: rgb(20 21 25 / .55); }
+.v3b-share .mh { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.v3b-share .mh h1 { font-size: 18px; font-weight: 800; margin: 0; }
+.v3b-share .sec { margin: 20px 0 0; padding: 0; }
+.v3b-share .lbl { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .65; margin-bottom: 8px; }
+.v3b-share .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); background: var(--bg); padding: 3px; gap: 3px; border-radius: 0; }
+.v3b-share .seg button { padding: 9px 10px; font: 700 13px var(--font-sans); border: 0; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; border-radius: 0; }
+.v3b-share .seg button.active { background: var(--accent); color: #FFFFFF; }
+.v3b-share .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v3b-share .btn { padding: 10px 12px; font: 600 13px var(--font-sans); border: 1px solid var(--line); background: var(--bg-raise); color: var(--ink); cursor: pointer; white-space: nowrap; border-radius: 0; }
+.v3b-share .btn-primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 700; }
+.v3b-share .v3b-share-images { margin-top: 10px; }
+.v3b-share-status:empty { display: none; }
+.v3b-share-status { margin: 12px 0 0; font-size: 13px; }
+.v3b-share-link { width: 100%; margin-top: 8px; }
+@media (max-width: 480px) { .v3b-share .grid2 { grid-template-columns: 1fr; } }
