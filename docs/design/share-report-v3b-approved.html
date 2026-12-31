@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CitMark — Share Report Modal</title>
+<style>
+:root {
+  --bg: #F4F4F1;
+  --ink: #141519;
+  --accent: #E8490F;
+  --accent-deep: #C23A08;
+  --bg-raise: #FFFFFF;
+  --line: #DCDAD2;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.sample-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+body { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-raise);
+  border: 1px solid var(--ink);
+  border-top: 5px solid var(--accent);
+  padding: 24px;
+}
+.mh { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.mh h1 { font-size: 18px; font-weight: 800; }
+.sec { margin-top: 20px; }
+.lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; margin-bottom: 8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); background: var(--bg); padding: 3px; gap: 3px; }
+.seg button { padding: 9px 10px; font-size: 13px; font-weight: 700; border: 0; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; font-family: var(--font-sans); }
+.seg button.active { background: var(--accent); color: #FFFFFF; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { padding: 10px 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--bg-raise); color: var(--ink); cursor: pointer; white-space: nowrap; font-family: var(--font-sans); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 700; }
+@media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="modal" role="dialog" aria-label="Share Report">
+    <div class="mh">
+      <h1>Share Report</h1>
+      <span class="sample-tag">Sample data</span>
+    </div>
+    <div class="sec">
+      <div class="lbl">Report Mode</div>
+      <div class="seg">
+        <button class="active" type="button">Client / Team</button>
+        <button type="button">Public Flex</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="lbl">Share Link</div>
+      <div class="grid2">
+        <button class="btn" type="button">Copy Link</button>
+        <button class="btn" type="button">Preview Report</button>
+        <button class="btn" type="button">Download Share Card</button>
+        <button class="btn" type="button">Revoke Link</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="lbl">Share Card</div>
+      <div class="seg">
+        <button class="active" type="button">Mention Rate</button>
+        <button type="button">Visibility Score</button>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn btn-primary" type="button">Copy Image</button>
+        <button class="btn" type="button">Download PNG</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
