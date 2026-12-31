@@ -7821,10 +7821,21 @@
     const notice = panel.querySelector('[role="status"]');
     const linkField = panel.querySelector("input");
     const links = new Map();
+    const readModes = new Set();
     let mode = "client_team";
     let metric = "mention";
     let busy = false;
+    async function readLink(m) {
+      if (readModes.has(m)) return;
+      readModes.add(m);
+      try {
+        const state = await api(path + "?mode=" + enc(m), "GET");
+        if (state && state.path) links.set(m, state.path);
+      } catch {}
+    }
     async function ensureLink() {
+      if (links.has(mode)) return links.get(mode);
+      await readLink(mode);
       if (links.has(mode)) return links.get(mode);
       const created = await api(path, "POST", { mode });
       assert(created.mode === mode && /^\/snapshots\/shares\/[A-Za-z0-9_-]{43}$/.test(created.path),
@@ -7864,6 +7875,7 @@
         select("[data-share-mode]", "shareMode", mode);
         notice.textContent = "";
         linkField.hidden = true;
+        readLink(mode);
         return;
       }
       if (control.dataset.shareMetric) {
@@ -7896,6 +7908,7 @@
         } else if (action === "revoke") {
           const result = await api(path + "?mode=" + enc(mode), "DELETE");
           links.delete(mode);
+          readModes.add(mode);
           linkField.hidden = true;
           notice.textContent = result.revoked ? "Share links revoked for this mode." : "No active share links for this mode.";
         } else if (action === "image") {
@@ -7922,6 +7935,7 @@
     }, { once: true });
     document.body.append(panel);
     panel.showModal();
+    readLink(mode);
   }
 
   function briefSections() {
