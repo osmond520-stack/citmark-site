@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="/assets/citmark-conversion.css?v=8978658ea3">
 <style>
 .auth-card-consent a { white-space: nowrap; }
+.auth-plan-line { margin: 0 0 14px; font-size: 14px; }
+.auth-plan-line a { white-space: nowrap; }
 #authCard .name-field { display: none; }
 #authCard.mode-register.mode-free-register :is(.name-field, .pw-field, .cf-field) { display: block; }
 #authCard.mode-register.mode-free-register .points-checkout { display: none; }
@@ -107,6 +109,7 @@
         <button class="button button-outline gbtn" type="button" id="authCardGoogleBtn" aria-disabled="false"><svg width="20" height="20" viewBox="0 0 48 48" style="flex:none;display:block"><path fill="#4285F4" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,13.955,4,4,13.955,4,24s9.955,20,20,20,20-9.955,20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#34A853" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#FBBC05" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#EA4335" d="M43.611,20.083H42V20H24v8h11.303c-.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="btn-capsule-label">Continue with Google</span></button>
         </div>
         <div class="auth-card-divider" aria-hidden="true"><span>or</span></div>
+        <p class="auth-plan-line" id="authPlanLine" hidden><span id="authPlanText"></span> <a href="/pricing/">Change plan</a></p>
         <form id="authCardLoginForm" novalidate>
           <div class="f-field capsule-field name-field">
             <label for="authCardFullName">Full name</label>
@@ -203,6 +206,20 @@
             cfEye.setAttribute("aria-label", show ? "Hide password" : "Show password");
           });
         }
+  var PLAN_LINES = {
+    monitoring: "Your plan: Monitoring \u2014 $49/month",
+    growth: "Your plan: Growth \u2014 $99/month",
+    "growth-90": "Your plan: Growth \u2014 $249 / 90 days",
+    team: "Your plan: Team \u2014 $299/month"
+  };
+  var planLine = document.getElementById("authPlanLine");
+  var planText = document.getElementById("authPlanText");
+  function renderPlanLine() {
+    if (!planLine || !planText) return;
+    var t = window.__citmarkTier;
+    if (t && PLAN_LINES[t]) { planText.textContent = PLAN_LINES[t]; planLine.hidden = false; }
+    else planLine.hidden = true;
+  }
   var msg = document.getElementById("authCardMsg");
   var googleBtn = document.getElementById("authCardGoogleBtn");
   var shopifyBtn = document.getElementById("authCardShopifyBtn");
@@ -256,6 +273,7 @@
     if (footText) footText.textContent = mode === "register" ? "Already have an account?" : "New to CitMark?";
     if (toggle) toggle.textContent = mode === "register" ? "Log in" : "Sign up";
     if (pwInput) pwInput.setAttribute("autocomplete", mode === "register" ? "new-password" : "current-password");
+    renderPlanLine();
     if (mode === "register" && !freeReg) showMsg("We'll email your password link after checkout.", false);
     else showMsg("", false);
   }
@@ -401,10 +419,24 @@
       })
       .catch(emailStartFail);
   }
+  function startAuthedCheckout() {
+    setBusy(true, "Starting checkout\u2026");
+    showMsg("", false);
+    var t = window.__citmarkTier;
+    var body = { tier: t === "growth-90" ? "growth" : t, period: t === "growth-90" ? "quarterly" : "monthly", intent: "start", success_url: "https://citmark.com/success", cancel_url: window.location.href };
+    fetch(BILLING_CHECKOUT_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (resp.ok && data && data.checkout_url) { window.location.href = data.checkout_url; return; }
+          checkoutFail(data);
+        });
+      })
+      .catch(function () { checkoutFail(null); });
+  }
   function gatedNav(url) {
     window.location.href = url;
   }
-  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login"); });
+  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login" + (window.__citmarkTier ? "?tier=" + encodeURIComponent(window.__citmarkTier) : "")); });
   if (shopifyBtn) shopifyBtn.addEventListener("click", function () { gatedNav("https://citmark.com/auth/shopify/login?intent=login"); });
 
   if (form) form.addEventListener("submit", function (ev) {
@@ -443,7 +475,8 @@
     if (isCheckoutRegister()) {
       /* Paid-intent checkout-first (?tier=monitoring|growth|growth-90|team) */
       cmTrack("email_submit");
-      startCheckout(email);
+      if (window.__citmarkAuthed) startAuthedCheckout();
+      else startCheckout(email);
       return;
     }
     var password = pwInput ? pwInput.value : "";
@@ -466,6 +499,12 @@
             enterPending(email, { from: "register", resent: !!(body && body.resent) });
             return null;
           });
+        }
+        if (window.__citmarkTier) {
+          window.__citmarkAuthed = true;
+          if (emailInput) emailInput.value = email;
+          setMode("register");
+          return null;
         }
         window.location.href = "https://citmark.com/dashboard/"; return null;
       }
@@ -512,6 +551,11 @@ fetch("https://citmark.com/auth/me", { credentials: "include" })
     var typed = em ? (em.value || "").trim().toLowerCase() : "";
     var mine = String(me.email || "").trim().toLowerCase();
     if (typed && typed !== mine) return;
+    if (window.__citmarkTier) {
+      window.__citmarkAuthed = true;
+      if (em) em.value = mine;
+      return;
+    }
     window.location.href = "https://citmark.com/dashboard/";
   })
   .catch(function () {});
