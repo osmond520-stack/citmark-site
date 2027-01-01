@@ -351,6 +351,8 @@
     brand_domain_taken: "That domain is already in use.",
     pack_cap_exceeded: "Run pack limit reached for this period.",
     pack_not_available: "This run pack is unavailable.",
+    share_link_unreturnable:
+      "This share link still works, but it can't be re-issued here. Revoke it first, then copy a new link.",
     no_active_subscription: "Run packs require an active plan.",
     seats_exceeded:
       "Member limit reached. Contact support to invite more people.",
@@ -7821,17 +7823,29 @@
     const notice = panel.querySelector('[role="status"]');
     const linkField = panel.querySelector("input");
     const links = new Map();
-    const readModes = new Set();
+    const readDone = new Set();
+    const readInflight = new Map();
+    const readGens = new Map();
     let mode = "client_team";
     let metric = "mention";
     let busy = false;
-    async function readLink(m) {
-      if (readModes.has(m)) return;
-      readModes.add(m);
-      try {
-        const state = await api(path + "?mode=" + enc(m), "GET");
-        if (state && state.path) links.set(m, state.path);
-      } catch {}
+    function readLink(m) {
+      if (readDone.has(m)) return Promise.resolve();
+      if (readInflight.has(m)) return readInflight.get(m);
+      const gen = readGens.get(m) || 0;
+      const p = (async () => {
+        try {
+          const state = await api(path + "?mode=" + enc(m), "GET");
+          if ((readGens.get(m) || 0) !== gen) return;
+          readDone.add(m);
+          if (state && state.path) links.set(m, state.path);
+        } catch {
+        } finally {
+          if (readInflight.get(m) === p) readInflight.delete(m);
+        }
+      })();
+      readInflight.set(m, p);
+      return p;
     }
     async function ensureLink() {
       if (links.has(mode)) return links.get(mode);
@@ -7908,7 +7922,8 @@
         } else if (action === "revoke") {
           const result = await api(path + "?mode=" + enc(mode), "DELETE");
           links.delete(mode);
-          readModes.add(mode);
+          readGens.set(mode, (readGens.get(mode) || 0) + 1);
+          readDone.add(mode);
           linkField.hidden = true;
           notice.textContent = result.revoked ? "Share links revoked for this mode." : "No active share links for this mode.";
         } else if (action === "image") {
