@@ -794,6 +794,22 @@ const tests = {
     await s.page.getByRole("button", { name: "Complete diagnosis details" }).click();
     await s.page.locator("#diagCategory").waitFor();
     await s.close();
+
+    // Pages that show other content keep a link to the report: no snapshot yet, then a saved one.
+    const saves = dashboardApi([row], { brands: [tracked] });
+    saves.api[REPORT] = buyerDoc;
+    const run = { run_id: "r1", brand_id: "b1", brand_name: brand.name, status: "done", started_at: "2026-12-20T08:00:00Z", engines: ["chatgpt"] };
+    const answers = [0, 1, 2].map((round) => ({ answer_id: "a" + round, question_id: "q1", question_text: "Best robot mower", engine: "chatgpt", round, status: "ok", answer_text: "Acme Mowers", summary: { brand_mentioned: true, citation_hostnames: [] } }));
+    for (const [path, name, runs] of [["/dashboard/questions", "dashboard-report-linked-answers", []], ["/dashboard/", "dashboard-report-linked-saved-snapshot", [run]]]) {
+      saves.api["GET /snapshots/history"] = { json: { runs } };
+      saves.api["GET /snapshots/history/r1"] = { json: { run, answers } };
+      const page = await open(path, saves.api);
+      page.dashboard = true;
+      await shows(page, ".diag-wait", "Your report for Acme Mowers is ready to read.");
+      assert.equal(await page.page.locator("#fusion-title").count(), runs.length);
+      await inspect(page, name);
+      await page.close();
+    }
   },
   async "shared report link opens without a session"() {
     const s = await open("/r/share-token", { "GET /diagnosis/share/share-token": { json: { view: "visitor", report } } });
