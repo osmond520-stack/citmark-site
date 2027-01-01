@@ -1122,6 +1122,7 @@ audio{max-width:100%}
   border: 1px solid var(--cm-line); border-top-width: 2px; border-radius: 12px;
 }
 .settings-pricing-card.featured { border-top-color: var(--cm-accent); }
+.settings-pricing-card.preselected { outline: 2px solid var(--accent); outline-offset: 3px; }
 .settings-pricing-card h3 { margin: 5px 0; }
 .settings-popular { position: absolute; top: 8px; right: 10px; color: var(--cm-accent-text); font-size: 9px; }
 .settings-tier-price { color: var(--cm-muted); font-size: 12px; }

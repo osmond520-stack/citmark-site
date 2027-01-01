@@ -5257,12 +5257,22 @@
     card.querySelector("[data-pack-details]").innerHTML = packDetails(pack, choices[0]);
   }
   let pricingCycle = "monthly";
+  let tierIntent = (() => {
+    try {
+      const t = new URLSearchParams(location.search).get("tier");
+      return ["monitoring", "growth", "growth-90", "team"].includes(t) ? t : null;
+    } catch { return null; }
+  })();
   function diagnosisCreditActive() {
     return diag() && voucher?.status === "active" &&
       voucher.amountOff === 29 && (!voucher.currency || voucher.currency === "USD");
   }
 
   function subscriptionPlans() {
+    if (tierIntent) {
+      pricingCycle = tierIntent === "growth-90" ? "quarterly" : "monthly";
+      requestAnimationFrame(() => document.querySelector(".settings-pricing-card.preselected")?.scrollIntoView({ block: "center" }));
+    }
     const quarterly = pricingCycle === "quarterly";
     const cards = [
       ["Monitoring", "$49", "/mo", ["9,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
@@ -5290,7 +5300,7 @@
       ).join("")}</div></div>
       <div class="settings-pricing-grid">${cards.map(([name, price, unit, perks, key, subtitle]) => {
         const featured = name === "Growth";
-        return `<article class="settings-pricing-card${featured ? " featured" : ""}">
+        return `<article class="settings-pricing-card${featured ? " featured" : ""}${key === tierIntent ? " preselected" : ""}">
           ${featured ? '<div class="kicker settings-popular">Most popular</div>' : ""}
           <h3>${name}</h3><div class="settings-tier-price"><strong>${price}</strong> ${unit}</div>
           ${featured ? `<p class="settings-tier-note">${quarterly ? "$83/mo equivalent · Save $48" : "or $249 / 90 days ($83/mo) · Save $48"}</p>` : `<p class="settings-tier-note">${esc(subtitle)}</p>`}
@@ -8086,6 +8096,7 @@
         return offer(v);
       case "pricingCycle":
         assert(v === "monthly" || v === "quarterly");
+        tierIntent = null;
         pricingCycle = v;
         await render();
         document.querySelector('[data-act="pricingCycle"][aria-pressed="true"]')?.focus();
