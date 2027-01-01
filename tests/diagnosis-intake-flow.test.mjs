@@ -18,8 +18,10 @@ if (shots) mkdirSync(shots, { recursive: true });
 const origin = "https://citmark.com";
 const TOKEN = "i1.b3JkZXI.1800000000.c2lnbmF0dXJl";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/json" };
+// CITMARK_QA_STEP sets the width step of the overflow scan.
+const STEP = Number(process.env.CITMARK_QA_STEP) || 40;
 const WIDTHS = [];
-for (let w = 1440; w >= 360; w -= 40) WIDTHS.push([w, 900]);
+for (let w = 1440; w >= 360; w -= STEP) WIDTHS.push([w, 900]);
 WIDTHS.push([390, 844], [375, 812], [1280, 670]);
 const CJK = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
 const RAW = /intake_token|order_not_found|profile_locked|invalid_[a-z]|checkout_(grant|temporarily)|_unavailable|no_pending|not_linked|brand_not_found|session_secret|diagnosis_store|\bdetail\b|undefined|\[object/;
@@ -42,12 +44,12 @@ const orderView = (over = {}) => ({
 const brand = { id: "b1", name: "Acme Mowers", domain: "acme.com", category_key: "", competitors: [], audit_only: true, competitor_domains: {} };
 const saved = (...orders) => ({ json: { ...brand, diagnosis_orders: orders } });
 const PATCH = "PATCH /brands/b1", PROFILE = "POST /diagnosis/orders/o1/profile";
-function dashboardApi(orders) {
-  const d = { orders };
+function dashboardApi(orders, { brands = [brand], me = {} } = {}) {
+  const d = { orders, brands };
   d.api = {
-    "GET /auth/me": { json: { user_id: "u1", team_id: "t1", role: "owner", tier: null, subscription_status: null, verified: true, guide_seen: true, brand_id: "b1" } },
+    "GET /auth/me": { json: { user_id: "u1", team_id: "t1", role: "owner", tier: null, subscription_status: null, verified: true, guide_seen: true, brand_id: "b1", ...me } },
     "GET /teams/t1/members": { json: { members: [{ user_id: "u1", role: "owner" }] } },
-    "GET /brands": { json: { brands: [brand] } },
+    "GET /brands": () => ({ json: { brands: d.brands } }),
     "GET /diagnosis/orders": () => ({ json: { orders: d.orders } }),
     [PATCH]: () => d.patch, [PROFILE]: () => d.profile,
   };
@@ -98,15 +100,15 @@ async function inspect(s, name, { scope = "body", clip } = {}) {
   assert.equal(await s.page.evaluate(() => window.__xss), undefined, name + ": injected markup ran");
   for (const [width, height] of WIDTHS) {
     await s.page.setViewportSize({ width, height });
-    const wide = await s.page.evaluate(() => {
+    const wide = await s.page.evaluate((region) => {
       const limit = document.documentElement.clientWidth;
-      return { page: document.documentElement.scrollWidth - limit, out: [...document.querySelectorAll("main *")]
+      return { page: document.documentElement.scrollWidth - limit, out: [...document.querySelectorAll(region)]
         .filter((el) => el.checkVisibility?.({ visibilityProperty: true }) && !el.closest("svg, [aria-hidden=true]"))
         .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 2 && (r.right > limit + 1 || r.left < -1); })
         .slice(0, 3).map((el) => el.tagName + "#" + el.id + "." + el.className) };
-    });
+    }, s.dashboard ? "#diagnosisSections *, .entry *" : "main *");
     assert.ok(wide.page <= 0, `${name} @${width}x${height}: page is ${wide.page}px too wide`);
-    if (!s.dashboard) assert.deepEqual(wide.out, [], `${name} @${width}x${height}: element past the edge`);
+    assert.deepEqual(wide.out, [], `${name} @${width}x${height}: element past the edge`);
   }
   if (shots) for (const width of [1440, 390]) {
     await s.page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -565,6 +567,108 @@ const tests = {
     await inspect(s, "dashboard-overview-details-needed");
     await s.page.getByRole("button", { name: "Complete diagnosis details" }).first().click();
     await shows(s, "#orderDiagnosis", "Confirm which brand it is for.");
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  },
+  async "dashboard shows a paid order before any brand exists"() {
+    const me = { guide_seen: false, brand_id: null };
+    const answers = async (s) => {
+      await s.page.locator("#ownCategory").fill("Robot lawn mowers");
+      await s.page.locator("#ownPoints").fill("Quiet");
+      await s.page.locator("#ownRivals").fill("Mammotion");
+    };
+    const save = (s) => s.page.locator('[data-act="saveDiagnosisOrder"][data-val="o1"]').click();
+    for (const [path, name, scope] of [["/dashboard/", "dashboard-overview-no-brand", "#overviewDiagnosis"], ["/dashboard/brand-edit", "dashboard-brand-edit-no-brand", "#part-brand-edit"]]) {
+      const d = dashboardApi([orderView()], { brands: [], me });
+      const s = await open(path, d.api);
+      s.dashboard = true;
+      await shows(s, scope, "This diagnosis is for acme.com. You can also use the link in your confirmation email.");
+      assert.equal(await s.page.locator("#obDomain").count(), 0);
+      assert.equal(await s.page.locator("#bnDomain").count(), path === "/dashboard/" ? 0 : 1);
+      await inspect(s, name);
+      await answers(s);
+      d.profile = fail(503, "diagnosis_intake_unavailable");
+      await save(s);
+      await shows(s, "#feedback", "Your diagnosis details weren't saved.");
+      assert.equal(await s.page.locator("#ownPoints").inputValue(), "Quiet");
+      // The server links the order to a new brand: the dashboard switches to it.
+      const done = orderView({ brand_id: "b1", status: "ready", profile_complete: true, missing_fields: [], queue_position: 2, eta_date: "2027-01-06" });
+      d.profile = () => { d.brands = [brand]; d.orders = [done]; return { json: done }; };
+      d.api[PROFILE] = () => typeof d.profile === "function" ? d.profile() : d.profile;
+      await save(s);
+      await shows(s, "#feedback", "Saved. We have everything we need. Queue position 2.");
+      assert.deepEqual(s.last(PROFILE).body, { category: "Robot lawn mowers", selling_points: ["Quiet"], competitors: ["Mammotion"] });
+      await shows(s, "#identity", "Acme Mowers");
+      if (path === "/dashboard/") await shows(s, "#view", "is in progress.");
+      else await shows(s, "#brandDiagnosis", "In the queue");
+      await inspect(s, name + "-saved");
+      await s.close();
+    }
+
+    // Saved, but the order isn't linked to a brand yet: its status stays on both pages.
+    const d = dashboardApi([orderView({ brand_domain: null, missing_fields: ["brand_domain", "category"] })], { brands: [], me });
+    let s = await open("/dashboard/", d.api);
+    await shows(s, "#overviewDiagnosis", "Tell us which brand this diagnosis is for.");
+    await s.page.locator("#ownCategory").fill("Robot lawn mowers");
+    d.profile = { json: orderView({ brand_domain: null, missing_fields: ["brand_domain"] }) };
+    await save(s);
+    await shows(s, "#feedback", "Saved. Still needed: website domain.");
+    await shows(s, "#overviewDiagnosis", "Still needed: website domain.");
+    await s.close();
+
+    // Work already started: status only.
+    d.orders = [orderView({ status: "in_progress", profile_complete: true, missing_fields: [], eta_date: "2027-01-06" })];
+    s = await open("/dashboard/", d.api);
+    s.dashboard = true;
+    await shows(s, "#overviewDiagnosis", "Estimated delivery Jan 6.");
+    assert.equal(await s.page.locator("#overviewDiagnosis input").count(), 0);
+    await inspect(s, "dashboard-overview-no-brand-in-progress");
+    await s.close();
+
+    // Two orders: each form saves its own order and keeps what was typed in the other.
+    d.orders = [orderView(), orderView({ order_id: "o2", order_no: "CM-20270101-0043", brand_domain: "other.com" })];
+    s = await open("/dashboard/", d.api);
+    s.dashboard = true;
+    await shows(s, "#overviewDiagnosis", "This diagnosis is for other.com.");
+    await inspect(s, "dashboard-overview-no-brand-two-orders");
+    await s.page.locator("#ownCategory").fill("Robot lawn mowers");
+    await s.page.locator("#own2Category").fill("Hedge trimmers");
+    d.profile = { json: orderView({ missing_fields: ["selling_points", "competitors"] }) };
+    await save(s);
+    await shows(s, "#orderDiagnosis", "Still needed: selling points and competitors.");
+    assert.deepEqual(s.last(PROFILE).body, { category: "Robot lawn mowers" });
+    assert.equal(await s.page.locator("#own2Category").inputValue(), "Hedge trimmers");
+    assert.deepEqual(s.errors, []);
+    await s.close();
+
+    // No order, a closed order or a failed read: setup is unchanged.
+    for (const reply of [{ json: { orders: [] } }, { json: { orders: [orderView({ status: "refunded" })] } }, fail(403, "email_not_verified"), fail(503, "diagnosis_store_unavailable")]) {
+      d.api["GET /diagnosis/orders"] = reply;
+      s = await open("/dashboard/", d.api);
+      await s.page.locator("#obDomain").waitFor();
+      assert.equal(await s.page.locator("#diagnosisSections").count(), 0);
+      await s.close();
+      s = await open("/dashboard/brand-edit", d.api);
+      await s.page.locator("#bnDomain").waitFor();
+      assert.equal(await s.page.locator("#diagnosisSections").count(), 0);
+      await s.close();
+    }
+  },
+  async "dashboard picks up the brand created when a guest order is attached"() {
+    // Listing orders attaches the guest order and creates its brand, after /brands was read.
+    const d = dashboardApi([orderView({ brand_id: "b1" })], { brands: [], me: { guide_seen: false, brand_id: null } });
+    d.api["GET /diagnosis/orders"] = () => { d.brands = [brand]; return { json: { orders: d.orders } }; };
+    const s = await open("/dashboard/brand-edit", d.api);
+    await shows(s, "#brandDiagnosis", "Still needed: category, selling points and competitors.");
+    assert.equal(await s.page.locator("#bnDomain").count(), 0);
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  },
+  async "dashboard overview shows an open order beside a tracked brand without a plan"() {
+    const d = dashboardApi([orderView({ brand_domain: "other.com" })], { brands: [{ ...brand, audit_only: false }] });
+    const s = await open("/dashboard/", d.api);
+    await s.page.getByRole("button", { name: "Complete diagnosis details" }).first().click();
+    await shows(s, "#orderDiagnosis", "This diagnosis is for other.com, not Acme Mowers.");
     assert.deepEqual(s.errors, []);
     await s.close();
   },

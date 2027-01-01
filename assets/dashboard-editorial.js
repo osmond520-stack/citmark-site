@@ -290,7 +290,8 @@
     if (p === "/brands/category-keys") return read;
     if (p === "/brands" || p === "/brands/suggest-name")
       return editable() && canCreate();
-    if (method === "POST" && /^\/diagnosis\/orders\/[^/]+\/profile$/.test(p)) return !!brand && editable();
+    if (method === "POST" && /^\/diagnosis\/orders\/[^/]+\/profile$/.test(p)) return editable();
+    if (p === "/diagnosis/orders") return read;
     if (p.startsWith("/diagnosis/")) return read && !!brand;
     if (p === "/auth/post-purchase-guide/seen") return plan.track;
     if (p === "/notifications" && read) return true;
@@ -1531,55 +1532,63 @@
       r.eta_date ? `Estimated delivery ${date(r.eta_date)}.` : "",
     ].filter(Boolean).join(" ");
   }
+  // Without a brand, every order we still owe a report on is shown here.
+  const brandlessDiagnoses = () => brand ? [] : list(diagnosisOrders).filter((r) =>
+    safeId(r?.order_id) && ["paid", "ready", "in_progress"].includes(r.status));
   const isPlaceholderName = () => !!domain(brand.name) && domain(brand.name) === domain(brand.domain);
   // The order view lists what is missing but never returns saved answers, so a
   // saved field stays blank with a note. Blank fields are not sent and keep their value.
-  function diagnosisForm(r, linked) {
-    const id = linked ? "diag" : "own", missing = missingDiagnosisFields(r);
+  function diagnosisForm(r, linked, id) {
+    const missing = missingDiagnosisFields(r);
     const suggest = linked || (!has(r.brand_id) && !str(r.brand_domain) && brands.length === 1);
-    const key = str(brand.category_key), brandName = isPlaceholderName() ? "" : str(brand.name);
+    const key = str(brand?.category_key), brandName = !brand || isPlaceholderName() ? "" : str(brand.name);
     const offer = (k, value) => suggest && missing.includes(k) ? value : "";
     const hint = (k, text) => missing.includes(k) ? text : "Already saved. Leave blank to keep it.";
     const input = (name, label, k, value, text, attrs = "") =>
       `<label>${esc(label)}<input type="text" id="${id}${name}" value="${esc(value)}" aria-describedby="${id}${name}Hint" ${attrs}><span id="${id}${name}Hint" class="br-hint">${esc(text)}</span></label>`;
     const lines = (name, label, k, value, text) =>
       `<label>${esc(label)}<textarea id="${id}${name}" rows="4" aria-describedby="${id}${name}Hint">${esc(value)}</textarea><span id="${id}${name}Hint" class="br-hint">${esc(hint(k, text))}</span></label>`;
-    const rivals = rivalNames().slice(0, 10).map((name) => {
+    const rivals = (brand ? rivalNames() : []).slice(0, 10).map((name) => {
       const site = domain(brand.competitor_domains?.[name]);
       return site && site !== name ? name + ", " + site : name;
     });
     const name = linked && !missing.includes("brand_name") ? ""
       : input("Name", "Brand name", "brand_name", str(r.brand_name) || offer("brand_name", brandName), "The name buyers know you by.", 'maxlength="120"');
     const site = linked ? ""
-      : input("Domain", "Website domain", "brand_domain", str(r.brand_domain) || offer("brand_domain", str(brand.domain)), "The site this diagnosis is for.", 'maxlength="253" inputmode="url" placeholder="yourbrand.com"');
+      : input("Domain", "Website domain", "brand_domain", str(r.brand_domain) || offer("brand_domain", str(brand?.domain)), "The site this diagnosis is for.", 'maxlength="253" inputmode="url" placeholder="yourbrand.com"');
     return `<div class="br-fields br-diag">${name}${site}
         ${input("Category", "Category", "category", offer("category", key && key !== "generic" ? categoryLabel(key) : ""), hint("category", "What you sell, in a few words."), 'maxlength="120" placeholder="Robot lawn mowers"')}
         ${lines("Points", "Selling points", "selling_points", "", "One per line, up to 10.")}
         ${lines("Rivals", "Competitors", "competitors", offer("competitors", rivals.join("\n")), "One per line, up to 10. Add a website after a comma: Rival, rival.com")}
       </div>`;
   }
-  function diagnosisSection(r, linked) {
+  function diagnosisSection(r, linked, form = linked ? "diag" : "own") {
     if (!r) return "";
-    const notice = linked ? "" : `<p class="br-diag-note">${esc(str(r.brand_domain)
-      ? `This diagnosis is for ${r.brand_domain}, not ${brand.name}.`
-      : "This diagnosis isn't linked to a brand yet. Confirm which brand it is for.")} You can also use the link in your confirmation email.</p>`;
-    return `<section class="br-section" id="${linked ? "brandDiagnosis" : "orderDiagnosis"}">
+    const about = !str(r.brand_domain)
+      ? brand ? "This diagnosis isn't linked to a brand yet. Confirm which brand it is for." : "Tell us which brand this diagnosis is for."
+      : `This diagnosis is for ${r.brand_domain}${brand ? `, not ${brand.name}` : ""}.`;
+    const notice = linked || !isOpenOrder(r) ? "" : `<p class="br-diag-note">${esc(about)} You can also use the link in your confirmation email.</p>`;
+    return `<section class="br-section" id="${linked ? "brandDiagnosis" : form === "own" ? "orderDiagnosis" : "orderDiagnosis-" + form}" data-form="${form}">
       ${brandSectionHead("Diagnosis details", has(r.order_no) ? "Order " + r.order_no : "One-time diagnosis")}
       <div class="br-diag-status" role="status"><strong>${esc(diagnosisLabel(r))}</strong><span>${esc(diagnosisStatusLine(r))}</span></div>
       ${notice}
-      ${editable() ? diagnosisForm(r, linked) + (linked
+      ${editable() && isOpenOrder(r) ? diagnosisForm(r, linked, form) + (linked
         ? button("Save diagnosis details", "saveBrand", "diagnosis", "br-btn br-save")
         : button("Save diagnosis details", "saveDiagnosisOrder", r.order_id, "br-btn br-save")) : ""}
     </section>`;
   }
-  const diagnosisSections = () => diagnosisSection(linkedDiagnosis(), true) + diagnosisSection(unlinkedDiagnosis(), false);
+  // Each brandless order keeps its own form; its place in the list doesn't change on save.
+  const diagnosisSections = () => brand
+    ? diagnosisSection(linkedDiagnosis(), true) + diagnosisSection(unlinkedDiagnosis(), false)
+    : brandlessDiagnoses().map((r, i) => diagnosisSection(r, false, i ? "own" + (i + 1) : "own")).join("");
+  const diagnosisBox = () => `<div id="diagnosisSections">${diagnosisSections()}</div>`;
   // Repaint without losing typed text. If an order turns out to be unlinked,
   // what was typed moves into that order's own form.
   function paintDiagnosis(savedForm = "") {
     const box = $("diagnosisSections");
     if (!box) return;
     const typed = all("input, textarea", box)
-      .filter((x) => x.value !== x.defaultValue && !(savedForm && x.id.startsWith(savedForm)))
+      .filter((x) => x.value !== x.defaultValue && x.closest("[data-form]")?.dataset.form !== savedForm)
       .map((x) => [x.id, x.value]);
     box.innerHTML = diagnosisSections();
     for (const [id, value] of typed) {
@@ -1618,6 +1627,20 @@
       if (order?.order_id === r.order_id) order = r;
     }
   }
+  const pickBrand = (requested) => (plan.team && brands.find(b => b.id === requested)) ||
+    brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
+  // The server creates the brand when it links an order to one. Pick it up here,
+  // so the customer isn't asked to add it again.
+  async function adoptDiagnosisBrand() {
+    const ids = list(diagnosisOrders).map((r) => r?.brand_id).filter(safeId);
+    if (brand || brandError || !ids.length) return false;
+    const data = await optional(api("/brands"));
+    const rows = list(data?.brands).filter(b => safeId(b?.id) && str(b.name));
+    if (stopped || brand || !rows.length) return false;
+    brands = rows;
+    brand = brands.find(b => b.id === identity.brand_id) || brands.find(b => ids.includes(b.id)) || pickBrand();
+    return true;
+  }
   const findOrder = (id) => list(diagnosisOrders).find((r) => String(r.order_id) === String(id));
   // A refused save means the order changed since it was loaded: show where it stands now.
   async function diagnosisRefused(error) {
@@ -1628,6 +1651,11 @@
     if (error.code === "diagnosis_order_not_linked" && $("orderDiagnosis"))
       throw failure("Your diagnosis order isn't linked to this brand, so nothing was saved. Confirm which brand it is for below, or use the link in your confirmation email.");
     throw error;
+  }
+  // An account with a tracked brand but no plan can still be waiting on a diagnosis.
+  async function openDiagnosis() {
+    await readDiagnosisOrders();
+    if (!stopped) order = linkedDiagnosis() || list(diagnosisOrders).find((r) => r.brand_id === brand.id && r.status === "in_progress") || unlinkedDiagnosis();
   }
   async function diagnosisReport() {
     await readDiagnosisOrders();
@@ -2571,6 +2599,16 @@
       ) +
       `</div>`
     );
+  }
+  function brandlessDiagnosisFrame() {
+    const details = brandlessDiagnoses().some((r) => isOpenOrder(r) && missingDiagnosisFields(r).length);
+    return `<div class="entry"><div class="entry-main">` +
+      entryHead("Diagnosis", details ? "Complete your" : "Your diagnosis", details ? "diagnosis details." : "is in progress.",
+        details ? "Add the missing brand details so we can begin your one-time $29 diagnosis." : "We have your brand details. Your report will appear here when it\u2019s ready.") +
+      `<div class="entry-decision"><div class="entry-decision-label mono">Paid / $29 one-time diagnosis</div>` +
+      `<p class="entry-state-line"><span class="entry-dot orange"></span><strong class="entry-state-strong">${details ? "Action needed" : "In progress"}</strong></p>` +
+      `<p class="entry-quiet">${details ? "Some brand details are still missing." : "No action needed right now."}</p></div></div>` +
+      `<div class="entry-rail" id="overviewDiagnosis">${diagnosisBox()}</div></div>`;
   }
   function entryFrame04() {
     const b = brand.name;
@@ -4883,12 +4921,15 @@
   function editBrand() {
     if (brandError) return retry("Could not load brands.");
     if (view === "brands-new" || !brand) {
+      const pending = brandlessDiagnoses().length ? diagnosisBox() : "";
       if (!canCreate() || !editable())
         return (
+          pending +
           note("Brand creation unavailable for this account.") +
           goBtn("plan", "Review plans")
         );
       return (
+        pending +
         title("Add a brand") +
         note(
           "Add your website, review questions and connections, then run a snapshot.",
@@ -4909,7 +4950,7 @@
         ${can ? button("Save Changes", "saveBrand", "", "br-btn br-save", "disabled") : ""}
       </div>
     </section>
-    <div id="diagnosisSections">${diagnosisSections()}</div>
+    ${diagnosisBox()}
     <section class="br-section" id="brandCategory">${brandCategorySection()}</section>
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
     <section class="br-section" id="brandSchedulePanel">${brandSchedulePanelInner(brandSettings.schedule)}</section>
@@ -7681,11 +7722,13 @@
         await Promise.allSettled([
           ...(needsSnapshot ? [snapshotLoad] : []),
           ...(["overview", "questions", "tools-p6", "snapshot-report", ...workspaces].includes(view) ? [draftLoad] : []),
-          ...(diag() || (plan === permissions.none && brand?.audit_only) ? [diagnosisLoad] : []),
+          ...(diag() || plan === permissions.none ? [diagnosisLoad] : []),
         ]);
         if (token !== epoch || stopped) return;
         let body;
-        if (brandError || pointerError) body = retry("Could not load your workspace brands.");
+        if (brandError || pointerError) body = retry("Could not load your workspace brands.") +
+          (view === "overview" && brandlessDiagnoses().length && !brandError ? brandlessDiagnosisFrame() : "");
+        else if (view === "overview" && brandlessDiagnoses().length) body = brandlessDiagnosisFrame();
         else if (view === "onboarding" || !brand) body = onboardingWizard();
         else if (view === "snapshot-report") body = await snapshotReportPage(token);
         else if (plan === permissions.none && !current && view !== "overview") body = noPlanStarter();
@@ -7859,6 +7902,23 @@
       /* chat is optional; the app is not */
     }
   }
+  function loadBrand() {
+    if (brand && !pointerError && (diag() || plan === permissions.none)) {
+      diagnosisLoadFailed = false;
+      diagnosisLoad = !diag() && !brand.audit_only ? optional(openDiagnosis()) : diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
+    }
+    if (brand && !pointerError && (plan.track || plan === permissions.none)) {
+      snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
+         .then(() => {
+          if (stopped) return;
+          refreshBell();
+          $("banner").innerHTML = runBanner() + (diag() || plan === permissions.monitoring ? upgrade() : "");
+        });
+      if (plan.studio) draftLoad = optional(readDrafts()).then(() => {
+        if (!stopped) { refreshDraftBadge(); refreshBell(); }
+      });
+    }
+  }
   async function boot() {
     try {
       // Identity and the brand list are independent session reads: fire
@@ -7889,8 +7949,12 @@
       brandError = !Array.isArray(data?.brands);
       brands = list(data?.brands).filter(b => safeId(b?.id) && str(b.name));
       const requested = new URLSearchParams(location.search).get("brand");
-      brand = (plan.team && brands.find(b => b.id === requested)) ||
-        brands.find(b => b.id === identity.brand_id) || brands.find(b => !b.audit_only) || brands[0];
+      brand = pickBrand(requested);
+      if (!brand && !brandError) {
+        await optional(readDiagnosisOrders());
+        await adoptDiagnosisBrand();
+        if (stopped) return;
+      }
       // Pointer guard (PD ruling 2026-12-28, real-field edition):
       // /auth/me carries no brand pointer - its body is {user_id, email,
       // team_id, tier, subscription_status, verified, signup_payload,
@@ -7903,21 +7967,7 @@
         ["active", "trialing", "past_due"].includes(identity.subscription_status));
       emit(brandError ? "dashboard:brand-error" : "dashboard:brand");
 
-      if (brand && !pointerError && (diag() || (plan === permissions.none && brand.audit_only))) {
-        diagnosisLoadFailed = false;
-        diagnosisLoad = diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
-      }
-      if (brand && !pointerError && (plan.track || plan === permissions.none)) {
-        snapshotLoad = readSnapshots().catch(error => { if (plan.track) dataError = error.message; })
-           .then(() => {
-            if (stopped) return;
-            refreshBell();
-            $("banner").innerHTML = runBanner() + (diag() || plan === permissions.monitoring ? upgrade() : "");
-          });
-        if (plan.studio) draftLoad = optional(readDrafts()).then(() => {
-          if (!stopped) { refreshDraftBadge(); refreshBell(); }
-        });
-      }
+      loadBrand();
       await render();
       if (stopped) return;
       const route = parseRoute();
@@ -8377,7 +8427,9 @@
       case "saveDiagnosisOrder": {
         const now = findOrder(v);
         assert(now, errors.order_not_found);
-        const { name, site, details } = readDiagnosisForm("own");
+        const form = document.querySelector(`[data-act="saveDiagnosisOrder"][data-val="${CSS.escape(v)}"]`)?.closest("[data-form]")?.dataset.form;
+        assert(form, errors.order_not_found);
+        const { name, site, details } = readDiagnosisForm(form);
         const payload = {
           ...(name && name !== now.brand_name ? { brand_name: name } : {}),
           ...(site && site !== now.brand_domain ? { brand_domain: site } : {}),
@@ -8387,7 +8439,18 @@
         const r = await post("/diagnosis/orders/" + enc(v) + "/profile", payload).catch(diagnosisRefused);
         if (stopped || !r) return;
         mergeDiagnosisOrders([r]);
-        paintDiagnosis("own");
+        paintDiagnosis(form);
+        // Wait for other typed orders before the page is redrawn around the new brand.
+        if (!brand && !all("#diagnosisSections :is(input, textarea)").some(x => x.value !== x.defaultValue)) {
+          if (await adoptDiagnosisBrand()) {
+            pointerError = false;
+            emit("dashboard:brand");
+            loadBrand();
+          }
+          if (stopped) return;
+          await render(true);
+          if (stopped) return;
+        }
         document.querySelector("#diagnosisSections .br-save")?.focus({ preventScroll: true });
         say(`Saved. ${diagnosisStatusLine(r)}`);
         return;
