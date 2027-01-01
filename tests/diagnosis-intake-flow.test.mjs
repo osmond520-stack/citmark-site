@@ -2,7 +2,8 @@
 // paid-return, success and dashboard faces that go with it. Every request is
 // mocked: no accounts, billable calls or live sign-off.
 // Run: node tests/diagnosis-intake-flow.test.mjs
-// Set CITMARK_QA_OUTPUT=<dir> to save a 1440 and 390 screenshot of each state.
+// Set CITMARK_QA_OUTPUT=<dir> to save a screenshot of each state, at 1440 and 390
+// unless CITMARK_QA_SHOTS lists other widths.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -20,7 +21,7 @@ const TOKEN = "i1.b3JkZXI.1800000000.c2lnbmF0dXJl";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/json" };
 // CITMARK_QA_STEP sets the width step of the overflow scan.
 const STEP = Number(process.env.CITMARK_QA_STEP) || 40;
-const WIDTHS = [];
+const WIDTHS = [], SHOT_WIDTHS = (process.env.CITMARK_QA_SHOTS || "1440,390").split(",").map(Number);
 for (let w = 1440; w >= 360; w -= STEP) WIDTHS.push([w, 900]);
 WIDTHS.push([390, 844], [375, 812], [1280, 670]);
 const CJK = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
@@ -42,6 +43,15 @@ const orderView = (over = {}) => ({
   missing_fields: ["category", "selling_points", "competitors"], queue_position: 1, eta_date: null, eta_hint: null, delivery_status: null, ...over,
 });
 const brand = { id: "b1", name: "Acme Mowers", domain: "acme.com", category_key: "", competitors: [], audit_only: true, competitor_domains: {} };
+// The report the backend stores on delivery: the sample's shape with the buyer's brand and order number.
+const sample = {};
+new Function("window", readFileSync(join(root, "assets/report-v2-fixture.js"), "utf8")).call(sample, sample);
+const report = { ...JSON.parse(JSON.stringify(sample.CITMARK_REPORT_FIXTURE.report).replaceAll("Demo Brewgear", "Acme Mowers").replaceAll("demobrewgear.example", "acme.com")), isSample: false, orderLabel: "CM-20270101-0042", deliveredOn: "2027-01-01" };
+delete report.sec06; // Example-only section: delivered reports don't carry it.
+const buyerDoc = { json: { view: "buyer", report, voucher: null, share: { status: "none" } } };
+const delivered = (over = {}) => orderView({ status: "delivered", profile_complete: true, missing_fields: [], queue_position: null, ...over });
+const GRANT_USED = "This checkout link has already been used. If you already paid, check your inbox for our email. If you didn't finish paying, start a new checkout — this link can't be used again.";
+const NOT_LINKED = "This brand isn't linked to your diagnosis order, so nothing was saved. Finish your diagnosis details with the link in your confirmation email.";
 const saved = (...orders) => ({ json: { ...brand, diagnosis_orders: orders } });
 const PATCH = "PATCH /brands/b1", PROFILE = "POST /diagnosis/orders/o1/profile";
 function dashboardApi(orders, { brands = [brand], me = {} } = {}) {
@@ -70,7 +80,7 @@ async function open(path, api = {}, options = {}) {
   page.setDefaultTimeout(8000);
   const calls = [], errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.route("**/*", async (route) => {
+  await context.route("**/*", async (route) => {
     const req = route.request(), url = new URL(req.url());
     if (url.origin !== origin) return route.abort();
     const key = req.method() + " " + url.pathname;
@@ -83,7 +93,8 @@ async function open(path, api = {}, options = {}) {
     }
     if (url.pathname === "/auth/me") return route.fulfill({ status: 401, json: { detail: "unauthorized" } });
     if (url.pathname === "/auth/chrome") return route.fulfill({ json: { authenticated: false } });
-    let file = join(root, url.pathname.startsWith("/dashboard/") ? "/dashboard/" : url.pathname);
+    const shell = ["/dashboard/", "/r/"].find((p) => url.pathname.startsWith(p));
+    let file = join(root, shell || url.pathname);
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
     if (!existsSync(file)) return route.fulfill({ json: {} });
     return route.fulfill({ body: readFileSync(file), contentType: TYPES[extname(file)] || "application/octet-stream" });
@@ -106,12 +117,12 @@ async function inspect(s, name, { scope = "body", clip } = {}) {
         .filter((el) => el.checkVisibility?.({ visibilityProperty: true }) && !el.closest("svg, [aria-hidden=true]"))
         .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 2 && (r.right > limit + 1 || r.left < -1); })
         .slice(0, 3).map((el) => el.tagName + "#" + el.id + "." + el.className) };
-    }, s.dashboard ? "#diagnosisSections *, .entry *" : "main *");
+    }, s.dashboard ? "#diagnosisSections *, .entry *, .diag-wait *" : "main *");
     assert.ok(wide.page <= 0, `${name} @${width}x${height}: page is ${wide.page}px too wide`);
     assert.deepEqual(wide.out, [], `${name} @${width}x${height}: element past the edge`);
   }
-  if (shots) for (const width of [1440, 390]) {
-    await s.page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+  if (shots) for (const width of SHOT_WIDTHS) {
+    await s.page.setViewportSize({ width, height: width === 390 ? 844 : width === 1280 ? 800 : 900 });
     await s.page.waitForTimeout(150);
     const target = join(shots, `${name}-${width}.png`);
     if (clip) await s.page.locator(clip).scrollIntoViewIfNeeded().then(() => s.page.screenshot({ path: target }));
@@ -387,7 +398,8 @@ const tests = {
       await shows(s, "#authCardMsg", "You can try again now.");
       reply = fail(409, "checkout_grant_used");
       await submit.click();
-      await shows(s, "#authCardMsg", "This checkout has already been used.");
+      await shows(s, "#authCardMsg", "This checkout link");
+      assert.equal(await s.page.locator("#authCardMsg").innerText(), GRANT_USED);
       assert.equal(s.count(START), 1, "the 503 retry reuses the grant");
       assert.equal(s.last(PAY).body.checkout_grant, "grant-1");
       await inspect(s, face + "-checkout-used");
@@ -511,7 +523,9 @@ const tests = {
     d.patch = fail(409, "diagnosis_order_not_linked");
     d.orders = [orderView({ brand_name: null, brand_domain: null })];
     await s.page.getByRole("button", { name: "Save diagnosis details" }).click();
-    await shows(s, "#feedback", "isn't linked to this brand, so nothing was saved. Confirm which brand it is for below");
+    await shows(s, "#feedback", "This brand isn't linked");
+    assert.equal(await s.page.locator("#feedback").innerText(), NOT_LINKED);
+    await shows(s, "#orderDiagnosis", "Confirm which brand it is for.");
     assert.equal(await s.page.locator("#ownCategory").inputValue(), "Robot lawn mowers");
     await inspect(s, "dashboard-not-linked-with-form", { scope: "body", clip: "#orderDiagnosis" });
     await s.close();
@@ -522,7 +536,8 @@ const tests = {
     await s.page.locator("#diagCategory").fill("Robot lawn mowers");
     d.orders = [];
     await s.page.getByRole("button", { name: "Save diagnosis details" }).click();
-    await shows(s, "#feedback", "Finish your diagnosis details with the link in your confirmation email.");
+    await shows(s, "#feedback", "This brand isn't linked");
+    assert.equal(await s.page.locator("#feedback").innerText(), NOT_LINKED);
     await inspect(s, "dashboard-not-linked-email", { scope: "body" });
     assert.deepEqual(s.errors, []);
     await s.close();
@@ -661,6 +676,129 @@ const tests = {
     const s = await open("/dashboard/brand-edit", d.api);
     await shows(s, "#brandDiagnosis", "Still needed: category, selling points and competitors.");
     assert.equal(await s.page.locator("#bnDomain").count(), 0);
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  },
+  async "dashboard opens a delivered report before any brand exists"() {
+    const me = { guide_seen: false, brand_id: null, team_id: null }, REPORT = "GET /diagnosis/report";
+    const opensReport = async (s, query) => {
+      const [tab] = await Promise.all([s.page.waitForEvent("popup"), s.page.getByRole("link", { name: "Open diagnosis report" }).first().click()]);
+      await tab.waitForFunction(() => document.querySelector("#report-root").textContent.includes("Acme Mowers"));
+      assert.equal(new URL(tab.url()).pathname + new URL(tab.url()).search, "/report/" + query);
+      assert.doesNotMatch(await tab.locator("#report-root").innerText(), /Demo Brewgear/);
+      await tab.close();
+    };
+    const noSetup = async (s) => {
+      assert.equal(await s.page.locator("#obDomain").count(), 0);
+      assert.doesNotMatch(await s.page.locator("#view").innerText(), /Step 01 of 03|Get a \$29 diagnosis/i);
+    };
+    // The order list shows it with no brand, misses it, or can't be read.
+    for (const [name, orders, query] of [
+      ["listed", { json: { orders: [delivered({ brand_name: null, brand_domain: null })] } }, "?order_id=o1"],
+      ["unlisted", { json: { orders: [] } }, ""],
+      ["unreadable", fail(503, "diagnosis_store_unavailable"), ""],
+    ]) {
+      const d = dashboardApi([], { brands: [], me });
+      Object.assign(d.api, { "GET /diagnosis/orders": orders, [REPORT]: buyerDoc });
+      for (const path of ["/dashboard/", "/dashboard/questions", "/dashboard/onboarding"]) {
+        const s = await open(path, d.api);
+        s.dashboard = true;
+        await shows(s, ".entry-title", "Your diagnosis is ready.");
+        await noSetup(s);
+        assert.equal(s.last(REPORT).query.get("order_id"), query ? "o1" : null);
+        await shows(s, ".entry-intro", "where AI mentioned Acme Mowers");
+        if (path === "/dashboard/") {
+          await inspect(s, "dashboard-report-no-brand-" + name);
+          await opensReport(s, query);
+        }
+        await s.close();
+      }
+      const s = await open("/dashboard/brand-edit", d.api);
+      s.dashboard = true;
+      await shows(s, "#part-brand-edit", "Your report for Acme Mowers is ready to read.");
+      assert.equal(await s.page.locator("#bnDomain").count(), 1);
+      if (name === "listed") await inspect(s, "dashboard-brand-edit-report-no-brand");
+      await s.close();
+    }
+
+    // The entry stays when only the report read fails, or the account has been here before.
+    for (const [over, reply] of [[{}, fail(503, "report_store_unavailable")], [{ guide_seen: true }, buyerDoc]]) {
+      const d = dashboardApi([delivered()], { brands: [], me: { ...me, ...over } });
+      d.api[REPORT] = reply;
+      const s = await open("/dashboard/", d.api);
+      await shows(s, ".entry-title", "Your diagnosis is ready.");
+      await noSetup(s);
+      await s.close();
+    }
+    // Nothing could be checked: ask for a retry instead of starting setup.
+    const d = dashboardApi([], { brands: [], me });
+    d.api[REPORT] = fail(404, "report_not_found");
+    let s = await open("/dashboard/", d.api);
+    s.dashboard = true;
+    await shows(s, "#view", "We couldn’t check for a diagnosis report on your account.");
+    await noSetup(s);
+    await inspect(s, "dashboard-report-check-failed");
+    await s.page.getByRole("button", { name: "Add a brand" }).click();
+    await s.page.locator("#bnDomain").waitFor();
+    await s.close();
+    // No report, or a refunded one: setup is unchanged.
+    for (const view of ["empty", "refunded"]) {
+      d.api[REPORT] = { json: { view, report: null } };
+      s = await open("/dashboard/", d.api);
+      await s.page.locator("#obDomain").waitFor();
+      await s.close();
+    }
+
+    // A second order still waiting for details, and an older report.
+    d.orders = [delivered({ order_id: "o0", order_no: "CM-20261220-0007", brand_name: EVIL }), delivered(), orderView({ order_id: "o2", order_no: "CM-20270101-0043", brand_domain: "other.com" })];
+    d.api[REPORT] = buyerDoc;
+    s = await open("/dashboard/", d.api);
+    s.dashboard = true;
+    await shows(s, "#overviewDiagnosis", "This diagnosis is for other.com.");
+    assert.equal(s.last(REPORT).query.get("order_id"), "o1", "the newest report comes first");
+    assert.match(await s.page.getByRole("link", { name: "Open report CM-20261220-0007" }).getAttribute("href"), /\/report\/\?order_id=o0$/);
+    await inspect(s, "dashboard-report-and-open-order-no-brand");
+    await s.close();
+  },
+  async "dashboard opens a delivered report once the order is linked"() {
+    const REPORT = "GET /diagnosis/report", row = delivered({ brand_id: "b1" });
+    const tracked = { ...brand, audit_only: false };
+    for (const [name, orders, rows, reply, me] of [
+      ["linked", [row], [brand], buyerDoc, { guide_seen: false }],
+      ["linked-tracked-brand", [row], [tracked], buyerDoc, {}],
+      ["linked-diagnosis-tier", [row], [brand], buyerDoc, { tier: "diagnosis", subscription_status: "active" }],
+      ["linked-read-failed", [row], [brand], fail(503, "report_store_unavailable"), {}],
+      ["linked-other-name", [row], [{ ...brand, name: "Acme", domain: "acme.co" }], buyerDoc, {}],
+      ["unlinked-new-brand", [delivered()], [tracked], buyerDoc, {}],
+      ["unlisted-new-brand", [], [tracked], buyerDoc, {}],
+    ]) {
+      const d = dashboardApi(orders, { brands: rows, me });
+      d.api[REPORT] = reply;
+      const s = await open("/dashboard/", d.api);
+      s.dashboard = true;
+      await shows(s, ".entry-title", "Your diagnosis is ready.");
+      const copy = await s.page.locator("#view").innerText();
+      assert.doesNotMatch(copy, /Step 01 of 03|Get a \$29 diagnosis|archive/i, name);
+      assert.match(await s.page.getByRole("link", { name: "Open diagnosis report" }).first().getAttribute("href"), orders.length ? /\/report\/\?order_id=o1$/ : /\/report\/$/);
+      if (["linked", "linked-tracked-brand"].includes(name)) await inspect(s, "dashboard-report-" + name);
+      assert.deepEqual(s.errors, [], name);
+      await s.close();
+    }
+    // Another order for the same brand still needs details.
+    const d = dashboardApi([row, orderView({ order_id: "o2", brand_id: "b1" })]);
+    d.api[REPORT] = buyerDoc;
+    const s = await open("/dashboard/", d.api);
+    s.dashboard = true;
+    await shows(s, ".entry-title", "Your diagnosis is ready.");
+    await inspect(s, "dashboard-report-linked-and-open-order");
+    await s.page.getByRole("button", { name: "Complete diagnosis details" }).click();
+    await s.page.locator("#diagCategory").waitFor();
+    await s.close();
+  },
+  async "shared report link opens without a session"() {
+    const s = await open("/r/share-token", { "GET /diagnosis/share/share-token": { json: { view: "visitor", report } } });
+    await shows(s, "#report-root", "Acme Mowers");
+    assert.equal(s.count("GET /diagnosis/share/share-token"), 1);
     assert.deepEqual(s.errors, []);
     await s.close();
   },

@@ -291,7 +291,8 @@
     if (p === "/brands" || p === "/brands/suggest-name")
       return editable() && canCreate();
     if (method === "POST" && /^\/diagnosis\/orders\/[^/]+\/profile$/.test(p)) return editable();
-    if (p === "/diagnosis/orders") return read;
+    // Both belong to the buyer, who can have a delivered report before any brand.
+    if (p === "/diagnosis/orders" || p === "/diagnosis/report") return read;
     if (p.startsWith("/diagnosis/")) return read && !!brand;
     if (p === "/auth/post-purchase-guide/seen") return plan.track;
     if (p === "/notifications" && read) return true;
@@ -386,7 +387,7 @@
       category_intent_no_pending: "There is no pending category request to withdraw.",
     checkout_temporarily_unavailable: "Checkout is busy right now. You haven't been charged. Try again in a few seconds.",
     no_pending_diagnosis_order: "This diagnosis can no longer be edited, so nothing was saved. Contact support if something needs to change.",
-    diagnosis_order_not_linked: "Your diagnosis order isn't linked to this brand, so nothing was saved. Finish your diagnosis details with the link in your confirmation email.",
+    diagnosis_order_not_linked: "This brand isn't linked to your diagnosis order, so nothing was saved. Finish your diagnosis details with the link in your confirmation email.",
     order_not_found: "We couldn't find that diagnosis order. Refresh the page and try again.",
     diagnosis_store_unavailable: "Your diagnosis details weren't saved. Try again in a moment.",
     profile_locked: "Work on this diagnosis has started, so its details can no longer be changed.",
@@ -1535,6 +1536,30 @@
   // Without a brand, every order we still owe a report on is shown here.
   const brandlessDiagnoses = () => brand ? [] : list(diagnosisOrders).filter((r) =>
     safeId(r?.order_id) && ["paid", "ready", "in_progress"].includes(r.status));
+  // Delivered reports this account can open. A report whose order belongs to
+  // another brand in the workspace is left to that brand's page.
+  let reportEntries = [], reportReadFailed = false;
+  const reportUrl = (id) => "/report/" + (safeId(id) ? "?order_id=" + enc(id) : "");
+  const deliveredDiagnoses = () => list(diagnosisOrders).filter((r) => r?.status === "delivered" && safeId(r.order_id) &&
+    (!brand || !has(r.brand_id) || r.brand_id === brand.id || !brands.some((b) => b.id === r.brand_id))).reverse();
+  // `id` is the order the document was read for. Without one, the server picks the
+  // buyer's latest report, which also covers orders missing from the workspace list.
+  function setReportEntries(doc, id) {
+    const rep = doc?.view === "buyer" ? doc.report : null;
+    const rows = deliveredDiagnoses().filter((r) => doc?.view !== "refunded" || r.order_id !== id);
+    reportEntries = rows.map((r) => ({
+      url: reportUrl(r.order_id), order_no: str(r.order_no),
+      name: (brand && r.brand_id === brand.id && brand.name) || (r.order_id === id && str(rep?.brand)) || str(r.brand_name) || str(r.brand_domain),
+    }));
+    if (!rows.length && rep && !id) reportEntries = [{ url: reportUrl(), order_no: str(rep.orderLabel), name: str(rep.brand) }];
+  }
+  async function findReports() {
+    const id = deliveredDiagnoses()[0]?.order_id;
+    const path = "/diagnosis/report" + (id ? "?order_id=" + enc(id) : "");
+    reportReadFailed = false;
+    const doc = await api(path).catch(() => api(path)).catch(() => { reportReadFailed = true; return null; });
+    if (!stopped) setReportEntries(doc, id);
+  }
   const isPlaceholderName = () => !!domain(brand.name) && domain(brand.name) === domain(brand.domain);
   // The order view lists what is missing but never returns saved answers, so a
   // saved field stays blank with a note. Blank fields are not sent and keep their value.
@@ -1648,20 +1673,20 @@
     await optional(readDiagnosisOrders());
     if (stopped) return;
     paintDiagnosis();
-    if (error.code === "diagnosis_order_not_linked" && $("orderDiagnosis"))
-      throw failure("Your diagnosis order isn't linked to this brand, so nothing was saved. Confirm which brand it is for below, or use the link in your confirmation email.");
     throw error;
   }
   // An account with a tracked brand but no plan can still be waiting on a diagnosis.
   async function openDiagnosis() {
-    await readDiagnosisOrders();
+    await optional(readDiagnosisOrders());
     if (!stopped) order = linkedDiagnosis() || list(diagnosisOrders).find((r) => r.brand_id === brand.id && r.status === "in_progress") || unlinkedDiagnosis();
+    if (!stopped) await findReports();
   }
   async function diagnosisReport() {
     await readDiagnosisOrders();
     if (stopped) return;
     const mine = diagnosisOrders
       .filter((r) => r.brand_id === brand.id)
+      .reverse()
       .sort(
         (a, b) =>
           (timestamp(b.created_at) || 0) - (timestamp(a.created_at) || 0),
@@ -1670,13 +1695,13 @@
     if (safeId(order?.order_id) && order.brand_id === brand.id) {
       try { localStorage.setItem("citmark:report-brand:"+order.order_id,brand.id) } catch {}
     }
-    if (order?.status === "refunded") {
-      dataError = "This order has been refunded.";
-      return;
+    if (order?.status !== "delivered" || !safeId(order.order_id)) {
+      if (order?.status === "refunded") dataError = "This order has been refunded.";
+      return findReports();
     }
-    if (order?.status !== "delivered" || !safeId(order.order_id)) return;
     const doc = await optional(api("/diagnosis/report?order_id=" + enc(order.order_id)));
     if (stopped) return;
+    setReportEntries(doc, order.order_id);
     if (doc?.view === "refunded") {
       dataError = "This order has been refunded.";
       return;
@@ -2480,6 +2505,12 @@
       `</div>`
     );
   }
+  function reportStrip() {
+    const [{ url, name }] = reportEntries;
+    return `<div class="diag-wait" role="status"><div class="diag-wait-top"><strong>$29 Deep Diagnosis · Report ready</strong></div>` +
+      `<div class="diag-wait-foot"><span>Your report${name ? " for " + esc(name) : ""} is ready to read.</span><div class="actions">${link(url, "Open diagnosis report", "btn-primary")}</div></div></div>`;
+  }
+  const diagnosisStrip = () => reportEntries.length ? reportStrip() : order ? orderStatus() : "";
   // Overview entry frames. Rendering reference: Codex V02, MD5 c38ee0d1.
   const entryEngineIcons = {"chatgpt":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z\"/></svg>","gemini":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/></svg>","aio":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/></svg>","perplexity":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z\"/></svg>","bing_aimode":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M4.842.005a.966.966 0 01.604.142l2.62 1.813c.369.256.492.352.637.496.471.47.752 1.09.797 1.765l.008.847.003 1.441.004 13.002.144-.094 7.015-4.353.015.003.029.01c-.398-.17-.893-.339-1.655-.566l-.484-.146c-.584-.18-.71-.238-.921-.38a2.009 2.009 0 01-.37-.312 2.172 2.172 0 01-.41-.592L11.32 9.063c-.166-.444-.166-.49-.156-.63a.92.92 0 01.806-.864l.094-.01c.044-.005.22.023.29.044l.052.021c.06.026.16.075.313.154l3.63 1.908a6.626 6.626 0 013.292 4.531c.194.99.159 2.037-.102 3.012-.216.805-.639 1.694-1.054 2.213l-.08.099-.047.05c-.01.01-.013.01-.01.002l.043-.074-.072.114c-.011.031-.233.28-.38.425l-.17.161c-.22.202-.431.36-.832.62L13.544 23c-.941.6-1.86.912-2.913.992-.23.018-.854.008-1.074-.017a6.31 6.31 0 01-1.658-.412c-1.854-.738-3.223-2.288-3.705-4.195a8.077 8.077 0 01-.121-.57l-.046-.325a1.123 1.123 0 01-.014-.168l-.006-.029L4 11.617 4.01.866a.981.981 0 01.007-.111.943.943 0 01.825-.75z\"/></svg>"};
   const entryRoundCount = 3;
@@ -2611,22 +2642,27 @@
       `<div class="entry-rail" id="overviewDiagnosis">${diagnosisBox()}</div></div>`;
   }
   function entryFrame04() {
-    const b = brand.name;
-    const reportUrl = "/report/?order_id=" + enc(order?.order_id || "");
+    const [first = { url: reportUrl(order?.order_id), name: brand?.name }, ...others] = reportEntries;
+    const b = first.name || "your brand";
+    const open = !brand && brandlessDiagnoses().length;
+    const unfinished = brand && [linkedDiagnosis(), unlinkedDiagnosis()].some((r) => missingDiagnosisFields(r).length);
+    const more = (kicker, text, label) => `<div class="entry-upsell"><div class="kicker">${kicker}</div><p>${text}</p>${entryDecisionButton("brand-edit", label, true)}</div>`;
     return (
       `<div class="entry"><div class="entry-main">` +
       entryHead("Diagnosis", "Your diagnosis", "is ready.", `Your one-time report is ready to read. It shows where AI mentioned ${b}, its rivals, and the sources it cited.`) +
       `<div class="entry-decision"><div class="entry-decision-label mono">Paid / $29 one-time diagnosis</div>` +
       `<p class="entry-state-line"><span class="entry-dot green"></span><strong class="entry-state-strong entry-ready">Report ready</strong></p>` +
       `<p class="entry-quiet">No subscription needed to open it.</p>` +
-      `<div class="actions">${entryDecisionLink(reportUrl, "Open diagnosis report", "btn-primary entry-cta", true)}</div>` +
+      `<div class="actions">${entryDecisionLink(first.url, "Open diagnosis report", "btn-primary entry-cta", true)}</div>` +
+      others.map((r) => entryDecisionLink(r.url, r.order_no ? "Open report " + r.order_no : "Open earlier report", "entry-small-link", true)).join("") +
       `</div></div>` +
-      `<aside class="entry-rail"><div class="entry-rail-head"><h2>Inside your report</h2></div>` +
+      (open ? `<div class="entry-rail" id="overviewDiagnosis">${diagnosisBox()}</div>` : `<aside class="entry-rail"><div class="entry-rail-head"><h2>Inside your report</h2></div>` +
       [["01", "Brand mentions", `See how AI answers talk about ${b}.`], ["02", "Rival mentions", "Find out which other brands show up."], ["03", "Cited sources", "See which pages AI answers referenced."]]
         .map(([i, t, s]) => `<div class="entry-inside"><span class="mono entry-idx">${i}</span><div><strong>${t}</strong><p>${esc(s)}</p></div></div>`)
         .join("") +
-      entryUpsell() +
-      `</aside></div>`
+      (unfinished ? more("Another diagnosis", "Some brand details are still missing.", "Complete diagnosis details") : "") +
+      (brand ? entryUpsell() : canCreate() && editable() ? more("Optional / Brand", "Keep this brand in your dashboard.", "Add your brand") : "") +
+      `</aside>`) + `</div>`
     );
   }
   function entryRivalDomains() {
@@ -2766,7 +2802,7 @@
     return (
       `<article class="aa">` +
       `<header><p class="kicker">AI Answers \u00b7 ${esc(String(brand.name || "").toUpperCase())}</p><h1>Read the original AI answers.</h1><p class="sub">Compare the original answers to the same buyer question across the engines you choose.</p></header>` +
-      (order ? orderStatus() : dataError ? retry(dataError) : "") +
+      (diagnosisStrip() || (dataError ? retry(dataError) : "")) +
       `<section class="aa-sheet" aria-labelledby="aa-heading">` +
       `<header class="aa-sheet-head"><h2 id="aa-heading">Answer workspace</h2><span class="aa-status">No snapshot yet</span></header>` +
       `<div class="aa-split">` +
@@ -3398,7 +3434,7 @@
   function dashboard() {
     const m=current,b=brand.name;
     if (!m && rvWaitingState()) return rvFullView("Overview");
-    if (diag() && order?.status==="delivered") return entryFrame04();
+    if (reportEntries.length && (diag() || !m)) return entryFrame04();
     if (!m) return dataError && !order ? retry(dataError) : entryView();
     const cs=m.run.competitor_share;
     const top=cs?.state==="done" && num(cs.brand?.share) ? list(cs.competitors).find(c=>c?.name && num(c.share)) : null;
@@ -4921,7 +4957,7 @@
   function editBrand() {
     if (brandError) return retry("Could not load brands.");
     if (view === "brands-new" || !brand) {
-      const pending = brandlessDiagnoses().length ? diagnosisBox() : "";
+      const pending = brand ? "" : (reportEntries.length ? reportStrip() : "") + (brandlessDiagnoses().length ? diagnosisBox() : "");
       if (!canCreate() || !editable())
         return (
           pending +
@@ -6130,6 +6166,7 @@
   async function bodyForChapter(id) {
     switch (id) {
       case "brand-edit": {
+        if (!brand) await diagnosisLoad;
         if (brandError || !brand || view === "brands-new") return editBrand();
         const id = brand.id, token = epoch;
         const [engineConfig, scheduleDoc] = await Promise.all([
@@ -7537,7 +7574,7 @@
     const plans = onboardingPlans();
     return (
       head(eyebrow, h1, h1Em, sub) +
-      (order ? orderStatus() : "") +
+      diagnosisStrip() +
       `<div class="np-try">` +
       `<div class="np-try-act">${link("/free-snapshot/", "Try 3 questions free →", "btn-primary")}${link("/sample-report/", "Open sample report →", "btn-outline")}</div>` +
       `<p class="np-try-note">Test 3 buyer questions across ChatGPT, Perplexity and Gemini × 3 rounds · 27 runs total.</p>` +
@@ -7722,19 +7759,22 @@
         await Promise.allSettled([
           ...(needsSnapshot ? [snapshotLoad] : []),
           ...(["overview", "questions", "tools-p6", "snapshot-report", ...workspaces].includes(view) ? [draftLoad] : []),
-          ...(diag() || plan === permissions.none ? [diagnosisLoad] : []),
+          ...(diag() || plan === permissions.none || !brand ? [diagnosisLoad] : []),
         ]);
         if (token !== epoch || stopped) return;
         let body;
-        if (brandError || pointerError) body = retry("Could not load your workspace brands.") +
-          (view === "overview" && brandlessDiagnoses().length && !brandError ? brandlessDiagnosisFrame() : "");
-        else if (view === "overview" && brandlessDiagnoses().length) body = brandlessDiagnosisFrame();
+        // A buyer without a brand sees their report or order, never the setup page.
+        const bought = brand || brandError ? "" : reportEntries.length ? entryFrame04() : brandlessDiagnoses().length ? brandlessDiagnosisFrame() : "";
+        if (brandError || pointerError) body = retry("Could not load your workspace brands.") + bought;
+        else if (bought) body = bought;
+        else if (!brand && reportReadFailed) body = retry("We couldn\u2019t check for a diagnosis report on your account.") + goBtn("brand-edit", "Add a brand");
         else if (view === "onboarding" || !brand) body = onboardingWizard();
         else if (view === "snapshot-report") body = await snapshotReportPage(token);
         else if (plan === permissions.none && !current && view !== "overview") body = noPlanStarter();
         else {
-          const archiveBar = plan === permissions.none ? noPlanBanner() : "";
-          if (view === "overview") { void dwData(); body = archiveBar + dashboard(); }
+          const showsReport = view === "overview" && !current && reportEntries.length;
+          const archiveBar = plan === permissions.none && !showsReport ? noPlanBanner() : "";
+          if (view === "overview") { void dwData(); body = archiveBar + (plan === permissions.none && current && reportEntries.length ? reportStrip() : "") + dashboard(); }
           else if (view === "status") { await dwData(); body = archiveBar + dwStatusPage(); }
           else if (view === "questions") {
             const q = new URLSearchParams(location.search);
@@ -7903,6 +7943,8 @@
     }
   }
   function loadBrand() {
+    reportEntries = [];
+    if (!brand && !brandError) diagnosisLoad = findReports();
     if (brand && !pointerError && (diag() || plan === permissions.none)) {
       diagnosisLoadFailed = false;
       diagnosisLoad = !diag() && !brand.audit_only ? optional(openDiagnosis()) : diagnosisReport().catch(error => { diagnosisLoadFailed = true; dataError = error.message; });
