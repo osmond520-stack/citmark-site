@@ -5147,7 +5147,7 @@
     ],
     "growth-90": [
       "Growth · 90 days",
-      "$249/qtr · 25,980 runs / 90 days · All Growth features",
+      "$249/qtr · 18,000 runs/mo · All Growth features",
     ],
     team: [
       "Team",
@@ -5266,7 +5266,7 @@
     const quarterly = pricingCycle === "quarterly";
     const cards = [
       ["Monitoring", "$49", "/mo", ["9,000 runs/mo across 5 AI engines", "Weekly snapshots & before/after diffs", "Wrong-fact alerts in AI Answers"], "monitoring", "Track weekly visibility & alerts"],
-      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", [quarterly ? "25,980 runs / 90 days" : "18,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku"], quarterly ? "growth-90" : "growth"],
+      ["Growth", quarterly ? "$249" : "$99", quarterly ? "/ 90 days" : "/mo", ["18,000 runs/mo shared pool", "English rewrite drafts & Site Health", "Full source URLs & Win Citations", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku"], quarterly ? "growth-90" : "growth"],
       ["Team", "$299", "/mo", ["Up to 5 brands & 45,000 runs/mo", "All 5 standard engines + optional Grok, DeepSeek, Meta AI, Claude Haiku", "Team seats (Owner / Editor / Viewer)", "Bulk llms.txt"], "team", "Multi-brand teams & agencies"],
     ];
     const hasCredit = diagnosisCreditActive();
