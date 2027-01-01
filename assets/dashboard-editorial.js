@@ -5151,7 +5151,7 @@
     ],
     team: [
       "Team",
-      "$299/mo · 45,000 runs/mo · Up to 5 brands, read-only reporting, members and Workspace API",
+      "$299/mo · 45,000 runs/mo · Up to 5 brands, team member roles, full source URLs, and English rewrites",
     ],
   };
   function canBuyRunPacks() {

@@ -27,6 +27,12 @@
 <link rel="stylesheet" href="/assets/citmark-conversion.css?v=8978658ea3">
 <style>
 .auth-card-consent a { white-space: nowrap; }
+.auth-plan-line { margin: 0 0 14px; font-size: 14px; }
+.auth-plan-line:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.auth-plan-period { margin: 0 0 14px; border: 0; padding: 0; font-size: 14px; }
+.auth-plan-period legend { padding: 0; }
+.auth-plan-period label { margin-inline-end: 12px; white-space: nowrap; }
+.auth-plan-line a { white-space: nowrap; }
 #authCard .name-field { display: none; }
 #authCard.mode-register.mode-free-register :is(.name-field, .pw-field, .cf-field) { display: block; }
 #authCard.mode-register.mode-free-register .points-checkout { display: none; }
@@ -107,6 +113,12 @@
         <button class="button button-outline gbtn" type="button" id="authCardGoogleBtn" aria-disabled="false"><svg width="20" height="20" viewBox="0 0 48 48" style="flex:none;display:block"><path fill="#4285F4" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,13.955,4,4,13.955,4,24s9.955,20,20,20,20-9.955,20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#34A853" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4,16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#FBBC05" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#EA4335" d="M43.611,20.083H42V20H24v8h11.303c-.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="btn-capsule-label">Continue with Google</span></button>
         </div>
         <div class="auth-card-divider" aria-hidden="true"><span>or</span></div>
+        <p class="auth-plan-line" id="authPlanLine" hidden><span id="authPlanText"></span> <a href="/pricing/">Change plan</a></p>
+        <fieldset class="auth-plan-period" id="authPlanPeriod" hidden>
+          <legend>Billing period</legend>
+          <label><input type="radio" name="plan-period" value="growth"> Monthly</label>
+          <label><input type="radio" name="plan-period" value="growth-90"> Quarterly</label>
+        </fieldset>
         <form id="authCardLoginForm" novalidate>
           <div class="f-field capsule-field name-field">
             <label for="authCardFullName">Full name</label>
@@ -203,6 +215,44 @@
             cfEye.setAttribute("aria-label", show ? "Hide password" : "Show password");
           });
         }
+  var PLAN_LINES = {
+    monitoring: "Your plan: Monitoring \u2014 $49/month",
+    growth: "Your plan: Growth \u2014 $99/month",
+    "growth-90": "Your plan: Growth \u2014 $249 / 90 days",
+    team: "Your plan: Team \u2014 $299/month"
+  };
+  var planLine = document.getElementById("authPlanLine");
+  var planText = document.getElementById("authPlanText");
+  var planPeriod = document.getElementById("authPlanPeriod");
+  var authedEmail = "";
+  var probingPlanSession = false;
+  function renderPlanLine() {
+    var tier = window.__citmarkTier;
+    planLine.hidden = !tier;
+    if (tier) planText.textContent = PLAN_LINES[tier];
+    planPeriod.hidden = tier !== "growth" && tier !== "growth-90";
+    planPeriod.querySelectorAll("input").forEach(function (input) {
+      input.checked = input.value === tier;
+    });
+  }
+  planPeriod.addEventListener("change", function (event) {
+    var tier = event.target.value;
+    if (tier !== "growth" && tier !== "growth-90") return;
+    window.__citmarkTier = tier;
+    var url = new URL(window.location.href);
+    url.searchParams.delete("plan");
+    url.searchParams.set("tier", tier);
+    window.history.replaceState(window.history.state, "", url);
+    try { sessionStorage.setItem("citmark_pending_tier", tier); } catch (e) {}
+    renderPlanLine();
+  });
+  function useCheckoutSession(email) {
+    authedEmail = email;
+    emailInput.value = email;
+    emailInput.readOnly = true;
+    if (mode !== "register") setMode("register");
+    showMsg("", false);
+  }
   var msg = document.getElementById("authCardMsg");
   var googleBtn = document.getElementById("authCardGoogleBtn");
   var shopifyBtn = document.getElementById("authCardShopifyBtn");
@@ -256,7 +306,8 @@
     if (footText) footText.textContent = mode === "register" ? "Already have an account?" : "New to CitMark?";
     if (toggle) toggle.textContent = mode === "register" ? "Log in" : "Sign up";
     if (pwInput) pwInput.setAttribute("autocomplete", mode === "register" ? "new-password" : "current-password");
-    if (mode === "register" && !freeReg) showMsg("We'll email your password link after checkout.", false);
+    renderPlanLine();
+    if (mode === "register" && !freeReg && !authedEmail) showMsg("We'll email your password link after checkout.", false);
     else showMsg("", false);
   }
   function setResetMode(on) {
@@ -401,10 +452,34 @@
       })
       .catch(emailStartFail);
   }
+  function startAuthedCheckout() {
+    setBusy(true, "Starting checkout…");
+    cmTrack("checkout_start");
+    showMsg("", false);
+    var t = window.__citmarkTier;
+    var body = {
+      tier: t === "growth-90" ? "growth" : t,
+      period: t === "growth-90" ? "quarterly" : "monthly",
+      intent: "start",
+      success_url: "https://citmark.com/success",
+      cancel_url: window.location.href
+    };
+    var attr = (window.CitMarkAttribution && CitMarkAttribution.read()) || {};
+    if (attr.src) body.src = attr.src;
+    if (attr.slot) body.slot = attr.slot;
+    fetch(BILLING_CHECKOUT_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (resp.ok && data && data.checkout_url) { window.location.href = data.checkout_url; return; }
+          checkoutFail(data);
+        });
+      })
+      .catch(function () { checkoutFail(null); });
+  }
   function gatedNav(url) {
     window.location.href = url;
   }
-  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login"); });
+  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login" + (window.__citmarkTier ? "?tier=" + encodeURIComponent(window.__citmarkTier) : "")); });
   if (shopifyBtn) shopifyBtn.addEventListener("click", function () { gatedNav("https://citmark.com/auth/shopify/login?intent=login"); });
 
   if (form) form.addEventListener("submit", function (ev) {
@@ -443,7 +518,8 @@
     if (isCheckoutRegister()) {
       /* Paid-intent checkout-first (?tier=monitoring|growth|growth-90|team) */
       cmTrack("email_submit");
-      startCheckout(email);
+      if (authedEmail) startAuthedCheckout();
+      else startCheckout(email);
       return;
     }
     var password = pwInput ? pwInput.value : "";
@@ -467,6 +543,10 @@
             return null;
           });
         }
+        if (window.__citmarkTier) {
+          useCheckoutSession(email);
+          return null;
+        }
         window.location.href = "https://citmark.com/dashboard/"; return null;
       }
         return resp.json().catch(function () { return null; }).then(function (body) {
@@ -486,12 +566,13 @@
       .then(function () { setBusy(false); });
   });
 
-  // Only an explicit ?tier= in the URL enters checkout-first mode;
+  // Only an explicit plan in the URL enters checkout-first mode;
   // direct /signup/ visits default to free email+password registration.
   window.__citmarkTier = null;
   try {
-    var q = new URLSearchParams(window.location.search).get("tier");
-    if (q && ["monitoring", "growth", "growth-90", "team"].indexOf(q.toLowerCase()) >= 0) {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("tier") || params.get("plan");
+    if (q && Object.hasOwn(PLAN_LINES, q.toLowerCase())) {
       window.__citmarkTier = q.toLowerCase();
       sessionStorage.setItem("citmark_pending_tier", window.__citmarkTier);
     } else {
@@ -502,6 +583,10 @@
 // with one exception carved out 2026-11-14: a registration for a DIFFERENT
 // email must never be rerouted - its 201 lands on the pending-verification
 // face and stays there. Same-email (or untouched form) keeps the old rule.
+if (window.__citmarkTier) {
+  probingPlanSession = true;
+  submitBtn.disabled = true;
+}
 fetch("https://citmark.com/auth/me", { credentials: "include" })
   .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
   .then(function (me) {
@@ -511,10 +596,20 @@ fetch("https://citmark.com/auth/me", { credentials: "include" })
     var em = document.getElementById("authCardLoginEmail");
     var typed = em ? (em.value || "").trim().toLowerCase() : "";
     var mine = String(me.email || "").trim().toLowerCase();
+    if (window.__citmarkTier && mine) {
+      useCheckoutSession(mine);
+      return;
+    }
     if (typed && typed !== mine) return;
     window.location.href = "https://citmark.com/dashboard/";
   })
-  .catch(function () {});
+  .catch(function () {})
+  .finally(function () {
+    if (probingPlanSession) {
+      probingPlanSession = false;
+      submitBtn.disabled = false;
+    }
+  });
 setMode("register");
 })();
 
