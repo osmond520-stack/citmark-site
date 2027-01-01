@@ -1485,6 +1485,22 @@ audio{max-width:100%}
 #part-engines .br-save:not(:disabled) { background: var(--cm-accent); border-color: var(--cm-accent); color: #fff; }
 #part-brand-edit .br-save:hover:not(:disabled) ,
 #part-engines .br-save:hover:not(:disabled) { background: var(--cm-accent-hover); }
+#part-brand-edit .br-diag { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+#part-brand-edit #diagnosisSections .br-section { padding: 24px 0; border-top: 1px solid var(--cm-line); }
+#part-brand-edit .br-diag-note { margin: 0 0 14px; font-size: 13px; overflow-wrap: anywhere; }
+#part-brand-edit .br-diag textarea {
+  display: block; min-height: 104px; margin: 0; padding: 9px 12px; resize: vertical;
+  border: 1px solid var(--cm-line-strong); border-radius: 8px;
+  background: var(--cm-surface); color: var(--cm-ink); font-size: 13.5px; font-weight: 400; line-height: 1.5;
+}
+#part-brand-edit .br-hint { font-weight: 400; overflow-wrap: anywhere; }
+#part-brand-edit .br-diag + .br-btn { margin-top: 14px; }
+#part-brand-edit .br-diag-status {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 14px; padding: 10px 12px;
+  border: 1px solid var(--cm-line-strong); border-radius: 8px; background: var(--cm-surface); font-size: 13px; overflow-wrap: anywhere;
+}
+#part-brand-edit .br-diag-status span { color: var(--cm-muted); }
+@media (max-width: 767px) { #part-brand-edit .br-diag { grid-template-columns: minmax(0, 1fr); } }
 #part-brand-edit .settings-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 #part-brand-edit .settings-logo .v-avatar { border-radius: 10px; }
 #part-brand-edit .settings-logo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
