@@ -1070,7 +1070,7 @@ body.is-authed .topbar-in [data-open-auth-card] { display: none; }
                 else if (resp.status === 400 && detail === "invalid_email") showMsg("That email address doesn't look right — check it and try again.", true);
                 else if (resp.status === 400 && detail === "email_domain_unreachable") showMsg("We couldn't find a mail server for that domain — check the part after the @ and try again.", true);
                 else if (resp.status === 400 && detail === "email_disposable_blocked") showMsg("Disposable email addresses can't be used for sign-up — please use a permanent email address.", true);
-                else if (resp.status === 400 && detail) showMsg(detail, true);
+                else if (resp.status === 400 && detail.indexOf("Password") === 0) showMsg(detail, true);
                 else showMsg("Something went wrong. Please try again.", true);
               });
             })

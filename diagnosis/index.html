@@ -29,7 +29,14 @@
 <style>
 [data-cm-page="diagnosis"] #toast { position: static; inset: auto; margin: 0; width: auto; min-width: 0; max-width: 100%; text-align: start; overflow-wrap: break-word; }
 [data-cm-page="diagnosis"] #diagnosis-title { text-wrap: balance; }
+[data-diag-paid] :is(#buy, #diagnosis-flow, #diagnosis-terms, #teaser) { display: none; }
+.diag-paid-help { display: grid; gap: .9rem; margin-top: clamp(1.25rem, 3vw, 2rem); overflow-wrap: anywhere; }
+.diag-paid-help .button { justify-self: start; margin-top: .75rem; }
 </style>
+<script>
+/* Runs before first paint so a paid customer never sees the purchase form. */
+if (new URLSearchParams(location.search).get("diag_paid") === "29") document.documentElement.setAttribute("data-diag-paid", "");
+</script>
 </head>
 <body>
 <main id="top" class="cm-offer">
@@ -37,8 +44,48 @@
     <p class="cm-eyebrow">Deep Diagnosis · $29 One-time</p>
     <h1 id="diagnosis-title">See where AI sends <em>your buyers.</em></h1>
     <p class="cm-hero-deck">225 checks. See who gets named, which sources get cited, and what to fix first.</p>
-    <p class="cm-accent-panel" id="paidGuide" hidden>One last step: complete your brand profile (about a minute) so measurement can start.</p>
   </section>
+  <template id="paidView">
+    <section class="cm-shell cm-hero" aria-labelledby="diagnosis-title">
+      <p class="cm-eyebrow">Deep Diagnosis · Order received</p>
+      <h1 id="diagnosis-title">Thank you. <em>One step left.</em></h1>
+      <p class="cm-hero-deck">Check your inbox. Your confirmation email has a link to add your brand details, so we can start measuring.</p>
+    </section>
+    <section class="cm-shell cm-section" id="paidNext" aria-labelledby="paid-next-title">
+      <h2 class="cm-section-title" id="paid-next-title">What happens next</h2>
+      <ol class="cm-editorial-rows cm-flow">
+        <li class="cm-editorial-row"><span class="cm-editorial-label">01</span><h3>Open the confirmation email</h3><p class="cm-note">We send it to the address you entered at checkout<span id="paidEmail"></span>. If it has no link, we already have everything we need.</p></li>
+        <li class="cm-editorial-row"><span class="cm-editorial-label">02</span><h3>Add your brand details</h3><p class="cm-note">Your category, selling points and competitors. It takes about a minute, and you don’t need an account.</p></li>
+        <li class="cm-editorial-row"><span class="cm-editorial-label">03</span><h3>Get your report and voice briefing</h3><p class="cm-note">Delivery is usually within three business days of completing your profile.</p></li>
+      </ol>
+      <div class="diag-paid-help">
+        <div class="cm-accent-panel" id="paidDashboard" hidden>
+          <p><strong>You’re signed in.</strong> If you paid with this account’s email, you can add the same details in your dashboard.</p>
+          <a class="button button-ink" href="/dashboard/">Add details in your dashboard</a>
+        </div>
+        <p class="cm-note">No email after a few minutes? Check your spam folder, or contact <a href="mailto:support@citmark.com">support@citmark.com</a>.</p>
+      </div>
+    </section>
+  </template>
+  <script>
+  if (document.documentElement.hasAttribute("data-diag-paid")) {
+    document.querySelector("#top > .cm-hero").replaceWith(document.getElementById("paidView").content.cloneNode(true));
+    document.title = "Order received — CitMark";
+    try {
+      var paidTo = sessionStorage.getItem("citmark_diagnosis_email");
+      if (paidTo) document.getElementById("paidEmail").textContent = " (" + paidTo + ")";
+    } catch (e) {}
+    fetch("/auth/chrome", { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || d.authenticated !== true) return;
+        var panel = document.getElementById("paidDashboard");
+        panel.querySelector("a").href = "/dashboard/brand-edit";
+        panel.hidden = false;
+      })
+      .catch(function () {});
+  }
+  </script>
 
   <section class="cm-shell cm-editorial-split cm-diagnosis-start" id="buy" aria-label="What you get and how to order">
     <article class="cm-delivery-checklist cm-editorial-delivery">
@@ -72,7 +119,7 @@
     </article>
   </section>
 
-  <section class="cm-shell cm-section" aria-labelledby="diagnosis-flow-title">
+  <section class="cm-shell cm-section" id="diagnosis-flow" aria-labelledby="diagnosis-flow-title">
     <h2 class="cm-section-title" id="diagnosis-flow-title">From domain to report</h2>
     <ol class="cm-editorial-rows cm-flow">
       <li class="cm-editorial-row"><span class="cm-editorial-label">01</span><h3>Enter your domain and pay $29</h3><p class="cm-note">Use the site your buyers visit.</p></li>
@@ -81,7 +128,7 @@
     </ol>
   </section>
 
-  <section class="cm-offer-band" aria-labelledby="diagnosis-boundaries">
+  <section class="cm-offer-band" id="diagnosis-terms" aria-labelledby="diagnosis-boundaries">
     <div class="cm-shell cm-section">
       <h2 class="cm-section-title" id="diagnosis-boundaries">Before you pay</h2>
       <div class="cm-editorial-rows">
@@ -142,6 +189,7 @@
   </div>
 </div>
 <script src="/assets/attribution.js?v=bfb92106bf"></script>
+<script src="/assets/checkout-errors.js?v=e8be3279c9"></script>
 <script>
 var CHECKOUT_URL = "/billing/checkout/diagnosis";
 var FUNNEL_EVENTS_URL = "/public/funnel-events";
@@ -166,8 +214,6 @@ function trackEvent(name, payload) {
   var q = new URLSearchParams(window.location.search);
   var v = q.get("diag_paid");
   if (v !== "29") return;
-  var guide = document.getElementById("paidGuide");
-  if (guide) guide.hidden = false;
   try {
     if (sessionStorage.getItem("diag_paid_fired") === v) return;
     sessionStorage.setItem("diag_paid_fired", v);
@@ -242,20 +288,26 @@ function cleanDomain(raw) {
 function validDomain(d) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d);
 }
-function showFieldErr(id, msg) {
+function showFormErr(id, msg) {
   var el = document.getElementById(id);
   el.textContent = msg || "";
   el.classList.toggle("show", !!msg);
-  var input = document.getElementById("dom-hero");
+}
+function showFieldErr(id, msg, inputId) {
+  showFormErr(id, msg);
+  if (!msg) ["brand-hero", "dom-hero", "email-hero"].forEach(function (name) { clearFieldErr(name, id); });
+  var input = document.getElementById(inputId || "dom-hero");
   if (!input) return;
   if (msg) {
     input.setAttribute("aria-invalid", "true");
     input.setAttribute("aria-describedby", id);
     input.focus();
-  } else {
-    input.removeAttribute("aria-invalid");
-    if (input.getAttribute("aria-describedby") === id) input.removeAttribute("aria-describedby");
   }
+}
+function clearFieldErr(inputId, id) {
+  var input = document.getElementById(inputId);
+  input.removeAttribute("aria-invalid");
+  if (input.getAttribute("aria-describedby") === id) input.removeAttribute("aria-describedby");
 }
 function applyPaused() {
   document.body.classList.add("paused");
@@ -308,7 +360,7 @@ function prefillDiagnosisFromQuery() {
 prefillDiagnosisFromQuery();
 
 var buyBusy = false;
-function startDiagnosis(domain, email, errId, btn) {
+function startDiagnosis(brandName, domain, email, errId, btn) {
   if (document.body.classList.contains("paused")) return;
   if (buyBusy) return;
   var cleaned = cleanDomain(domain);
@@ -338,6 +390,8 @@ function startDiagnosis(domain, email, errId, btn) {
     if (!document.body.classList.contains("paused")) btn.removeAttribute("disabled");
   };
   var checkoutBody = { variant: "standard", brand_domain: cleaned, customer_email: mail };
+  var brand = String(brandName || "").replace(/\s+/g, " ").trim();
+  if (brand) checkoutBody.brand_name = brand;
   var attr = sampleAttribution();
   if (attr.src) checkoutBody.src = attr.src;
   if (attr.slot) checkoutBody.slot = attr.slot;
@@ -361,6 +415,16 @@ function startDiagnosis(domain, email, errId, btn) {
         document.getElementById("email-hero").focus();
       } else if (code === "invalid_brand_domain") {
         showFieldErr(errId, "Enter a domain like yourbrand.com.");
+      } else if (code === "invalid_brand_name") {
+        showFieldErr(errId, "Enter a shorter brand name.", "brand-hero");
+      } else if (code === "checkout_temporarily_unavailable" || resp.status === 503) {
+        var busy = CitMarkCheckoutErrors.describe(resp.status, body, resp.headers.get("Retry-After"));
+        release();
+        showFormErr(errId, busy.text);
+        CitMarkCheckoutErrors.hold(btn, busy.retryAfter, function () {
+          if (document.getElementById(errId).textContent === busy.text) showFormErr(errId, "");
+        });
+        return null;
       } else if (code === "diagnosis_sold_out") {
         applyPaused();
         buyBusy = false;
@@ -390,7 +454,7 @@ function startDiagnosis(domain, email, errId, btn) {
 }
 document.getElementById("buy-hero").addEventListener("submit", function (e) {
   e.preventDefault();
-  startDiagnosis(document.getElementById("dom-hero").value, document.getElementById("email-hero").value, "err-hero", e.target.querySelector("button"));
+  startDiagnosis(document.getElementById("brand-hero").value, document.getElementById("dom-hero").value, document.getElementById("email-hero").value, "err-hero", e.target.querySelector("button"));
 });
 /* Back from checkout restores this document from the back-forward cache with
    the in-flight lock still set. Unlock unless orders are paused. */

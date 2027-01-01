@@ -1,0 +1,35 @@
+/* Diagnosis details on the dashboard Brand & Rivals and Overview pages. */
+#diagnosisSections .br-diag { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+#part-brand-edit #diagnosisSections .br-section, #overviewDiagnosis .br-section { padding: 24px 0; border-top: 1px solid var(--cm-line); }
+#diagnosisSections .br-diag-note { margin: 0 0 14px; font-size: 13px; overflow-wrap: anywhere; }
+#diagnosisSections .br-diag textarea {
+  display: block; min-height: 104px; margin: 0; padding: 9px 12px; resize: vertical;
+  border: 1px solid var(--cm-line-strong); border-radius: 8px;
+  background: var(--cm-surface); color: var(--cm-ink); font-size: 13.5px; font-weight: 400; line-height: 1.5;
+}
+#diagnosisSections .br-hint { font-weight: 400; overflow-wrap: anywhere; }
+#diagnosisSections .br-diag + .br-btn { margin-top: 14px; }
+#diagnosisSections .br-diag-status {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 14px; padding: 10px 12px;
+  border: 1px solid var(--cm-line-strong); border-radius: 8px; background: var(--cm-surface); font-size: 13px; overflow-wrap: anywhere;
+}
+#diagnosisSections .br-diag-status span { color: var(--cm-muted); }
+@media (max-width: 767px) { #diagnosisSections .br-diag { grid-template-columns: minmax(0, 1fr); } }
+
+/* Overview has no #part-brand-edit wrapper, so it repeats that page's form styles. */
+#overviewDiagnosis .br-section:first-child { padding-top: 0; border-top: 0; }
+#overviewDiagnosis .br-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
+#overviewDiagnosis .br-head h2 { margin: 0; font: 700 16px var(--cm-font-head); letter-spacing: -.02em; }
+#overviewDiagnosis .br-head > span { color: var(--cm-muted); font-size: 12px; }
+#overviewDiagnosis .br-fields { display: grid; gap: 12px; }
+#overviewDiagnosis .br-fields label { display: grid; gap: 5px; min-width: 0; margin: 0; color: var(--cm-muted); font-size: 11.5px; font-weight: 600; }
+#overviewDiagnosis .br-fields input {
+  width: 100%; height: 38px; min-width: 0; margin: 0; padding: 0 12px;
+  border: 1px solid var(--cm-line-strong); border-radius: 8px;
+  background: var(--cm-surface); color: var(--cm-ink); font-size: 13.5px; font-weight: 400;
+}
+#overviewDiagnosis .br-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px;
+  border: 1px solid var(--cm-accent); border-radius: 8px; background: var(--cm-accent); color: #fff; font-size: 13px; font-weight: 600;
+}
+#overviewDiagnosis .br-btn:hover:not(:disabled) { background: var(--cm-accent-hover); }

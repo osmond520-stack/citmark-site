@@ -517,6 +517,16 @@
       "components": []
     },
     {
+      "path": "/diagnosis/intake/",
+      "file": "diagnosis/intake/index.html",
+      "key": false,
+      "indexable": false,
+      "snapshotIdAllowed": false,
+      "primaryCta": [],
+      "alignExceptions": [],
+      "components": []
+    },
+    {
       "path": "/docs/design/report-v2/design-ref.html",
       "file": "docs/design/report-v2/design-ref.html",
       "key": false,

@@ -23,6 +23,7 @@
 <script src="/assets/citmark-theme.js?v=9b1af66124"></script>
 <script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
 <script src="/assets/attribution.js?v=bfb92106bf"></script>
+<script src="/assets/checkout-errors.js?v=e8be3279c9"></script>
 </head>
 <body class="session-ready">
 <main class="cm-shell conversion-main" id="main">
@@ -221,6 +222,7 @@
   }
   function setMode(next) {
     mode = next; resetMode = false;
+    if (releaseHold) { releaseHold(); releaseHold = null; }
     showEmail(false); showPassword(false);
     if (next === "register") cmTrack("signup_view");
     card.classList.toggle("mode-register", next === "register");
@@ -328,9 +330,29 @@
      completion state below, whose copy is pending PD sign-off (cell empty). */
   var EMAIL_START_URL = "https://citmark.com/auth/email-start";
   var BILLING_CHECKOUT_URL = "https://citmark.com/billing/checkout";
-  function checkoutFail(data) {
+  /* A 503 does not consume the checkout grant, so the next try reuses it. */
+  var pendingGrant = null;
+  var releaseHold = null;
+  function checkoutFail(data, resp) {
     setBusy(false);
-    showMsg((data && data.detail) || "Couldn't start checkout. Please try again.", true);
+    var problem = CitMarkCheckoutErrors.describe(resp ? resp.status : 0, data, resp && resp.headers.get("Retry-After"));
+    if (!problem.keepGrant) pendingGrant = null;
+    showMsg(problem.text, true);
+    if (!problem.retryAfter || !submitBtn) return;
+    releaseHold = CitMarkCheckoutErrors.hold(submitBtn, problem.retryAfter, function () {
+      releaseHold = null;
+      if (msg && msg.textContent === problem.text) showMsg("You can try again now.", false);
+    });
+  }
+  function requestGrantCheckout(body) {
+    fetch(BILLING_CHECKOUT_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (resp.ok && data && data.checkout_url) { window.location.href = data.checkout_url; return; }
+          checkoutFail(data, resp);
+        });
+      })
+      .catch(function () { checkoutFail(null); });
   }
   function showNeutralDone() {
     setBusy(false);
@@ -342,31 +364,30 @@
   function startCheckout(email) {
     setBusy(true, "Starting checkout…");
     showMsg("", false);
+    if (pendingGrant && pendingGrant.email === email && pendingGrant.tier === window.__citmarkTier) {
+      requestGrantCheckout(pendingGrant.body);
+      return;
+    }
+    pendingGrant = null;
     var body = { email: email };
     if (window.__citmarkTier) body.tier = window.__citmarkTier;
     fetch(EMAIL_START_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (resp) {
         return resp.json().catch(function () { return {}; }).then(function (data) {
-          if (!resp.ok) { checkoutFail(data); return; }
+          if (!resp.ok) { checkoutFail(data, resp); return; }
           var grant = data && data.checkout_grant;
           if (!grant) { showNeutralDone(); return; }
           cmTrack("checkout_start");
           /* Step 2 (confirmed contract): tier/period echo the email-start
              response's effective values; success_url matches the live
              checkout flow. Grant errors (400 invalid / 400 mismatch /
-             409 used / 401 switch off) surface their detail verbatim. */
+             409 used / 401 switch off) show mapped copy, never the code. */
           var step2 = { tier: data.tier, period: data.period, success_url: "https://citmark.com/success", checkout_grant: grant };
           var attr = (window.CitMarkAttribution && CitMarkAttribution.read()) || {};
           if (attr.src) step2.src = attr.src;
           if (attr.slot) step2.slot = attr.slot;
-          fetch(BILLING_CHECKOUT_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(step2) })
-            .then(function (resp2) {
-              return resp2.json().catch(function () { return {}; }).then(function (data2) {
-                if (resp2.ok && data2 && data2.checkout_url) { window.location.href = data2.checkout_url; return; }
-                checkoutFail(data2);
-              });
-            })
-            .catch(function () { checkoutFail(null); });
+          pendingGrant = { email: email, tier: window.__citmarkTier, body: step2 };
+          requestGrantCheckout(step2);
         });
       })
       .catch(function () { checkoutFail(null); });
@@ -437,7 +458,7 @@
           else if (resp.status === 400 && detail === "invalid_email") showMsg("That email address doesn't look right — check it and try again.", true);
           else if (resp.status === 400 && detail === "email_domain_unreachable") showMsg("We couldn't find a mail server for that domain — check the part after the @ and try again.", true);
           else if (resp.status === 400 && detail === "email_disposable_blocked") showMsg("Disposable email addresses can't be used for sign-up — please use a permanent email address.", true);
-          else if (resp.status === 400 && detail) showMsg(detail, true);
+          else if (resp.status === 400 && detail.indexOf("Password") === 0) showMsg(detail, true);
           else showMsg("Something went wrong. Please try again.", true);
         });
       })

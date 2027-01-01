@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en" data-cm-theme="light" data-cm-page="diagnosis-intake">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<script>
+/* The link token grants write access to one order. Take it out of the address
+   bar before any other script loads; sessionStorage keeps a reload working. */
+(function () {
+  var KEY = "citmark_intake_token", token = "";
+  try {
+    var url = new URL(location.href);
+    token = (url.searchParams.get("token") || "").trim();
+    if (url.searchParams.has("token")) {
+      url.searchParams.delete("token");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+    if (token) sessionStorage.setItem(KEY, token);
+    else token = sessionStorage.getItem(KEY) || "";
+  } catch (e) {}
+  window.__intakeToken = token;
+})();
+</script>
+<link rel="icon" href="/favicon.svg?v=20261214ink" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=20261214ink" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261214ink">
+<link rel="manifest" href="/site.webmanifest?v=20261214ink">
+<title>Add your brand details &middot; CitMark</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Add your brand details so CitMark can start your diagnosis.">
+<link rel="canonical" href="https://citmark.com/diagnosis/intake/">
+<meta property="og:url" content="https://citmark.com/diagnosis/intake/">
+<link rel="stylesheet" href="/assets/fonts/fonts-v2.css?v=fd39dcf4ec">
+<link rel="stylesheet" href="/assets/citmark-design.css?v=498167b274">
+<link rel="stylesheet" href="/assets/citmark-components.css?v=6a9595ca64">
+<link rel="stylesheet" href="/assets/citmark-public.css?v=20261216auth">
+<link rel="stylesheet" href="/assets/citmark-conversion.css?v=8978658ea3">
+<script src="/assets/citmark-theme.js?v=9b1af66124"></script>
+<script type="module" src="/assets/citmark-public.js?v=20261217foot"></script>
+<style>
+.intake h1:focus { outline: none; }
+.intake .cm-hero-deck { max-width: 38rem; overflow-wrap: anywhere; }
+.intake-state { width: min(100%, 34rem); margin-inline: auto; text-align: center; }
+.intake-state .button { width: 100%; }
+.intake-state p + p, .intake-state .button + .button { margin-top: .8rem; }
+.intake-note { color: var(--cm-muted); font-size: .9rem; }
+.intake-note a, .intake-state p a { color: var(--cm-accent-text); font-weight: 750; }
+.intake-side { min-width: 0; overflow-wrap: anywhere; }
+.intake-side h2 { font: 700 1.05rem/1.3 var(--cm-font-head); letter-spacing: -.02em; }
+.intake-facts { margin: .8rem 0 1.4rem; border-top: 1px solid var(--cm-line); }
+.intake-facts > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .65rem; border-bottom: 1px solid var(--cm-line); }
+.intake-facts dt { color: var(--cm-muted); }
+.intake-facts dd { margin: 0; font-weight: 700; text-align: right; }
+.intake-list { list-style: none; margin: .6rem 0 1.4rem; padding: 0; }
+.intake-list li { display: flex; align-items: baseline; gap: .6rem; padding-block: .3rem; }
+.intake-list li::before { content: ""; flex: none; width: .55rem; height: .55rem; border: 1.5px solid var(--cm-muted); border-radius: 50%; }
+.intake-list li.done { color: var(--cm-muted); }
+.intake-list li.done::before { background: var(--cm-conversion-good); border-color: var(--cm-conversion-good); }
+.intake-form fieldset { min-width: 0; margin: 1.3rem 0 0; padding: 0; border: 0; }
+.intake-form legend { padding: 0; font-size: .83rem; font-weight: 750; }
+.intake-form .f-hint { margin: .2rem 0 .5rem; }
+.intake-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; margin-bottom: .45rem; }
+.intake-row.pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.intake-add {
+  min-height: 2.75rem; padding: .3rem 0; border: 0; background: transparent; color: var(--cm-accent-text);
+  font: inherit; font-size: .85rem; font-weight: 750; text-decoration: underline; cursor: pointer;
+}
+.intake-banner { margin: 0 0 1.1rem; padding: .75rem .9rem; border-inline-start: 2px solid var(--cm-line-strong); background: var(--cm-surface-soft); overflow-wrap: anywhere; }
+.intake-banner.good { border-color: var(--cm-conversion-good); }
+.intake-banner.bad { border-color: var(--cm-conversion-error); }
+.intake-saved dt { color: var(--cm-muted); font-size: .83rem; font-weight: 750; }
+.intake-saved dd { margin: .15rem 0 1rem; overflow-wrap: anywhere; }
+.intake-saved dd:last-child { margin-bottom: 0; }
+.intake-saved ul { margin: 0; padding-inline-start: 1.1rem; }
+.intake-edit { width: 100%; margin-top: 1.2rem; }
+@media (max-width: 30rem) {
+  .intake-row.pair { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: .5rem; }
+  .intake-row.pair input:nth-of-type(2) { grid-row: 2; grid-column: 1 / -1; }
+}
+#intakeActions:not(:empty) { margin-top: 1.25rem; }
+</style>
+</head>
+<body class="session-ready">
+<main class="cm-shell conversion-main intake" id="main">
+  <header class="cm-hero">
+    <p class="cm-eyebrow">Deep Diagnosis</p>
+    <h1 id="intakeTitle" tabindex="-1">Add your <em>brand details.</em></h1>
+    <p class="cm-hero-deck" id="intakeDeck">We use these to choose the buyer questions and rivals in your report.</p>
+  </header>
+
+  <div class="intake-state" id="intakeMessage">
+    <p role="status" id="intakeMessageText">Loading your order…</p>
+    <div id="intakeActions"></div>
+  </div>
+
+  <div class="conversion-split" id="intakeOrder" hidden>
+    <aside class="intake-side" aria-labelledby="intakeOrderTitle">
+      <h2 id="intakeOrderTitle">Your order</h2>
+      <dl class="intake-facts" id="intakeFacts"></dl>
+      <div id="intakeChecklist">
+        <h2>What we need</h2>
+        <ul class="intake-list" id="intakeNeeds"></ul>
+      </div>
+      <p class="intake-note">Questions? <a href="mailto:support@citmark.com">Contact support</a>.</p>
+    </aside>
+    <div>
+      <p class="intake-banner" id="intakeBanner" role="status" hidden></p>
+      <form class="cm-card conversion-card intake-form" id="intakeForm" novalidate hidden>
+        <h2>Brand details</h2>
+        <p class="sub">Fill in what you can. You can save now and finish later from the same email link.</p>
+        <div class="f-field">
+          <label for="intakeBrand">Brand name</label>
+          <input type="text" id="intakeBrand" maxlength="120" autocomplete="organization" aria-describedby="intakeBrandErr">
+          <p class="field-err" id="intakeBrandErr"></p>
+        </div>
+        <div class="f-field">
+          <label for="intakeDomain">Website domain</label>
+          <input type="text" id="intakeDomain" inputmode="url" maxlength="253" placeholder="yourbrand.com" autocomplete="url" autocapitalize="off" spellcheck="false" aria-describedby="intakeDomainErr">
+          <p class="field-err" id="intakeDomainErr"></p>
+        </div>
+        <div class="f-field">
+          <label for="intakeCategory">Category</label>
+          <input type="text" id="intakeCategory" maxlength="120" placeholder="Robot lawn mowers" aria-describedby="intakeCategoryErr">
+          <p class="field-err" id="intakeCategoryErr"></p>
+        </div>
+        <fieldset aria-describedby="intakePointsHint intakePointsErr">
+          <legend>Selling points</legend>
+          <p class="f-hint" id="intakePointsHint">Why buyers choose you. One per line, up to 10.</p>
+          <div id="intakePoints"></div>
+          <button type="button" class="intake-add" id="intakeAddPoint">Add a selling point</button>
+          <p class="field-err" id="intakePointsErr"></p>
+        </fieldset>
+        <fieldset aria-describedby="intakeRivalsHint intakeRivalsErr">
+          <legend>Competitors</legend>
+          <p class="f-hint" id="intakeRivalsHint">Brands your buyers compare you with, up to 10. Websites are optional.</p>
+          <div id="intakeRivals"></div>
+          <button type="button" class="intake-add" id="intakeAddRival">Add a competitor</button>
+          <p class="field-err" id="intakeRivalsErr"></p>
+        </fieldset>
+        <p class="err" id="intakeFormErr" role="alert"></p>
+        <button type="submit" class="button button-ink" id="intakeSave">Save details</button>
+      </form>
+      <section class="cm-card" id="intakeSaved" aria-labelledby="intakeSavedTitle" hidden>
+        <h2 class="cm-section-title" id="intakeSavedTitle">Saved details</h2>
+        <dl class="intake-saved" id="intakeSavedList"></dl>
+        <button type="button" class="button button-outline intake-edit" id="intakeEdit">Edit details</button>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  /* No trailing slash: /diagnosis/intake is the API, /diagnosis/intake/ is this page. */
+  var API = "/diagnosis/intake";
+  var MAX_ITEMS = 10;
+  var SUPPORT = "mailto:support@citmark.com";
+  var token = window.__intakeToken || "";
+  var LABELS = { brand_name: "Brand name", brand_domain: "Website domain", category: "Category", selling_points: "Selling points", competitors: "Competitors" };
+  var KEYS = Object.keys(LABELS);
+  var ERROR_IDS = { brand_name: "intakeBrandErr", brand_domain: "intakeDomainErr", category: "intakeCategoryErr", selling_points: "intakePointsErr", competitors: "intakeRivalsErr" };
+  var INPUT_IDS = { brand_name: "intakeBrand", brand_domain: "intakeDomain", category: "intakeCategory" };
+  var INVALID = {
+    brand_name: "Enter a brand name of up to 120 characters.",
+    brand_domain: "Enter a domain like yourbrand.com.",
+    category: "Enter a category of up to 120 characters.",
+    selling_points: "Use up to 10 selling points of up to 300 characters each.",
+    competitors: "Check the competitor names and websites. You can add up to 10."
+  };
+  var saving = false;
+  function $(id) { return document.getElementById(id); }
+
+  function make(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function text(value) { return typeof value === "string" ? value.trim() : ""; }
+  function clean(value) { return text(value).replace(/\s+/g, " "); }
+  function items(value) { return Array.isArray(value) ? value : []; }
+  function rivalOf(value) {
+    if (value && typeof value === "object") return { name: text(value.name), domain: text(value.domain) };
+    return { name: text(value), domain: "" };
+  }
+  function cleanDomain(raw) {
+    var d = text(raw).toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+    return d.split(/[\/?#]/)[0].replace(/:\d+$/, "").replace(/^www\./, "").replace(/\.$/, "");
+  }
+  function validDomain(d) { return /^[^\s.@]+(\.[^\s.@]+)+$/.test(d) && d.length <= 253; }
+
+  function heading(before, emphasis, deck) {
+    var title = $("intakeTitle");
+    title.textContent = before + " ";
+    title.appendChild(make("em", emphasis));
+    $("intakeDeck").textContent = deck;
+  }
+
+  /* ---- Full-page states ---- */
+  function showMessage(before, emphasis, deck, note, actions) {
+    heading(before, emphasis, deck);
+    $("intakeOrder").hidden = true;
+    $("intakeMessage").hidden = false;
+    $("intakeMessageText").textContent = note;
+    var box = $("intakeActions");
+    box.textContent = "";
+    actions.forEach(function (action, i) {
+      var node = make(action.href ? "a" : "button", action.label, "button " + (i ? "button-outline" : "button-ink"));
+      if (action.href) node.href = action.href;
+      else { node.type = "button"; node.addEventListener("click", action.run); }
+      box.appendChild(node);
+    });
+  }
+  function dropToken() {
+    try { sessionStorage.removeItem("citmark_intake_token"); } catch (e) {}
+  }
+  var CONTACT = { label: "Contact support", href: SUPPORT };
+  function showInvalid() {
+    dropToken();
+    showMessage("This link", "doesn’t work.", "It may be incomplete. Open the link in your confirmation email again.", "If it still doesn’t work, contact support with the email you used at checkout.", [CONTACT]);
+  }
+  function showExpired() {
+    dropToken();
+    showMessage("This link", "has expired.", "Links work for 90 days. Your order is still on file.", "Log in with the email you used at checkout to add your details in the dashboard, or ask us for a new link.", [{ label: "Log in", href: "/login/?next=/dashboard/brand-edit" }, CONTACT]);
+  }
+  function showNotFound() {
+    dropToken();
+    showMessage("We can’t find", "this order.", "It may have been removed.", "Contact support with the email you used at checkout and we’ll look it up.", [CONTACT]);
+  }
+  function showUnavailable() {
+    showMessage("We couldn’t load", "your order.", "Your order is safe. This is a temporary problem on our side or with your connection.", "Wait a moment, then try again.", [{ label: "Try again", run: load }, CONTACT]);
+  }
+  function showLoading() {
+    heading("Add your", "brand details.", "We use these to choose the buyer questions and rivals in your report.");
+    $("intakeOrder").hidden = true;
+    $("intakeMessage").hidden = false;
+    $("intakeMessageText").textContent = "Loading your order…";
+    $("intakeActions").textContent = "";
+  }
+
+  /* ---- Repeating rows ---- */
+  function addRow(kind, value) {
+    var isRival = kind === "rival";
+    var box = $(isRival ? "intakeRivals" : "intakePoints");
+    if (box.children.length >= MAX_ITEMS) return null;
+    var row = make("div", null, "intake-row" + (isRival ? " pair" : ""));
+    function input(max, placeholder, current) {
+      var field = make("input");
+      field.type = "text";
+      field.maxLength = max;
+      field.placeholder = placeholder;
+      field.value = current;
+      row.appendChild(field);
+      return field;
+    }
+    if (isRival) {
+      input(120, "Competitor name", value.name);
+      var site = input(253, "Website (optional)", value.domain);
+      site.inputMode = "url"; site.autocapitalize = "off"; site.spellcheck = false;
+    } else input(300, "", value);
+    var remove = make("button", "×", "comp-remove");
+    remove.type = "button";
+    remove.addEventListener("click", function () {
+      var next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      if (!box.children.length) next = addRow(kind, isRival ? { name: "", domain: "" } : "");
+      numberRows(kind);
+      next.querySelector("input").focus();
+    });
+    row.appendChild(remove);
+    box.appendChild(row);
+    numberRows(kind);
+    return row;
+  }
+  function numberRows(kind) {
+    var isRival = kind === "rival";
+    var rows = [].slice.call($(isRival ? "intakeRivals" : "intakePoints").children);
+    rows.forEach(function (row, i) {
+      var inputs = row.querySelectorAll("input"), n = i + 1;
+      inputs[0].setAttribute("aria-label", (isRival ? "Competitor " : "Selling point ") + n + (isRival ? " name" : ""));
+      if (isRival) inputs[1].setAttribute("aria-label", "Competitor " + n + " website, optional");
+      row.querySelector("button").setAttribute("aria-label", "Remove " + (isRival ? "competitor " : "selling point ") + n);
+    });
+    $(isRival ? "intakeAddRival" : "intakeAddPoint").hidden = rows.length >= MAX_ITEMS;
+  }
+  $("intakeAddPoint").addEventListener("click", function () { addRow("point", "").querySelector("input").focus(); });
+  $("intakeAddRival").addEventListener("click", function () { addRow("rival", { name: "", domain: "" }).querySelector("input").focus(); });
+
+  /* ---- Order view ---- */
+  function isComplete(order) { return order.profile_complete === true || order.status === "ready"; }
+  function dateText(value) {
+    var d = new Date(value);
+    return value && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
+  }
+  function statusText(order) {
+    if (order.status === "delivered") return "Report delivered";
+    if (/^(refunded|void)$/.test(order.status)) return "Closed";
+    if (order.editable === false) return "In progress";
+    return isComplete(order) ? "In the queue" : "Waiting for details";
+  }
+  function fact(name, value) {
+    if (!value) return;
+    var row = make("div");
+    row.appendChild(make("dt", name));
+    row.appendChild(make("dd", value));
+    $("intakeFacts").appendChild(row);
+  }
+  function paintSide(order) {
+    $("intakeFacts").textContent = "";
+    fact("Order", order.order_no == null ? "" : String(order.order_no));
+    fact("Status", statusText(order));
+    if (isComplete(order) && order.editable !== false) {
+      fact("Queue position", order.queue_position > 0 ? String(order.queue_position) : "");
+      fact("Estimated delivery", dateText(order.eta_date));
+    }
+    var missing = items(order.missing_fields), list = $("intakeNeeds");
+    list.textContent = "";
+    KEYS.forEach(function (key) {
+      var done = missing.indexOf(key) < 0;
+      var item = make("li", LABELS[key] + (done ? ": added" : ": needed"), done ? "done" : "");
+      list.appendChild(item);
+    });
+    $("intakeChecklist").hidden = order.editable === false || isComplete(order);
+  }
+  function fillForm(fields) {
+    $("intakeBrand").value = text(fields.brand_name);
+    $("intakeDomain").value = text(fields.brand_domain);
+    $("intakeCategory").value = text(fields.category);
+    $("intakePoints").textContent = "";
+    $("intakeRivals").textContent = "";
+    var points = items(fields.selling_points).map(text).filter(Boolean);
+    var rivals = items(fields.competitors).map(rivalOf).filter(function (r) { return r.name || r.domain; });
+    (points.length ? points : [""]).forEach(function (p) { addRow("point", p); });
+    (rivals.length ? rivals : [{ name: "", domain: "" }]).forEach(function (r) { addRow("rival", r); });
+    clearErrors();
+  }
+  function fillSaved(fields) {
+    var list = $("intakeSavedList");
+    list.textContent = "";
+    KEYS.forEach(function (key) {
+      var value = fields[key], dd = make("dd");
+      var rows = key === "competitors"
+        ? items(value).map(rivalOf).map(function (r) { return r.name && r.domain ? r.name + " (" + r.domain + ")" : r.name || r.domain; })
+        : key === "selling_points" ? items(value).map(text) : null;
+      if (rows) {
+        rows = rows.filter(Boolean);
+        if (rows.length) {
+          var ul = make("ul");
+          rows.forEach(function (item) { ul.appendChild(make("li", item)); });
+          dd.appendChild(ul);
+        } else dd.textContent = "Not added";
+      } else dd.textContent = text(value) || "Not added";
+      list.appendChild(make("dt", LABELS[key]));
+      list.appendChild(dd);
+    });
+  }
+  function banner(message, tone) {
+    var node = $("intakeBanner");
+    node.className = "intake-banner" + (tone ? " " + tone : "");
+    node.textContent = message || "";
+    node.hidden = !message;
+  }
+  function joinLabels(keys) {
+    var names = keys.map(function (key) { return LABELS[key].toLowerCase(); });
+    return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+  }
+  function showOrder(order, notice) {
+    var fields = order.fields && typeof order.fields === "object" ? order.fields : {};
+    var locked = order.editable === false, complete = isComplete(order);
+    $("intakeMessage").hidden = true;
+    $("intakeOrder").hidden = false;
+    paintSide(order);
+    fillForm(fields);
+    fillSaved(fields);
+    $("intakeForm").hidden = locked || complete;
+    $("intakeSaved").hidden = !locked && !complete;
+    $("intakeEdit").hidden = locked;
+    if (order.status === "delivered") heading("Your report", "is ready.", "We emailed your report and voice briefing. These are the details we used.");
+    else if (/^(refunded|void)$/.test(order.status)) heading("This order", "is closed.", "There is nothing to add here. Contact support if that looks wrong.");
+    else if (locked) heading("We’ve started", "your diagnosis.", "Your details can no longer be changed here. Contact support if something is wrong.");
+    else if (complete) heading("You’re all set.", "It’s in the queue.", "We have everything we need. We’ll email your report and voice briefing when they’re ready.");
+    else heading("Add your", "brand details.", "We use these to choose the buyer questions and rivals in your report.");
+    banner(notice && notice.text, notice && notice.tone);
+  }
+  $("intakeEdit").addEventListener("click", function () {
+    $("intakeSaved").hidden = true;
+    $("intakeForm").hidden = false;
+    banner("");
+    $("intakeBrand").focus();
+  });
+
+  /* ---- Requests ---- */
+  function call(url, options) {
+    options.cache = "no-store";
+    options.credentials = "same-origin";
+    options.referrerPolicy = "no-referrer";
+    var abort = new AbortController();
+    var timer = setTimeout(function () { abort.abort(); }, 20000);
+    options.signal = abort.signal;
+    return fetch(url, options).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) { return { status: r.status, ok: r.ok, data: data }; });
+    }).finally(function () { clearTimeout(timer); });
+  }
+  function isOrder(data) { return !!data && typeof data === "object" && !Array.isArray(data) && !!data.fields; }
+  /* Link problems replace the page. Returns false when the caller should handle the status. */
+  function linkProblem(status) {
+    if (status === 400) showInvalid();
+    else if (status === 410) showExpired();
+    else if (status === 404) showNotFound();
+    else return false;
+    $("intakeTitle").focus();
+    return true;
+  }
+  function load() {
+    showLoading();
+    return call(API + "?token=" + encodeURIComponent(token), { method: "GET" }).then(function (res) {
+      if (res.ok && isOrder(res.data)) { showOrder(res.data); return; }
+      if (res.status === 422) { showInvalid(); return; }
+      if (!linkProblem(res.status)) showUnavailable();
+    }).catch(showUnavailable);
+  }
+
+  function setError(key, message, input) {
+    var node = $(ERROR_IDS[key]);
+    node.textContent = message;
+    node.classList.add("show");
+    input = input || $(INPUT_IDS[key]) || $(key === "competitors" ? "intakeRivals" : "intakePoints").querySelector("input");
+    input.setAttribute("aria-invalid", "true");
+    return input;
+  }
+  function formError(message) {
+    var node = $("intakeFormErr");
+    node.textContent = message || "";
+    node.classList.toggle("show", !!message);
+  }
+  function clearErrors() {
+    KEYS.forEach(function (key) { $(ERROR_IDS[key]).textContent = ""; $(ERROR_IDS[key]).classList.remove("show"); });
+    document.querySelectorAll("#intakeForm [aria-invalid]").forEach(function (input) { input.removeAttribute("aria-invalid"); });
+    formError("");
+  }
+  /* Only filled-in values are sent: the API keeps what is saved when a value is missing. */
+  function collect() {
+    var body = {}, bad = null;
+    function fail(key, message, input) { var node = setError(key, message, input); bad = bad || node; }
+    var brand = clean($("intakeBrand").value), domain = cleanDomain($("intakeDomain").value), category = clean($("intakeCategory").value);
+    if (brand) body.brand_name = brand;
+    if (domain) {
+      if (validDomain(domain)) body.brand_domain = domain;
+      else fail("brand_domain", INVALID.brand_domain);
+    } else if (text($("intakeDomain").value)) fail("brand_domain", INVALID.brand_domain);
+    if (category) body.category = category;
+    var points = [].map.call($("intakePoints").querySelectorAll("input"), function (input) { return clean(input.value); }).filter(Boolean);
+    if (points.length) body.selling_points = points;
+    var rivals = [];
+    [].forEach.call($("intakeRivals").children, function (row) {
+      var inputs = row.querySelectorAll("input"), name = clean(inputs[0].value), site = cleanDomain(inputs[1].value);
+      if (!name && !text(inputs[1].value)) return;
+      if (!name) fail("competitors", "Add a name for each competitor.", inputs[0]);
+      else if (text(inputs[1].value) && !validDomain(site)) fail("competitors", "Enter competitor websites like rival.com, or leave them empty.", inputs[1]);
+      else rivals.push(site ? { name: name, domain: site } : name);
+    });
+    if (rivals.length) body.competitors = rivals;
+    return { body: body, bad: bad };
+  }
+  function badFields(detail) {
+    if (typeof detail === "string") {
+      var key = detail.replace(/^invalid_/, "");
+      return LABELS[key] ? [key] : [];
+    }
+    return items(detail).map(function (entry) { return entry && Array.isArray(entry.loc) ? String(entry.loc[1]) : ""; }).filter(function (key) { return LABELS[key]; });
+  }
+  function setSaving(on) {
+    saving = on;
+    $("intakeForm").querySelectorAll("input, button").forEach(function (el) { el.disabled = on; });
+    $("intakeSave").textContent = on ? "Saving…" : "Save details";
+    $("intakeForm").setAttribute("aria-busy", String(on));
+  }
+  function saved(order, sent) {
+    var missing = items(order.missing_fields);
+    var kept = KEYS.filter(function (key) { return !(key in sent) && missing.indexOf(key) < 0; });
+    var needed = joinLabels(missing.filter(function (key) { return LABELS[key]; }));
+    var message = isComplete(order) ? "Saved. Your diagnosis is in the queue."
+      : needed ? "Saved. We still need your " + needed + " before we can start." : "Saved.";
+    if (kept.length) message += " A blank field doesn’t remove anything, so we kept your " + joinLabels(kept) + ".";
+    showOrder(order, { text: message, tone: "good" });
+    $("intakeTitle").focus({ preventScroll: true });
+    $("intakeBanner").scrollIntoView({ block: "center" });
+  }
+  function lockedOut() {
+    return call(API + "?token=" + encodeURIComponent(token), { method: "GET" }).then(function (res) {
+      if (!res.ok || !isOrder(res.data)) throw new Error("unavailable");
+      res.data.editable = false;
+      showOrder(res.data, { text: "We had already started work, so your latest changes weren’t saved. Contact support if something needs to change.", tone: "bad" });
+      $("intakeTitle").focus({ preventScroll: true });
+      $("intakeBanner").scrollIntoView({ block: "center" });
+    }).catch(function () {
+      showMessage("We’ve started", "your diagnosis.", "Your details can no longer be changed here.", "Your latest changes weren’t saved. Contact support if something needs to change.", [CONTACT]);
+    });
+  }
+  $("intakeForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (saving) return;
+    clearErrors();
+    banner("");
+    var form = collect();
+    if (form.bad) { form.bad.focus(); return; }
+    if (!Object.keys(form.body).length) { formError("Fill in at least one detail before saving."); $("intakeBrand").focus(); return; }
+    setSaving(true);
+    var payload = { token: token };
+    for (var key in form.body) payload[key] = form.body[key];
+    call(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(function (res) {
+      setSaving(false);
+      if (res.ok && isOrder(res.data)) { saved(res.data, form.body); return; }
+      if (res.status === 409) return lockedOut();
+      if (res.status === 422) {
+        var bad = badFields(res.data && res.data.detail);
+        if (!bad.length) { formError("Some details couldn’t be saved. Check them and try again."); return; }
+        bad.map(function (key) { return setError(key, INVALID[key]); })[0].focus();
+        return;
+      }
+      if (linkProblem(res.status)) return;
+      formError(res.status === 429 ? "Too many attempts. Wait a minute, then save again." : "We couldn’t save your details. They’re still on this page. Please try again in a moment.");
+    }).catch(function () {
+      setSaving(false);
+      formError("We couldn’t reach CitMark. Your details are still on this page. Check your connection and try again.");
+    });
+  });
+  $("intakeForm").addEventListener("input", function (ev) { ev.target.removeAttribute("aria-invalid"); });
+
+  if (token) load();
+  else showInvalid();
+})();
+</script>
+</body>
+</html>
