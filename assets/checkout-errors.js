@@ -4,7 +4,7 @@
   "use strict";
   var GENERIC = "Couldn't start checkout. Please try again.";
   var COPY = {
-    checkout_grant_used: "This checkout has already been used. If you finished paying, check your inbox for our email. If not, try again to start a new checkout.",
+    checkout_grant_used: "This checkout link has already been used. If you already paid, check your inbox for our email. If you didn't finish paying, start a new checkout — this link can't be used again.",
     invalid_email: "That email address doesn't look right — check it and try again.",
     invalid_customer_email: "That email address doesn't look right — check it and try again.",
     email_domain_unreachable: "We couldn't find a mail server for that domain — check the part after the @ and try again.",
