@@ -419,19 +419,8 @@
       })
       .catch(emailStartFail);
   }
-  function startAuthedCheckout() {
-    setBusy(true, "Starting checkout\u2026");
-    showMsg("", false);
-    var t = window.__citmarkTier;
-    var body = { tier: t === "growth-90" ? "growth" : t, period: t === "growth-90" ? "quarterly" : "monthly", intent: "start", success_url: "https://citmark.com/success", cancel_url: window.location.href };
-    fetch(BILLING_CHECKOUT_URL, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (resp) {
-        return resp.json().catch(function () { return {}; }).then(function (data) {
-          if (resp.ok && data && data.checkout_url) { window.location.href = data.checkout_url; return; }
-          checkoutFail(data);
-        });
-      })
-      .catch(function () { checkoutFail(null); });
+  function planLanding() {
+    return "https://citmark.com/dashboard/plan?tier=" + encodeURIComponent(window.__citmarkTier);
   }
   function gatedNav(url) {
     window.location.href = url;
@@ -475,8 +464,7 @@
     if (isCheckoutRegister()) {
       /* Paid-intent checkout-first (?tier=monitoring|growth|growth-90|team) */
       cmTrack("email_submit");
-      if (window.__citmarkAuthed) startAuthedCheckout();
-      else startCheckout(email);
+      startCheckout(email);
       return;
     }
     var password = pwInput ? pwInput.value : "";
@@ -500,12 +488,7 @@
             return null;
           });
         }
-        if (window.__citmarkTier) {
-          window.__citmarkAuthed = true;
-          if (emailInput) emailInput.value = email;
-          setMode("register");
-          return null;
-        }
+        if (window.__citmarkTier) { window.location.href = planLanding(); return null; }
         window.location.href = "https://citmark.com/dashboard/"; return null;
       }
         return resp.json().catch(function () { return null; }).then(function (body) {
@@ -551,11 +534,7 @@ fetch("https://citmark.com/auth/me", { credentials: "include" })
     var typed = em ? (em.value || "").trim().toLowerCase() : "";
     var mine = String(me.email || "").trim().toLowerCase();
     if (typed && typed !== mine) return;
-    if (window.__citmarkTier) {
-      window.__citmarkAuthed = true;
-      if (em) em.value = mine;
-      return;
-    }
+    if (window.__citmarkTier) { window.location.href = planLanding(); return; }
     window.location.href = "https://citmark.com/dashboard/";
   })
   .catch(function () {});

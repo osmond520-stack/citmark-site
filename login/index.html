@@ -369,7 +369,7 @@
   function gatedNav(url) {
     window.location.href = url;
   }
-  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login"); });
+  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login" + (window.__citmarkTier ? "?tier=" + encodeURIComponent(window.__citmarkTier) : "")); });
   if (shopifyBtn) shopifyBtn.addEventListener("click", function () { gatedNav("https://citmark.com/auth/shopify/login?intent=login"); });
 
   if (form) form.addEventListener("submit", function (ev) {
@@ -421,7 +421,7 @@
             return null;
           });
         }
-        window.location.href = loginNext(); return null;
+        window.location.href = window.__citmarkTier ? "https://citmark.com/dashboard/plan?tier=" + encodeURIComponent(window.__citmarkTier) : loginNext(); return null;
       }
         return resp.json().catch(function () { return null; }).then(function (body) {
           var detail = body && body.detail ? String(body.detail) : "";
@@ -466,6 +466,7 @@ fetch("https://citmark.com/auth/me", { credentials: "include" })
     var typed = em ? (em.value || "").trim().toLowerCase() : "";
     var mine = String(me.email || "").trim().toLowerCase();
     if (typed && typed !== mine) return;
+    if (window.__citmarkTier) { window.location.href = "https://citmark.com/dashboard/plan?tier=" + encodeURIComponent(window.__citmarkTier); return; }
     window.location.href = "https://citmark.com/dashboard/";
   })
   .catch(function () {});
