@@ -2376,7 +2376,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .mast{position:relative;padding-top:25px;padding-bottom:19px;border-bottom:1px solid var(--cm-line)}
 .runbrief .mast .kicker{color:var(--cm-accent-text);display:flex;align-items:center;gap:.5rem}
 .runbrief .kicker span{width:6px;height:6px;border-radius:50%;background:var(--cm-accent)}
-.runbrief .mast h1{font:700 clamp(2.25rem,5vw,3.65rem)/.98 var(--cm-font-head);margin:.48rem 44px .6rem 0;letter-spacing:-.057em}
+.runbrief .mast #title{font:700 clamp(2.25rem,5vw,3.65rem)/.98 var(--cm-font-head);margin:.48rem 44px .6rem 0;letter-spacing:-.057em}
 .runbrief .provenance{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;color:var(--cm-muted);font-size:.88rem}
 .runbrief .retest-row{display:flex;align-items:center;gap:.6rem;margin:16px 0 0;flex-wrap:wrap}
 .runbrief .retest-row[hidden]{display:none}
@@ -2442,7 +2442,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief{scrollbar-gutter:auto}
 .runbrief .paper{--pad:15px;width:calc(100% - 20px);margin:11px auto 18px;border-radius:10px}
 .runbrief .mast{padding-block:17px 14px}
-.runbrief .mast h1{font-size:2.45rem;margin-top:.48rem}
+.runbrief .mast #title{font-size:2.45rem;margin-top:.48rem}
 .runbrief .mode{margin-left:auto;font-size:.61rem}
 .runbrief .close{top:10px;right:10px}
 .runbrief .document{padding-block:15px 17px}
@@ -2472,7 +2472,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 .runbrief .paper{width:min(100% - 46px,930px)}
 .runbrief .mast{padding-block:19px 15px}
-.runbrief .mast h1{font-size:clamp(2.2rem,5vw,3.45rem)}
+.runbrief .mast #title{font-size:clamp(2.2rem,5vw,3.45rem)}
 .runbrief .document{padding-block:16px 17px}
 .runbrief .lede{max-width:none;font-size:clamp(1.24rem,2.5vw,1.66rem)}
 .runbrief .lede #questionTotal{color:var(--cm-accent-text)}
@@ -2524,7 +2524,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media(max-width:600px){
 .runbrief .paper{width:calc(100% - 16px);--pad:13px}
 .runbrief .mast{padding-block:14px 11px}
-.runbrief .mast h1{font-size:2.24rem}
+.runbrief .mast #title{font-size:2.24rem}
 .runbrief .document{padding-block:13px}
 .runbrief .question-spread{grid-template-columns:minmax(0,1fr);margin-top:10px}
 .runbrief .run-questions, .runbrief .bank-panel{padding:8px 0;border:0}
@@ -2576,7 +2576,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 .runbrief .paper{--pad:clamp(20px,4vw,52px);width:min(calc(100% - 40px),805px);margin-block:3vh;border:0;border-radius:8px;background:var(--cm-surface);box-shadow:0 24px 74px rgb(0 0 0 / 33%)}
 .runbrief .mast{padding-top:31px;padding-bottom:0;border:0}
-.runbrief .mast h1{margin:0 40px 9px 0;letter-spacing:-.038em;font-size:clamp(2.5rem,5vw,3.65rem)}
+.runbrief .mast #title{margin:0 40px 9px 0;letter-spacing:-.038em;font-size:clamp(2.5rem,5vw,3.65rem)}
 .runbrief .provenance{font-size:.86rem}
 .runbrief .mode{font:500 .75rem/1.4 var(--cm-font-body);text-transform:none;letter-spacing:0}
 .runbrief .close{border:0;top:16px;right:16px}
@@ -2638,7 +2638,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media(max-width:600px){
 .runbrief .paper{width:calc(100% - 18px);--pad:16px;margin:9px auto 14px}
 .runbrief .mast{padding-top:21px}
-.runbrief .mast h1{font-size:2.47rem}
+.runbrief .mast #title{font-size:2.47rem}
 .runbrief .mode{margin-left:0;font-size:.67rem}
 .runbrief .provenance{gap:.27rem .4rem}
 .runbrief .document{padding-block:16px 13px}
@@ -2685,8 +2685,8 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .mini-logo svg{width:100%;height:auto;display:block}
 .runbrief .mini-logo path[fill="#FAF9F6"]{fill:currentColor}
 .runbrief .brand-rule{width:14px;height:1px;background:var(--cm-accent);flex:none}
-.runbrief .mast h1{color:var(--cm-ink);font:660 clamp(3.35rem,8vw,6rem)/.86 var(--cm-font-head);letter-spacing:-.065em;margin:0 55px 12px 0}
-.runbrief .mast h1 em{font:italic 400 1.18em/.83 var(--cm-font-serif);letter-spacing:-.035em;color:var(--cm-accent-text)}
+.runbrief .mast #title{color:var(--cm-ink);font:660 clamp(3.35rem,8vw,6rem)/.86 var(--cm-font-head);letter-spacing:-.065em;margin:0 55px 12px 0}
+.runbrief .mast #title em{font:italic 400 1.18em/.83 var(--cm-font-serif);letter-spacing:-.035em;color:var(--cm-accent-text)}
 .runbrief .provenance{color:var(--cm-heading-secondary);font-size:.825rem}
 .runbrief .provenance #brand{font-weight:740;color:var(--cm-ink)}
 .runbrief .mode{padding-left:12px;margin-left:auto;font-size:.72rem}
@@ -2732,7 +2732,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 .runbrief .mast{padding-top:19px;padding-bottom:17px}
 .runbrief .brief-brand{font-size:.61rem;gap:.5rem;margin-bottom:12px}
 .runbrief .mini-logo{width:56px}
-.runbrief .mast h1{font-size:clamp(2.65rem,12vw,3.65rem);margin:0 35px .6rem 0}
+.runbrief .mast #title{font-size:clamp(2.65rem,12vw,3.65rem);margin:0 35px .6rem 0}
 .runbrief .header-mark{width:82%;opacity:.35}
 .runbrief .close{right:9px;top:8px}
 .runbrief .provenance{column-gap:.32rem;font-size:.73rem}
@@ -2811,7 +2811,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 }
 .runbrief .paper{--pad:clamp(35px,5.15vw,72px);--ink-edge:color-mix(in srgb,var(--cm-ink),transparent 80%);--sheet:#17181e;outline:1px solid color-mix(in srgb,var(--cm-ink),transparent 92%)}
 :root:not([data-cm-theme="dark"]) .runbrief .paper{--sheet:#fffdf9}
-.runbrief .mast h1{letter-spacing:-.056em}
+.runbrief .mast #title{letter-spacing:-.056em}
 .runbrief .mast{padding-bottom:24px}
 .runbrief .header-mark{width:min(45%,490px);opacity:.62}
 .runbrief .brief-brand{margin-bottom:13px}
@@ -2870,7 +2870,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 @media(max-width:600px){
 .runbrief .paper{--pad:15px}
 .runbrief .mast{padding-bottom:15px}
-.runbrief .mast h1{letter-spacing:-.052em}
+.runbrief .mast #title{letter-spacing:-.052em}
 .runbrief .mode{padding-left:.3rem;font:500 .61rem/1.45 var(--cm-font-body)}
 .runbrief .header-mark{width:68%;opacity:.38}
 .runbrief .document{padding-block:14px 13px}

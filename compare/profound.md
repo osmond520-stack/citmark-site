@@ -94,7 +94,7 @@ What you hold at 6 pm: the loop, running — started today, self-serve.
 
 ### CitMark — self-serve
 
-Our free surface is two small checks: a public snapshot (3 questions × 3 engines, no account) and, inside a free account, a teaser (1 question × 5 engines × 3 rounds). Upgrade when the loop earns it: Monitoring $49/mo · Growth $99 · Team $299 (by reservation), or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
+Our free surface is two small checks: a public snapshot (3 questions × 3 engines, no account) and, inside a free account, a teaser (1 question × 5 engines × 3 rounds). Upgrade when the loop earns it: Monitoring $49/mo · Growth $99 · Team $299, or a $29 one-off deep diagnosis. Every price and run count is on the pricing page.
 
 ### Profound — enterprise only
 

@@ -30,7 +30,7 @@
     <div class="auth-copy">
     <header class="cm-hero auth-head head-register">
     <p class="cm-eyebrow">CitMark account</p>
-    <h1>Create your <em>account.</em></h1>
+    <h2 class="auth-subhead">Create your <em>account.</em></h2>
     <p class="cm-hero-deck">Start tracking how AI search recommends your brand.</p>
   </header>
     <header class="cm-hero auth-head head-login">
@@ -40,17 +40,17 @@
   </header>
     <header class="cm-hero auth-head auth-card-reset-head">
     <p class="cm-eyebrow">Password reset</p>
-    <h1>Reset your <em>password.</em></h1>
+    <h2 class="auth-subhead">Reset your <em>password.</em></h2>
     <p class="cm-hero-deck">Enter the email address you used to sign up.</p>
   </header>
     <header class="cm-hero auth-head head-pending">
     <p class="cm-eyebrow">CitMark account</p>
-    <h1>Check your <em>inbox.</em></h1>
+    <h2 class="auth-subhead">Check your <em>inbox.</em></h2>
     <p class="cm-hero-deck">The verification link is valid for 24 hours.</p>
   </header>
     <header class="cm-hero auth-head head-neutral">
     <p class="cm-eyebrow">CitMark account</p>
-    <h1>Check your <em>inbox.</em></h1>
+    <h2 class="auth-subhead">Check your <em>inbox.</em></h2>
     <p class="cm-hero-deck">If this email has anything waiting, a link is on the way.</p>
   </header>
     <ol class="auth-points points-register">
@@ -181,7 +181,12 @@
   var footText = document.getElementById("authCardFootText");
   var toast = document.getElementById("authCardDemoToast");
   var mode = "login";
+  var explicitTier = null;
+  function planSignupUrl() {
+    return "https://citmark.com/signup/?tier=" + encodeURIComponent(explicitTier);
+  }
   function loginNext() {
+    if (explicitTier) return planSignupUrl();
     try {
       var next = new URLSearchParams(window.location.search).get("next") || "";
       if (next.charAt(0) === "/" && next.charAt(1) !== "/" && next.indexOf("\\") < 0 && next.indexOf(":") < 0) return next;
@@ -369,7 +374,7 @@
   function gatedNav(url) {
     window.location.href = url;
   }
-  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login"); });
+  if (googleBtn) googleBtn.addEventListener("click", function () { if (mode === "register") cmTrack("google_click"); gatedNav("https://citmark.com/auth/google/login" + (explicitTier ? "?tier=" + encodeURIComponent(explicitTier) : "")); });
   if (shopifyBtn) shopifyBtn.addEventListener("click", function () { gatedNav("https://citmark.com/auth/shopify/login?intent=login"); });
 
   if (form) form.addEventListener("submit", function (ev) {
@@ -444,9 +449,11 @@
   // out-of-whitelist values are ignored and the stored intent stands.
   window.__citmarkTier = null;
   try {
-    var q = new URLSearchParams(window.location.search).get("tier");
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("tier") || params.get("plan");
     if (q && ["monitoring", "growth", "growth-90", "team"].indexOf(q.toLowerCase()) >= 0) {
-      window.__citmarkTier = q.toLowerCase();
+      explicitTier = q.toLowerCase();
+      window.__citmarkTier = explicitTier;
       sessionStorage.setItem("citmark_pending_tier", window.__citmarkTier);
     } else {
       window.__citmarkTier = sessionStorage.getItem("citmark_pending_tier");
@@ -465,6 +472,7 @@ fetch("https://citmark.com/auth/me", { credentials: "include" })
     var em = document.getElementById("authCardLoginEmail");
     var typed = em ? (em.value || "").trim().toLowerCase() : "";
     var mine = String(me.email || "").trim().toLowerCase();
+    if (explicitTier) { window.location.href = planSignupUrl(); return; }
     if (typed && typed !== mine) return;
     window.location.href = "https://citmark.com/dashboard/";
   })
