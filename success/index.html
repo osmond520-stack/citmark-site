@@ -188,6 +188,7 @@ body{background:var(--bg);color:var(--ink)}
     <p class="lead">Your payment is complete. Your receipt is on its way to your inbox. Go to your dashboard to get started.</p>
     <p class="success-ref" id="successRef" hidden></p>
     <p class="success-processing" id="successProcessing" role="status">Loading payment details…</p>
+    <button class="btn ghost" type="button" id="successRetry" hidden>Check again</button>
     <dl class="success-values" id="successValues" hidden></dl>
     <div class="ok-cta"><a class="btn" href="/dashboard/">Go to your dashboard</a><a class="textlink" href="mailto:support@citmark.com" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">Contact support</a></div>
     <p class="ok-note">Didn't get the receipt? Check your spam folder, or <a href="mailto:support@citmark.com">contact support</a>.</p>
@@ -198,6 +199,7 @@ body{background:var(--bg);color:var(--ink)}
 /* [prod] live success-values wiring on the package token set (rules mirrored from live) */
 .success-ref{font-family:var(--f-mono);font-size:13px;color:var(--ink-3);overflow-wrap:anywhere;margin-top:18px}
 .success-processing{color:var(--ink-3);font-size:15px;margin-top:18px}
+#successRetry{margin-top:14px;cursor:pointer;font-family:inherit}
 .success-values{margin:18px auto 4px;max-width:340px;text-align:left}
 .success-values .sv-row{display:flex;justify-content:space-between;gap:16px;padding:7px 2px;border-top:1px solid var(--line)}
 .success-values dt{color:var(--ink-3);font-size:14px}
@@ -245,7 +247,7 @@ body{background:var(--bg);color:var(--ink)}
 </script>
 <script>
   /* Payment success page: echo a neutral order reference from the return URL.
-     Echo only — nothing is verified here, and no tier or amount is ever read or shown. */
+     Echo only — nothing is verified here. */
   (function () {
     var el = document.getElementById("successRef");
     if (!el) { return; }
@@ -259,73 +261,79 @@ body{background:var(--bg);color:var(--ink)}
 <script>
 (function () {
   "use strict";
-  /* Success confirmation face — real values (2026-11-15, Lane-3 item 5):
-     plan from the subscription row via /auth/me (tier), amount actually charged
-     from the newest paid invoice via /billing/invoices (same fmtAmount as the
-     invoice face), subscription status rendered verbatim from the first
-     status field the account payload carries. Until the row has landed, the
-     face shows the processing state only — no tier or amount is pre-rendered.
-     No session -> the static face stays exactly as before. */
+  /* Payment details come only from the invoice recorded for this checkout_id.
+     Any other invoice on the account belongs to another purchase, so without a
+     recorded match the page never shows an amount. */
   var proc = document.getElementById("successProcessing");
   var box = document.getElementById("successValues");
-  if (!proc || !box) return;
-  var tries = 0, done = false;
+  var retry = document.getElementById("successRetry");
+  if (!proc || !box || !retry) return;
+  var POLL_MS = 3000, MAX_TRIES = 10;
+  var IN_DASHBOARD = "You can see your plan and invoices in your dashboard.";
+  var checkoutId = new URLSearchParams(window.location.search).get("checkout_id") || "";
+  var tries = 0;
   function fmtAmount(inv) {
     var a = Number(inv.amount);
-    if (isNaN(a)) return "";
+    if (inv.amount == null || inv.amount === "" || isNaN(a)) return "";
     var t = (a % 1 === 0) ? String(a) : a.toFixed(2);
     if (inv.currency === "USD") return "$" + t;
     return (inv.currency ? inv.currency + " " : "") + t;
   }
-  function cap(v) { v = String(v || ""); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""; }
-  function row(label, value) {
+  function label(v) { v = String(v || "").replace(/_/g, " ").trim(); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""; }
+  function row(name, value) {
+    if (!value) return;
     var d = document.createElement("div"); d.className = "sv-row";
-    var dt = document.createElement("dt"); dt.textContent = label;
+    var dt = document.createElement("dt"); dt.textContent = name;
     var dd = document.createElement("dd"); dd.textContent = value;
-    d.appendChild(dt); d.appendChild(dd); return d;
+    d.appendChild(dt); d.appendChild(dd); box.appendChild(d);
+  }
+  function say(text, canRetry) {
+    proc.textContent = text || "";
+    proc.hidden = !text;
+    retry.hidden = !canRetry;
+  }
+  function read(url) {
+    return fetch(url, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, ok: r.ok, data: data || {} }; });
+    });
   }
   function render(me, inv) {
     box.textContent = "";
-    box.appendChild(row("Plan", cap(me.tier)));
-    var st = me.subscription_status || "";
-    if (st) box.appendChild(row("Status", cap(st)));
-    if (inv) box.appendChild(row("Amount paid", fmtAmount(inv)));
-    proc.hidden = true; box.hidden = false; done = true;
+    row("Plan", label(me.tier));
+    row("Status", label(me.subscription_status));
+    row(inv.status === "paid" ? "Amount paid" : "Amount", fmtAmount(inv));
+    box.hidden = !box.childNodes.length;
+    say(box.hidden ? IN_DASHBOARD : "");
   }
   function attempt() {
-    if (done) return;
-    fetch("/auth/me", { credentials: "same-origin" })
-      .then(function (r) { if (!r.ok) throw new Error("me " + r.status); return r.json(); })
-      .then(function (me) {
-        if (!me) { schedule(); return null; }
-        if (!me.tier) {
-          if (me.subscription_status) { box.textContent = ""; box.appendChild(row("Status", cap(me.subscription_status))); proc.hidden = true; box.hidden = false; done = true; }
-          else schedule();
-          return null;
-        }
-        return fetch("/billing/invoices", { credentials: "same-origin" })
-          .then(function (r) { if (!r.ok) throw new Error("inv " + r.status); return r.json(); })
-          .then(function (data) {
-            var list = (data && data.invoices) || [];
-            var paid = list.filter(function (x) { return x && x.status === "paid"; });
-            paid.sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); });
-            if (!paid.length) { schedule(); return; }
-            render(me, paid[0]);
-          })
-          .catch(function () { schedule(); });
-      })
-      .catch(function () { /* no session or read failure: static face stays */ proc.hidden = true; done = true; });
+    read("/billing/invoices?checkout_id=" + encodeURIComponent(checkoutId)).then(function (res) {
+      if (res.status === 401) { say(""); return; }
+      if (res.status === 422) { say(IN_DASHBOARD); return; }
+      if (!res.ok) { schedule(); return; }
+      var data = res.data;
+      if (data.state === "pending") { schedule(); return; }
+      if (data.state === "not_invoiced") { say("Your receipt for this purchase is on its way to your inbox."); return; }
+      var inv = data.state === "recorded" && data.checkout_id === checkoutId && (data.invoices || [])[0];
+      if (!inv) { say(IN_DASHBOARD); return; }
+      return read("/auth/me").then(function (me) { render(me.ok ? me.data : {}, inv); }, function () { render({}, inv); });
+    }).catch(schedule);
   }
   function schedule() {
-    if (done) return;
     tries += 1;
-    if (tries > 10) {
-      proc.textContent = "Payment details are taking longer than expected. You can check them in your dashboard.";
+    if (tries >= MAX_TRIES) {
+      say("Your payment details are taking longer than expected. Check again in a moment, or find them in your dashboard.", true);
       return;
     }
-    setTimeout(attempt, 3000);
+    say("Confirming your payment details. This usually takes a few seconds.");
+    setTimeout(attempt, POLL_MS);
   }
-  attempt();
+  retry.addEventListener("click", function () {
+    tries = 0;
+    say("Confirming your payment details. This usually takes a few seconds.");
+    attempt();
+  });
+  if (checkoutId) attempt();
+  else read("/auth/me").then(function (me) { say(me.ok ? IN_DASHBOARD : ""); }, function () { say(""); });
 })();
 </script>
 
