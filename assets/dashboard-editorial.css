@@ -4139,7 +4139,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 #v62-dw-host{margin:0 0 24px;min-width:0}
 #v62-dw-host[hidden],#v62-worth-host[hidden]{display:none!important}
 #v62-dw-host .watch{display:none;grid-template-columns:145px minmax(0,1fr) auto;gap:15px;align-items:center;padding:11px 0;border-bottom:1px solid var(--cm-line);min-width:0}
-#v62-dw-host[data-selected="done"] #state-done,#v62-dw-host[data-selected="balance"] #state-balance,#v62-dw-host[data-selected="unknown"] #state-unknown,#v62-dw-host[data-selected="off"] #state-off,#v62-dw-host[data-selected="first"] #state-first,#v62-dw-host[data-selected="balance-old"] #state-balance-old,#v62-dw-host[data-selected="unknown-old"] #state-unknown-old{display:grid}
+#v62-dw-host[data-selected="skipped"] #state-skipped,#v62-dw-host[data-selected="done"] #state-done,#v62-dw-host[data-selected="balance"] #state-balance,#v62-dw-host[data-selected="unknown"] #state-unknown,#v62-dw-host[data-selected="off"] #state-off,#v62-dw-host[data-selected="first"] #state-first,#v62-dw-host[data-selected="balance-old"] #state-balance-old,#v62-dw-host[data-selected="unknown-old"] #state-unknown-old{display:grid}
 #v62-dw-host .watch-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:730;white-space:nowrap}
 #v62-dw-host .dot,#page-dw-status .dot{width:8px;height:8px;display:inline-block;border-radius:50%;flex:none}
 #v62-dw-host .dot.green,#page-dw-status .dot.green{background:var(--cm-green)}

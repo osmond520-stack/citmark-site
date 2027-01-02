@@ -2892,6 +2892,13 @@
       const w = dwWhen(d.checked_at);
       return `<section class="watch" id="state-done">${label("green")}<div class="watch-copy"><strong>Last checked \u2014 ${w ? `<span class="watch-date">${esc(w.full)}</span>` : "\u2014"}</strong><p>Checks run once a day.</p></div><div class="watch-actions"><a class="text-link" data-go="status" href="#status">See each question \u2192</a></div></section>`;
     }
+    if (d.check_status === "skipped") {
+      dwStateKey = "skipped";
+      return `<section class="watch" id="state-skipped">${label("orange")}<div class="watch-copy">
+        <strong>Daily Watch was skipped.</strong>
+        ${d.failure_message ? `<p>${esc(d.failure_message)}</p>` : ""}
+      </div><div class="watch-actions"><a class="text-link" data-go="status" href="#status">See each question →</a></div></section>`;
+    }
     if (d.check_status === "failed") {
       const w = dwWhen(d.checked_at);
       const balance = d.failure_reason === "insufficient_balance";
@@ -2910,6 +2917,7 @@
     const w = dwWhen(c.checked_at);
     let word = "", dot = "", msg = "";
     if (c.status === "done") { word = "Checked"; dot = "green"; }
+    else if (c.status === "skipped") { word = "Skipped"; dot = "orange"; msg = str(c.failure_message); }
     else if (c.status === "failed" && c.failure_reason) { word = "Didn't run"; dot = "orange"; msg = str(c.failure_message); }
     else if (c.status === "failed") { word = "Couldn't finish"; dot = "orange"; msg = "This check couldn't finish, and it didn't use any runs."; }
     const bare = !text;
@@ -2938,7 +2946,8 @@
         if (id != null) texts.set(String(id), q && typeof q === "object" ? str(q.text) || null : null);
       }
       const rows = list(d.checks);
-      selected = rows.some((c) => c && c.status === "failed") ? "status-mixed" : "status-done";
+      selected = d.check_status === "skipped" ? "status-skipped"
+        : rows.some((c) => c && ["failed", "skipped"].includes(c.status)) ? "status-mixed" : "status-done";
       panel = rows.map((c) => dwStatusRow(c, c ? texts.get(String(c.question_id)) ?? null : null)).join("");
     }
     return `<section class="page" id="page-dw-status" data-selected="${selected}">` + head +
