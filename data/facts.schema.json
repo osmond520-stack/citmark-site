@@ -132,7 +132,8 @@
         "price_usd": { "type": "number", "minimum": 0 },
         "billing": { "type": "string" },
         "runs": { "type": "integer", "minimum": 1 },
-        "availability": { "type": "string" }
+        "availability": { "type": "string" },
+        "pitch_overage_price_usd": { "type": "number", "minimum": 0 }
       }
     }
   }

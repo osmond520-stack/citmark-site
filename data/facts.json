@@ -37,7 +37,7 @@
     "monitoring": { "name": "Monitoring", "price_usd": 49, "billing": "month", "runs": 3000 },
     "growth": { "name": "Growth", "price_usd": 99, "billing": "month", "runs": 6000 },
     "growth90": { "name": "Growth · 90 days", "price_usd": 249, "billing": "90 days", "runs": 6000 },
-    "team": { "name": "Team", "price_usd": 299, "billing": "month", "runs": 15000, "availability": "by reservation" }
+    "team": { "name": "Team", "price_usd": 299, "billing": "month", "runs": 15000, "availability": "by reservation", "pitch_overage_price_usd": 39 }
   },
   "addons": [
     { "runs": 500, "price_usd": 10 },
