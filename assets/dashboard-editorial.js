@@ -324,6 +324,10 @@
     }
     if (!brand || !safeId(brand.id)) return false;
     if (p === brandPath()) return method === "DELETE" ? canDeleteBrand() : editable();
+    if (p === brandPath() + "/report-seat")
+      return canManageClientSeat() && ["GET", "POST", "DELETE"].includes(method);
+    if (p === brandPath() + "/report-seat/rotate")
+      return canManageClientSeat() && method === "POST";
     if (p === brandPath() + "/competitor-domains") return editable();
     if (p === brandPath() + "/pages/import") return plan.studio && editable();
     if (["/engines", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
@@ -4990,6 +4994,10 @@
     <section class="br-section" id="brandCategory">${brandCategorySection()}</section>
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
     <section class="br-section" id="brandSchedulePanel">${brandSchedulePanelInner(brandSettings.schedule)}</section>
+    ${canManageClientSeat() ? `<section class="br-section">
+      ${brandSectionHead("Client Report", "Read-only monthly report")}
+      ${button("Manage report link", "clientReportSeat", "", "br-btn")}
+    </section>` : ""}
     ${canDeleteBrand() ? `<section class="br-section br-danger">
       <div><h2>Delete Brand</h2><p>Removes this brand and its snapshots from your dashboard.</p></div>
       ${button("Delete Brand", "confirmDeleteBrand", brand.id, "br-btn br-delete")}
@@ -5014,6 +5022,10 @@
     return entries.filter(e => e && typeof e.engine === "string").map(e => [e.engine, e.label || addonShort[e.engine] || e.engine, Number.isFinite(e.multiplier) ? e.multiplier : 1, addonDesc[e.engine] || "", addonShort[e.engine] || e.label || e.engine]);
   }
   let brandSettings, brandEnginesDraft = null, schedQCount = 0, schedPanelCadence = "";
+
+  function canManageClientSeat() {
+    return !!plan?.team && !!brand && !brand.audit_only && ["owner", "admin"].includes(role);
+  }
 
   function canDeleteBrand() {
     return ["owner", "admin"].includes(role) && brandSettings?.id === brand?.id &&
@@ -8030,6 +8042,104 @@
     emit("inbox:refresh", {}, document);
     return navigate("inbox", null, true);
   }
+  function openClientReportSeat(trigger) {
+    assert(canManageClientSeat());
+    const path = brandPath() + "/report-seat";
+    const panel = document.createElement("dialog");
+    panel.className = "v3b-share";
+    panel.setAttribute("aria-labelledby", "client-report-seat-title");
+    panel.innerHTML = `
+      <div class="mh"><h1 id="client-report-seat-title">Client report link</h1>
+        <button class="btn" type="button" data-seat="close">Close</button></div>
+      <p>Share this brand's latest completed monthly report. Anyone with the link can view it.</p>
+      <div class="grid2">
+        <button class="btn btn-primary" type="button" data-seat="create" hidden>Create link</button>
+        <button class="btn" type="button" data-seat="copy" hidden>Copy link</button>
+        <button class="btn" type="button" data-seat="view" hidden>View report</button>
+        <button class="btn" type="button" data-seat="rotate" hidden>Rotate link</button>
+        <button class="btn" type="button" data-seat="revoke" hidden>Revoke link</button>
+        <button class="btn" type="button" data-seat="retry" hidden>Try again</button>
+      </div>
+      <p class="v3b-share-status" role="status"></p>
+      <input class="v3b-share-link" type="url" readonly hidden aria-label="Client report URL">
+    `;
+    const notice = panel.querySelector('[role="status"]');
+    const field = panel.querySelector("input");
+    const controls = Object.fromEntries(
+      [...panel.querySelectorAll("[data-seat]")].map(item => [item.dataset.seat, item]),
+    );
+    let state, busy = false;
+    function refresh(response) {
+      assert(typeof response?.active === "boolean" && typeof response.entitled === "boolean");
+      assert(response.path === null || /^\/snapshots\/shares\/client\/[A-Za-z0-9_-]{43}$/.test(response.path));
+      state = response;
+      controls.create.hidden = state.active || !state.entitled;
+      controls.copy.hidden = !state.path;
+      controls.view.hidden = !state.path;
+      controls.rotate.hidden = !state.active || !state.entitled;
+      controls.revoke.hidden = !state.active;
+      controls.retry.hidden = true;
+      field.hidden = true;
+      notice.textContent = !state.entitled ? "Report access has ended."
+        : !state.active ? "No client report link has been created."
+        : !state.path ? "This link cannot be copied. Rotate it to create a new link." : "";
+    }
+    async function run(action) {
+      if (busy) return;
+      const decision = {
+        rotate: "Replace this link? The old link will stop working.",
+        revoke: "Revoke this link? People using it will lose access.",
+      }[action];
+      if (decision && !window.confirm(decision)) return;
+      busy = true;
+      panel.setAttribute("aria-busy", "true");
+      try {
+        if (action === "copy") {
+          const url = new URL(state.path, location.origin).href;
+          try {
+            await navigator.clipboard.writeText(url);
+            notice.textContent = "Link copied.";
+          } catch {
+            field.hidden = false;
+            field.value = url;
+            field.select();
+            notice.textContent = "Copy the selected link.";
+          }
+        } else if (action === "view") {
+          window.open(state.path, "_blank", "noopener,noreferrer");
+        } else if (action === "retry") {
+          refresh(await api(path));
+        } else if (action === "revoke") {
+          await api(path, "DELETE");
+          refresh(await api(path));
+          notice.textContent = "Link revoked.";
+        } else {
+          refresh(await api(action === "rotate" ? path + "/rotate" : path, "POST"));
+          notice.textContent = action === "rotate" ? "Link replaced." : "Link created.";
+        }
+      } catch {
+        notice.textContent = "Could not update the client report link. Try again.";
+        controls.retry.hidden = false;
+      } finally {
+        busy = false;
+        panel.removeAttribute("aria-busy");
+      }
+    }
+    panel.addEventListener("click", event => {
+      const action = event.target.closest("[data-seat]")?.dataset.seat;
+      if (action === "close") panel.close();
+      else if (action) void run(action);
+    });
+    panel.addEventListener("close", () => {
+      panel.remove();
+      if (trigger.isConnected) trigger.focus();
+    }, { once: true });
+    document.body.append(panel);
+    panel.showModal();
+    notice.textContent = "Loading client report link…";
+    void run("retry");
+  }
+
   function shareReportButton(snapshot, style = "") {
     const run = snapshot?.run;
     if (!plan.track || !editable() || !safeId(run?.run_id) ||
@@ -9080,6 +9190,8 @@
         return rvReplay();
       case "returnReport":
         return navigate("overview");
+      case "clientReportSeat":
+        return openClientReportSeat(el);
       case "shareReport":
         return openShareReport(el, v);
       case "srExport":
