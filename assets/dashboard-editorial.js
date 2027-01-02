@@ -298,6 +298,7 @@
     if (p === "/notifications" && read) return true;
     if (p.startsWith("/notifications")) return plan.track;
     if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
+    if (p === "/billing/agency") return read && plan.team && ["owner", "admin"].includes(role);
     if (p === "/billing/daily-watch") return read || editable();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
       return plan.track && (read || editable());
@@ -5575,9 +5576,47 @@
     );
   }
 
+  function agencyBilling(data) {
+    if (!data?.available) return "";
+    const slots = data.brand_slots;
+    const team = data.team;
+    const cycle = data.pitch?.cycle;
+    const unitPrice = data.pitch?.overage_unit_price_usd;
+    const charges = list(data.pitch?.orders).map(order => {
+      const payLink = cleanUrl(order.payment_url, true);
+      const deadline = date(order.pay_by, true);
+      const status = order.charge_failed
+        ? `Overage charge failed — pay by ${deadline} to keep overage pitches.`
+        : order.state === "charge_pending" ? "Overage payment is processing."
+        : payLink ? `Overage payment is due by ${deadline}.` : "The payment link is being prepared.";
+      return `<div class="lot-note"><p>${esc(status)} ${esc(usdPrice(order.amount_usd))}</p>
+        ${payLink ? `<a href="${esc(payLink)}" rel="noopener noreferrer">Pay overage</a>
+          <p>Pay by card and future overage charges will bill automatically.</p>` : ""}
+      </div>`;
+    }).join("");
+    return `<section class="panel" aria-label="Team billing"><div class="panel-inner">
+      <p>Team plan — ${esc(usdPrice(team.price_usd))}/month${team.renews_at ? ` · renews ${esc(date(team.renews_at, true))}` : ""}</p>
+      ${slots ? `<p>Brand slots × ${fmt(slots.count)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
+      <p><strong>Total ${esc(usdPrice(data.total_usd))}/month</strong></p>
+      ${slots?.ends_at ? `<p>Brand Slots ends ${esc(date(slots.ends_at, true))}.</p>` : ""}
+      ${slots?.payment_paused ? "<p>Snapshots are paused for extra brands until payment is received.</p>" : ""}
+    </div></section>
+    ${data.pitch ? `<section class="panel"><div class="panel-inner">
+      <h2>Pitch</h2>
+      ${cycle ? `<p>${fmt(cycle.used)} of ${fmt(cycle.included)} included pitches used</p>
+      <p>Overage this cycle: ${fmt(cycle.overage)} pitches × ${esc(usdPrice(unitPrice))} = ${esc(usdPrice(cycle.overage * unitPrice))} — charged on ${esc(date(cycle.ends_at, true))}.</p>`
+      : "<p>No Pitch cycle is available.</p>"}
+      ${charges}
+    </div></section>` : ""}`;
+  }
+
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const [view] = await Promise.all([billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()), quotaRead]);
+    const [view, agency] = await Promise.all([
+      billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()),
+      permitted("/billing/agency", "GET") ? optional(api("/billing/agency")) : null,
+      quotaRead,
+    ]);
     if (stopped) return "";
     const manageUrl = billingManageUrl(view);
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
@@ -5616,7 +5655,7 @@
           <div class="roll-row"><span class="lot-label"><span class="lot-dot roll"></span>Rollover packs</span>
             <div class="lot-amt">${fmt(extras)}${packExpiries.length ? `<small>Expires ${esc(date(packExpiries[0]))}</small>` : ""}</div></div>
         </div></div>` : note("Manage your billing before starting a new subscription.")}
-    </section></div>`;
+    </section>${agencyBilling(agency)}</div>`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
