@@ -1,6 +1,11 @@
 {
   "phrases": [
     {
+      "term": "slot",
+      "phrase": "Brand Slots subscription",
+      "reason": "Signed Team pricing copy names the separate Brand Slots subscription."
+    },
+    {
       "term": "seat",
       "phrase": "one seat",
       "reason": "Published wording: Google AIO / AI Mode share one seat. This is not the internal 'slot' copy."

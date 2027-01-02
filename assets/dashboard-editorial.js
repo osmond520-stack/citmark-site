@@ -298,6 +298,9 @@
     if (p === "/notifications" && read) return true;
     if (p.startsWith("/notifications")) return plan.track;
     if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
+    if (["/billing/agency", "/billing/pitches/overage-orders"].includes(p))
+      return read && plan.team && ["owner", "admin"].includes(role);
+    if (p === "/billing/brand-slots") return method === "POST" && plan.team && ["owner", "admin"].includes(role);
     if (p === "/billing/daily-watch") return read || editable();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
       return plan.track && (read || editable());
@@ -324,6 +327,10 @@
     }
     if (!brand || !safeId(brand.id)) return false;
     if (p === brandPath()) return method === "DELETE" ? canDeleteBrand() : editable();
+    if (p === brandPath() + "/report-seat")
+      return canManageClientSeat() && ["GET", "POST", "DELETE"].includes(method);
+    if (p === brandPath() + "/report-seat/rotate")
+      return canManageClientSeat() && method === "POST";
     if (p === brandPath() + "/competitor-domains") return editable();
     if (p === brandPath() + "/pages/import") return plan.studio && editable();
     if (["/engines", "/suggested-questions"].some(suffix => p === brandPath() + suffix))
@@ -374,6 +381,7 @@
     snapshot_persist_failed: "The snapshot could not be saved. Check history before retrying.",
     role_insufficient: "Your workspace role does not allow this action.",
     insufficient_points: "Insufficient run balance.",
+    brand_not_operating: "Snapshots are paused for this brand.",
     question_count_exceeds_tier_limit:
       "This run has more questions than your plan allows.",
     question_set_shape_invalid:
@@ -448,6 +456,9 @@
           .find((v) => str(v));
         const items = [detail?.items, body?.items].find(Array.isArray);
         let cause = "";
+        if (path === "/billing/brand-slots" && writing && str(detail) && !isBackendCode(detail)) {
+          cause = detail.trim().slice(0, 240);
+        }
         if (path === "/snapshots" && writing && r.status === 422) {
           const bad = list(detail)[0];
           if (bad && Array.isArray(bad.loc) && str(bad.msg)) {
@@ -462,7 +473,10 @@
             cause = isBackendCode(message) ? "" : message.trim().slice(0, 240);
           }
         }
-        const msg = Object.hasOwn(errors, code)
+        const capMessage = code === "insufficient_points" && detail?.scope === "brand"
+          ? "This brand has reached its monthly run limit."
+          : "";
+        const msg = capMessage || (Object.hasOwn(errors, code)
           ? errors[code]
           : cause || {
               403: "Access denied. Check your plan or workspace role.",
@@ -474,8 +488,8 @@
                 count(body?.used) && count(body?.cap)
                   ? `Limit reached · ${body.used} of ${body.cap} used.`
                   : "Usage limit reached. Try again later.",
-            }[r.status] || "Request failed. Please retry.";
-        throw Object.assign(failure(msg), { status: r.status, code, items });
+            }[r.status] || "Request failed. Please retry.");
+        throw Object.assign(failure(msg), { status: r.status, code, items, scope: detail?.scope });
       }
       if (blob) {
         assert(
@@ -2887,6 +2901,13 @@
       const w = dwWhen(d.checked_at);
       return `<section class="watch" id="state-done">${label("green")}<div class="watch-copy"><strong>Last checked \u2014 ${w ? `<span class="watch-date">${esc(w.full)}</span>` : "\u2014"}</strong><p>Checks run once a day.</p></div><div class="watch-actions"><a class="text-link" data-go="status" href="#status">See each question \u2192</a></div></section>`;
     }
+    if (d.check_status === "skipped") {
+      dwStateKey = "skipped";
+      return `<section class="watch" id="state-skipped">${label("orange")}<div class="watch-copy">
+        <strong>Daily Watch was skipped.</strong>
+        ${d.failure_message ? `<p>${esc(d.failure_message)}</p>` : ""}
+      </div><div class="watch-actions"><a class="text-link" data-go="status" href="#status">See each question →</a></div></section>`;
+    }
     if (d.check_status === "failed") {
       const w = dwWhen(d.checked_at);
       const balance = d.failure_reason === "insufficient_balance";
@@ -2905,6 +2926,7 @@
     const w = dwWhen(c.checked_at);
     let word = "", dot = "", msg = "";
     if (c.status === "done") { word = "Checked"; dot = "green"; }
+    else if (c.status === "skipped") { word = "Skipped"; dot = "orange"; msg = str(c.failure_message); }
     else if (c.status === "failed" && c.failure_reason) { word = "Didn't run"; dot = "orange"; msg = str(c.failure_message); }
     else if (c.status === "failed") { word = "Couldn't finish"; dot = "orange"; msg = "This check couldn't finish, and it didn't use any runs."; }
     const bare = !text;
@@ -2933,7 +2955,8 @@
         if (id != null) texts.set(String(id), q && typeof q === "object" ? str(q.text) || null : null);
       }
       const rows = list(d.checks);
-      selected = rows.some((c) => c && c.status === "failed") ? "status-mixed" : "status-done";
+      selected = d.check_status === "skipped" ? "status-skipped"
+        : rows.some((c) => c && ["failed", "skipped"].includes(c.status)) ? "status-mixed" : "status-done";
       panel = rows.map((c) => dwStatusRow(c, c ? texts.get(String(c.question_id)) ?? null : null)).join("");
     }
     return `<section class="page" id="page-dw-status" data-selected="${selected}">` + head +
@@ -4990,6 +5013,10 @@
     <section class="br-section" id="brandCategory">${brandCategorySection()}</section>
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
     <section class="br-section" id="brandSchedulePanel">${brandSchedulePanelInner(brandSettings.schedule)}</section>
+    ${canManageClientSeat() ? `<section class="br-section">
+      ${brandSectionHead("Client Report", "Read-only report")}
+      ${button("Manage report link", "clientReportSeat", "", "br-btn")}
+    </section>` : ""}
     ${canDeleteBrand() ? `<section class="br-section br-danger">
       <div><h2>Delete Brand</h2><p>Removes this brand and its snapshots from your dashboard.</p></div>
       ${button("Delete Brand", "confirmDeleteBrand", brand.id, "br-btn br-delete")}
@@ -5014,6 +5041,10 @@
     return entries.filter(e => e && typeof e.engine === "string").map(e => [e.engine, e.label || addonShort[e.engine] || e.engine, Number.isFinite(e.multiplier) ? e.multiplier : 1, addonDesc[e.engine] || "", addonShort[e.engine] || e.label || e.engine]);
   }
   let brandSettings, brandEnginesDraft = null, schedQCount = 0, schedPanelCadence = "";
+
+  function canManageClientSeat() {
+    return !!plan?.team && !!brand && !brand.audit_only && ["owner", "admin"].includes(role);
+  }
 
   function canDeleteBrand() {
     return ["owner", "admin"].includes(role) && brandSettings?.id === brand?.id &&
@@ -5563,9 +5594,77 @@
     );
   }
 
+  function agencyBilling(data) {
+    if (!data?.available) return "";
+    const slots = data.brand_slots;
+    const renewing = Number(slots?.renewing_units);
+    const billed = Number.isSafeInteger(renewing) && renewing > 0 ? renewing : 0;
+    const team = data.team;
+    const slotActions = permitted("/billing/brand-slots", "POST")
+      ? `<div class="agency-actions">${billed < 10 ? button("Add a brand slot", "brandSlots", String(billed + 1), "btn-primary") : ""}${billed > 0 ? button("Remove a brand slot", "brandSlots", String(billed - 1)) : ""}</div>`
+      : "";
+    return `<section class="panel" aria-label="Team billing"><div class="panel-inner">
+      <p>Team plan — ${esc(usdPrice(team.price_usd))}/month${team.renews_at ? ` · renews ${esc(date(team.renews_at, true))}` : ""}</p>
+      ${billed ? `<p>Brand slots × ${fmt(billed)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
+      <p><strong>Total ${esc(usdPrice(data.total_usd))}/month</strong></p>
+      ${slots?.ends_at ? `<p>Brand Slots ends ${esc(date(slots.ends_at, true))}.</p>` : ""}
+      ${slots?.payment_paused ? "<p>Snapshots are paused for extra brands until payment is received.</p>" : ""}
+      ${slotActions}
+    </div></section>`;
+  }
+
+  function pitchBilling(pitch, orders, detailsFailed) {
+    const charges = list(orders).map(order => {
+      const payLink = order.state === "link_pending" ? cleanUrl(order.payment_url, true) : "";
+      const deadline = date(order.pay_by, true);
+      const status = order.charge_failed
+        ? `Overage charge failed — pay by ${deadline} to keep overage pitches.`
+        : order.state === "charge_pending" ? "Overage payment is processing."
+        : payLink ? `Overage payment is due by ${deadline}.` : "The payment link is being prepared.";
+      return `<div class="agency-charge"><p>${esc(status)} ${esc(usdPrice(order.amount_usd))}</p>
+        ${payLink ? `<p><a href="${esc(payLink)}" rel="noopener noreferrer">Pay overage</a></p>
+          ${order.billing_message ? `<p>${esc(order.billing_message)}</p>` : ""}` : ""}
+      </div>`;
+    }).join("");
+    const requests = list(pitch?.requests).map(request => `
+      <div class="agency-charge"><p><strong>${esc(request.brand_name)}</strong> · ${esc(request.brand_domain)}</p>
+      ${request.state === "delivered" && safeId(request.id)
+        ? `<p><a href="/billing/pitches/${enc(request.id)}/report">Download Pitch report</a></p>`
+        : request.state === "unavailable" ? "<p>This Pitch report is temporarily unavailable.</p>"
+        : request.state === "failed" ? "<p>Could not prepare this Pitch. You can submit a new request.</p>"
+        : "<p>Pitch requested</p>"}</div>`).join("");
+    const cycle = pitch?.cycle;
+    const unitPrice = pitch?.overage_unit_price_usd;
+    return `<section class="panel" id="team-pitch"><div class="panel-inner">
+      <h2>Pitch</h2>
+      ${detailsFailed ? retry("Team billing details are unavailable.") : ""}
+      ${cycle ? `<p>${fmt(cycle.used)} of ${fmt(cycle.included)} included pitches used</p>
+        <p>Overage this cycle: ${fmt(cycle.overage)} pitches × ${esc(usdPrice(unitPrice))} = ${esc(usdPrice(cycle.overage * unitPrice))} — charged on ${esc(date(cycle.ends_at, true))}.</p>` : ""}
+      ${pitch?.can_request ? '<p><a class="btn-outline" href="/diagnosis/intake/?mode=pitch">Request a Pitch</a></p>' : ""}
+      ${orders === null ? note("Pending payments could not be loaded.") : ""}
+      ${charges}
+      ${requests}
+    </div></section>`;
+  }
+
+  async function readAgencyBilling() {
+    if (!permitted("/billing/agency", "GET")) return "";
+    const details = await api("/billing/agency").catch(() => null);
+    if (details?.available === false || stopped) return "";
+    if (details?.team && details.pitch?.cycle && Array.isArray(details.pitch.orders))
+      return agencyBilling(details) + pitchBilling(details.pitch, details.pitch.orders, false);
+
+    const fallback = await api("/billing/pitches/overage-orders").catch(() => null);
+    return pitchBilling(null, Array.isArray(fallback?.orders) ? fallback.orders : null, true);
+  }
+
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const [view] = await Promise.all([billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()), quotaRead]);
+    const [view, agencyHtml] = await Promise.all([
+      billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()),
+      readAgencyBilling(),
+      quotaRead,
+    ]);
     if (stopped) return "";
     const manageUrl = billingManageUrl(view);
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
@@ -5604,7 +5703,7 @@
           <div class="roll-row"><span class="lot-label"><span class="lot-dot roll"></span>Rollover packs</span>
             <div class="lot-amt">${fmt(extras)}${packExpiries.length ? `<small>Expires ${esc(date(packExpiries[0]))}</small>` : ""}</div></div>
         </div></div>` : note("Manage your billing before starting a new subscription.")}
-    </section></div>`;
+    </section>${agencyHtml}</div>`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
@@ -8030,6 +8129,104 @@
     emit("inbox:refresh", {}, document);
     return navigate("inbox", null, true);
   }
+  function openClientReportSeat(trigger) {
+    assert(canManageClientSeat());
+    const path = brandPath() + "/report-seat";
+    const panel = document.createElement("dialog");
+    panel.className = "v3b-share";
+    panel.setAttribute("aria-labelledby", "client-report-seat-title");
+    panel.innerHTML = `
+      <div class="mh"><h1 id="client-report-seat-title">Client report link</h1>
+        <button class="btn" type="button" data-seat="close">Close</button></div>
+      <p>Share this brand's latest completed report. Anyone with the link can view it.</p>
+      <div class="grid2">
+        <button class="btn btn-primary" type="button" data-seat="create" hidden>Create link</button>
+        <button class="btn" type="button" data-seat="copy" hidden>Copy link</button>
+        <button class="btn" type="button" data-seat="view" hidden>View report</button>
+        <button class="btn" type="button" data-seat="rotate" hidden>Rotate link</button>
+        <button class="btn" type="button" data-seat="revoke" hidden>Revoke link</button>
+        <button class="btn" type="button" data-seat="retry" hidden>Try again</button>
+      </div>
+      <p class="v3b-share-status" role="status"></p>
+      <input class="v3b-share-link" type="url" readonly hidden aria-label="Client report URL">
+    `;
+    const notice = panel.querySelector('[role="status"]');
+    const field = panel.querySelector("input");
+    const controls = Object.fromEntries(
+      [...panel.querySelectorAll("[data-seat]")].map(item => [item.dataset.seat, item]),
+    );
+    let state, busy = false;
+    function refresh(response) {
+      assert(typeof response?.active === "boolean" && typeof response.entitled === "boolean");
+      assert(response.path === null || /^\/snapshots\/shares\/client\/[A-Za-z0-9_-]{43}$/.test(response.path));
+      state = response;
+      controls.create.hidden = state.active || !state.entitled;
+      controls.copy.hidden = !state.path;
+      controls.view.hidden = !state.path;
+      controls.rotate.hidden = !state.active || !state.entitled;
+      controls.revoke.hidden = !state.active;
+      controls.retry.hidden = true;
+      field.hidden = true;
+      notice.textContent = !state.entitled ? "Report access has ended."
+        : !state.active ? "No client report link has been created."
+        : !state.path ? "This link cannot be copied. Rotate it to create a new link." : "";
+    }
+    async function run(action) {
+      if (busy) return;
+      const decision = {
+        rotate: "Replace this link? The old link will stop working.",
+        revoke: "Revoke this link? People using it will lose access.",
+      }[action];
+      if (decision && !window.confirm(decision)) return;
+      busy = true;
+      panel.setAttribute("aria-busy", "true");
+      try {
+        if (action === "copy") {
+          const url = new URL(state.path, location.origin).href;
+          try {
+            await navigator.clipboard.writeText(url);
+            notice.textContent = "Link copied.";
+          } catch {
+            field.hidden = false;
+            field.value = url;
+            field.select();
+            notice.textContent = "Copy the selected link.";
+          }
+        } else if (action === "view") {
+          window.open(state.path, "_blank", "noopener,noreferrer");
+        } else if (action === "retry") {
+          refresh(await api(path));
+        } else if (action === "revoke") {
+          await api(path, "DELETE");
+          refresh(await api(path));
+          notice.textContent = "Link revoked.";
+        } else {
+          refresh(await api(action === "rotate" ? path + "/rotate" : path, "POST"));
+          notice.textContent = action === "rotate" ? "Link replaced." : "Link created.";
+        }
+      } catch {
+        notice.textContent = "Could not update the client report link. Try again.";
+        controls.retry.hidden = false;
+      } finally {
+        busy = false;
+        panel.removeAttribute("aria-busy");
+      }
+    }
+    panel.addEventListener("click", event => {
+      const action = event.target.closest("[data-seat]")?.dataset.seat;
+      if (action === "close") panel.close();
+      else if (action) void run(action);
+    });
+    panel.addEventListener("close", () => {
+      panel.remove();
+      if (trigger.isConnected) trigger.focus();
+    }, { once: true });
+    document.body.append(panel);
+    panel.showModal();
+    notice.textContent = "Loading client report link…";
+    void run("retry");
+  }
+
   function shareReportButton(snapshot, style = "") {
     const run = snapshot?.run;
     if (!plan.track || !editable() || !safeId(run?.run_id) ||
@@ -8347,6 +8544,27 @@
         return;
       case "viewRunPacks":
         return viewRunPacks();
+      case "brandSlots": {
+        assert(permitted("/billing/brand-slots", "POST"));
+        const units = Number(v);
+        assert(Number.isInteger(units) && units >= 0 && units <= 10);
+        try {
+          const result = await api("/billing/brand-slots", "POST", { units });
+          if (result.action !== "checkout") return render();
+          const notice = str(result.notice);
+          const url = cleanUrl(result.checkout_url);
+          assert(notice && url.startsWith("https://"), "Checkout unavailable.");
+          return openCompact(
+            "Billing",
+            "Brand Slots",
+            `<p>${esc(notice)}</p><div class="actions"><a class="btn-primary" rel="noopener noreferrer" href="${esc(url)}">Continue to checkout</a>${button("Close", "close")}</div>`,
+            el,
+          );
+        } catch (error) {
+          if (!stopped) say(error.message || "Checkout unavailable.");
+        }
+        return;
+      }
       case "topup": {
         assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
         const message = el.closest(".pack-card").querySelector(".settings-pack-message");
@@ -9080,6 +9298,8 @@
         return rvReplay();
       case "returnReport":
         return navigate("overview");
+      case "clientReportSeat":
+        return openClientReportSeat(el);
       case "shareReport":
         return openShareReport(el, v);
       case "srExport":
@@ -10168,7 +10388,7 @@ async function attemptLaunch(ack){
     await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:ack===true});
     accepted=true;
  }catch(err){
-    launchBalanceBlocked=err?.code==="insufficient_points"||err?.message==="Insufficient run balance.";
+    launchBalanceBlocked=err?.scope!=="brand"&&(err?.code==="insufficient_points"||err?.message==="Insufficient run balance.");
     const items=Array.isArray(err?.items)?err.items.filter(item=>/^Q?\d+$/i.test(item?.slot)&&questions[Number(String(item.slot).replace(/^Q/i,""))-1]):[];
     if((err?.code==="direction_warning"||err?.code==="direction_blocked")&&items.length&&submitted===gatePrint()){
       gateState={kind:err.code==="direction_warning"?"warning":"blocked",items,print:submitted};

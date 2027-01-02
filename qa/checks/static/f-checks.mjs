@@ -65,6 +65,7 @@ function knownPrices(facts) {
   for (const plan of Object.values(facts.plans || {})) prices.add(Number(plan.price_usd));
   for (const addon of facts.addons || []) prices.add(Number(addon.price_usd));
   if (facts.formulas?.diagnosis?.price_usd != null) prices.add(Number(facts.formulas.diagnosis.price_usd));
+  if (facts.plans?.team?.pitch_overage_price_usd != null) prices.add(Number(facts.plans.team.pitch_overage_price_usd));
   return prices;
 }
 
