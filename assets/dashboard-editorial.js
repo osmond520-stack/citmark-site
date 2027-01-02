@@ -379,6 +379,7 @@
     snapshot_persist_failed: "The snapshot could not be saved. Check history before retrying.",
     role_insufficient: "Your workspace role does not allow this action.",
     insufficient_points: "Insufficient run balance.",
+    brand_not_operating: "Snapshots are paused for this brand.",
     question_count_exceeds_tier_limit:
       "This run has more questions than your plan allows.",
     question_set_shape_invalid:
@@ -467,7 +468,10 @@
             cause = isBackendCode(message) ? "" : message.trim().slice(0, 240);
           }
         }
-        const msg = Object.hasOwn(errors, code)
+        const capMessage = code === "insufficient_points" && detail?.scope === "brand"
+          ? "This brand has reached its monthly run limit."
+          : "";
+        const msg = capMessage || (Object.hasOwn(errors, code)
           ? errors[code]
           : cause || {
               403: "Access denied. Check your plan or workspace role.",
@@ -479,8 +483,8 @@
                 count(body?.used) && count(body?.cap)
                   ? `Limit reached · ${body.used} of ${body.cap} used.`
                   : "Usage limit reached. Try again later.",
-            }[r.status] || "Request failed. Please retry.";
-        throw Object.assign(failure(msg), { status: r.status, code, items });
+            }[r.status] || "Request failed. Please retry.");
+        throw Object.assign(failure(msg), { status: r.status, code, items, scope: detail?.scope });
       }
       if (blob) {
         assert(
@@ -10328,7 +10332,7 @@ async function attemptLaunch(ack){
     await bridge.launchSnapshot({brand_id:brand.id,questions,standard_engines:[...draft.standard],extended_engines:[...draft.extra],direction_ack:ack===true});
     accepted=true;
  }catch(err){
-    launchBalanceBlocked=err?.code==="insufficient_points"||err?.message==="Insufficient run balance.";
+    launchBalanceBlocked=err?.scope!=="brand"&&(err?.code==="insufficient_points"||err?.message==="Insufficient run balance.");
     const items=Array.isArray(err?.items)?err.items.filter(item=>/^Q?\d+$/i.test(item?.slot)&&questions[Number(String(item.slot).replace(/^Q/i,""))-1]):[];
     if((err?.code==="direction_warning"||err?.code==="direction_blocked")&&items.length&&submitted===gatePrint()){
       gateState={kind:err.code==="direction_warning"?"warning":"blocked",items,print:submitted};
