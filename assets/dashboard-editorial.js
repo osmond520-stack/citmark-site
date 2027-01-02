@@ -5630,6 +5630,7 @@
       <div class="agency-charge"><p><strong>${esc(request.brand_name)}</strong> · ${esc(request.brand_domain)}</p>
       ${request.state === "delivered" && safeId(request.id)
         ? `<p><a href="/billing/pitches/${enc(request.id)}/report">Download Pitch report</a></p>`
+        : request.state === "unavailable" ? "<p>This Pitch report is temporarily unavailable.</p>"
         : request.state === "failed" ? "<p>Could not prepare this Pitch. You can submit a new request.</p>"
         : "<p>Pitch requested</p>"}</div>`).join("");
     const cycle = pitch?.cycle;
