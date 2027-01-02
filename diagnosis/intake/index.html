@@ -11,6 +11,7 @@
   var KEY = "citmark_intake_token", token = "";
   try {
     var url = new URL(location.href);
+    if (url.searchParams.get("mode") === "pitch") return;
     token = (url.searchParams.get("token") || "").trim();
     if (url.searchParams.has("token")) {
       url.searchParams.delete("token");
@@ -153,7 +154,10 @@
 (function () {
   "use strict";
   /* No trailing slash: /diagnosis/intake is the API, /diagnosis/intake/ is this page. */
-  var API = "/diagnosis/intake";
+  var pitch = new URLSearchParams(location.search).get("mode") === "pitch";
+  var API = pitch ? "/billing/pitches" : "/diagnosis/intake";
+  var requestId = pitch ? crypto.randomUUID() : null;
+  var BILLING = { label: "Back to billing", href: "/dashboard/plan/" };
   var MAX_ITEMS = 10;
   var SUPPORT = "mailto:support@citmark.com";
   var token = window.__intakeToken || "";
@@ -473,7 +477,7 @@
   function setSaving(on) {
     saving = on;
     $("intakeForm").querySelectorAll("input, button").forEach(function (el) { el.disabled = on; });
-    $("intakeSave").textContent = on ? "Saving…" : "Save details";
+    $("intakeSave").textContent = on ? "Saving…" : pitch ? "Request Pitch" : "Save details";
     $("intakeForm").setAttribute("aria-busy", String(on));
   }
   function saved(order, sent) {
@@ -507,10 +511,38 @@
     if (form.bad) { form.bad.focus(); return; }
     if (!Object.keys(form.body).length) { formError("Fill in at least one detail before saving."); $("intakeBrand").focus(); return; }
     setSaving(true);
-    var payload = { token: token };
+    var payload = pitch ? { request_id: requestId } : { token: token };
     for (var key in form.body) payload[key] = form.body[key];
     call(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(function (res) {
       setSaving(false);
+      if (pitch) {
+        if (res.ok && res.data && res.data.request_id === requestId) {
+          showMessage("Pitch", "requested.", "Your team can download the report from billing when it’s ready.", "", [BILLING]);
+          $("intakeTitle").focus();
+          return;
+        }
+        var detail = res.data && res.data.detail;
+        if (res.status === 401 || res.status === 403) {
+          showMessage("Pitch", "request unavailable.", "Sign in as the Team billing owner to request a Pitch.", "", [BILLING]);
+          return;
+        }
+        if (detail === "pitch_overage_payment_required") {
+          formError("Pay the outstanding Pitch overage before requesting another overage Pitch.");
+          return;
+        }
+        if (detail === "insufficient_points") {
+          formError("Your team needs 225 runs in its shared pool to request a Pitch.");
+          return;
+        }
+        if (res.status === 422 && detail && Array.isArray(detail.missing_fields)) {
+          detail.missing_fields.map(function (key) { return setError(key, LABELS[key] + " is required."); })[0].focus();
+          return;
+        }
+        if (res.status !== 422) {
+          formError("We couldn’t confirm this request. Your details are still here. Try again.");
+          return;
+        }
+      }
       if (res.ok && isOrder(res.data)) { saved(res.data, form.body); return; }
       if (res.status === 409) return lockedOut();
       if (res.status === 422) {
@@ -528,7 +560,18 @@
   });
   $("intakeForm").addEventListener("input", function (ev) { ev.target.removeAttribute("aria-invalid"); });
 
-  if (token) load();
+  if (pitch) {
+    heading("Request a", "Pitch.", "Add any brand’s details for a Pitch report for your team.");
+    $("intakeMessage").hidden = true;
+    $("intakeOrder").hidden = false;
+    $("intakeOrderTitle").textContent = "Pitch";
+    $("intakeFacts").replaceWith(make("p", "Each delivered Pitch uses 225 runs from your team’s shared balance."));
+    $("intakeChecklist").hidden = true;
+    $("intakeForm").querySelector(".sub").textContent = "Enter the target brand’s details.";
+    fillForm({});
+    $("intakeForm").hidden = false;
+    setSaving(false);
+  } else if (token) load();
   else showInvalid();
 })();
 </script>

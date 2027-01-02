@@ -5013,7 +5013,7 @@
     <section class="br-section" id="brandCompetitors">${brandCompetitors()}</section>
     <section class="br-section" id="brandSchedulePanel">${brandSchedulePanelInner(brandSettings.schedule)}</section>
     ${canManageClientSeat() ? `<section class="br-section">
-      ${brandSectionHead("Client Report", "Read-only monthly report")}
+      ${brandSectionHead("Client Report", "Read-only report")}
       ${button("Manage report link", "clientReportSeat", "", "br-btn")}
     </section>` : ""}
     ${canDeleteBrand() ? `<section class="br-section br-danger">
@@ -5599,13 +5599,13 @@
     const renewing = Number(slots?.renewing_units);
     const billed = Number.isSafeInteger(renewing) && renewing > 0 ? renewing : 0;
     const team = data.team;
-    const cycle = data.pitch?.cycle;
+    const cycle = data.pitch.cycle;
     const unitPrice = data.pitch?.overage_unit_price_usd;
     const slotActions = permitted("/billing/brand-slots", "POST")
       ? `<div class="agency-actions">${billed < 10 ? button("Add a brand slot", "brandSlots", String(billed + 1), "btn-primary") : ""}${billed > 0 ? button("Remove a brand slot", "brandSlots", String(billed - 1)) : ""}</div>`
       : "";
     const charges = list(data.pitch?.orders).map(order => {
-      const payLink = cleanUrl(order.payment_url, true);
+      const payLink = order.state === "link_pending" ? cleanUrl(order.payment_url, true) : "";
       const deadline = date(order.pay_by, true);
       const status = order.charge_failed
         ? `Overage charge failed — pay by ${deadline} to keep overage pitches.`
@@ -5613,9 +5613,15 @@
         : payLink ? `Overage payment is due by ${deadline}.` : "The payment link is being prepared.";
       return `<div class="agency-charge"><p>${esc(status)} ${esc(usdPrice(order.amount_usd))}</p>
         ${payLink ? `<p><a href="${esc(payLink)}" rel="noopener noreferrer">Pay overage</a></p>
-          <p>Pay by card and future overage charges will bill automatically.</p>` : ""}
+          ${order.billing_message ? `<p>${esc(order.billing_message)}</p>` : ""}` : ""}
       </div>`;
     }).join("");
+    const requests = list(data.pitch.requests).map(request => `
+      <div class="agency-charge"><p><strong>${esc(request.brand_name)}</strong> · ${esc(request.brand_domain)}</p>
+      ${request.state === "delivered" && safeId(request.id)
+        ? `<p><a href="/billing/pitches/${enc(request.id)}/report">Download Pitch report</a></p>`
+        : request.state === "failed" ? "<p>Could not prepare this Pitch. You can submit a new request.</p>"
+        : "<p>Pitch requested</p>"}</div>`).join("");
     return `<section class="panel" aria-label="Team billing"><div class="panel-inner">
       <p>Team plan — ${esc(usdPrice(team.price_usd))}/month${team.renews_at ? ` · renews ${esc(date(team.renews_at, true))}` : ""}</p>
       ${billed ? `<p>Brand slots × ${fmt(billed)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
@@ -5624,13 +5630,14 @@
       ${slots?.payment_paused ? "<p>Snapshots are paused for extra brands until payment is received.</p>" : ""}
       ${slotActions}
     </div></section>
-    ${data.pitch ? `<section class="panel"><div class="panel-inner">
+    <section class="panel" id="team-pitch"><div class="panel-inner">
       <h2>Pitch</h2>
-      ${cycle ? `<p>${fmt(cycle.used)} of ${fmt(cycle.included)} included pitches used</p>
-      <p>Overage this cycle: ${fmt(cycle.overage)} pitches × ${esc(usdPrice(unitPrice))} = ${esc(usdPrice(cycle.overage * unitPrice))} — charged on ${esc(date(cycle.ends_at, true))}.</p>`
-      : "<p>No Pitch cycle is available.</p>"}
+      <p>${fmt(cycle.used)} of ${fmt(cycle.included)} included pitches used</p>
+      <p>Overage this cycle: ${fmt(cycle.overage)} pitches × ${esc(usdPrice(unitPrice))} = ${esc(usdPrice(cycle.overage * unitPrice))} — charged on ${esc(date(cycle.ends_at, true))}.</p>
+      ${data.pitch.can_request ? '<p><a class="btn-outline" href="/diagnosis/intake/?mode=pitch">Request a Pitch</a></p>' : ""}
       ${charges}
-    </div></section>` : ""}`;
+      ${requests}
+    </div></section>`;
   }
 
   async function billing() {
@@ -5643,6 +5650,7 @@
       quotaRead,
     ]);
     const agency = agencyResult?.ok ? agencyResult.value : null;
+    const agencyFailed = agencyResult && (!agencyResult.ok || (agency?.available && !agency.pitch?.cycle));
     if (stopped) return "";
     const manageUrl = billingManageUrl(view);
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
@@ -5681,7 +5689,7 @@
           <div class="roll-row"><span class="lot-label"><span class="lot-dot roll"></span>Rollover packs</span>
             <div class="lot-amt">${fmt(extras)}${packExpiries.length ? `<small>Expires ${esc(date(packExpiries[0]))}</small>` : ""}</div></div>
         </div></div>` : note("Manage your billing before starting a new subscription.")}
-    </section>${agencyResult && !agencyResult.ok ? note("Team billing details are unavailable. Refresh to try again.") : agencyBilling(agency)}</div>`;
+    </section>${agencyFailed ? note("Team billing details are unavailable. Refresh to try again.") : agencyBilling(agency)}</div>`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
@@ -8116,7 +8124,7 @@
     panel.innerHTML = `
       <div class="mh"><h1 id="client-report-seat-title">Client report link</h1>
         <button class="btn" type="button" data-seat="close">Close</button></div>
-      <p>Share this brand's latest completed monthly report. Anyone with the link can view it.</p>
+      <p>Share this brand's latest completed report. Anyone with the link can view it.</p>
       <div class="grid2">
         <button class="btn btn-primary" type="button" data-seat="create" hidden>Create link</button>
         <button class="btn" type="button" data-seat="copy" hidden>Copy link</button>

@@ -4160,7 +4160,7 @@ body:has(.drawer[open] .v-help) .crisp-client { display: none !important; }
 #page-dw-status .section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 11px}
 #page-dw-status .section-heading h2{font:700 22px/1.3 var(--cm-font-head);letter-spacing:-.02em;margin:0 0 12px}
 #page-dw-status .status-panel{display:none}
-#page-dw-status[data-selected="status-done"] #status-done,#page-dw-status[data-selected="status-mixed"] #status-mixed,#page-dw-status[data-selected="status-empty"] #status-empty,#page-dw-status[data-selected="status-off"] #status-off{display:block}
+#page-dw-status[data-selected="status-skipped"] #status-skipped,#page-dw-status[data-selected="status-done"] #status-done,#page-dw-status[data-selected="status-mixed"] #status-mixed,#page-dw-status[data-selected="status-empty"] #status-empty,#page-dw-status[data-selected="status-off"] #status-off{display:block}
 #page-dw-status .status-row{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:14px;align-items:start;padding:15px 0;border-top:1px solid var(--cm-line)}
 #page-dw-status .status-row strong{font-weight:650;font-size:14px}
 #page-dw-status .status-result{display:flex;gap:8px;align-items:center;font-size:12.5px}
