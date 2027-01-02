@@ -299,6 +299,7 @@
     if (p.startsWith("/notifications")) return plan.track;
     if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
     if (p === "/billing/agency") return read && plan.team && ["owner", "admin"].includes(role);
+    if (p === "/billing/brand-slots") return method === "POST" && plan.team && ["owner", "admin"].includes(role);
     if (p === "/billing/daily-watch") return read || editable();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
       return plan.track && (read || editable());
@@ -454,6 +455,9 @@
           .find((v) => str(v));
         const items = [detail?.items, body?.items].find(Array.isArray);
         let cause = "";
+        if (path === "/billing/brand-slots" && writing && str(detail) && !isBackendCode(detail)) {
+          cause = detail.trim().slice(0, 240);
+        }
         if (path === "/snapshots" && writing && r.status === 422) {
           const bad = list(detail)[0];
           if (bad && Array.isArray(bad.loc) && str(bad.msg)) {
@@ -5592,9 +5596,14 @@
   function agencyBilling(data) {
     if (!data?.available) return "";
     const slots = data.brand_slots;
+    const renewing = Number(slots?.renewing_units);
+    const billed = Number.isSafeInteger(renewing) && renewing > 0 ? renewing : 0;
     const team = data.team;
     const cycle = data.pitch?.cycle;
     const unitPrice = data.pitch?.overage_unit_price_usd;
+    const slotActions = permitted("/billing/brand-slots", "POST")
+      ? `<div class="agency-actions">${billed < 10 ? button("Add a brand slot", "brandSlots", String(billed + 1), "btn-primary") : ""}${billed > 0 ? button("Remove a brand slot", "brandSlots", String(billed - 1)) : ""}</div>`
+      : "";
     const charges = list(data.pitch?.orders).map(order => {
       const payLink = cleanUrl(order.payment_url, true);
       const deadline = date(order.pay_by, true);
@@ -5602,17 +5611,18 @@
         ? `Overage charge failed — pay by ${deadline} to keep overage pitches.`
         : order.state === "charge_pending" ? "Overage payment is processing."
         : payLink ? `Overage payment is due by ${deadline}.` : "The payment link is being prepared.";
-      return `<div class="lot-note"><p>${esc(status)} ${esc(usdPrice(order.amount_usd))}</p>
-        ${payLink ? `<a href="${esc(payLink)}" rel="noopener noreferrer">Pay overage</a>
+      return `<div class="agency-charge"><p>${esc(status)} ${esc(usdPrice(order.amount_usd))}</p>
+        ${payLink ? `<p><a href="${esc(payLink)}" rel="noopener noreferrer">Pay overage</a></p>
           <p>Pay by card and future overage charges will bill automatically.</p>` : ""}
       </div>`;
     }).join("");
     return `<section class="panel" aria-label="Team billing"><div class="panel-inner">
       <p>Team plan — ${esc(usdPrice(team.price_usd))}/month${team.renews_at ? ` · renews ${esc(date(team.renews_at, true))}` : ""}</p>
-      ${slots ? `<p>Brand slots × ${fmt(slots.count)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
+      ${billed ? `<p>Brand slots × ${fmt(billed)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
       <p><strong>Total ${esc(usdPrice(data.total_usd))}/month</strong></p>
       ${slots?.ends_at ? `<p>Brand Slots ends ${esc(date(slots.ends_at, true))}.</p>` : ""}
       ${slots?.payment_paused ? "<p>Snapshots are paused for extra brands until payment is received.</p>" : ""}
+      ${slotActions}
     </div></section>
     ${data.pitch ? `<section class="panel"><div class="panel-inner">
       <h2>Pitch</h2>
@@ -5625,11 +5635,14 @@
 
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const [view, agency] = await Promise.all([
+    const [view, agencyResult] = await Promise.all([
       billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()),
-      permitted("/billing/agency", "GET") ? optional(api("/billing/agency")) : null,
+      permitted("/billing/agency", "GET")
+        ? api("/billing/agency").then((value) => ({ ok: true, value })).catch(() => ({ ok: false }))
+        : null,
       quotaRead,
     ]);
+    const agency = agencyResult?.ok ? agencyResult.value : null;
     if (stopped) return "";
     const manageUrl = billingManageUrl(view);
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
@@ -5668,7 +5681,7 @@
           <div class="roll-row"><span class="lot-label"><span class="lot-dot roll"></span>Rollover packs</span>
             <div class="lot-amt">${fmt(extras)}${packExpiries.length ? `<small>Expires ${esc(date(packExpiries[0]))}</small>` : ""}</div></div>
         </div></div>` : note("Manage your billing before starting a new subscription.")}
-    </section>${agencyBilling(agency)}</div>`;
+    </section>${agencyResult && !agencyResult.ok ? note("Team billing details are unavailable. Refresh to try again.") : agencyBilling(agency)}</div>`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
@@ -8509,6 +8522,27 @@
         return;
       case "viewRunPacks":
         return viewRunPacks();
+      case "brandSlots": {
+        assert(permitted("/billing/brand-slots", "POST"));
+        const units = Number(v);
+        assert(Number.isInteger(units) && units >= 0 && units <= 10);
+        try {
+          const result = await api("/billing/brand-slots", "POST", { units });
+          if (result.action !== "checkout") return render();
+          const notice = str(result.notice);
+          const url = cleanUrl(result.checkout_url);
+          assert(notice && url.startsWith("https://"), "Checkout unavailable.");
+          return openCompact(
+            "Billing",
+            "Brand Slots",
+            `<p>${esc(notice)}</p><div class="actions"><a class="btn-primary" rel="noopener noreferrer" href="${esc(url)}">Continue to checkout</a>${button("Close", "close")}</div>`,
+            el,
+          );
+        } catch (error) {
+          if (!stopped) say(error.message || "Checkout unavailable.");
+        }
+        return;
+      }
       case "topup": {
         assert(plan.track && editable() && packOffers().some(([sku]) => sku === v), "This pack is unavailable.");
         const message = el.closest(".pack-card").querySelector(".settings-pack-message");

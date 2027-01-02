@@ -4491,3 +4491,7 @@ body:has(#page-snapshot-report.active)>.topbar,body:has(#page-snapshot-report.ac
 #brandCompetitors .rv-name{font-size:14px}
 #brandCompetitors .rv-savebar{flex-wrap:wrap}
 }
+.prv .agency-actions{display:grid;gap:8px;margin-top:12px}
+.prv .agency-actions button{width:100%;white-space:normal}
+.prv .agency-charge{display:grid;gap:6px;margin-top:10px;min-width:0;color:var(--cm-muted);font-size:13px}
+.prv .agency-charge p{margin:0;overflow-wrap:anywhere}
