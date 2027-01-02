@@ -298,7 +298,8 @@
     if (p === "/notifications" && read) return true;
     if (p.startsWith("/notifications")) return plan.track;
     if (p === "/billing/checkout") return method === "POST" && canStartSubscription();
-    if (p === "/billing/agency") return read && plan.team && ["owner", "admin"].includes(role);
+    if (["/billing/agency", "/billing/pitches/overage-orders"].includes(p))
+      return read && plan.team && ["owner", "admin"].includes(role);
     if (p === "/billing/brand-slots") return method === "POST" && plan.team && ["owner", "admin"].includes(role);
     if (p === "/billing/daily-watch") return read || editable();
     if (p === "/billing/points" || p === "/billing/checkout/pack")
@@ -5599,12 +5600,21 @@
     const renewing = Number(slots?.renewing_units);
     const billed = Number.isSafeInteger(renewing) && renewing > 0 ? renewing : 0;
     const team = data.team;
-    const cycle = data.pitch.cycle;
-    const unitPrice = data.pitch?.overage_unit_price_usd;
     const slotActions = permitted("/billing/brand-slots", "POST")
       ? `<div class="agency-actions">${billed < 10 ? button("Add a brand slot", "brandSlots", String(billed + 1), "btn-primary") : ""}${billed > 0 ? button("Remove a brand slot", "brandSlots", String(billed - 1)) : ""}</div>`
       : "";
-    const charges = list(data.pitch?.orders).map(order => {
+    return `<section class="panel" aria-label="Team billing"><div class="panel-inner">
+      <p>Team plan — ${esc(usdPrice(team.price_usd))}/month${team.renews_at ? ` · renews ${esc(date(team.renews_at, true))}` : ""}</p>
+      ${billed ? `<p>Brand slots × ${fmt(billed)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
+      <p><strong>Total ${esc(usdPrice(data.total_usd))}/month</strong></p>
+      ${slots?.ends_at ? `<p>Brand Slots ends ${esc(date(slots.ends_at, true))}.</p>` : ""}
+      ${slots?.payment_paused ? "<p>Snapshots are paused for extra brands until payment is received.</p>" : ""}
+      ${slotActions}
+    </div></section>`;
+  }
+
+  function pitchBilling(pitch, orders, detailsFailed) {
+    const charges = list(orders).map(order => {
       const payLink = order.state === "link_pending" ? cleanUrl(order.payment_url, true) : "";
       const deadline = date(order.pay_by, true);
       const status = order.charge_failed
@@ -5616,41 +5626,44 @@
           ${order.billing_message ? `<p>${esc(order.billing_message)}</p>` : ""}` : ""}
       </div>`;
     }).join("");
-    const requests = list(data.pitch.requests).map(request => `
+    const requests = list(pitch?.requests).map(request => `
       <div class="agency-charge"><p><strong>${esc(request.brand_name)}</strong> · ${esc(request.brand_domain)}</p>
       ${request.state === "delivered" && safeId(request.id)
         ? `<p><a href="/billing/pitches/${enc(request.id)}/report">Download Pitch report</a></p>`
         : request.state === "failed" ? "<p>Could not prepare this Pitch. You can submit a new request.</p>"
         : "<p>Pitch requested</p>"}</div>`).join("");
-    return `<section class="panel" aria-label="Team billing"><div class="panel-inner">
-      <p>Team plan — ${esc(usdPrice(team.price_usd))}/month${team.renews_at ? ` · renews ${esc(date(team.renews_at, true))}` : ""}</p>
-      ${billed ? `<p>Brand slots × ${fmt(billed)} — ${esc(usdPrice(slots.unit_price_usd))}/month each${slots.renews_at ? ` · renews ${esc(date(slots.renews_at, true))}` : ""}</p>` : ""}
-      <p><strong>Total ${esc(usdPrice(data.total_usd))}/month</strong></p>
-      ${slots?.ends_at ? `<p>Brand Slots ends ${esc(date(slots.ends_at, true))}.</p>` : ""}
-      ${slots?.payment_paused ? "<p>Snapshots are paused for extra brands until payment is received.</p>" : ""}
-      ${slotActions}
-    </div></section>
-    <section class="panel" id="team-pitch"><div class="panel-inner">
+    const cycle = pitch?.cycle;
+    const unitPrice = pitch?.overage_unit_price_usd;
+    return `<section class="panel" id="team-pitch"><div class="panel-inner">
       <h2>Pitch</h2>
-      <p>${fmt(cycle.used)} of ${fmt(cycle.included)} included pitches used</p>
-      <p>Overage this cycle: ${fmt(cycle.overage)} pitches × ${esc(usdPrice(unitPrice))} = ${esc(usdPrice(cycle.overage * unitPrice))} — charged on ${esc(date(cycle.ends_at, true))}.</p>
-      ${data.pitch.can_request ? '<p><a class="btn-outline" href="/diagnosis/intake/?mode=pitch">Request a Pitch</a></p>' : ""}
+      ${detailsFailed ? retry("Team billing details are unavailable.") : ""}
+      ${cycle ? `<p>${fmt(cycle.used)} of ${fmt(cycle.included)} included pitches used</p>
+        <p>Overage this cycle: ${fmt(cycle.overage)} pitches × ${esc(usdPrice(unitPrice))} = ${esc(usdPrice(cycle.overage * unitPrice))} — charged on ${esc(date(cycle.ends_at, true))}.</p>` : ""}
+      ${pitch?.can_request ? '<p><a class="btn-outline" href="/diagnosis/intake/?mode=pitch">Request a Pitch</a></p>' : ""}
+      ${orders === null ? note("Pending payments could not be loaded.") : ""}
       ${charges}
       ${requests}
     </div></section>`;
   }
 
+  async function readAgencyBilling() {
+    if (!permitted("/billing/agency", "GET")) return "";
+    const details = await api("/billing/agency").catch(() => null);
+    if (details?.available === false || stopped) return "";
+    if (details?.team && details.pitch?.cycle && Array.isArray(details.pitch.orders))
+      return agencyBilling(details) + pitchBilling(details.pitch, details.pitch.orders, false);
+
+    const fallback = await api("/billing/pitches/overage-orders").catch(() => null);
+    return pitchBilling(null, Array.isArray(fallback?.orders) ? fallback.orders : null, true);
+  }
+
   async function billing() {
     if (canStartSubscription()) return subscriptionPlans();
-    const [view, agencyResult] = await Promise.all([
+    const [view, agencyHtml] = await Promise.all([
       billingRead || (liveBilling ? Promise.resolve(liveBilling) : readBillingView()),
-      permitted("/billing/agency", "GET")
-        ? api("/billing/agency").then((value) => ({ ok: true, value })).catch(() => ({ ok: false }))
-        : null,
+      readAgencyBilling(),
       quotaRead,
     ]);
-    const agency = agencyResult?.ok ? agencyResult.value : null;
-    const agencyFailed = agencyResult && (!agencyResult.ok || (agency?.available && !agency.pitch?.cycle));
     if (stopped) return "";
     const manageUrl = billingManageUrl(view);
     const price = identity.tier === "growth-90" ? "$249 / 90 days" : plan.price;
@@ -5689,7 +5702,7 @@
           <div class="roll-row"><span class="lot-label"><span class="lot-dot roll"></span>Rollover packs</span>
             <div class="lot-amt">${fmt(extras)}${packExpiries.length ? `<small>Expires ${esc(date(packExpiries[0]))}</small>` : ""}</div></div>
         </div></div>` : note("Manage your billing before starting a new subscription.")}
-    </section>${agencyFailed ? note("Team billing details are unavailable. Refresh to try again.") : agencyBilling(agency)}</div>`;
+    </section>${agencyHtml}</div>`;
   }
   function canStartSubscription() {
     return (plan === permissions.none || diag()) &&
